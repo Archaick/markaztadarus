@@ -53,7 +53,7 @@ export const newSection = () => ({ id: randomId(), type: SECTION, title: "", des
 export const sectionsOf = (fields = [], firstNext = "next") => {
   const sections = [{ id: FIRST_SECTION, title: "", description: "", next: firstNext || "next", questions: [] }];
   fields.forEach((f) => {
-    if (isSection(f)) sections.push({ id: f.id, title: f.title || "", description: f.description || "", next: f.next || "next", questions: [] });
+    if (isSection(f)) sections.push({ id: f.id, title: f.title || "", description: f.description || "", next: f.next || "next", image: f.image, questions: [] });
     else sections[sections.length - 1].questions.push(f);
   });
   return sections.length > 1 && sections[0].questions.length === 0 ? sections.slice(1) : sections;
@@ -305,3 +305,19 @@ export const COVER_POSITIONS = ["top", "center", "bottom"]; // labels: cover.<va
 // Shrinks a photo to a JPEG that fits COVER_MAX_CHARS.
 export const compressCover = async (file) =>
   (await compressImage(file, { maxWidth: 1800, maxHeight: 1200, maxChars: COVER_MAX_CHARS })).dataUrl;
+
+// --- photos on questions and sections --------------------------------------------
+
+// A question or a section card can carry a photo, kept like the cover in its own
+// document, forms/{id}/media/img_<item id>. The item keeps `image` (the photo's
+// version) so pages know to load it; a changed version means a new photo.
+export const photoDocId = (itemId) => `img_${itemId}`;
+export const PHOTO_MAX_CHARS = 400000;
+export const MAX_PHOTOS = 20;
+
+// Shrinks a photo to a JPEG that fits PHOTO_MAX_CHARS.
+export const compressPhoto = async (file) =>
+  (await compressImage(file, { maxWidth: 1400, maxHeight: 1400, maxChars: PHOTO_MAX_CHARS })).dataUrl;
+
+// The ids of the items that carry a photo.
+export const photoIds = (fields = []) => fields.filter((f) => f.image).map((f) => f.id);

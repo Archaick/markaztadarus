@@ -5,7 +5,7 @@ import { collection, doc, getDoc, getDocs, limit, query } from "firebase/firesto
 import { db } from "../../../firebaseConfig";
 import { useAccess } from "../Internal/accessContext";
 import { AUDIT_CHUNK, auditedWrite } from "../Internal/audit";
-import { COVER_DOC, FORMS_COLLECTION, KEY_DOC, MEDIA, PRIVATE, RESPONSES } from "./formSchema";
+import { COVER_DOC, FORMS_COLLECTION, KEY_DOC, MEDIA, PRIVATE, RESPONSES, photoDocId, photoIds } from "./formSchema";
 import { FILE } from "./fileUpload";
 
 /**
@@ -55,6 +55,7 @@ export default function DeleteFormModal({ form, opened, onClose, onDeleted }) {
       }
       const cover = await getDoc(doc(db, FORMS_COLLECTION, form.id, MEDIA, COVER_DOC));
       const key = await getDoc(doc(db, FORMS_COLLECTION, form.id, PRIVATE, KEY_DOC));
+      const photos = await Promise.all(photoIds(form.fields).map((pid) => getDoc(doc(db, FORMS_COLLECTION, form.id, MEDIA, photoDocId(pid)))));
       await auditedWrite(
         user,
         { area: "forms", action: "form.delete", target: form.id, label: form.title, details: { status: form.status, responses: removed } },
@@ -63,6 +64,11 @@ export default function DeleteFormModal({ form, opened, onClose, onDeleted }) {
             batch.delete(cover.ref);
             markDelete(`forms~${form.id}~media~${COVER_DOC}`, cover.data().auditId);
           }
+          photos.forEach((snap) => {
+            if (!snap.exists()) return;
+            batch.delete(snap.ref);
+            markDelete(`forms~${form.id}~media~${snap.id}`, snap.data().auditId);
+          });
           if (key.exists()) {
             batch.delete(key.ref);
             markDelete(`forms~${form.id}~private~${KEY_DOC}`, key.data().auditId);

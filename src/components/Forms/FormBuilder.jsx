@@ -3,6 +3,7 @@ import {
   ActionIcon,
   Alert,
   Button,
+  FileButton,
   Group,
   Select,
   NumberInput,
@@ -23,12 +24,13 @@ import {
   IconDeviceFloppy,
   IconLanguage,
   IconLayoutList,
+  IconPhoto,
   IconPlus,
   IconTrash,
   IconX,
 } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
-import { deleteField, doc, serverTimestamp } from "firebase/firestore";
+import { deleteField, doc, getDoc, serverTimestamp } from "firebase/firestore";
 import { useAccess } from "../Internal/accessContext";
 import { auditedWrite } from "../Internal/audit";
 import { db } from "../../../firebaseConfig";
@@ -39,7 +41,7 @@ import ReorderSections from "./ReorderSections";
 import { RichTextarea } from "./richText";
 import { plainText } from "./richText";
 import { FILE, FILE_KINDS, MAX_FILES_CHOICES, MAX_MB_CHOICES, fileSettings, sizeText } from "./fileUpload";
-import { AUTO_GRADED, MAX_TRACE_WORDS, TRACE, FIELD_TYPES, FIRST_SECTION, FORMS_COLLECTION, HAS_OPTIONS, KEY_DOC, PRIVATE, SECTION, isSection, newField, newId, newSection, questionsOf, quizOf, sectionsOf } from "./formSchema";
+import { AUTO_GRADED, MAX_TRACE_WORDS, TRACE, FIELD_TYPES, FIRST_SECTION, FORMS_COLLECTION, HAS_OPTIONS, KEY_DOC, MAX_PHOTOS, MEDIA, PRIVATE, SECTION, compressPhoto, photoDocId, photoIds, isSection, newField, newId, newSection, questionsOf, quizOf, sectionsOf } from "./formSchema";
 
 const editableOf = (form, key) => ({
   title: form.title || "",
@@ -92,6 +94,91 @@ export default function FormBuilder({ form, editorEmail, quizKey }) {
   const [message, setMessage] = useState(null);
   const [reordering, setReordering] = useState(false);
   const dirty = stableKey(draft) !== baseline;
+
+  // photos on questions and section cards: item id → data URL, loaded, or picked
+  // here and not saved yet (`pendingPhotos`); they are saved with the form
+  const [photos, setPhotos] = useState({});
+  const [photoBusy, setPhotoBusy] = useState(null);
+  const [photoReload, setPhotoReload] = useState(0);
+  const pendingPhotos = useRef(new Set());
+  const photoAudit = useRef({});
+  const savedPhotos = (form.fields || []).filter((f) => f.image).map((f) => `${f.id}:${f.image}`).join(",");
+  useEffect(() => {
+    let alive = true;
+    (form.fields || [])
+      .filter((f) => f.image && !pendingPhotos.current.has(f.id))
+      .forEach((f) =>
+        getDoc(doc(db, FORMS_COLLECTION, form.id, MEDIA, photoDocId(f.id)))
+          .then((snap) => {
+            if (!alive || !snap.exists()) return;
+            photoAudit.current[f.id] = snap.data().auditId;
+            setPhotos((p) => ({ ...p, [f.id]: snap.data().dataUrl }));
+          })
+          .catch((err) => console.error("Could not load a photo:", err))
+      );
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [form.id, savedPhotos, photoReload]);
+
+  const setImage = (id, image) =>
+    setDraft((d) => ({ ...d, fields: d.fields.map((f) => (f.id === id ? { ...f, image } : f)) }));
+
+  // every photo is shrunk before it is kept (the site's rule for images)
+  const pickPhoto = async (id, file) => {
+    if (!file) return;
+    const item = draft.fields.find((f) => f.id === id);
+    if (!item?.image && photoIds(draft.fields).length >= MAX_PHOTOS) {
+      setMessage({ color: "red", text: t("builder.photo.tooMany", { max: MAX_PHOTOS }) });
+      return;
+    }
+    setPhotoBusy(id);
+    try {
+      const dataUrl = await compressPhoto(file);
+      pendingPhotos.current.add(id);
+      setPhotos((p) => ({ ...p, [id]: dataUrl }));
+      setImage(id, Date.now());
+    } catch (err) {
+      setMessage({ color: "red", text: t(err.message === "unreadable" ? "builder.photo.unreadable" : "builder.photo.tooLarge") });
+    } finally {
+      setPhotoBusy(null);
+    }
+  };
+
+  // the photo on an item, with its own Replace and Remove buttons
+  const photoBlock = (f) =>
+    f.image ? (
+      <div className={styles.photoBlock}>
+        {photos[f.id] ? <img src={photos[f.id]} alt="" className={styles.photoImg} /> : <div className={styles.photoLoading} />}
+        <Group gap={6} className={styles.photoTools}>
+          <FileButton onChange={(file) => pickPhoto(f.id, file)} accept="image/*">
+            {(props) => (
+              <Button {...props} size="compact-xs" variant="white" color="dark" loading={photoBusy === f.id}>
+                {t("builder.photo.replace")}
+              </Button>
+            )}
+          </FileButton>
+          <Button size="compact-xs" variant="white" color="red" onClick={() => setImage(f.id, undefined)}>
+            {t("builder.photo.remove")}
+          </Button>
+        </Group>
+      </div>
+    ) : null;
+
+  // the "add a photo" button in an item's tools
+  const photoButton = (f) =>
+    !f.image && (
+      <FileButton onChange={(file) => pickPhoto(f.id, file)} accept="image/*">
+        {(props) => (
+          <Tooltip label={t("builder.photo.add")}>
+            <ActionIcon {...props} variant="subtle" color="teal" loading={photoBusy === f.id} aria-label={t("builder.photo.add")}>
+              <IconPhoto size={16} />
+            </ActionIcon>
+          </Tooltip>
+        )}
+      </FileButton>
+    );
 
   // Starter option names are content, so they follow the form's language.
   const optionLabel = (n) => t("builder.optionN", { n, lng: draft.language });
@@ -150,12 +237,21 @@ export default function FormBuilder({ form, editorEmail, quizKey }) {
       return { ...d, fields };
     });
 
-  const duplicate = (index) =>
+  const duplicate = (index) => {
+    const source = draft.fields[index];
+    const copy = { ...source, id: newId() };
+    // the copy gets its own photo document, saved with the form
+    if (source.image && photos[source.id]) {
+      pendingPhotos.current.add(copy.id);
+      setPhotos((p) => ({ ...p, [copy.id]: photos[source.id] }));
+      copy.image = Date.now();
+    } else delete copy.image;
     setDraft((d) => {
       const fields = [...d.fields];
-      fields.splice(index + 1, 0, { ...d.fields[index], id: newId() });
+      fields.splice(fields.findIndex((f) => f.id === source.id) + 1, 0, copy);
       return { ...d, fields };
     });
+  };
 
   const remove = (index) => setDraft((d) => ({ ...d, fields: d.fields.filter((_, i) => i !== index) }));
 
@@ -211,6 +307,8 @@ export default function FormBuilder({ form, editorEmail, quizKey }) {
       return;
     }
     const targets = new Set(["next", "submit", ...draft.fields.filter(isSection).map((f) => f.id)]);
+    const savedIds = new Set(photoIds(form.fields));
+    const hasPhoto = (f) => f.image && (photos[f.id] || savedIds.has(f.id));
     const clean = {
       title: draft.title.trim(),
       description: draft.description.trim(),
@@ -218,13 +316,16 @@ export default function FormBuilder({ form, editorEmail, quizKey }) {
       firstNext: targets.has(draft.firstNext) ? draft.firstNext : "next",
       fields: draft.fields.map((f) => {
         if (isSection(f)) {
-          return { id: f.id, type: SECTION, title: (f.title || "").trim(), description: (f.description || "").trim(), next: targets.has(f.next) ? f.next : "next" };
+          const out = { id: f.id, type: SECTION, title: (f.title || "").trim(), description: (f.description || "").trim(), next: targets.has(f.next) ? f.next : "next" };
+          if (hasPhoto(f)) out.image = f.image;
+          return out;
         }
         const out = { id: f.id, type: f.type, label: f.label.trim(), required: !!f.required };
         // questions that were there before the quiz start at 0 points (a name is not graded);
         // new ones get the default
         if (quiz.enabled) out.points = Math.max(0, Math.min(1000, Number(f.points ?? 0) || 0));
         if (f.placeholder?.trim()) out.placeholder = f.placeholder.trim();
+        if (hasPhoto(f)) out.image = f.image;
         if (HAS_OPTIONS.has(f.type)) out.options = f.options.map((o) => o.trim());
         if (f.type === TRACE) out.words = cleanWords(f);
         if (f.type === FILE) {
@@ -263,8 +364,20 @@ export default function FormBuilder({ form, editorEmail, quizKey }) {
       await auditedWrite(
         user,
         { area: "forms", action: "form.update", target: form.id, label: clean.title, details: { changed: keyChanged ? [...changed, "answerKey"] : changed, questions: clean.fields.filter((f) => !isSection(f)).length } },
-        (batch, auditId) =>
+        (batch, auditId, markDelete) =>
         {
+          // new photos go in; photos no longer on any item go to the recycle bin
+          clean.fields.forEach((f) => {
+            if (f.image && pendingPhotos.current.has(f.id) && photos[f.id]) {
+              batch.set(doc(db, FORMS_COLLECTION, form.id, MEDIA, photoDocId(f.id)), { dataUrl: photos[f.id], auditId, updatedAt: serverTimestamp() });
+            }
+          });
+          const kept = new Set(photoIds(clean.fields));
+          photoIds(form.fields).forEach((id) => {
+            if (kept.has(id)) return;
+            batch.delete(doc(db, FORMS_COLLECTION, form.id, MEDIA, photoDocId(id)));
+            markDelete(`forms~${form.id}~media~${photoDocId(id)}`, photoAudit.current[id]);
+          });
           batch.update(doc(db, FORMS_COLLECTION, form.id), {
             ...clean,
             // the browser grades only when results show right after sending
@@ -276,6 +389,7 @@ export default function FormBuilder({ form, editorEmail, quizKey }) {
           if (keyChanged || quiz.enabled) batch.set(doc(db, FORMS_COLLECTION, form.id, PRIVATE, KEY_DOC), { key, auditId, updatedAt: serverTimestamp() });
         }
       );
+      pendingPhotos.current.clear();
       setDraft({ ...clean, key });
       setMessage({ color: "teal", text: t("builder.saved") });
     } catch (err) {
@@ -407,10 +521,12 @@ export default function FormBuilder({ form, editorEmail, quizKey }) {
                 placeholder={t("builder.sectionDescription")}
                 aria-label={t("builder.sectionDescription")}
               />
+              {photoBlock(f)}
               <div className={styles.sectionTools}>
                 <Button size="compact-sm" variant="subtle" color="violet" leftSection={<IconArrowsSort size={15} />} onClick={() => setReordering(true)} me="auto">
                   {t("builder.reorder")}
                 </Button>
+                {photoButton(f)}
                 <Tooltip label={t("builder.moveSectionUp")}>
                   <ActionIcon variant="subtle" color="gray" disabled={firstCard} onClick={() => moveSection(index, -1)} aria-label={t("builder.moveSectionUp")}>
                     <IconArrowUp size={16} />
@@ -456,6 +572,7 @@ export default function FormBuilder({ form, editorEmail, quizKey }) {
               comboboxProps={{ withinPortal: true }}
             />
           </div>
+          {photoBlock(f)}
 
           {HAS_OPTIONS.has(f.type) ? (
             <div className={styles.options}>
@@ -660,6 +777,7 @@ export default function FormBuilder({ form, editorEmail, quizKey }) {
               )}
             </Group>
             <Group gap={2}>
+              {photoButton(f)}
               <Tooltip label={t("builder.moveUp")}>
                 <ActionIcon
                   variant="subtle"
@@ -737,7 +855,15 @@ export default function FormBuilder({ form, editorEmail, quizKey }) {
         )}
         <Group gap="xs">
           {dirty && (
-            <Button variant="default" onClick={() => setDraft(editableOf(form, quizKey))}>
+            <Button
+              variant="default"
+              onClick={() => {
+                pendingPhotos.current.clear();
+                setPhotos({});
+                setPhotoReload((n) => n + 1);
+                setDraft(editableOf(form, quizKey));
+              }}
+            >
               {t("builder.discard")}
             </Button>
           )}

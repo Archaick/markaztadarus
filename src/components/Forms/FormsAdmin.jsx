@@ -23,6 +23,8 @@ import {
   TEMPLATES,
   formLink,
   isValidSlug,
+  photoDocId,
+  photoIds,
   questionsOf,
   slugify,
 } from "./formSchema";
@@ -287,6 +289,7 @@ function CreateFormModal({ opened, source, onClose, createdBy, onCreated }) {
       let content;
       let key = null;
       let cover = null;
+      const photoCopies = {}; // media doc id → data URL
       if (source) {
         content = Object.fromEntries(COPIED.filter((k) => source[k] !== undefined).map((k) => [k, source[k]]));
         // the answer key and the cover live in their own documents
@@ -295,6 +298,17 @@ function CreateFormModal({ opened, source, onClose, createdBy, onCreated }) {
           source.coverVersion ? getDoc(doc(db, FORMS_COLLECTION, source.id, MEDIA, COVER_DOC)).catch(() => null) : null,
         ]);
         if (keySnap?.exists()) key = keySnap.data().key || {};
+        // the photos on questions and sections come along; one that cannot be read is left off
+        const snaps = await Promise.all(
+          photoIds(content.fields).map((pid) => getDoc(doc(db, FORMS_COLLECTION, source.id, MEDIA, photoDocId(pid))).catch(() => null))
+        );
+        snaps.forEach((snap) => snap?.exists() && (photoCopies[snap.id] = snap.data().dataUrl));
+        content.fields = (content.fields || []).map((f) => {
+          if (!f.image || photoCopies[photoDocId(f.id)]) return f;
+          const rest = { ...f };
+          delete rest.image;
+          return rest;
+        });
         if (coverSnap?.exists()) cover = coverSnap.data().dataUrl;
         if (!cover) {
           delete content.coverVersion;
@@ -326,6 +340,7 @@ function CreateFormModal({ opened, source, onClose, createdBy, onCreated }) {
           });
           if (key) batch.set(doc(db, FORMS_COLLECTION, id, PRIVATE, KEY_DOC), { key, auditId, updatedAt: serverTimestamp() });
           if (cover) batch.set(doc(db, FORMS_COLLECTION, id, MEDIA, COVER_DOC), { dataUrl: cover, auditId, updatedAt: serverTimestamp() });
+          Object.entries(photoCopies).forEach(([mid, dataUrl]) => batch.set(doc(db, FORMS_COLLECTION, id, MEDIA, mid), { dataUrl, auditId, updatedAt: serverTimestamp() }));
         }
       );
       onCreated(id);

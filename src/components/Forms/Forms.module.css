@@ -1006,3 +1006,27 @@
   font-size: 1.25rem;
   line-height: 1.7;
 }
+
+/* the builder: a photo on a question or a section card */
+.photoBlock {
+  position: relative;
+  margin: 10px 0 4px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.04);
+  text-align: center;
+}
+.photoImg {
+  display: block;
+  max-width: 100%;
+  max-height: 320px;
+  margin: 0 auto;
+}
+.photoLoading {
+  height: 160px;
+}
+.photoTools {
+  position: absolute;
+  top: 8px;
+  inset-inline-end: 8px;
+}

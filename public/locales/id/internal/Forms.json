@@ -139,7 +139,15 @@
       "presentation": "Presentasi"
     },
     "traceWords": "Kata yang ditulis",
-    "traceWordsHint": "Satu kata atau frasa per baris, yang pertama di atas; tampil di sebelah kanan seperti lembar kerja. Maksimal {{max}}."
+    "traceWordsHint": "Satu kata atau frasa per baris, yang pertama di atas; tampil di sebelah kanan seperti lembar kerja. Maksimal {{max}}.",
+    "photo": {
+      "add": "Tambah foto",
+      "replace": "Ganti",
+      "remove": "Hapus",
+      "tooMany": "Paling banyak {{max}} foto dalam satu formulir.",
+      "unreadable": "Foto ini tidak bisa dibaca. Coba foto lain (JPG atau PNG).",
+      "tooLarge": "Foto ini terlalu besar, bahkan setelah diperkecil. Coba foto lain."
+    }
   },
   "types": {
     "short": "Jawaban singkat",

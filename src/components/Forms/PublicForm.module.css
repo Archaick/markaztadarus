@@ -867,3 +867,20 @@
     max-width: 76%;
   }
 }
+
+/* a photo on a question or a section card */
+.itemPhoto {
+  display: block;
+  max-width: 100%;
+  max-height: 460px;
+  width: auto;
+  height: auto;
+  margin: 10px auto 12px;
+  border-radius: 10px;
+}
+.itemPhotoWait {
+  height: 180px;
+  margin: 10px 0 12px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.05);
+}

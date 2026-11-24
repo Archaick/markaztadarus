@@ -141,7 +141,15 @@
       "presentation": "Presentation"
     },
     "traceWords": "Words to trace",
-    "traceWordsHint": "One word or phrase per line, first one on top; it shows on the right, like the worksheet. Up to {{max}}."
+    "traceWordsHint": "One word or phrase per line, first one on top; it shows on the right, like the worksheet. Up to {{max}}.",
+    "photo": {
+      "add": "Add photo",
+      "replace": "Replace",
+      "remove": "Remove",
+      "tooMany": "A form can hold at most {{max}} photos.",
+      "unreadable": "This photo can't be read. Try another one (JPG or PNG).",
+      "tooLarge": "This photo is too large, even after shrinking. Try another one."
+    }
   },
   "types": {
     "short": "Short answer",

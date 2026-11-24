@@ -21,6 +21,7 @@ import {
   FORMS_COLLECTION,
   MAX_LENGTH,
   MEDIA,
+  photoDocId,
   RESPONSES,
   TRACE,
   answerError,
@@ -169,6 +170,23 @@ function TraceInput({ field, value, onChange, error, disabled }) {
       {error && <p className={styles.fileError}>{error}</p>}
     </div>
   );
+}
+
+// A photo on a question or a section card, loaded from its own document.
+function ItemPhoto({ formId, item }) {
+  const [src, setSrc] = useState(null);
+  useEffect(() => {
+    if (!item.image) return undefined;
+    let alive = true;
+    getDoc(doc(db, FORMS_COLLECTION, formId, MEDIA, photoDocId(item.id)))
+      .then((snap) => alive && snap.exists() && setSrc(snap.data().dataUrl))
+      .catch((err) => console.error("Could not load a photo:", err));
+    return () => {
+      alive = false;
+    };
+  }, [formId, item.id, item.image]);
+  if (!item.image) return null;
+  return src ? <img src={src} alt="" className={styles.itemPhoto} /> : <div className={styles.itemPhotoWait} />;
 }
 
 function FieldInput({ field, value, onChange, error, disabled }) {
@@ -600,7 +618,7 @@ export default function PublicForm() {
           )}
         </div>
 
-        {paged && (section.title || section.description || at > 0) && (
+        {paged && (section.title || section.description || section.image || at > 0) && (
           <div className={`${styles.card} ${styles.sectionCard}`}>
             <span className={styles.sectionStep}>{t("public.sectionStep", { n: path.length })}</span>
             {section.title && (
@@ -609,6 +627,7 @@ export default function PublicForm() {
               </h2>
             )}
             {section.description && <RichText text={section.description} className={styles.description} />}
+            <ItemPhoto formId={formId} item={section} />
           </div>
         )}
 
@@ -629,6 +648,7 @@ export default function PublicForm() {
                 <span className={styles.pointsTag}>{t("public.quiz.points", { count: Number(f.points) })}</span>
               )}
             </label>
+            <ItemPhoto formId={formId} item={f} />
             <FieldInput
               field={f}
               value={answers[f.id]}
