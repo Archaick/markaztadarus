@@ -888,11 +888,15 @@ function CertRow({ cert, pub, signers, dateFormat, onQr, onEdit, onWord, wordBus
             </ActionIcon>
           </Tooltip>
         )}
-        <Tooltip label={cert.doc ? t("documents.replace") : t("documents.attach")}>
-          <ActionIcon variant="subtle" color={cert.doc ? "yellow" : "gray"} onClick={onWord} loading={wordBusy} aria-label={t("documents.attach")}>
-            <IconFileTypeDocx size={18} />
-          </ActionIcon>
-        </Tooltip>
+        {/* a Studio certificate is designed here and comes as its own PDF: no Word file to stamp
+            (one already attached stays reachable, to replace or remove) */}
+        {(!cert.designId || cert.doc) && (
+          <Tooltip label={cert.doc ? t("documents.replace") : t("documents.attach")}>
+            <ActionIcon variant="subtle" color={cert.doc ? "yellow" : "gray"} onClick={onWord} loading={wordBusy} aria-label={t("documents.attach")}>
+              <IconFileTypeDocx size={18} />
+            </ActionIcon>
+          </Tooltip>
+        )}
         <Tooltip label={t("row.edit")}>
           <ActionIcon variant="subtle" color="blue" onClick={onEdit} aria-label={t("row.edit")}>
             <IconPencil size={18} />
