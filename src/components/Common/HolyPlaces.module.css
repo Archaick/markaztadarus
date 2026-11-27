@@ -127,3 +127,36 @@
     animation: none;
   }
 }
+
+/* the marks for the dark globe (look="space") */
+.disc,
+.discSource {
+  fill: rgba(10, 22, 46, 0.88);
+  stroke: rgba(226, 190, 96, 0.7);
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55));
+}
+.discSource {
+  stroke: #f1cd5e;
+  filter: drop-shadow(0 0 7px rgba(241, 205, 94, 0.55)) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5));
+}
+.spotGlow {
+  fill: rgba(255, 214, 120, 0.22);
+  filter: blur(2px);
+}
+.spot {
+  fill: #fff1c4;
+}
+.thread {
+  stroke: rgba(241, 205, 94, 0.55);
+  stroke-width: 0.9;
+}
+.labelSpace {
+  fill: #ffffff;
+  font-weight: 700;
+  stroke: rgba(2, 6, 18, 0.75);
+  stroke-width: 3.5px;
+  letter-spacing: 0.01em;
+}
+.labelSource {
+  fill: #f6dc8c;
+}

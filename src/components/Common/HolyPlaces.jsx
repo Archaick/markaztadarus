@@ -18,10 +18,14 @@ const DEFAULT_TARGETS = [JAKARTA];
 // and Madinah, three degrees apart, do not cover each other. `side` is where
 // the name goes.
 const PLACES = [
-  { key: "quds", at: QUDS, dx: -0.35, dy: -0.55, side: "left", Icon: DomeOfTheRock },
-  { key: "madinah", at: MADINAH, dx: -0.45, dy: -0.4, side: "left", Icon: GreenDome },
-  { key: "makkah", at: MAKKAH, dx: 0.5, dy: 0.42, side: "right", Icon: Kaaba, source: true },
+  { key: "quds", at: QUDS, dx: -0.35, dy: -0.55, side: "left", Icon: DomeOfTheRock, rank: 0.74 },
+  { key: "madinah", at: MADINAH, dx: -0.45, dy: -0.4, side: "left", Icon: GreenDome, rank: 0.86 },
+  { key: "makkah", at: MAKKAH, dx: 0.5, dy: 0.42, side: "right", Icon: Kaaba, source: true, rank: 1 },
 ];
+// `look="space"`: the marks for the dark globe, one set of navy glass
+// discs with gold rings (Makkah the largest and brightest), each held over a small
+// light on its real spot, and plain shadowed names; zoomed out, only Makkah is named.
+const NAMES_FROM = 22; // icon size from which all three are named
 
 /**
  * The Haramain and Al-Aqsa on the globe, and a line of light from Makkah to
@@ -32,7 +36,7 @@ const PLACES = [
  * draws itself once. `targets` are the [lon, lat] the lines go to (Indonesia
  * unless given: Tadarus Global passes every country with programs).
  */
-export default function HolyPlaces({ projection, opacity = 1, size = 26, labels, reveal, targets = DEFAULT_TARGETS }) {
+export default function HolyPlaces({ projection, opacity = 1, size = 26, labels, reveal, targets = DEFAULT_TARGETS, look }) {
   const path = useMemo(() => geoPath(projection), [projection]);
   const routes = useMemo(() => targets.map((to) => ({ to, line: routeTo(to) })), [targets]);
   if (opacity <= 0.01) return null;
@@ -80,7 +84,41 @@ export default function HolyPlaces({ projection, opacity = 1, size = 26, labels,
         );
       })}
 
-      {PLACES.map(({ key, at, dx, dy, side, Icon, source }) => {
+      {look === "space" &&
+        PLACES.map(({ key, at, dx, dy, side, Icon, source, rank }) => {
+          if (!visible(at)) return null;
+          const [x, y] = projection(at);
+          const s = size * rank;
+          const ix = x + dx * size;
+          const iy = y + dy * size;
+          const label = labels?.[key];
+          const named = label && (source || size >= NAMES_FROM);
+          return (
+            <g key={key}>
+              {/* the real spot: a small light on the ground, and a thread up to the mark */}
+              <circle cx={x} cy={y} r={s * 0.45} className={styles.spotGlow} />
+              <line x1={x} y1={y} x2={ix} y2={iy} className={styles.thread} />
+              <circle cx={x} cy={y} r={Math.max(1.6, s * 0.08)} className={styles.spot} />
+              <g transform={`translate(${ix} ${iy})`}>
+                <circle r={s / 2} className={source ? styles.discSource : styles.disc} style={{ strokeWidth: s * (source ? 0.085 : 0.06) }} />
+                <g transform={`scale(${s / 26})`}>
+                  <Icon dark />
+                </g>
+                {named && (
+                  <text
+                    x={(side === "left" ? -1 : 1) * s * 0.7}
+                    className={`${styles.label} ${styles.labelSpace} ${source ? styles.labelSource : ""} ${side === "left" ? styles.labelLeft : styles.labelRight}`}
+                    style={{ fontSize: Math.max(11, size * 0.44) }}
+                  >
+                    {label}
+                  </text>
+                )}
+              </g>
+            </g>
+          );
+        })}
+
+      {look !== "space" && PLACES.map(({ key, at, dx, dy, side, Icon, source }) => {
         if (!visible(at)) return null;
         const [x, y] = projection(at);
         const label = labels?.[key];
@@ -108,9 +146,9 @@ export default function HolyPlaces({ projection, opacity = 1, size = 26, labels,
 
 // Icons drawn for a 26-unit badge centred on 0,0.
 
-function Kaaba() {
+function Kaaba({ dark }) {
   return (
-    <g>
+    <g stroke={dark ? "rgba(255, 240, 200, 0.55)" : undefined} strokeWidth={dark ? 0.45 : undefined} strokeLinejoin="round">
       {/* top face, then the black cube with its gold kiswah band */}
       <path d="M-7 -4.5 L0 -7.8 L7 -4.5 L0 -1.2 Z" fill="#3a3a3a" />
       <path d="M-7 -4.5 L0 -1.2 L0 8.2 L-7 4.9 Z" fill="#111111" />

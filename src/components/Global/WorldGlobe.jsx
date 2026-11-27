@@ -531,7 +531,16 @@ const WorldGlobe = forwardRef(function WorldGlobe(
             })
         )}
 
-        <HolyPlaces projection={projection} opacity={holy.opacity} size={holy.size} reveal={holy.reveal} labels={labels} targets={targets.length ? targets : undefined} />
+        <HolyPlaces
+          projection={projection}
+          opacity={holy.opacity}
+          size={holy.size}
+          reveal={holy.reveal}
+          labels={labels}
+          targets={targets.length ? targets : undefined}
+          // the dark globe's own marks: navy discs with gold rings, over a light on the real spot
+          look={day ? undefined : "space"}
+        />
 
         {/* the program pins, above the line's landing at Jakarta */}
         {showProvinces && <ProvinceMarks projection={projection} scale={scale} marks={marks} selected={selectedProvince} visible={visible} />}
