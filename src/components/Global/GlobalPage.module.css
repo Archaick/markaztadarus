@@ -9,7 +9,8 @@
     "top top"
     "stage panel";
   overflow: hidden;
-  background: radial-gradient(120% 90% at 30% 40%, #0e2552 0%, #061331 45%, #020817 100%);
+  /* deep space: nearly black, a faint glow near the Earth */
+  background: radial-gradient(70% 60% at 38% 52%, #08142e 0%, #030712 42%, #000 100%);
   color: #fff;
   font-family: inherit;
 }
@@ -31,20 +32,11 @@
   content: "";
   inset: 0;
   background-size: 520px 380px;
-  animation: twinkle 5s ease-in-out infinite alternate;
   opacity: 0.5;
 }
 @keyframes drift {
   to {
     transform: translate(300px, 120px);
-  }
-}
-@keyframes twinkle {
-  from {
-    opacity: 0.25;
-  }
-  to {
-    opacity: 0.7;
   }
 }
 

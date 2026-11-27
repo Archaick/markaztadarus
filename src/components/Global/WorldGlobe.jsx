@@ -461,19 +461,21 @@ const WorldGlobe = forwardRef(function WorldGlobe(
     >
       <svg width={size.w} height={size.h} className={styles.svg} aria-hidden="true">
         <defs>
-          <radialGradient id="wg-ocean" cx="38%" cy="32%" r="75%">
-            <stop offset="0" stopColor="#1d4f9a" />
-            <stop offset="0.6" stopColor="#0f2e66" />
-            <stop offset="1" stopColor="#081a40" />
-          </radialGradient>
           <radialGradient id="wg-ocean-day" cx="40%" cy="35%" r="70%">
             <stop offset="0" stopColor="#f6f9fd" />
             <stop offset="0.7" stopColor="#e4edf7" />
             <stop offset="1" stopColor="#cddcec" />
           </radialGradient>
+          <radialGradient id="wg-ocean" cx="38%" cy="32%" r="75%">
+            <stop offset="0" stopColor="#123769" />
+            <stop offset="0.6" stopColor="#0a2149" />
+            <stop offset="1" stopColor="#040f27" />
+          </radialGradient>
+          {/* seen from orbit: a bright thin rim of air */}
           <radialGradient id="wg-air" cx="50%" cy="50%" r="50%">
-            <stop offset="0.86" stopColor="#5fa8ff" stopOpacity="0" />
-            <stop offset="0.93" stopColor="#5fa8ff" stopOpacity="0.28" />
+            <stop offset="0.84" stopColor="#6fb6ff" stopOpacity="0" />
+            <stop offset="0.875" stopColor="#8cc6ff" stopOpacity="0.75" />
+            <stop offset="0.93" stopColor="#5fa8ff" stopOpacity="0.22" />
             <stop offset="1" stopColor="#5fa8ff" stopOpacity="0" />
           </radialGradient>
         </defs>
@@ -482,7 +484,7 @@ const WorldGlobe = forwardRef(function WorldGlobe(
         {sky && !day && <Sky view={view.current} size={size} sun={sun} moon={moon} globe={base} redraw={redraw} />}
 
         {/* the thin glowing air around the Earth */}
-        {!day && <circle cx={size.w / 2} cy={size.h / 2} r={scale * 1.16} fill="url(#wg-air)" />}
+        {!day && <circle cx={size.w / 2} cy={size.h / 2} r={scale * 1.15} fill="url(#wg-air)" />}
         <path d={path(SPHERE)} className={styles.sphere} fill={day ? "url(#wg-ocean-day)" : "url(#wg-ocean)"} />
         <path d={path(GRATICULE)} className={styles.graticule} />
 

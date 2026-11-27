@@ -117,7 +117,8 @@
   height: min(640px, 75vh);
   border-radius: 24px;
   overflow: hidden;
-  background: radial-gradient(120% 90% at 30% 40%, #0e2552 0%, #061331 50%, #020817 100%);
+  /* deep space, as on the Global page */
+  background: radial-gradient(70% 60% at 38% 52%, #08142e 0%, #030712 42%, #000 100%);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
 }
 .placing {
