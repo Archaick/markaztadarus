@@ -176,7 +176,8 @@
         "cover_remove": "Removed a form cover",
         "cover_position": "Moved a form cover",
         "delete": "Deleted a form",
-        "quiz": "Changed the quiz settings"
+        "quiz": "Changed the quiz settings",
+        "link": "Changed a form's link"
       },
       "response": {
         "delete": "Deleted a form response"

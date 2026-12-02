@@ -1030,3 +1030,13 @@
   top: 8px;
   inset-inline-end: 8px;
 }
+
+/* a question's own description, under its wording */
+.questionDescription {
+  margin-top: 0.35rem;
+}
+
+.questionDescription textarea {
+  color: #64748b;
+  font-size: 0.9rem;
+}

@@ -176,7 +176,8 @@
         "cover_remove": "Menghapus sampul formulir",
         "cover_position": "Menggeser sampul formulir",
         "delete": "Menghapus formulir",
-        "quiz": "Mengubah pengaturan kuis"
+        "quiz": "Mengubah pengaturan kuis",
+        "link": "Mengubah tautan formulir"
       },
       "response": {
         "delete": "Menghapus jawaban formulir"

@@ -147,7 +147,13 @@
       "tooMany": "Paling banyak {{max}} foto dalam satu formulir.",
       "unreadable": "Foto ini tidak bisa dibaca. Coba foto lain (JPG atau PNG).",
       "tooLarge": "Foto ini terlalu besar, bahkan setelah diperkecil. Coba foto lain."
-    }
+    },
+    "questionDescription": "Keterangan (opsional)",
+    "addDescription": "Tambah keterangan",
+    "removeDescription": "Hapus keterangan",
+    "addOther": "Tambah \"Lainnya\"",
+    "otherOption": "Lainnya: …",
+    "removeOther": "Hapus \"Lainnya\""
   },
   "types": {
     "short": "Jawaban singkat",
@@ -262,7 +268,8 @@
       "fileType": "Jenis file ini tidak diterima di sini.",
       "fileSize": "File ini lebih dari {{size}}.",
       "fileCount": "Anda dapat menambahkan maksimal {{count}} file.",
-      "traceAll": "Tulis setiap kata sampai bilahnya penuh."
+      "traceAll": "Tulis setiap kata sampai bilahnya penuh.",
+      "other": "Tulis jawaban untuk \"Lainnya\"."
     },
     "next": "Berikutnya",
     "back": "Kembali",
@@ -291,7 +298,9 @@
     "fileHint": "{{kinds}}. Maksimal {{count}} file, masing-masing {{size}}.",
     "uploading": "Mengirim file Anda… {{percent}}%. Jangan tutup halaman ini.",
     "uploadError": "File Anda tidak dapat dikirim. Periksa koneksi lalu coba lagi; jawaban Anda masih tersimpan di sini.",
-    "traceHint": "Tulis di atas huruf sampai setiap bilah penuh. Tinta tetap di dalam huruf."
+    "traceHint": "Tulis di atas huruf sampai setiap bilah penuh. Tinta tetap di dalam huruf.",
+    "other": "Lainnya:",
+    "otherHint": "Tulis di sini"
   },
   "print": {
     "button": "Cetak / PDF",
@@ -406,5 +415,12 @@
     "dataTitle": "Data jawaban",
     "no": "No.",
     "chartsTitle": "Ringkasan"
+  },
+  "link": {
+    "edit": "Ubah tautan",
+    "save": "Simpan",
+    "cancel": "Batal",
+    "hint": "Tautan lama tetap berfungsi dan membuka formulir ini.",
+    "failed": "Tautan tidak dapat diubah. Periksa koneksi lalu coba lagi."
   }
 }

@@ -22,6 +22,8 @@ import {
   STATUS_COLORS,
   TEMPLATES,
   formLink,
+  linkOf,
+  linkTaken,
   isValidSlug,
   photoDocId,
   photoIds,
@@ -183,7 +185,7 @@ function FormsList() {
                   <div className={app.nameText}>
                     <b dir="auto">{form.title || t("untitled")}</b>
                     <span>
-                      <bdi>/form/{form.id}</bdi> · {t("card.questions", { count: questionsOf(form.fields || []).length })}
+                      <bdi>/form/{linkOf(form)}</bdi> · {t("card.questions", { count: questionsOf(form.fields || []).length })}
                     </span>
                   </div>
                 </div>
@@ -198,7 +200,7 @@ function FormsList() {
                 </div>
                 <div className={app.timeCell}>{timeAgo(form.updatedAt)}</div>
                 <div className={app.actions} onClick={(e) => e.stopPropagation()}>
-                  <CopyButton value={formLink(form.id)}>
+                  <CopyButton value={formLink(linkOf(form))}>
                     {({ copied, copy }) => (
                       <Tooltip label={copied ? t("card.copied") : t("card.copyLink")}>
                         <ActionIcon variant="subtle" color={copied ? "teal" : "gray"} onClick={copy} aria-label={t("card.copyLink")}>
@@ -208,7 +210,7 @@ function FormsList() {
                     )}
                   </CopyButton>
                   <Tooltip label={t("card.openForm")}>
-                    <ActionIcon variant="subtle" color="gray" component="a" href={`/form/${form.id}`} target="_blank" rel="noreferrer" aria-label={t("card.openForm")}>
+                    <ActionIcon variant="subtle" color="gray" component="a" href={`/form/${linkOf(form)}`} target="_blank" rel="noreferrer" aria-label={t("card.openForm")}>
                       <IconExternalLink size={17} />
                     </ActionIcon>
                   </Tooltip>
@@ -282,7 +284,8 @@ function CreateFormModal({ opened, source, onClose, createdBy, onCreated }) {
     setSaving(true);
     try {
       const ref = doc(db, FORMS_COLLECTION, id);
-      if ((await getDoc(ref)).exists()) {
+      // an address another form already uses, its first or a later one
+      if ((await getDoc(ref)).exists() || (await linkTaken(db, id, ""))) {
         setErrorKey({ key: "taken", id });
         return;
       }

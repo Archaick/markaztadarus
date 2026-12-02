@@ -521,6 +521,18 @@ service cloud.firestore {
 
     // ---------- Forms ----------
 
+    // A form's later addresses: form_links/{link} → { formId }. Anyone can
+    // follow one; form admins set them (never deleted, so old links keep working).
+    match /form_links/{link} {
+      allow get: if true;
+      allow create, update: if hasFeature("forms")
+        && link.matches("[a-z0-9][a-z0-9-]{1,58}[a-z0-9]")
+        && request.resource.data.keys().hasOnly(["formId", "auditId", "updatedAt"])
+        && request.resource.data.formId is string
+        && exists(/databases/$(database)/documents/forms/$(request.resource.data.formId))
+        && audited();
+    }
+
     match /forms/{formId} {
       // Anyone with the link can load an open or closed form; drafts stay
       // with the admins, and only admins may list the forms.

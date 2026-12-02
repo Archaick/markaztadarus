@@ -15,13 +15,13 @@ import QRCode from "qrcode";
 import { useAccess } from "../Internal/accessContext";
 import DeleteFormModal from "./DeleteFormModal";
 import styles from "./Forms.module.css";
-import { formLink } from "./formSchema";
+import { formLink, linkOf } from "./formSchema";
 
 export default function SharePanel({ form, onOpen }) {
   const { t } = useTranslation("internal/Forms");
   const navigate = useNavigate();
   const { hasFeature } = useAccess();
-  const link = formLink(form.id);
+  const link = formLink(linkOf(form));
   const [qr, setQr] = useState("");
   // The invitation is read by respondents, so it is written in the form's language.
   const [message, setMessage] = useState(() =>
@@ -86,7 +86,7 @@ export default function SharePanel({ form, onOpen }) {
               size="sm"
               variant="default"
               component="a"
-              href={`/form/${form.id}`}
+              href={`/form/${linkOf(form)}`}
               target="_blank"
               rel="noreferrer"
               leftSection={<IconExternalLink size={15} />}

@@ -884,3 +884,27 @@
   border-radius: 10px;
   background: rgba(0, 0, 0, 0.05);
 }
+
+/* a question's own description, under its wording */
+.questionDescription {
+  margin: -0.45rem 0 0.85rem;
+  color: #64748b;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+/* "Other: …": the option with a line to write in */
+.otherOption {
+  flex-wrap: wrap;
+}
+
+.otherInput {
+  flex: 1;
+  min-width: 140px;
+  border-bottom: 1px solid #cbd5e1;
+}
+
+.otherOption:focus-within .otherInput {
+  border-bottom-color: #10b981;
+}

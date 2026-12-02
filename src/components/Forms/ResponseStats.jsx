@@ -20,6 +20,8 @@ const pct = (n, of) => (of ? Math.round((n / of) * 100) : 0);
  * quiz the spread of scores and how often each question was answered right.
  */
 export function useResponseStats(form, fields, responses, quizKey) {
+  const { t } = useTranslation(NS);
+  const otherLabel = t("public.other");
   return useMemo(() => {
     const list = responses || [];
 
@@ -62,7 +64,8 @@ export function useResponseStats(form, fields, responses, quizKey) {
           const picked = Array.isArray(value) ? value : value ? [value] : [];
           if (picked.length) answered += 1;
           picked.forEach((p) => {
-            counts[p] = (counts[p] || 0) + 1;
+            const key = f.other && !(f.options || []).includes(p) ? otherLabel : p;
+            counts[key] = (counts[key] || 0) + 1;
           });
         });
         const right = new Set(quiz.enabled ? quizKey?.[f.id] || [] : []);
@@ -102,7 +105,7 @@ export function useResponseStats(form, fields, responses, quizKey) {
     }
 
     return { count: list.length, latest: dates.length ? new Date(Math.max(...dates)) : null, timeline, byWeek, questions, quiz: quizStats };
-  }, [form, fields, responses, quizKey]);
+  }, [form, fields, responses, quizKey, otherLabel]);
 }
 
 /** Columns, for counts over time or a spread. */

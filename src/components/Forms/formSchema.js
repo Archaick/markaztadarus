@@ -1,13 +1,56 @@
+import { doc, getDoc } from "firebase/firestore";
 import { compressImage } from "../Internal/images";
 import { plainText } from "./richText";
 
 export const FORMS_COLLECTION = "forms";
 export const RESPONSES = "responses";
 
+// --- the form's address ----------------------------------------------------------
+// A form's document id is its first address and never changes (its responses,
+// photos and key live under it). Its address can change later: the new one is
+// a signpost form_links/{link} → { formId }, and the form keeps `link`, the
+// address to share. Every earlier address keeps working.
+export const LINKS_COLLECTION = "form_links";
+export const linkOf = (form) => form?.link || form?.id || "";
+
+/** True when `link` already leads to another form (a signpost to a deleted form is free again). */
+export async function linkTaken(db, link, formId) {
+  if (link === formId) return false;
+  const own = await getDoc(doc(db, FORMS_COLLECTION, link));
+  if (own.exists()) return true;
+  const sign = await getDoc(doc(db, LINKS_COLLECTION, link));
+  if (!sign.exists() || sign.data().formId === formId) return false;
+  return (await getDoc(doc(db, FORMS_COLLECTION, sign.data().formId))).exists();
+}
+
+/**
+ * The form an address leads to, or null: the form whose id it is, else the one
+ * its signpost points to. A draft the rules hide reads as null.
+ */
+export async function formAt(db, link) {
+  const read = (id) =>
+    getDoc(doc(db, FORMS_COLLECTION, id)).then(
+      (snap) => (snap.exists() ? { id: snap.id, ...snap.data() } : null),
+      () => null
+    );
+  const own = await read(link);
+  if (own) return own;
+  const sign = await getDoc(doc(db, LINKS_COLLECTION, link)).catch(() => null);
+  return sign?.exists() ? read(sign.data().formId) : null;
+}
+
 // Labels live in public/locales/*/internal/Forms.json under types.<value>.
 export const FIELD_TYPES = ["short", "long", "number", "phone", "date", "choice", "checkbox", "file", "trace"];
 
 export const HAS_OPTIONS = new Set(["choice", "checkbox"]);
+
+// "Other: …": a choice question can end with an option the person writes in
+// (`other: true`). While filling in, the picked "Other" is OTHER and its words
+// sit beside the answers under otherKey(id); what is sent is the words
+// themselves, as Google Forms does.
+export const OTHER = "__other__";
+export const otherKey = (id) => `${id}__other`;
+const otherWords = (f, answers) => (f.other ? String(answers[otherKey(f.id)] ?? "").trim().slice(0, 300) : "");
 
 // A tracing question: the words to trace (`words`, read right to left). The answer
 // is the words traced to the end; printed, they fill the worksheet's table.
@@ -210,8 +253,10 @@ export const isEmptyAnswer = (value) =>
 const digits = (value) => String(value || "").replace(/\D/g, "");
 
 // Returns the public.errors.<key> for one answer, or "" when it is fine.
-export const answerError = (fieldDef, value) => {
+export const answerError = (fieldDef, value, otherText = "") => {
   if (isEmptyAnswer(value)) return fieldDef.required ? "required" : "";
+  // "Other" picked: its words are the answer, so they must be written
+  if ((value === OTHER || (Array.isArray(value) && value.includes(OTHER))) && !String(otherText).trim()) return "other";
   if (fieldDef.type === TRACE && fieldDef.required && value.length < (fieldDef.words || []).length) return "traceAll";
   if (fieldDef.type === "number" && !/^-?\d+([.,]\d+)?$/.test(String(value).trim())) {
     return "number";
@@ -226,10 +271,13 @@ export const answerError = (fieldDef, value) => {
 export const cleanAnswers = (fields, answers) => {
   const out = {};
   questionsOf(fields).forEach((f) => {
-    const value = answers[f.id];
+    const other = otherWords(f, answers);
+    let value = answers[f.id];
+    if (value === OTHER) value = other;
+    else if (Array.isArray(value) && value.includes(OTHER)) value = value.filter((v) => v !== OTHER).concat(other ? [other] : []);
     if (isEmptyAnswer(value)) return;
     if (Array.isArray(value)) {
-      out[f.id] = value.filter((v) => ((f.type === TRACE ? f.words : f.options) || []).includes(v));
+      out[f.id] = value.filter((v) => ((f.type === TRACE ? f.words : f.options) || []).includes(v) || (other && v === other));
     } else {
       out[f.id] = String(value).trim().slice(0, MAX_LENGTH[f.type] || 300);
     }

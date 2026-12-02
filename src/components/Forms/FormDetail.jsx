@@ -15,6 +15,7 @@ import FormBuilder from "./FormBuilder";
 import FormCoverEditor from "./FormCoverEditor";
 import ResponsesPanel from "./ResponsesPanel";
 import SharePanel from "./SharePanel";
+import FormLinkEditor from "./FormLinkEditor";
 import QuizSettings from "./QuizSettings";
 
 export default function FormDetail() {
@@ -106,9 +107,7 @@ function FormPage() {
                   <h1 className={app.formTitle} dir="auto">
                     {form.title || t("untitled")}
                   </h1>
-                  <Text size="sm" c="dimmed">
-                    <bdi>/form/{form.id}</bdi>
-                  </Text>
+                  <FormLinkEditor form={form} />
                 </div>
                 <div className={styles.statusBox}>
                   <SegmentedControl

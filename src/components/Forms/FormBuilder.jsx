@@ -16,6 +16,7 @@ import {
   Textarea,
 } from "@mantine/core";
 import {
+  IconAlignLeft,
   IconArrowDown,
   IconArrowUp,
   IconArrowsSort,
@@ -92,6 +93,7 @@ export default function FormBuilder({ form, editorEmail, quizKey }) {
   const baselineRef = useRef(baseline);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState(null);
+  const [descFocus, setDescFocus] = useState(null);
   const [reordering, setReordering] = useState(false);
   const dirty = stableKey(draft) !== baseline;
 
@@ -325,6 +327,8 @@ export default function FormBuilder({ form, editorEmail, quizKey }) {
         // new ones get the default
         if (quiz.enabled) out.points = Math.max(0, Math.min(1000, Number(f.points ?? 0) || 0));
         if (f.placeholder?.trim()) out.placeholder = f.placeholder.trim();
+        if (f.description?.trim()) out.description = f.description.trim();
+        if (HAS_OPTIONS.has(f.type) && f.other) out.other = true;
         if (hasPhoto(f)) out.image = f.image;
         if (HAS_OPTIONS.has(f.type)) out.options = f.options.map((o) => o.trim());
         if (f.type === TRACE) out.words = cleanWords(f);
@@ -572,6 +576,21 @@ export default function FormBuilder({ form, editorEmail, quizKey }) {
               comboboxProps={{ withinPortal: true }}
             />
           </div>
+          {f.description !== undefined && (
+            <RichTextarea
+              variant="unstyled"
+              wrapperClassName={styles.questionDescription}
+              autosize
+              minRows={1}
+              dir={contentDir}
+              value={f.description}
+              onValue={(description) => setField(index, { description })}
+              placeholder={t("builder.questionDescription")}
+              aria-label={t("builder.questionDescription")}
+              // a description just added gets the cursor
+              autoFocus={descFocus === f.id}
+            />
+          )}
           {photoBlock(f)}
 
           {HAS_OPTIONS.has(f.type) ? (
@@ -639,17 +658,33 @@ export default function FormBuilder({ form, editorEmail, quizKey }) {
                   </ActionIcon>
                 </div>
               ))}
-              <Button
-                variant="subtle"
-                size="compact-sm"
-                color="teal"
-                leftSection={<IconPlus size={14} />}
-                onClick={() =>
-                  setField(index, { options: [...(f.options || []), optionLabel((f.options || []).length + 1)] })
-                }
-              >
-                {t("builder.addOption")}
-              </Button>
+              {f.other && (
+                <div className={styles.optionRow}>
+                  <span className={f.type === "choice" ? styles.radioDot : styles.checkDot} />
+                  <TextInput className={styles.optionInput} value={t("builder.otherOption", { lng: draft.language })} disabled aria-label={t("builder.otherOption")} />
+                  <ActionIcon variant="subtle" color="gray" onClick={() => setField(index, { other: false })} aria-label={t("builder.removeOther")}>
+                    <IconX size={15} />
+                  </ActionIcon>
+                </div>
+              )}
+              <Group gap={4}>
+                <Button
+                  variant="subtle"
+                  size="compact-sm"
+                  color="teal"
+                  leftSection={<IconPlus size={14} />}
+                  onClick={() =>
+                    setField(index, { options: [...(f.options || []), optionLabel((f.options || []).length + 1)] })
+                  }
+                >
+                  {t("builder.addOption")}
+                </Button>
+                {!f.other && (
+                  <Button variant="subtle" size="compact-sm" color="gray" onClick={() => setField(index, { other: true })}>
+                    {t("builder.addOther")}
+                  </Button>
+                )}
+              </Group>
             </div>
           ) : f.type === TRACE ? (
             <Textarea
@@ -777,6 +812,20 @@ export default function FormBuilder({ form, editorEmail, quizKey }) {
               )}
             </Group>
             <Group gap={2}>
+              <Tooltip label={t(f.description !== undefined ? "builder.removeDescription" : "builder.addDescription")}>
+                <ActionIcon
+                  variant={f.description !== undefined ? "light" : "subtle"}
+                  color="teal"
+                  onClick={() => {
+                    setDescFocus(f.description !== undefined ? null : f.id);
+                    setField(index, { description: f.description !== undefined ? undefined : "" });
+                  }}
+                  aria-label={t(f.description !== undefined ? "builder.removeDescription" : "builder.addDescription")}
+                  aria-pressed={f.description !== undefined}
+                >
+                  <IconAlignLeft size={16} />
+                </ActionIcon>
+              </Tooltip>
               {photoButton(f)}
               <Tooltip label={t("builder.moveUp")}>
                 <ActionIcon

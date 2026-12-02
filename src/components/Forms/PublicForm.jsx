@@ -25,7 +25,11 @@ import {
   RESPONSES,
   TRACE,
   answerError,
+  OTHER,
+  otherKey,
   cleanAnswers,
+  formAt,
+  linkOf,
   displayAnswer,
   gradeResponse,
   quizOf,
@@ -189,7 +193,33 @@ function ItemPhoto({ formId, item }) {
   return src ? <img src={src} alt="" className={styles.itemPhoto} /> : <div className={styles.itemPhotoWait} />;
 }
 
-function FieldInput({ field, value, onChange, error, disabled }) {
+/** The last option of a choice question with "Other": the option, and a line to write it in. */
+function OtherOption({ picked, text, onPick, onText, control }) {
+  const { t } = useTranslation(NS);
+  return (
+    <label className={`${styles.option} ${styles.otherOption} ${picked ? styles.optionOn : ""}`}>
+      {control}
+      <span>{t("public.other")}</span>
+      <TextInput
+        className={styles.otherInput}
+        variant="unstyled"
+        dir="auto"
+        size="sm"
+        maxLength={300}
+        placeholder={t("public.otherHint")}
+        value={text || ""}
+        onChange={(e) => {
+          onText(e.target.value);
+          // writing in it picks it
+          if (e.target.value.trim() && !picked) onPick();
+        }}
+        aria-label={t("public.other")}
+      />
+    </label>
+  );
+}
+
+function FieldInput({ field, value, onChange, error, disabled, otherText, onOther }) {
   const { t } = useTranslation(NS);
   // Answers are typed in whatever language the person uses.
   const common = { error: error || undefined, size: "md", dir: "auto", classNames: { input: styles.input } };
@@ -248,6 +278,15 @@ function FieldInput({ field, value, onChange, error, disabled }) {
                 <span dir="auto">{option}</span>
               </label>
             ))}
+            {field.other && (
+              <OtherOption
+                picked={value === OTHER}
+                text={otherText}
+                onPick={() => onChange(OTHER)}
+                onText={onOther}
+                control={<Radio value={OTHER} color="teal" aria-label={t("public.other")} />}
+              />
+            )}
           </div>
         </Radio.Group>
       );
@@ -264,6 +303,15 @@ function FieldInput({ field, value, onChange, error, disabled }) {
                 <span dir="auto">{option}</span>
               </label>
             ))}
+            {field.other && (
+              <OtherOption
+                picked={(value || []).includes(OTHER)}
+                text={otherText}
+                onPick={() => onChange([...(value || []), OTHER])}
+                onText={onOther}
+                control={<Checkbox value={OTHER} color="teal" aria-label={t("public.other")} />}
+              />
+            )}
           </div>
         </Checkbox.Group>
       );
@@ -372,7 +420,8 @@ const INTRO_MS = 4200;
 
 export default function PublicForm() {
   const { t } = useTranslation(NS);
-  const { formId } = useParams();
+  // the address: the form's own id, or a link it was given later
+  const { formId: address } = useParams();
   const { hasFeature, loading: accessLoading } = useAccess();
   const isFormAdmin = hasFeature("forms");
   const [form, setForm] = useState(undefined);
@@ -392,7 +441,7 @@ export default function PublicForm() {
   const questionRefs = useRef({});
   const language = useLanguageDirection(form?.language);
   // the globe opening plays once per visit to a form (not again on every reload)
-  const introKey = `form-intro:${formId}`;
+  const introKey = `form-intro:${address}`;
   const [intro, setIntro] = useState(() => {
     try {
       return !sessionStorage.getItem(introKey);
@@ -418,14 +467,20 @@ export default function PublicForm() {
   useEffect(() => {
     if (accessLoading) return;
     let alive = true;
-    getDoc(doc(db, FORMS_COLLECTION, formId))
-      .then((snap) => alive && setForm(snap.exists() ? { id: snap.id, ...snap.data() } : null))
-      // Drafts are hidden by the rules, which looks the same as not found.
-      .catch(() => alive && setForm(null));
+    // drafts are hidden by the rules, which looks the same as not found
+    formAt(db, address).then((data) => {
+      if (!alive) return;
+      setForm(data);
+      // an older address: show the current one in the address bar
+      if (data && linkOf(data) !== address) {
+        window.history.replaceState(window.history.state, "", `/form/${linkOf(data)}${window.location.search}`);
+      }
+    });
     return () => {
       alive = false;
     };
-  }, [formId, accessLoading, isFormAdmin]);
+  }, [address, accessLoading, isFormAdmin]);
+  const formId = form?.id;
 
   useEffect(() => {
     if (form?.title) document.title = `${form.title} · Markaz Tadarus`;
@@ -434,7 +489,7 @@ export default function PublicForm() {
   // The cover lives in its own document; the form shows without waiting for it.
   const coverVersion = form?.coverVersion;
   useEffect(() => {
-    if (!coverVersion) return undefined;
+    if (!coverVersion || !formId) return undefined;
     let alive = true;
     getDoc(doc(db, FORMS_COLLECTION, formId, MEDIA, COVER_DOC))
       .then((snap) => alive && snap.exists() && setCover(snap.data().dataUrl))
@@ -527,7 +582,8 @@ export default function PublicForm() {
   const setAnswer = (id, value) => {
     // a function: several words of one question can finish in quick succession
     setAnswers((prev) => ({ ...prev, [id]: typeof value === "function" ? value(prev[id]) : value }));
-    if (errors[id]) setErrors((prev) => ({ ...prev, [id]: "" }));
+    const owner = String(id).replace(/__other$/, "");
+    if (errors[owner]) setErrors((prev) => ({ ...prev, [owner]: "" }));
   };
 
   const back = () => {
@@ -542,7 +598,7 @@ export default function PublicForm() {
 
     const nextErrors = {};
     fields.forEach((f) => {
-      const key = answerError(f, answers[f.id]);
+      const key = answerError(f, answers[f.id], answers[otherKey(f.id)]);
       if (key) nextErrors[f.id] = key;
     });
     setErrors(nextErrors);
@@ -648,11 +704,14 @@ export default function PublicForm() {
                 <span className={styles.pointsTag}>{t("public.quiz.points", { count: Number(f.points) })}</span>
               )}
             </label>
+            {f.description && <RichText text={f.description} className={styles.questionDescription} />}
             <ItemPhoto formId={formId} item={f} />
             <FieldInput
               field={f}
               value={answers[f.id]}
               onChange={(v) => setAnswer(f.id, v)}
+              otherText={answers[otherKey(f.id)]}
+              onOther={(v) => setAnswer(otherKey(f.id), v)}
               error={errors[f.id] ? t(`public.errors.${errors[f.id]}`) : ""}
               disabled={submitting}
             />
