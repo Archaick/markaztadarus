@@ -155,7 +155,10 @@
     "removeDescription": "Remove the description",
     "addOther": "Add \"Other\"",
     "otherOption": "Other: …",
-    "removeOther": "Remove \"Other\""
+    "removeOther": "Remove \"Other\"",
+    "dateLimit": "Allow only certain dates",
+    "dateFrom": "From",
+    "dateTo": "Until"
   },
   "types": {
     "short": "Short answer",
@@ -271,7 +274,10 @@
       "fileSize": "That file is over {{size}}.",
       "fileCount": "You can add up to {{count}} files.",
       "traceAll": "Trace every word until its bar fills.",
-      "other": "Write your answer for \"Other\"."
+      "other": "Write your answer for \"Other\".",
+      "dateRange": "Choose a date from {{from}} to {{to}}.",
+      "dateMin": "Choose a date from {{from}} on.",
+      "dateMax": "Choose a date no later than {{to}}."
     },
     "next": "Next",
     "back": "Back",
@@ -302,7 +308,12 @@
     "uploadError": "Your files could not be sent. Check your connection and try again; your answers are still here.",
     "traceHint": "Trace over the letters until each bar fills. Ink stays inside the letters.",
     "other": "Other:",
-    "otherHint": "Write it here"
+    "otherHint": "Write it here",
+    "span": {
+      "dateRange": "Dates you can choose: {{from}} – {{to}}",
+      "dateMin": "Dates you can choose: from {{from}}",
+      "dateMax": "Dates you can choose: until {{to}}"
+    }
   },
   "print": {
     "button": "Print / PDF",

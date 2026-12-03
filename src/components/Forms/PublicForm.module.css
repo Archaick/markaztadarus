@@ -908,3 +908,20 @@
 .otherOption:focus-within .otherInput {
   border-bottom-color: #10b981;
 }
+
+/* the "Other" line: a written line, not a second box */
+.otherInput input {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  padding: 0 2px !important;
+  min-height: 30px !important;
+  height: 30px !important;
+}
+
+/* the days a date question allows, under its box */
+.dateHint {
+  margin: 0.45rem 0 0;
+  font-size: 0.85rem;
+  color: #64748b;
+}

@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { Checkbox, Loader, Progress, Radio, TextInput, Textarea } from "@mantine/core";
 import { IconAlertCircle, IconArrowLeft, IconArrowRight, IconCircleCheck, IconChevronDown, IconCircleX, IconClock, IconEye, IconLock, IconSend, IconUpload, IconX } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
+import i18next from "i18next";
 import { addDoc, collection, doc, getDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "../../../firebaseConfig";
 import { useAccess } from "../Internal/accessContext";
@@ -25,6 +26,8 @@ import {
   RESPONSES,
   TRACE,
   answerError,
+  dateLimits,
+  dateSpan,
   OTHER,
   otherKey,
   cleanAnswers,
@@ -266,8 +269,17 @@ function FieldInput({ field, value, onChange, error, disabled, otherText, onOthe
           onChange={(e) => onChange(e.target.value)}
         />
       );
-    case "date":
-      return <TextInput {...common} type="date" value={value || ""} onChange={(e) => onChange(e.target.value)} />;
+    case "date": {
+      // only the days the admin allows can be picked; the span is said under the box
+      const { min, max } = dateLimits(field);
+      const span = dateSpan(field, i18next.language);
+      return (
+        <>
+          <TextInput {...common} type="date" min={min || undefined} max={max || undefined} value={value || ""} onChange={(e) => onChange(e.target.value)} />
+          {span.key && <p className={styles.dateHint}>{t(`public.span.${span.key}`, { from: span.from, to: span.to })}</p>}
+        </>
+      );
+    }
     case "choice":
       return (
         <Radio.Group value={value || ""} onChange={onChange} error={error || undefined}>
@@ -712,7 +724,7 @@ export default function PublicForm() {
               onChange={(v) => setAnswer(f.id, v)}
               otherText={answers[otherKey(f.id)]}
               onOther={(v) => setAnswer(otherKey(f.id), v)}
-              error={errors[f.id] ? t(`public.errors.${errors[f.id]}`) : ""}
+              error={errors[f.id] ? t(`public.errors.${errors[f.id]}`, dateSpan(f, i18next.language)) : ""}
               disabled={submitting}
             />
           </div>

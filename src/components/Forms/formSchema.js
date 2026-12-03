@@ -253,8 +253,27 @@ export const isEmptyAnswer = (value) =>
 const digits = (value) => String(value || "").replace(/\D/g, "");
 
 // Returns the public.errors.<key> for one answer, or "" when it is fine.
+// A date question may allow only a span of days (minDate / maxDate, YYYY-MM-DD).
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+export const dateLimits = (f) => ({
+  min: ISO_DATE.test(f?.minDate || "") ? f.minDate : "",
+  max: ISO_DATE.test(f?.maxDate || "") ? f.maxDate : "",
+});
+/** 2027-01-05 → "5 Januari 2027" in the given language. */
+export const showDate = (iso, locale) =>
+  iso ? new Intl.DateTimeFormat(locale || undefined, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`)) : "";
+/** The words for a date question's span: { from, to }, and the message key that fits it. */
+export const dateSpan = (f, locale) => {
+  const { min, max } = dateLimits(f);
+  return { key: min && max ? "dateRange" : min ? "dateMin" : max ? "dateMax" : "", from: showDate(min, locale), to: showDate(max, locale) };
+};
+
 export const answerError = (fieldDef, value, otherText = "") => {
   if (isEmptyAnswer(value)) return fieldDef.required ? "required" : "";
+  if (fieldDef.type === "date") {
+    const { min, max } = dateLimits(fieldDef);
+    if ((min && value < min) || (max && value > max)) return dateSpan(fieldDef).key;
+  }
   // "Other" picked: its words are the answer, so they must be written
   if ((value === OTHER || (Array.isArray(value) && value.includes(OTHER))) && !String(otherText).trim()) return "other";
   if (fieldDef.type === TRACE && fieldDef.required && value.length < (fieldDef.words || []).length) return "traceAll";

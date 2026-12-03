@@ -42,7 +42,7 @@ import ReorderSections from "./ReorderSections";
 import { RichTextarea } from "./richText";
 import { plainText } from "./richText";
 import { FILE, FILE_KINDS, MAX_FILES_CHOICES, MAX_MB_CHOICES, fileSettings, sizeText } from "./fileUpload";
-import { AUTO_GRADED, MAX_TRACE_WORDS, TRACE, FIELD_TYPES, FIRST_SECTION, FORMS_COLLECTION, HAS_OPTIONS, KEY_DOC, MAX_PHOTOS, MEDIA, PRIVATE, SECTION, compressPhoto, photoDocId, photoIds, isSection, newField, newId, newSection, questionsOf, quizOf, sectionsOf } from "./formSchema";
+import { dateLimits, AUTO_GRADED, MAX_TRACE_WORDS, TRACE, FIELD_TYPES, FIRST_SECTION, FORMS_COLLECTION, HAS_OPTIONS, KEY_DOC, MAX_PHOTOS, MEDIA, PRIVATE, SECTION, compressPhoto, photoDocId, photoIds, isSection, newField, newId, newSection, questionsOf, quizOf, sectionsOf } from "./formSchema";
 
 const editableOf = (form, key) => ({
   title: form.title || "",
@@ -327,6 +327,13 @@ export default function FormBuilder({ form, editorEmail, quizKey }) {
         // new ones get the default
         if (quiz.enabled) out.points = Math.max(0, Math.min(1000, Number(f.points ?? 0) || 0));
         if (f.placeholder?.trim()) out.placeholder = f.placeholder.trim();
+        if (f.type === "date") {
+          // the allowed span, the right way round
+          let { min, max } = dateLimits(f);
+          if (min && max && min > max) [min, max] = [max, min];
+          if (min) out.minDate = min;
+          if (max) out.maxDate = max;
+        }
         if (f.description?.trim()) out.description = f.description.trim();
         if (HAS_OPTIONS.has(f.type) && f.other) out.other = true;
         if (hasPhoto(f)) out.image = f.image;
@@ -745,7 +752,23 @@ export default function FormBuilder({ form, editorEmail, quizKey }) {
               </Text>
             </div>
           ) : (
-            f.type !== "date" && (
+            f.type === "date" ? (
+              <div className={styles.dateLimit}>
+                <Switch
+                  size="sm"
+                  color="teal"
+                  label={t("builder.dateLimit")}
+                  checked={f.dateLimit ?? !!(f.minDate || f.maxDate)}
+                  onChange={(e) => setField(index, e.currentTarget.checked ? { dateLimit: true } : { dateLimit: false, minDate: "", maxDate: "" })}
+                />
+                {(f.dateLimit ?? !!(f.minDate || f.maxDate)) && (
+                  <Group gap="sm" mt="xs" align="flex-end">
+                    <TextInput size="xs" type="date" label={t("builder.dateFrom")} value={f.minDate || ""} onChange={(e) => setField(index, { minDate: e.target.value })} />
+                    <TextInput size="xs" type="date" label={t("builder.dateTo")} value={f.maxDate || ""} min={f.minDate || undefined} onChange={(e) => setField(index, { maxDate: e.target.value })} />
+                  </Group>
+                )}
+              </div>
+            ) : (
               <TextInput
                 mt="xs"
                 size="xs"

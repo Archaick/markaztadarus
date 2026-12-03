@@ -153,7 +153,10 @@
     "removeDescription": "Hapus keterangan",
     "addOther": "Tambah \"Lainnya\"",
     "otherOption": "Lainnya: …",
-    "removeOther": "Hapus \"Lainnya\""
+    "removeOther": "Hapus \"Lainnya\"",
+    "dateLimit": "Batasi tanggal yang bisa dipilih",
+    "dateFrom": "Dari tanggal",
+    "dateTo": "Sampai tanggal"
   },
   "types": {
     "short": "Jawaban singkat",
@@ -269,7 +272,10 @@
       "fileSize": "File ini lebih dari {{size}}.",
       "fileCount": "Anda dapat menambahkan maksimal {{count}} file.",
       "traceAll": "Tulis setiap kata sampai bilahnya penuh.",
-      "other": "Tulis jawaban untuk \"Lainnya\"."
+      "other": "Tulis jawaban untuk \"Lainnya\".",
+      "dateRange": "Pilih tanggal antara {{from}} dan {{to}}.",
+      "dateMin": "Pilih tanggal mulai {{from}}.",
+      "dateMax": "Pilih tanggal paling lambat {{to}}."
     },
     "next": "Berikutnya",
     "back": "Kembali",
@@ -300,7 +306,12 @@
     "uploadError": "File Anda tidak dapat dikirim. Periksa koneksi lalu coba lagi; jawaban Anda masih tersimpan di sini.",
     "traceHint": "Tulis di atas huruf sampai setiap bilah penuh. Tinta tetap di dalam huruf.",
     "other": "Lainnya:",
-    "otherHint": "Tulis di sini"
+    "otherHint": "Tulis di sini",
+    "span": {
+      "dateRange": "Tanggal yang dapat dipilih: {{from}} – {{to}}",
+      "dateMin": "Tanggal yang dapat dipilih: mulai {{from}}",
+      "dateMax": "Tanggal yang dapat dipilih: paling lambat {{to}}"
+    }
   },
   "print": {
     "button": "Cetak / PDF",

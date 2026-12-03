@@ -1040,3 +1040,8 @@
   color: #64748b;
   font-size: 0.9rem;
 }
+
+/* a date question's allowed span */
+.dateLimit {
+  margin-top: 0.6rem;
+}
