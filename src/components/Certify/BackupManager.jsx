@@ -34,6 +34,7 @@ const certOut = (c) => ({
   status: c.status || "valid",
   revokedReason: c.revokedReason || "",
   createdAt: iso(c.createdAt),
+  ...(c.issuedAt && { issuedAt: iso(c.issuedAt) }),
   // made in Certificate Studio
   ...(c.designId && { designId: c.designId, kind: c.kind || "studio", seq: c.seq || 0, number: c.number || "" }),
   // a Word file stamped with its QR code (how the verification page recognises it)
@@ -73,6 +74,7 @@ const certIn = (c, auditId) => ({
   status: c.status === "revoked" ? "revoked" : "valid",
   revokedReason: c.status === "revoked" ? cleanText(c.revokedReason) : "",
   createdAt: fromIso(c.createdAt) || Timestamp.now(),
+  ...(fromIso(c.issuedAt) && { issuedAt: fromIso(c.issuedAt) }),
   ...(typeof c.designId === "string" &&
     c.designId && { designId: c.designId, kind: "studio", seq: Number(c.seq) || 0, number: cleanText(c.number) }),
   ...(c.doc &&

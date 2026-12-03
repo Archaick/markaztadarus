@@ -76,7 +76,10 @@
     "programArPlaceholder": "مشارك في دورة التدارس",
     "bilingualHint": "Fill in one or both. Arabic pages show the Arabic text; other languages show the Latin text.",
     "lang": "Language when scanned",
-    "langHint": "The verification page opens in this language. The person scanning can still switch."
+    "langHint": "The verification page opens in this language. The person scanning can still switch.",
+    "issuedAt": "Issue date",
+    "issuedAtHint": "Shown on the verification page. QR codes already printed keep working.",
+    "issuedAtFar": "This date is more than a year from today. Please make sure it is right."
   },
   "editor": {
     "newTitle": "New certificate",

@@ -403,9 +403,16 @@ export default function Admin() {
       (k) => JSON.stringify(cert[k] ?? "") !== JSON.stringify(changes[k] ?? "")
     );
     if (millis(cert.eventDate) !== millis(changes.eventDate)) changed.push("eventDate");
+    // the issue date shown when scanned: only when it really moved to another day
+    const issuedWas = toDateInput(cert.issuedAt || cert.createdAt);
+    const issuedNow = values.issuedAt && values.issuedAt !== issuedWas ? values.issuedAt : "";
+    if (issuedNow) {
+      changes.issuedAt = fromDateInput(issuedNow);
+      changed.push("issuedAt");
+    }
     await auditedWrite(
       user,
-      { area: "certificates", action: "cert.update", target: cert.code, label: nameOf({ ...cert, ...changes }), details: { changed, previousName: nameOf(cert) } },
+      { area: "certificates", action: "cert.update", target: cert.code, label: nameOf({ ...cert, ...changes }), details: { changed, previousName: nameOf(cert), ...(issuedNow && { issuedFrom: issuedWas, issuedTo: issuedNow }) } },
       (batch, auditId) => {
         batch.update(doc(db, CERTS, cert.id), { ...changes, auditId });
         batch.set(doc(db, PUBLIC, normCode(cert.code)), { ...publicFields({ ...cert, ...changes }), auditId }, { merge: true });
@@ -917,6 +924,12 @@ function CertRow({ cert, pub, signers, dateFormat, onQr, onEdit, onWord, wordBus
   );
 }
 
+// More than a year away from today, either way: worth a second look.
+const farFromToday = (iso) => {
+  const d = fromDateInput(iso)?.toDate();
+  return !!d && Math.abs(d.getTime() - Date.now()) > 365 * 24 * 60 * 60 * 1000;
+};
+
 const blankCert = { name: "", nameAr: "", program: "", programAr: "", lang: "id", eventDate: "", signerIds: [] };
 
 function CertEditor({ opened, cert, file, onClose, programs, programsAr, signerOptions, signerPlaceholder, onSave }) {
@@ -937,6 +950,7 @@ function CertEditor({ opened, cert, file, onClose, programs, programsAr, signerO
             programAr: cert.programAr || "",
             lang: certLang(cert),
             eventDate: toDateInput(cert.eventDate),
+            issuedAt: toDateInput(cert.issuedAt || cert.createdAt),
             signerIds: cert.signerIds || [],
           }
         : blankCert
@@ -1040,6 +1054,23 @@ function CertEditor({ opened, cert, file, onClose, programs, programsAr, signerO
             searchable
           />
         </div>
+        {cert && (
+          <div className={styles.editorRow}>
+            <TextInput
+              type="date"
+              label={t("fields.issuedAt")}
+              description={t("fields.issuedAtHint")}
+              value={values.issuedAt || ""}
+              onChange={set("issuedAt")}
+              className={styles.dateInput}
+            />
+          </div>
+        )}
+        {cert && farFromToday(values.issuedAt) && (
+          <Alert color="yellow" variant="light">
+            {t("fields.issuedAtFar")}
+          </Alert>
+        )}
         {error && (
           <Alert color="red" variant="light">
             {error}

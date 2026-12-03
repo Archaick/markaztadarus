@@ -68,7 +68,8 @@ export const publicFields = (cert) => ({
   lang: certLang(cert),
   code: normCode(cert.code),
   eventDate: cert.eventDate || null,
-  issuedAt: cert.createdAt || null,
+  // the date set by an admin, else the day it was made (createdAt itself never changes)
+  issuedAt: cert.issuedAt || cert.createdAt || null,
   signerIds: Array.isArray(cert.signerIds) ? cert.signerIds : [],
   status: isRevoked(cert) ? "revoked" : "valid",
   revokedReason: isRevoked(cert) ? cert.revokedReason || "" : "",

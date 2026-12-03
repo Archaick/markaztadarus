@@ -367,7 +367,10 @@
       "countries": "Negara",
       "keepDays": "Disimpan (hari)",
       "before": "Lebih lama dari",
-      "location": "Lokasi sekolah"
+      "location": "Lokasi sekolah",
+      "issuedAt": "Tanggal diterbitkan",
+      "issuedFrom": "Diterbitkan (sebelumnya)",
+      "issuedTo": "Diterbitkan (baru)"
     },
     "allAreas": "Semua bagian",
     "clear": "Hapus filter",

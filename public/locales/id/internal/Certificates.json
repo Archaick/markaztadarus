@@ -76,7 +76,10 @@
     "programArPlaceholder": "مشارك في دورة التدارس",
     "bilingualHint": "Isi salah satu atau keduanya. Halaman berbahasa Arab menampilkan teks Arab, bahasa lain menampilkan teks Latin.",
     "lang": "Bahasa saat dipindai",
-    "langHint": "Halaman verifikasi terbuka dalam bahasa ini. Pemindai tetap bisa menggantinya."
+    "langHint": "Halaman verifikasi terbuka dalam bahasa ini. Pemindai tetap bisa menggantinya.",
+    "issuedAt": "Tanggal diterbitkan",
+    "issuedAtHint": "Ditampilkan di halaman verifikasi. QR yang sudah dicetak tetap berlaku.",
+    "issuedAtFar": "Tanggal ini lebih dari setahun dari hari ini. Pastikan sudah benar."
   },
   "editor": {
     "newTitle": "Sertifikat baru",

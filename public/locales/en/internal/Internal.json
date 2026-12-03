@@ -367,7 +367,10 @@
       "countries": "Countries",
       "keepDays": "Kept (days)",
       "before": "Older than",
-      "location": "School location"
+      "location": "School location",
+      "issuedAt": "Issue date",
+      "issuedFrom": "Issue date (before)",
+      "issuedTo": "Issue date (now)"
     },
     "allAreas": "Every area",
     "clear": "Clear filters",
