@@ -209,6 +209,9 @@
     grid-template-columns: 240px 1fr;
     align-items: start;
   }
+  .input.inputPlain {
+    grid-template-columns: 1fr;
+  }
   .inputPreview {
     position: sticky;
     top: 1rem;

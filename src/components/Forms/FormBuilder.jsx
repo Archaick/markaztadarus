@@ -353,8 +353,10 @@ export default function FormBuilder({ form, editorEmail, quizKey }) {
         if (HAS_OPTIONS.has(f.type)) out.options = f.options.map((o) => o.trim());
         if (f.type === TRACE) out.words = cleanWords(f);
         if (f.type === KARTU) {
-          const { surah, from, to, episode, nameFrom } = kartuSettings(f);
-          Object.assign(out, { surah, from, to, episode, nameFrom: questionsOf(draft.fields).some((q) => q.id === nameFrom) ? nameFrom : "" });
+          const { surah, from, to, episode, nameFrom, preview, tadabburHint, tazkiyahHint } = kartuSettings(f);
+          Object.assign(out, { surah, from, to, episode, nameFrom: questionsOf(draft.fields).some((q) => q.id === nameFrom) ? nameFrom : "", preview });
+          if (tadabburHint.trim()) out.tadabburHint = tadabburHint.trim();
+          if (tazkiyahHint.trim()) out.tazkiyahHint = tazkiyahHint.trim();
         }
         if (f.type === FILE) {
           const { kinds, maxFiles, maxMB, nameFrom } = fileSettings(f);

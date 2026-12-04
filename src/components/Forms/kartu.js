@@ -22,12 +22,29 @@ const whole = (v, fallback, min, max) => {
   return Number.isFinite(n) && n >= min && n <= max ? n : fallback;
 };
 
-/** A kartu question's settings: { surah, from, to, episode, nameFrom }; surah 0 = not chosen yet. */
+export const KARTU_HINT_MAX = 300; // characters in the admin's own words under Tadabbur / Tazkiyah
+const hintOf = (v) => (typeof v === "string" ? v.slice(0, KARTU_HINT_MAX) : "");
+
+/**
+ * A kartu question's settings: { surah, from, to, episode, nameFrom, preview,
+ * tadabburHint, tazkiyahHint }; surah 0 = not chosen yet. `preview` (on unless
+ * turned off) shows the card while filling in; the hints are the admin's own
+ * words under the two boxes ("" = the usual words).
+ */
 export const kartuSettings = (f) => {
   const surah = whole(f?.surah, 0, 1, 114);
   const from = whole(f?.from, 1, 1, 286);
   const to = Math.max(from, whole(f?.to, from, 1, 286));
-  return { surah, from, to, episode: whole(f?.episode, 1, 1, 9999), nameFrom: typeof f?.nameFrom === "string" ? f.nameFrom : "" };
+  return {
+    surah,
+    from,
+    to,
+    episode: whole(f?.episode, 1, 1, 9999),
+    nameFrom: typeof f?.nameFrom === "string" ? f.nameFrom : "",
+    preview: f?.preview !== false,
+    tadabburHint: hintOf(f?.tadabburHint),
+    tazkiyahHint: hintOf(f?.tazkiyahHint),
+  };
 };
 
 /** The problem with a kartu question's ayat, for builder.problems.<key>, or "". */

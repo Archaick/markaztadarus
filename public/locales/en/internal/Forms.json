@@ -173,7 +173,12 @@
       "nameFrom": "Name from question",
       "nameFromHint": "The name written in this question shows on the card.",
       "nameNone": "No name",
-      "note": "People write their Tadabbur and Tazkiyah, then can download or share their card after sending. Every response keeps its card too."
+      "note": "People write their Tadabbur and Tazkiyah, then can download or share their card after sending. Every response keeps its card too.",
+      "tadabburHint": "Description under Tadabbur",
+      "tazkiyahHint": "Description under Tazkiyah",
+      "hintHint": "Leave empty to use the usual words.",
+      "preview": "Show the card preview while filling in",
+      "previewHint": "When off, people only see the Tadabbur and Tazkiyah boxes; their card still appears after sending."
     }
   },
   "types": {

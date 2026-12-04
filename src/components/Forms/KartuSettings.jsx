@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { NumberInput, Select, Text } from "@mantine/core";
+import { NumberInput, Select, Switch, Text, TextInput } from "@mantine/core";
 import { useTranslation } from "react-i18next";
-import { KARTU_MAX_AYAT, kartuSettings, loadSurahList, useAyat } from "./kartu";
+import { KARTU_HINT_MAX, KARTU_MAX_AYAT, kartuSettings, loadSurahList, useAyat } from "./kartu";
 import { KartuFrame } from "./KartuCard";
 import { plainText } from "./richText";
 import styles from "./Forms.module.css";
@@ -40,7 +40,7 @@ export const guessNameQuestion = (questions) =>
 export default function KartuSettings({ field, questions, onChange }) {
   const { t } = useTranslation("internal/Forms");
   const { list, failed: listFailed } = useSurahs();
-  const { surah, from, to, episode, nameFrom } = kartuSettings(field);
+  const { surah, from, to, episode, nameFrom, preview, tadabburHint, tazkiyahHint } = kartuSettings(field);
   const count = list?.find((s) => s.no === surah)?.ayat || 286;
   const { ayat, failed } = useAyat(surah, from, Math.min(to, from + KARTU_MAX_AYAT - 1));
   const nameQuestions = questions.filter((q) => q.id !== field.id && NAME_TYPES.includes(q.type) && q.label.trim());
@@ -98,6 +98,30 @@ export default function KartuSettings({ field, questions, onChange }) {
           onChange={(v) => onChange({ nameFrom: v || "" })}
           clearable
           comboboxProps={{ withinPortal: true }}
+        />
+        <TextInput
+          size="xs"
+          label={t("builder.kartu.tadabburHint")}
+          description={t("builder.kartu.hintHint")}
+          placeholder={t("kartu.tadabburHint")}
+          maxLength={KARTU_HINT_MAX}
+          value={tadabburHint}
+          onChange={(e) => onChange({ tadabburHint: e.target.value })}
+        />
+        <TextInput
+          size="xs"
+          label={t("builder.kartu.tazkiyahHint")}
+          placeholder={t("kartu.tazkiyahHint")}
+          maxLength={KARTU_HINT_MAX}
+          value={tazkiyahHint}
+          onChange={(e) => onChange({ tazkiyahHint: e.target.value })}
+        />
+        <Switch
+          size="xs"
+          label={t("builder.kartu.preview")}
+          description={t("builder.kartu.previewHint")}
+          checked={preview}
+          onChange={(e) => onChange({ preview: e.currentTarget.checked })}
         />
         <Text size="xs" c="dimmed">
           {t("builder.kartu.note")}

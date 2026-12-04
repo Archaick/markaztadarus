@@ -171,7 +171,12 @@
       "nameFrom": "Nama dari pertanyaan",
       "nameFromHint": "Nama yang ditulis peserta di pertanyaan ini tampil di kartu.",
       "nameNone": "Tanpa nama",
-      "note": "Peserta menulis Tadabbur dan Tazkiyah, lalu bisa mengunduh atau membagikan kartunya setelah mengirim. Kartunya juga ada di setiap jawaban."
+      "note": "Peserta menulis Tadabbur dan Tazkiyah, lalu bisa mengunduh atau membagikan kartunya setelah mengirim. Kartunya juga ada di setiap jawaban.",
+      "tadabburHint": "Keterangan di bawah Tadabbur",
+      "tazkiyahHint": "Keterangan di bawah Tazkiyah",
+      "hintHint": "Kosongkan untuk memakai kalimat bawaan.",
+      "preview": "Tampilkan pratinjau kartu saat mengisi",
+      "previewHint": "Jika dimatikan, peserta hanya melihat kotak Tadabbur dan Tazkiyah; kartunya tetap muncul setelah mengirim."
     }
   },
   "types": {

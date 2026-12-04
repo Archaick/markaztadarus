@@ -164,8 +164,9 @@ export function KartuSaved({ answer, fallbackName = "", maxWidth = 320, compact 
 /** The question while filling in: the card as it will look, and the two texts to write. */
 export function KartuInput({ field, value, onChange, error, disabled, name }) {
   const { t } = useTranslation(NS);
-  const { surah, from, to, episode } = kartuSettings(field);
-  const { ayat, failed } = useAyat(surah, from, to);
+  const { surah, from, to, episode, preview, tadabburHint, tazkiyahHint } = kartuSettings(field);
+  // without the preview the ayat are not needed while filling in
+  const { ayat, failed } = useAyat(preview ? surah : 0, from, to);
   const { tadabbur, tazkiyah } = kartuTexts(value);
   const set = (key) => (e) => {
     const text = e.target.value;
@@ -173,12 +174,12 @@ export function KartuInput({ field, value, onChange, error, disabled, name }) {
   };
   const missing = (text) => (error && !text.trim() ? error : undefined);
   return (
-    <div className={styles.input}>
-      <KartuFrame maxWidth={250} className={styles.inputPreview} ayat={ayat} failed={failed} episode={episode} name={name} tadabbur={tadabbur} tazkiyah={tazkiyah} hints />
+    <div className={`${styles.input} ${preview ? "" : styles.inputPlain}`}>
+      {preview && <KartuFrame maxWidth={250} className={styles.inputPreview} ayat={ayat} failed={failed} episode={episode} name={name} tadabbur={tadabbur} tazkiyah={tazkiyah} hints />}
       <div className={styles.inputTexts}>
         <Textarea
           label={t("kartu.tadabbur")}
-          description={t("kartu.tadabburHint")}
+          description={tadabburHint.trim() || t("kartu.tadabburHint")}
           autosize
           minRows={4}
           maxLength={KARTU_MAX}
@@ -191,7 +192,7 @@ export function KartuInput({ field, value, onChange, error, disabled, name }) {
         />
         <Textarea
           label={t("kartu.tazkiyah")}
-          description={t("kartu.tazkiyahHint")}
+          description={tazkiyahHint.trim() || t("kartu.tazkiyahHint")}
           autosize
           minRows={4}
           maxLength={KARTU_MAX}
