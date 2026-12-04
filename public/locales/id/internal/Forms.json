@@ -99,7 +99,9 @@
       "noFileKinds": "Pertanyaan {{n}} belum memilih jenis file.",
       "noTraceWords": "Pertanyaan {{n}} belum memiliki kata.",
       "tooManyTraceWords": "Pertanyaan {{n}} memiliki terlalu banyak kata.",
-      "duplicateTraceWord": "Pertanyaan {{n}} memiliki kata yang sama dua kali."
+      "duplicateTraceWord": "Pertanyaan {{n}} memiliki kata yang sama dua kali.",
+      "noKartuAyah": "Pertanyaan {{n}} belum memilih surah untuk Kartu Tadarus.",
+      "kartuRange": "Ayat pada pertanyaan {{n}} tidak sesuai (paling banyak 5 ayat)."
     },
     "addSection": "Tambah bagian",
     "sectionOf": "Bagian {{n}} dari {{total}}",
@@ -156,7 +158,21 @@
     "removeOther": "Hapus \"Lainnya\"",
     "dateLimit": "Batasi tanggal yang bisa dipilih",
     "dateFrom": "Dari tanggal",
-    "dateTo": "Sampai tanggal"
+    "dateTo": "Sampai tanggal",
+    "kartu": {
+      "defaultLabel": "Kartu Tadarus",
+      "surah": "Surah",
+      "surahPlaceholder": "Pilih surah",
+      "listFailed": "Daftar surah tidak dapat dimuat",
+      "from": "Dari ayat",
+      "to": "Sampai ayat",
+      "episode": "Episode",
+      "ayatHint": "Teks ayat dan terjemahannya diambil dari AlQuran.cloud. Paling banyak {{max}} ayat.",
+      "nameFrom": "Nama dari pertanyaan",
+      "nameFromHint": "Nama yang ditulis peserta di pertanyaan ini tampil di kartu.",
+      "nameNone": "Tanpa nama",
+      "note": "Peserta menulis Tadabbur dan Tazkiyah, lalu bisa mengunduh atau membagikan kartunya setelah mengirim. Kartunya juga ada di setiap jawaban."
+    }
   },
   "types": {
     "short": "Jawaban singkat",
@@ -167,7 +183,8 @@
     "choice": "Pilihan ganda (satu)",
     "checkbox": "Kotak centang (banyak)",
     "file": "Unggah file",
-    "trace": "Menulis di atas huruf"
+    "trace": "Menulis di atas huruf",
+    "kartu": "Kartu Tadarus"
   },
   "cover": {
     "tag": "Sampul",
@@ -275,7 +292,8 @@
       "other": "Tulis jawaban untuk \"Lainnya\".",
       "dateRange": "Pilih tanggal antara {{from}} dan {{to}}.",
       "dateMin": "Pilih tanggal mulai {{from}}.",
-      "dateMax": "Pilih tanggal paling lambat {{to}}."
+      "dateMax": "Pilih tanggal paling lambat {{to}}.",
+      "kartuBoth": "Tulis Tadabbur dan Tazkiyah."
     },
     "next": "Berikutnya",
     "back": "Kembali",
@@ -433,5 +451,23 @@
     "cancel": "Batal",
     "hint": "Tautan lama tetap berfungsi dan membuka formulir ini.",
     "failed": "Tautan tidak dapat diubah. Periksa koneksi lalu coba lagi."
+  },
+  "kartu": {
+    "tadabbur": "Tadabbur",
+    "tadabburHint": "Apa yang kamu renungkan dari ayat ini?",
+    "tazkiyah": "Tazkiyah",
+    "tazkiyahHint": "Apa yang ingin kamu perbaiki dalam dirimu setelah membaca ayat ini?",
+    "afterSend": "Setelah mengirim, kartumu bisa diunduh atau dibagikan.",
+    "nameHint": "Nama peserta",
+    "textHint": "Tulisanmu tampil di sini…",
+    "ayatWaiting": "Memuat ayat…",
+    "ayatFailed": "Ayat tidak dapat dimuat. Periksa koneksi.",
+    "download": "Unduh kartu",
+    "share": "Bagikan",
+    "making": "Membuat…",
+    "failed": "Kartu tidak dapat dibuat. Coba lagi.",
+    "doneTitle": "Kartu Tadarus-mu sudah jadi",
+    "doneHint": "Unduh atau bagikan, misalnya ke status WhatsApp.",
+    "ayatChoose": "Pilih surah dan ayat"
   }
 }

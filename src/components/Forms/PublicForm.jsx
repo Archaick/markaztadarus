@@ -16,6 +16,8 @@ import OwnCopy from "./OwnCopy";
 import FormIntro from "./FormIntro";
 import { RichText } from "./richText";
 import TraceCanvas from "./TraceCanvas";
+import { KartuInput, KartuSaved } from "./KartuCard";
+import { KARTU, kartuSettings } from "./kartu";
 import { FILE, acceptOf, fileProblem, fileSettings, fileSizeText, sizeText, uploadAnswerFiles } from "./fileUpload";
 import {
   COVER_DOC,
@@ -222,12 +224,14 @@ function OtherOption({ picked, text, onPick, onText, control }) {
   );
 }
 
-function FieldInput({ field, value, onChange, error, disabled, otherText, onOther }) {
+function FieldInput({ field, value, onChange, error, disabled, otherText, onOther, name }) {
   const { t } = useTranslation(NS);
   // Answers are typed in whatever language the person uses.
   const common = { error: error || undefined, size: "md", dir: "auto", classNames: { input: styles.input } };
 
   switch (field.type) {
+    case KARTU:
+      return <KartuInput field={field} value={value} onChange={onChange} error={error} disabled={disabled} name={name} />;
     case TRACE:
       return <TraceInput field={field} value={value} onChange={onChange} error={error} disabled={disabled} />;
     case FILE:
@@ -558,6 +562,16 @@ export default function PublicForm() {
   if (submitted) {
     return (
       <Shell {...shellProps}>
+        {sent &&
+          questionsOf(form.fields || [])
+            .filter((q) => q.type === KARTU && sent.answers[q.id])
+            .map((q) => (
+              <div key={q.id} className={`${styles.card} ${styles.kartuDone}`}>
+                <p className={styles.kartuDoneTitle}>{t("kartu.doneTitle")}</p>
+                <p className={styles.ownCopyText}>{t("kartu.doneHint")}</p>
+                <KartuSaved answer={sent.answers[q.id]} maxWidth={320} />
+              </div>
+            ))}
         {form.allowDownload && sent && <OwnCopy form={form} answers={sent.answers} sectionIds={sent.sectionIds} sentAt={sent.at} />}
         {result && <QuizResult form={form} result={result} />}
         <StateCard icon={IconCircleCheck} tone="toneGreen" title={t("public.thanksTitle")} text={t("public.thanksText")}>
@@ -724,6 +738,8 @@ export default function PublicForm() {
               onChange={(v) => setAnswer(f.id, v)}
               otherText={answers[otherKey(f.id)]}
               onOther={(v) => setAnswer(otherKey(f.id), v)}
+              // a Kartu Tadarus shows the name written in its name question
+              name={f.type === KARTU ? String(answers[kartuSettings(f).nameFrom] ?? "").trim() : undefined}
               error={errors[f.id] ? t(`public.errors.${errors[f.id]}`, dateSpan(f, i18next.language)) : ""}
               disabled={submitting}
             />

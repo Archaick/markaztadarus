@@ -1,0 +1,231 @@
+@import url("https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Roboto:wght@400;500&family=Scheherazade+New:wght@400;700&display=swap");
+
+/* The card at its real size, 1080 × 1920. Every place below is measured on the
+   Kartu Tadarus design (src/assets/kartu/kartu-tadarus.webp). */
+.card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1080px;
+  height: 1920px;
+  transform-origin: top left;
+  overflow: hidden;
+  background: #fafcfa;
+  color: #2f2a2a;
+  font-family: "Roboto", "Inter", sans-serif;
+  text-align: left;
+}
+
+.background {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  user-select: none;
+  pointer-events: none;
+}
+
+.card p {
+  margin: 0;
+}
+
+/* the dark block at the top right, beside "Episode" */
+.episode {
+  position: absolute;
+  left: 936px;
+  top: 150px;
+  width: 144px;
+  height: 60px;
+  line-height: 60px;
+  text-align: center;
+  font-family: "Open Sans", sans-serif;
+  font-size: 44px;
+  color: #fff;
+  letter-spacing: 0.5px;
+}
+
+/* the white band under the header: the ayat and their meaning */
+.ayah {
+  position: absolute;
+  left: 70px;
+  top: 236px;
+  width: 940px;
+  height: 300px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(14px * var(--k, 1));
+  text-align: center;
+}
+.arabic {
+  font-family: "Scheherazade New", "Amiri Quran", "Amiri", serif;
+  font-weight: 700;
+  font-size: calc(86px * var(--k, 1));
+  line-height: 1.55;
+  color: #262020;
+}
+.meaning {
+  font-size: calc(34px * var(--k, 1));
+  line-height: 1.38;
+  color: #2f2a2a;
+}
+.reference {
+  font-size: calc(24px * var(--k, 1));
+  color: #8b7a55;
+  letter-spacing: 0.3px;
+}
+.waiting {
+  font-size: 30px;
+  color: #9a948c;
+}
+
+/* inside the gold pill, after the person icon */
+.name {
+  position: absolute;
+  left: 196px;
+  top: 616px;
+  width: 570px;
+  height: 112px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: calc(50px * var(--k, 1));
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #2b2626;
+}
+
+/* under "Tadabbur :" and "Tazkiyah :" in the two white cards */
+.text {
+  position: absolute;
+  left: 197px;
+  width: 745px;
+  overflow: hidden;
+  font-size: calc(32px * var(--k, 1));
+  line-height: 1.42;
+  color: #2f2a2a;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.tadabbur {
+  top: 884px;
+  height: 326px;
+}
+.tazkiyah {
+  top: 1390px;
+  height: 326px;
+}
+
+.hint {
+  color: #b3aca3;
+  font-style: italic;
+}
+
+/* ---- the card on a page, scaled down ---- */
+.frame {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12), 0 10px 28px rgba(15, 23, 42, 0.12);
+  background: #fafcfa;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.6rem 1.1rem;
+  border: 1px solid #b8944e;
+  border-radius: 999px;
+  background: #b8944e;
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+.button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.buttonLight {
+  background: #fff;
+  color: #8a6a2c;
+}
+.buttonsCompact {
+  justify-content: flex-start;
+  margin-top: 0.6rem;
+}
+.buttonsCompact .button {
+  padding: 0.35rem 0.8rem;
+  font-size: 0.85rem;
+}
+.failed {
+  flex-basis: 100%;
+  margin: 0.25rem 0 0;
+  text-align: center;
+  font-size: 0.85rem;
+  color: #dc2626;
+}
+
+.saved {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ---- the question while filling in ---- */
+.input {
+  display: grid;
+  gap: 1.1rem;
+}
+.inputPreview {
+  margin: 0 auto;
+}
+.inputTexts {
+  display: grid;
+  gap: 0.9rem;
+  align-content: start;
+}
+.inputNote {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #64748b;
+}
+@media (min-width: 700px) {
+  .input {
+    grid-template-columns: 240px 1fr;
+    align-items: start;
+  }
+  .inputPreview {
+    position: sticky;
+    top: 1rem;
+  }
+}
+
+/* the words inside a box that fits them (see Fit) */
+.fitWords {
+  width: 100%;
+}
+.ayah .fitWords {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(14px * var(--k, 1));
+}
+.name .fitWords {
+  width: auto;
+  flex: none;
+}

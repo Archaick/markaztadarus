@@ -1,5 +1,6 @@
 import { doc, getDoc } from "firebase/firestore";
 import { compressImage } from "../Internal/images";
+import { KARTU, cleanKartu, isKartuValue, kartuEmpty, kartuText } from "./kartu";
 import { plainText } from "./richText";
 
 export const FORMS_COLLECTION = "forms";
@@ -40,7 +41,7 @@ export async function formAt(db, link) {
 }
 
 // Labels live in public/locales/*/internal/Forms.json under types.<value>.
-export const FIELD_TYPES = ["short", "long", "number", "phone", "date", "choice", "checkbox", "file", "trace"];
+export const FIELD_TYPES = ["short", "long", "number", "phone", "date", "choice", "checkbox", "file", "trace", "kartu"];
 
 export const HAS_OPTIONS = new Set(["choice", "checkbox"]);
 
@@ -248,7 +249,9 @@ export const formLink = (formId) => `${window.location.origin}/form/${formId}`;
 // --- answers ---------------------------------------------------------------
 
 export const isEmptyAnswer = (value) =>
-  value === undefined || value === null || (Array.isArray(value) ? value.length === 0 : String(value).trim() === "");
+  value === undefined ||
+  value === null ||
+  (Array.isArray(value) ? value.length === 0 : isKartuValue(value) ? kartuEmpty(value) : String(value).trim() === "");
 
 const digits = (value) => String(value || "").replace(/\D/g, "");
 
@@ -276,6 +279,8 @@ export const answerError = (fieldDef, value, otherText = "") => {
   }
   // "Other" picked: its words are the answer, so they must be written
   if ((value === OTHER || (Array.isArray(value) && value.includes(OTHER))) && !String(otherText).trim()) return "other";
+  // a Kartu Tadarus needs both texts
+  if (fieldDef.type === KARTU && fieldDef.required && (!String(value?.tadabbur || "").trim() || !String(value?.tazkiyah || "").trim())) return "kartuBoth";
   if (fieldDef.type === TRACE && fieldDef.required && value.length < (fieldDef.words || []).length) return "traceAll";
   if (fieldDef.type === "number" && !/^-?\d+([.,]\d+)?$/.test(String(value).trim())) {
     return "number";
@@ -295,6 +300,10 @@ export const cleanAnswers = (fields, answers) => {
     if (value === OTHER) value = other;
     else if (Array.isArray(value) && value.includes(OTHER)) value = value.filter((v) => v !== OTHER).concat(other ? [other] : []);
     if (isEmptyAnswer(value)) return;
+    if (f.type === KARTU) {
+      out[f.id] = cleanKartu(f, value, answers);
+      return;
+    }
     if (Array.isArray(value)) {
       out[f.id] = value.filter((v) => ((f.type === TRACE ? f.words : f.options) || []).includes(v) || (other && v === other));
     } else {
@@ -313,7 +322,9 @@ export const whatsappNumber = (value) => {
 };
 
 export const displayAnswer = (value) =>
-  Array.isArray(value) ? value.join(", ") : value === undefined || value === null ? "" : String(value);
+  isKartuValue(value)
+    ? kartuText(value)
+    : Array.isArray(value) ? value.join(", ") : value === undefined || value === null ? "" : String(value);
 
 // --- export ------------------------------------------------------------------
 

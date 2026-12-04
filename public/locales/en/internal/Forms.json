@@ -101,7 +101,9 @@
       "noFileKinds": "Question {{n}} allows no file types.",
       "noTraceWords": "Question {{n}} has no words to trace.",
       "tooManyTraceWords": "Question {{n}} has too many words to trace.",
-      "duplicateTraceWord": "Question {{n}} has the same word twice."
+      "duplicateTraceWord": "Question {{n}} has the same word twice.",
+      "noKartuAyah": "Question {{n}} has no surah chosen for its Tadarus card.",
+      "kartuRange": "The ayat of question {{n}} do not fit (at most 5)."
     },
     "addSection": "Add section",
     "sectionOf": "Section {{n}} of {{total}}",
@@ -158,7 +160,21 @@
     "removeOther": "Remove \"Other\"",
     "dateLimit": "Allow only certain dates",
     "dateFrom": "From",
-    "dateTo": "Until"
+    "dateTo": "Until",
+    "kartu": {
+      "defaultLabel": "Kartu Tadarus",
+      "surah": "Surah",
+      "surahPlaceholder": "Choose a surah",
+      "listFailed": "The surah list could not be loaded",
+      "from": "From ayah",
+      "to": "To ayah",
+      "episode": "Episode",
+      "ayatHint": "The ayat and their Indonesian meaning come from AlQuran.cloud. At most {{max}} ayat.",
+      "nameFrom": "Name from question",
+      "nameFromHint": "The name written in this question shows on the card.",
+      "nameNone": "No name",
+      "note": "People write their Tadabbur and Tazkiyah, then can download or share their card after sending. Every response keeps its card too."
+    }
   },
   "types": {
     "short": "Short answer",
@@ -169,7 +185,8 @@
     "choice": "Multiple choice (one)",
     "checkbox": "Checkboxes (many)",
     "file": "File upload",
-    "trace": "Tracing"
+    "trace": "Tracing",
+    "kartu": "Tadarus card"
   },
   "cover": {
     "tag": "Cover",
@@ -277,7 +294,8 @@
       "other": "Write your answer for \"Other\".",
       "dateRange": "Choose a date from {{from}} to {{to}}.",
       "dateMin": "Choose a date from {{from}} on.",
-      "dateMax": "Choose a date no later than {{to}}."
+      "dateMax": "Choose a date no later than {{to}}.",
+      "kartuBoth": "Write both Tadabbur and Tazkiyah."
     },
     "next": "Next",
     "back": "Back",
@@ -435,5 +453,23 @@
     "cancel": "Cancel",
     "hint": "The old link keeps working and opens this form.",
     "failed": "The link could not be changed. Check the connection and try again."
+  },
+  "kartu": {
+    "tadabbur": "Tadabbur",
+    "tadabburHint": "What do you reflect on from this ayah?",
+    "tazkiyah": "Tazkiyah",
+    "tazkiyahHint": "What do you want to improve in yourself after reading this ayah?",
+    "afterSend": "After sending, you can download or share your card.",
+    "nameHint": "Participant's name",
+    "textHint": "Your words show here…",
+    "ayatWaiting": "Loading the ayat…",
+    "ayatFailed": "The ayat could not be loaded. Check the connection.",
+    "download": "Download card",
+    "share": "Share",
+    "making": "Making…",
+    "failed": "The card could not be made. Try again.",
+    "doneTitle": "Your Tadarus card is ready",
+    "doneHint": "Download or share it, for example to your WhatsApp status.",
+    "ayatChoose": "Choose a surah and ayat"
   }
 }

@@ -41,6 +41,8 @@ import styles from "./Forms.module.css";
 import ReorderSections from "./ReorderSections";
 import { RichTextarea } from "./richText";
 import { plainText } from "./richText";
+import KartuSettings, { guessNameQuestion } from "./KartuSettings";
+import { KARTU, kartuProblem, kartuSettings } from "./kartu";
 import { FILE, FILE_KINDS, MAX_FILES_CHOICES, MAX_MB_CHOICES, fileSettings, sizeText } from "./fileUpload";
 import { dateLimits, AUTO_GRADED, MAX_TRACE_WORDS, TRACE, FIELD_TYPES, FIRST_SECTION, FORMS_COLLECTION, HAS_OPTIONS, KEY_DOC, MAX_PHOTOS, MEDIA, PRIVATE, SECTION, compressPhoto, photoDocId, photoIds, isSection, newField, newId, newSection, questionsOf, quizOf, sectionsOf } from "./formSchema";
 
@@ -73,6 +75,7 @@ const problemIn = (draft) => {
       if (new Set(options).size !== options.length) return { key: "duplicateOption", n };
     }
     if (f.type === FILE && !fileSettings(f).kinds.length) return { key: "noFileKinds", n };
+    if (f.type === KARTU && kartuProblem(f)) return { key: kartuProblem(f), n };
     if (f.type === TRACE) {
       const words = cleanWords(f);
       if (!words.length) return { key: "noTraceWords", n };
@@ -224,6 +227,16 @@ export default function FormBuilder({ form, editorEmail, quizKey }) {
       fields: d.fields.map((f, i) => {
         if (i !== index) return f;
         const { options, ...rest } = f;
+        // a Kartu Tadarus: named, and taking its name from the form's name question
+        if (type === KARTU) {
+          return {
+            ...rest,
+            type,
+            label: rest.label.trim() ? rest.label : t("builder.kartu.defaultLabel", { lng: d.language }),
+            episode: rest.episode || 1,
+            nameFrom: rest.nameFrom || guessNameQuestion(questionsOf(d.fields)),
+          };
+        }
         return HAS_OPTIONS.has(type)
           ? { ...rest, type, options: options?.length ? options : [optionLabel(1), optionLabel(2)] }
           : { ...rest, type };
@@ -339,6 +352,10 @@ export default function FormBuilder({ form, editorEmail, quizKey }) {
         if (hasPhoto(f)) out.image = f.image;
         if (HAS_OPTIONS.has(f.type)) out.options = f.options.map((o) => o.trim());
         if (f.type === TRACE) out.words = cleanWords(f);
+        if (f.type === KARTU) {
+          const { surah, from, to, episode, nameFrom } = kartuSettings(f);
+          Object.assign(out, { surah, from, to, episode, nameFrom: questionsOf(draft.fields).some((q) => q.id === nameFrom) ? nameFrom : "" });
+        }
         if (f.type === FILE) {
           const { kinds, maxFiles, maxMB, nameFrom } = fileSettings(f);
           Object.assign(out, { kinds, maxFiles, maxMB, nameFrom: questionsOf(draft.fields).some((q) => q.id === nameFrom) ? nameFrom : "" });
@@ -707,6 +724,8 @@ export default function FormBuilder({ form, editorEmail, quizKey }) {
               dir="rtl"
               className={styles.traceWords}
             />
+          ) : f.type === KARTU ? (
+            <KartuSettings field={f} questions={questionsOf(draft.fields)} onChange={(patch) => setField(index, patch)} />
           ) : f.type === FILE ? (
             <div className={styles.fileSettings}>
               <MultiSelect

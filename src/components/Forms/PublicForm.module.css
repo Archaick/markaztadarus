@@ -925,3 +925,18 @@
   font-size: 0.85rem;
   color: #64748b;
 }
+
+/* the Kartu Tadarus, ready after sending */
+.kartuDone {
+  text-align: center;
+  border-color: #e7d6b0;
+}
+.kartuDoneTitle {
+  margin: 0;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: #7a5a1e;
+}
+.kartuDone .ownCopyText {
+  margin-bottom: 1rem;
+}

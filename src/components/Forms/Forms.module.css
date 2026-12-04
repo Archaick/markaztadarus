@@ -1045,3 +1045,43 @@
 .dateLimit {
   margin-top: 0.6rem;
 }
+
+/* a Kartu Tadarus question: its settings beside the card */
+.kartuSettings {
+  display: grid;
+  grid-template-columns: 1fr 200px;
+  gap: 1.1rem;
+  margin-top: 0.6rem;
+  align-items: start;
+}
+.kartuFields {
+  display: grid;
+  gap: 0.55rem;
+}
+.kartuRow {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+.kartuPreview {
+  justify-self: center;
+}
+@media (max-width: 640px) {
+  .kartuSettings {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* a card in a response */
+.kartuAnswer {
+  display: grid;
+  grid-template-columns: 1fr 170px;
+  gap: 1rem;
+  align-items: start;
+  width: 100%;
+}
+@media (max-width: 560px) {
+  .kartuAnswer {
+    grid-template-columns: 1fr;
+  }
+}
