@@ -1,7 +1,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Roboto:wght@400;500&family=Scheherazade+New:wght@400;700&display=swap");
 
 /* The card at its real size, 1080 × 1920. Every place below is measured on the
-   Kartu Tadarus design (src/assets/kartu/kartu-tadarus.webp). */
+   Kartu Tadarus design (V2) (src/assets/kartu/kartu-tadarus.webp). */
 .card {
   position: absolute;
   top: 0;
@@ -51,7 +51,7 @@
   left: 70px;
   top: 236px;
   width: 940px;
-  height: 300px;
+  height: 328px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -63,7 +63,7 @@
 .arabic {
   font-family: "Scheherazade New", "Amiri Quran", "Amiri", serif;
   font-weight: 700;
-  font-size: calc(86px * var(--k, 1));
+  font-size: calc(62px * var(--k, 1));
   line-height: 1.55;
   color: #262020;
 }
@@ -86,7 +86,7 @@
 .name {
   position: absolute;
   left: 196px;
-  top: 616px;
+  top: 632px;
   width: 570px;
   height: 112px;
   display: flex;
@@ -113,11 +113,11 @@
   overflow-wrap: anywhere;
 }
 .tadabbur {
-  top: 884px;
+  top: 900px;
   height: 326px;
 }
 .tazkiyah {
-  top: 1390px;
+  top: 1406px;
   height: 326px;
 }
 
