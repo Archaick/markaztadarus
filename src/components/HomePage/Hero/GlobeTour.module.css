@@ -1,0 +1,148 @@
+/* The hero's film (preview ?hero=tour): the Earth at night, beside the words */
+.tour {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse 60% 70% at 70% 50%, #0c1d3d 0%, #060f24 60%, #040a19 100%);
+}
+.tour[dir="rtl"] {
+  background: radial-gradient(ellipse 60% 70% at 30% 50%, #0c1d3d 0%, #060f24 60%, #040a19 100%);
+}
+.stage {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+.ready .stage {
+  opacity: 1;
+}
+.stage canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+/* a little shade beside the words */
+.tour::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(4, 10, 25, 0.75) 0%, rgba(4, 10, 25, 0.35) 32%, rgba(4, 10, 25, 0) 50%);
+  pointer-events: none;
+}
+.tour[dir="rtl"]::after {
+  transform: scaleX(-1);
+}
+
+/* the names of the places, as they light up */
+.labels {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: -50% calc(-100% - 14px);
+  padding: 0.3rem 0.65rem;
+  border-radius: 8px;
+  background: rgba(6, 15, 36, 0.72);
+  border: 1px solid rgba(243, 210, 122, 0.35);
+  color: #fff6dc;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+.cardOn {
+  opacity: 1;
+}
+
+/* the story, told under the globe */
+.captionBox {
+  position: absolute;
+  z-index: 2;
+  left: 44%;
+  right: 4%;
+  bottom: 8%;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.tour[dir="rtl"] .captionBox {
+  left: 4%;
+  right: 44%;
+}
+.caption {
+  margin: 0;
+  max-width: 34rem;
+  text-align: center;
+  color: #ffffff;
+  animation: captionIn 0.9s ease both;
+}
+.caption small {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: #f3d27a;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.caption strong {
+  display: block;
+  font-size: clamp(1.15rem, 1.7vw, 1.5rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.6);
+}
+.caption span {
+  display: block;
+  margin-top: 0.45rem;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.95rem;
+  line-height: 1.55;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.7);
+}
+@keyframes captionIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .tour,
+  .tour[dir="rtl"] {
+    background: radial-gradient(ellipse 90% 50% at 50% 30%, #0c1d3d 0%, #060f24 60%, #040a19 100%);
+  }
+  .tour::after,
+  .tour[dir="rtl"]::after {
+    transform: none;
+    background: linear-gradient(0deg, rgba(4, 10, 25, 0.85) 0%, rgba(4, 10, 25, 0.55) 40%, rgba(4, 10, 25, 0) 62%);
+  }
+  .captionBox,
+  .tour[dir="rtl"] .captionBox {
+    left: 1rem;
+    right: 1rem;
+    bottom: auto;
+    top: 46%;
+  }
+  .caption strong {
+    font-size: 1.05rem;
+  }
+  .caption span {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .caption {
+    animation: none;
+  }
+}

@@ -25,7 +25,6 @@ const Stats = () => {
       <div className={styles.container}>
         <div className={styles.panel}>
           <div className={styles.intro}>
-            <span className={styles.eyebrow}>{t("achievementsEyebrow")}</span>
             <h2 className={styles.title}>{t("achievementsTitle")}</h2>
             <p className={styles.lead}>{t("achievementsSubtitle")}</p>
           </div>
@@ -37,7 +36,7 @@ const Stats = () => {
                 <article key={stat.id} className={styles.tile} style={{ "--delay": `${index * 80}ms` }}>
                   <span className={styles.label}>
                     <span className={styles.icon}>
-                      <StatIcon name={stat.icon} size={15} className={styles.iconImage} />
+                      <StatIcon name={stat.icon} size={20} />
                     </span>
                     {localized(stat.label, lng)}
                   </span>

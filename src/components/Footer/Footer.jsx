@@ -68,7 +68,7 @@ const Footer = () => {
                 <span className={styles.contactIcon} aria-hidden="true">
                   <IconMail size={17} stroke={1.8} />
                 </span>
-                <a href="mailto:markaztadarus@gmail.com">markaztadarus@gmail.com</a>
+                <a href="mailto:info@markazalhijaz.org">info@markazalhijaz.org</a>
               </li>
               <li>
                 <span className={styles.contactIcon} aria-hidden="true">

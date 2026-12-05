@@ -67,6 +67,16 @@ const SHAPES = {
     const drop = narrow ? 70 : H * 0.14;
     return { cx, hz, scale: narrow ? 0.58 : 0.8, words: narrow ? 10.5 : 11, at: STAR_X.map((f, i) => [cx + (f - 0.5) * span, top + [1, 0.45, 0, 0.45, 1][i] * drop]) };
   },
+  // the home page over a real night photo: only the five stars, high in the photo's sky,
+  // to the side of the words (no painted sky, hills or mushaf)
+  photo: (W, H) => {
+    const narrow = W < 900;
+    const cx = narrow ? W / 2 : W * 0.7;
+    const span = narrow ? W * 0.84 : Math.min(W * 0.44, 620);
+    const top = narrow ? 118 : H * 0.2;
+    const drop = narrow ? 56 : H * 0.11;
+    return { cx, scale: narrow ? 0.5 : 0.62, words: narrow ? 10.5 : 11.5, at: STAR_X.map((f, i) => [cx + (f - 0.5) * span, top + [1, 0.45, 0, 0.45, 1][i] * drop]) };
+  },
   // the teacher's own sky (/guru): the quiz's whole screen, and a surah's card
   full: (W) => {
     const span = Math.min(W * 0.9, 860);
@@ -258,16 +268,21 @@ function paint(c, W, H, mode, state, names, t, now) {
   const p = state.progress;
   const night = p < 0.6 ? p / 0.6 : 1;
   const day = p < 0.6 ? 0 : (p - 0.6) / 0.4;
-  const sky = c.createLinearGradient(0, 0, 0, H);
-  sky.addColorStop(0, day ? mix("#2c5f94", "#7fb0e0", day) : mix("#081a35", "#2c5f94", night));
-  sky.addColorStop(1, day ? mix("#b9a39a", "#f3c9a2", day) : mix("#122a4e", "#b9a39a", night));
-  c.fillStyle = sky;
-  c.fillRect(0, 0, W, H);
+  // over a photo the sky is the photo's own: nothing painted behind the stars
+  const overPhoto = mode === "photo";
+  if (overPhoto) c.clearRect(0, 0, W, H);
+  else {
+    const sky = c.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, day ? mix("#2c5f94", "#7fb0e0", day) : mix("#081a35", "#2c5f94", night));
+    sky.addColorStop(1, day ? mix("#b9a39a", "#f3c9a2", day) : mix("#122a4e", "#b9a39a", night));
+    c.fillStyle = sky;
+    c.fillRect(0, 0, W, H);
+  }
 
   c.globalCompositeOperation = "lighter";
   const seen = clamp(0.3 + p * 2.5) * (1 - clamp((p - 0.55) * 2.2));
   DUST.forEach((d, i) => {
-    if (mode === "thumb" && i % 5) return; // a tiny sky needs only a few
+    if (overPhoto || (mode === "thumb" && i % 5)) return; // a tiny sky needs only a few; a photo has its own
     c.fillStyle = `rgba(255,255,255,${seen * (0.35 + 0.55 * (0.5 + 0.5 * Math.sin(t * 1.4 + d.p)))})`;
     c.beginPath();
     c.arc(d.x * W, d.y * H, mode === "thumb" ? d.r * 0.5 : d.r, 0, 7);
@@ -378,7 +393,7 @@ export default function Sky({ shares, progress, fireKey, fireT, glintKey, glintT
       const W = el.clientWidth;
       const H = el.clientHeight;
       if (!W || !H) return;
-      const ratio = Math.min(mode === "full" || mode === "hero" || mode === "wide" ? 1.5 : 2, window.devicePixelRatio || 1);
+      const ratio = Math.min(mode === "full" || mode === "hero" || mode === "wide" || mode === "photo" ? 1.5 : 2, window.devicePixelRatio || 1);
       if (el.width !== Math.round(W * ratio) || el.height !== Math.round(H * ratio)) {
         el.width = Math.round(W * ratio);
         el.height = Math.round(H * ratio);
