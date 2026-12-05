@@ -20,14 +20,35 @@ const SIZES = [
   ["# ", "large"],
 ];
 
+// a web address in the text: blue, and opens the site in a new tab
+const LINK = /((?:https?:\/\/|www\.)[^\s<>"]+)/gi;
+const TRAILING = /[.,;:!?)\]'"»]+$/;
+const links = (text, key) =>
+  String(text)
+    .split(LINK)
+    .map((part, i) => {
+      if (i % 2 === 0) return part ? <Fragment key={`${key}.${i}`}>{part}</Fragment> : null;
+      // a full stop or bracket after the address belongs to the sentence
+      const trail = part.match(TRAILING)?.[0] || "";
+      const url = trail ? part.slice(0, -trail.length) : part;
+      return (
+        <Fragment key={`${key}.${i}`}>
+          <a href={/^https?:/i.test(url) ? url : `https://${url}`} target="_blank" rel="noopener noreferrer" className={styles.link}>
+            {url}
+          </a>
+          {trail}
+        </Fragment>
+      );
+    });
+
 /** "**a** *b*" → bold and italic pieces. */
 const inline = (text) =>
   String(text)
     .split(/(\*\*[^*\n]+\*\*|\*[^*\n]+\*)/g)
     .map((part, i) => {
-      if (part.length > 4 && part.startsWith("**") && part.endsWith("**")) return <strong key={i}>{part.slice(2, -2)}</strong>;
-      if (part.length > 2 && part.startsWith("*") && part.endsWith("*")) return <em key={i}>{part.slice(1, -1)}</em>;
-      return <Fragment key={i}>{part}</Fragment>;
+      if (part.length > 4 && part.startsWith("**") && part.endsWith("**")) return <strong key={i}>{links(part.slice(2, -2), i)}</strong>;
+      if (part.length > 2 && part.startsWith("*") && part.endsWith("*")) return <em key={i}>{links(part.slice(1, -1), i)}</em>;
+      return <Fragment key={i}>{links(part, i)}</Fragment>;
     });
 
 const sizeOf = (line) => SIZES.find(([prefix]) => line.startsWith(prefix)) || null;
@@ -136,7 +157,7 @@ export function RichTextarea({ value, onValue, preview = true, wrapperClassName,
       el.setSelectionRange(out.start, out.end);
     });
   };
-  const formatted = /\*[^*\n]+\*|^-?# /m.test(value || "");
+  const formatted = /\*[^*\n]+\*|^-?# |https?:\/\/|www\./im.test(value || "");
   // the buttons keep the focus (and the selection) in the box
   const keep = (e) => e.preventDefault();
   const button = (label, onClick, content) => (
