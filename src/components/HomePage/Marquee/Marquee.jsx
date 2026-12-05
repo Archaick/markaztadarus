@@ -29,56 +29,62 @@ import ybi from "../../../assets/imgs/homepage/marquee/ybi.png";
 import Marquee from "react-fast-marquee";
 import { useTranslation } from "react-i18next";
 
+// Each partner: its logo and its name as written on the logo ("" = the name
+// cannot be read from the logo, so the card shows the logo alone).
+const TOP = [
+  { logo: khaldon, name: "" },
+  { logo: manba, name: "MANBA" },
+  { logo: ubaidah, name: "Ma'had Abu Ubaidah bin Al-Jarrah" },
+  { logo: wafa, name: "Yayasan Al Wafa Berkah Islami" },
+  { logo: azhari, name: "Azhari Islamic Boarding School" },
+  { logo: falah, name: "Al Falah Center" },
+  { logo: muhammadiyah, name: "Pesantren Modern Wiriosoedarmo" },
+  { logo: shifa, name: "Al Shifa Charity" },
+  { logo: lampu, name: "Yayasan Lampu Iman Indonesia" },
+  { logo: pondok, name: "Pondok Pesantren Darusy Syahadah" },
+];
+const BOTTOM = [
+  { logo: darda, name: "Ma'had Abu Darda'" },
+  { logo: furqan, name: "Yayasan Al Furqon Ponorogo" },
+  { logo: ashabul, name: "Pondok Tahfidz Ashabul Jannah" },
+  { logo: rayan, name: "Pondok Pesantren Ar-Royyaan" },
+  { logo: hidayah, name: "Majelis Taklim Daarul Hidayah" },
+  { logo: hubul, name: "Pondok Pesantren Hubbul Qur'an" },
+  { logo: huda, name: "PPTQ Al-Huda Tasikmalaya" },
+  { logo: huram, name: "Yayasan Harapan Umat Karawang" },
+  { logo: yasmin, name: "Yayasan Yasmin Surakarta" },
+  { logo: ybi, name: "Yayasan Bina Insan Al-Huda" },
+];
+
+/** A partner's card: every logo in the same box, its name under it. */
+const Partner = ({ logo, name }) => (
+  <div className={styles.logoWrapper}>
+    <span className={styles.logoBox}>
+      <img src={logo} alt={name} className={styles.logo} loading="lazy" />
+    </span>
+    {name && <span className={styles.name}>{name}</span>}
+  </div>
+);
+
 const MarqueeComponent = () => {
-  const { t } = useTranslation("homepage/Marquee")
-  // Repeat the logos to fill the marquee
-  const logosLeft = [khaldon, manba, ubaidah, wafa, azhari]; 
-  const logosRight = [falah, muhammadiyah, shifa, lampu, pondok]; 
-  const logosLeftBtm = [darda, furqan, ashabul, rayan, hidayah]; 
-  const logosRightBtm = [hubul, huda, huram, yasmin, ybi]; 
-
-
+  const { t } = useTranslation("homepage/Marquee");
 
   return (
     <div className={styles.marqueeContainer}>
       <h2 className={styles.title}>{t("title")}</h2>
       <div className={styles.textcontainer}>
-        <p className={styles.text}>
-          {t("description")}
-        </p>
+        <p className={styles.text}>{t("description")}</p>
       </div>
 
-      <Marquee
-        direction="right"
-        speed={30}
-        gradient={false}
-        className={styles.marqueeRow}
-      >
-        {[...logosLeft, ...logosRight].map((logo, index) => (
-          <div key={index} className={styles.logoWrapper}>
-            <img
-              src={logo}
-              alt={`Logo ${index + 1}`}
-              className={styles.logo}
-            />
-          </div>
+      <Marquee direction="right" speed={30} gradient={false} pauseOnHover className={styles.marqueeRow}>
+        {TOP.map((p, index) => (
+          <Partner key={index} {...p} />
         ))}
       </Marquee>
 
-      <Marquee
-        direction="left"
-        speed={30}
-        gradient={false}
-        className={styles.marqueeRow}
-      >
-        {[...logosLeftBtm, ...logosRightBtm].map((logo, index) => (
-          <div key={index} className={styles.logoWrapper}>
-            <img
-              src={logo}
-              alt={`Logo ${index + 1}`}
-              className={styles.logo}
-            />
-          </div>
+      <Marquee direction="left" speed={30} gradient={false} pauseOnHover className={styles.marqueeRow}>
+        {BOTTOM.map((p, index) => (
+          <Partner key={index} {...p} />
         ))}
       </Marquee>
     </div>

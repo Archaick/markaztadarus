@@ -31,8 +31,8 @@
 }
 
 .marqueeRow {
-  margin: 0.6rem 0;
-  padding: 0.5rem 0;
+  margin: 0.3rem 0;
+  padding: 0.5rem 0 1.4rem;
   position: relative;
   /* the logos fade out at both edges, over any background */
   mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
@@ -61,37 +61,63 @@
   display: none;
 }
 
+/* the same card for every partner, and the same box for every logo whatever its shape */
 .logoWrapper {
-  background: rgba(255, 255, 255, 0.7);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  border-radius: 16px;
-  backdrop-filter: blur(12px);
-  padding: 0.9rem 1.8rem;
-  margin: 0 0.8rem;
+  flex: none;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.02);
+  justify-content: flex-start;
+  gap: 12px;
+  width: 200px;
+  height: 168px;
+  margin: 0 9px;
+  padding: 18px 16px 16px;
+  border-radius: 20px;
+  background: #fff;
+  border: 1px solid rgba(26, 73, 112, 0.08);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 14px 30px -18px rgba(26, 73, 112, 0.35);
+  text-align: center;
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
 }
-
-.logo {
-  height: 52px; /* Balanced size */
-  width: auto;
-  max-width: 140px;
-  object-fit: contain;
-  filter: grayscale(0%) opacity(1); /* Removed greyscale and opacity filter */
-  transition: all 0.5s ease;
-}
-
 .logoWrapper:hover {
-  transform: translateY(-5px);
-  border-color: #ab8b2b;
-  box-shadow: 0 12px 24px rgba(171, 139, 43, 0.1);
+  transform: translateY(-4px);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 24px 44px -22px rgba(26, 73, 112, 0.45);
 }
-
-.logoWrapper:hover .logo {
-  transform: scale(1.08);
+.logoBox {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 150px;
+  height: 80px;
+}
+.logo {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 150px;
+  max-height: 80px;
+  object-fit: contain;
+}
+/* a logo without a name: the whole card is its box */
+.logoWrapper:not(:has(.name)) {
+  justify-content: center;
+}
+.logoWrapper:not(:has(.name)) .logoBox {
+  height: 110px;
+}
+.logoWrapper:not(:has(.name)) .logo {
+  max-height: 110px;
+}
+.name {
+  color: #1a4970;
+  font-weight: 700;
+  font-size: 0.82rem;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 @media (max-width: 768px) {
@@ -110,12 +136,26 @@
   }
   
   .logoWrapper {
-    padding: 0.6rem 1rem;
-    margin: 0 0.4rem;
+    width: 164px;
+    height: 148px;
+    margin: 0 6px;
+    padding: 14px 12px 12px;
+    gap: 10px;
+    border-radius: 18px;
   }
-  
+
+  .logoBox {
+    width: 124px;
+    height: 66px;
+  }
+
   .logo {
-    height: 38px;
+    max-width: 124px;
+    max-height: 66px;
+  }
+
+  .name {
+    font-size: 0.76rem;
   }
 
   .marqueeRow::before,
