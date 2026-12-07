@@ -25,11 +25,13 @@ const About = () => {
 
   return (
     <section className={styles.about} id="about">
+      <h2 className={styles.title} dir={isArabic ? "rtl" : "ltr"}>
+        {t("title")}
+      </h2>
       <div className={styles.container} dir={isArabic ? "rtl" : "ltr"}>
         {/* Photo in an arch, with a gold frame and the Markaz badge */}
         <motion.div className={styles.imageSection} initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInSide}>
           <div className={styles.imageWrapper}>
-            <div className={styles.pattern} aria-hidden="true" />
             <div className={styles.frame} aria-hidden="true" />
             <div className={styles.arch}>
               <img src={AboutImage} alt={t("title")} className={styles.image} />
@@ -47,8 +49,6 @@ const About = () => {
         </motion.div>
 
         <motion.div className={styles.content} initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInUp}>
-          <p className={styles.eyebrow}>{t("eyebrow")}</p>
-          <h2 className={styles.title}>{t("title")}</h2>
           <div className={styles.textContent}>
             <p className={styles.text}>
               <span className={styles.highlight}>{paragraph1.highlight}</span>

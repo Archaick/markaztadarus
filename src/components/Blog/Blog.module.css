@@ -43,12 +43,19 @@
 /* ── List page hero ─────────────────────────── */
 
 .listHero {
-  padding: 3.5rem 1.25rem 3rem;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 3.5rem 1.25rem 6.5rem;
   text-align: center;
   color: white;
-  background:
-    radial-gradient(circle at 15% 20%, rgba(241, 201, 75, 0.18) 0%, transparent 40%),
-    linear-gradient(135deg, #102141 0%, #1d3a66 60%, #25475e 100%);
+  background: #060f24;
+}
+/* the night Earth turning behind the words (the home page's film, in its quiet mode) */
+.listHeroGlobe {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
 }
 
 .eyebrow {
@@ -117,6 +124,12 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 1.5rem;
+}
+
+/* on the home page the latest posts sit in the middle, however many there are */
+.latestGrid {
+  grid-template-columns: repeat(auto-fit, minmax(300px, 360px));
+  justify-content: center;
 }
 
 .card {
@@ -286,11 +299,7 @@
 }
 
 .latestHead {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
+  text-align: center;
   margin-bottom: 2rem;
 }
 
@@ -628,6 +637,7 @@
     display: flex;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
+    justify-content: flex-start;
     margin: 0 -1rem;
     padding: 0.25rem 1rem 1rem;
     scrollbar-width: none;

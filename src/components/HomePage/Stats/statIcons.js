@@ -1,20 +1,33 @@
-import { createElement as h } from "react";
+import { createElement as h, useId } from "react";
 
 // Icons an admin can pick for an achievement; stored by key in Firestore.
 // Their names in the editor live under icons.<key> in internal/Website.json.
-// Drawn for Markaz Tadarus (5 Dec 2026): one line weight, round ends, and a soft gold
-// fill on one part of each, so the set reads as ours rather than a stock icon pack.
+// Drawn for Markaz Tadarus: a fine line, round ends, and on one part of each a gold
+// hatching, like the engraving on a certificate, so the set reads as ours and not as a stock pack.
 
-const SOFT = { fill: "currentColor", stroke: "none", opacity: 0.28 };
+/** Marks the part of an icon that is engraved (hatched) rather than left open. */
+const SOFT = { soft: true };
 
 /** One icon: `parts` are [tag, attributes] pairs drawn on a 24 × 24 grid. */
 const icon = (parts) => {
-  const Icon = ({ size = 24, ...rest }) =>
-    h(
+  const Icon = ({ size = 24, ...rest }) => {
+    const id = `hatch${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
+    return h(
       "svg",
-      { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true, ...rest },
-      ...parts.map(([tag, attrs], i) => h(tag, { key: i, ...attrs })),
+      { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.3, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true, ...rest },
+      h(
+        "defs",
+        { key: "d" },
+        h("pattern", { id, width: 2.2, height: 2.2, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, h("line", { x1: 0, y1: 0, x2: 0, y2: 2.2, stroke: "currentColor", strokeWidth: 0.7, opacity: 0.75 }))
+      ),
+      ...parts.map(([tag, attrs], i) => {
+        if (!attrs.soft) return h(tag, { key: i, ...attrs });
+        const rest2 = { ...attrs };
+        delete rest2.soft;
+        return h(tag, { key: i, ...rest2, fill: `url(#${id})`, stroke: "none" });
+      })
     );
+  };
   return Icon;
 };
 

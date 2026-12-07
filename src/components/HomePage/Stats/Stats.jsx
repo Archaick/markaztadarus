@@ -7,8 +7,8 @@ import StatIcon from "./StatIcon";
 import { DEFAULT_STATS, localized } from "../../../data/defaultStats";
 import { SITE_DOCS, useSiteContent } from "../siteContent";
 
-// "Pencapaian Kami": a navy card set into the light page — the intro on one
-// side, a tile per figure on the other, counting up once it comes into view.
+// "Pencapaian Kami": one flat navy panel with a fine gold frame, the intro on one side and
+// the figures on the other in an even grid ruled by hairlines (no cards), counting up once seen.
 const Stats = () => {
   const { t, i18n } = useTranslation("homepage/Stats");
   const stored = useSiteContent(SITE_DOCS.stats);
@@ -34,11 +34,8 @@ const Stats = () => {
               const description = localized(stat.description, lng);
               return (
                 <article key={stat.id} className={styles.tile} style={{ "--delay": `${index * 80}ms` }}>
-                  <span className={styles.label}>
-                    <span className={styles.icon}>
-                      <StatIcon name={stat.icon} size={20} />
-                    </span>
-                    {localized(stat.label, lng)}
+                  <span className={styles.icon}>
+                    <StatIcon name={stat.icon} size={18} className={styles.iconImage} />
                   </span>
                   <span className={styles.figure}>
                     {inView ? (
@@ -48,6 +45,7 @@ const Stats = () => {
                     )}
                     <span className={styles.suffix}>{localized(stat.suffix, lng)}</span>
                   </span>
+                  <span className={styles.label}>{localized(stat.label, lng)}</span>
                   {description && <span className={styles.description}>{description}</span>}
                 </article>
               );

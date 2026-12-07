@@ -171,7 +171,11 @@ function usePlaces() {
   }, [schools, provinces]);
 }
 
-export default function GlobeTour({ lang = "id", rtl, steps, onFinale }) {
+/**
+ * `ambient`: a quiet background for a page banner (the news page): no story, no captions, stars
+ * or Sun; the Earth at night turns slowly at the bottom of the banner with every place alight.
+ */
+export default function GlobeTour({ lang = "id", rtl, steps = [], onFinale, ambient = false }) {
   const stepsRef = useRef(steps);
   stepsRef.current = steps;
   // the film's end: the slogan is written under the title (by the hero), not over the globe
@@ -192,7 +196,7 @@ export default function GlobeTour({ lang = "id", rtl, steps, onFinale }) {
     if (!el) return undefined;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     // while building only: &tourAt=24 holds the film at that second, to look at one moment
-    const held = import.meta.env.DEV ? parseFloat(new URLSearchParams(window.location.search).get("tourAt")) : NaN;
+    const held = ambient ? NaN : import.meta.env.DEV ? parseFloat(new URLSearchParams(window.location.search).get("tourAt")) : NaN;
     const stillAt = Number.isFinite(held) ? held : still ? STILL_AT : null;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" });
@@ -415,8 +419,9 @@ export default function GlobeTour({ lang = "id", rtl, steps, onFinale }) {
       size.narrow = narrow;
       // a narrow screen sees less of the Earth at the same distance: step back a little
       size.far = narrow ? 1.3 : 1;
-      const dx = narrow ? 0 : (rtl ? 1 : -1) * w * 0.2;
-      const dy = narrow ? h * 0.2 : 0;
+      const dx = ambient || narrow ? 0 : (rtl ? 1 : -1) * w * 0.2;
+      // ambient: the Earth sits low, its top rising out of the banner's bottom edge like a horizon
+      const dy = ambient ? -h * 0.5 : narrow ? h * 0.2 : 0;
       camera.setViewOffset(w, h, dx, dy, w, h);
       camera.updateProjectionMatrix();
     };
@@ -431,9 +436,11 @@ export default function GlobeTour({ lang = "id", rtl, steps, onFinale }) {
     const up = new THREE.Vector3();
     let shownAct = "";
     let shownFive = -1;
-    const frame = (t) => {
+    const frame = (clock) => {
+      // ambient: the story is held at the moment every place is alight, and only the camera moves
+      const t = ambient ? 21 : clock;
       makeMarks();
-      const c = cameraAt(t);
+      const c = ambient ? { lat: 6, lon: 100 + 20 * Math.sin(clock * 0.035), dist: 2.5 } : cameraAt(t);
       camera.position.copy(onGlobe(c.lat, c.lon, c.dist * size.far));
       camera.up.set(0, 1, 0);
       // while the stars are up the Earth sits lower, under them
@@ -471,6 +478,7 @@ export default function GlobeTour({ lang = "id", rtl, steps, onFinale }) {
       const drawn = clamp((t - ACTS.journey[0]) / (ACTS.journey[1] - ACTS.journey[0] - 0.6));
       arc.geometry.setDrawRange(0, Math.floor((arcCount * drawn) / 3) * 3);
       // once it has arrived it rests, faint, so it never runs bright across the words
+      arc.visible = !ambient;
       arc.material.opacity = (0.7 - 0.5 * smooth(clamp((t - 13) / 2))) * (1 - smooth(clamp((t - 43) / 2.5)));
       const head = Math.min(0.999, drawn);
       spark.visible = drawn > 0 && drawn < 1;
@@ -487,7 +495,7 @@ export default function GlobeTour({ lang = "id", rtl, steps, onFinale }) {
         m.sprite.material.opacity = (age < 0 ? 0 : clamp(age / 0.35)) * breath * out;
         m.sprite.scale.setScalar(0.045 * pop);
         // a name shows for a moment as its place lights up
-        if (age >= 0 && age < 2.4) showCard.add(m.key);
+        if (!ambient && age >= 0 && age < 2.4) showCard.add(m.key);
       });
 
       // the stars of the 5T: each rises as its step is told, and stays; the one being told is brightest
@@ -534,7 +542,7 @@ export default function GlobeTour({ lang = "id", rtl, steps, onFinale }) {
 
       // the caption for this part of the film
       const now = Object.entries(ACTS).find(([, [a, b]]) => t >= a && t < b)?.[0] || "";
-      if (now !== shownAct) {
+      if (!ambient && now !== shownAct) {
         shownAct = now;
         setAct(now);
         if (now === "unite") finale.current?.();
@@ -552,7 +560,7 @@ export default function GlobeTour({ lang = "id", rtl, steps, onFinale }) {
     let visible = true;
     const loop = (ms) => {
       id = requestAnimationFrame(loop);
-      frame((((ms - start) / 1000) % LOOP + LOOP) % LOOP);
+      frame(ambient ? (ms - start) / 1000 : ((((ms - start) / 1000) % LOOP) + LOOP) % LOOP);
     };
     const run = () => {
       if (stillAt !== null) {
@@ -603,7 +611,7 @@ export default function GlobeTour({ lang = "id", rtl, steps, onFinale }) {
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [rtl]);
+  }, [rtl, ambient]);
 
   const word = (w) => w[l] || w.id;
   const caption =
@@ -618,11 +626,11 @@ export default function GlobeTour({ lang = "id", rtl, steps, onFinale }) {
             : null;
 
   return (
-    <div className={`${styles.tour} ${ready ? styles.ready : ""}`} dir={rtl ? "rtl" : "ltr"} aria-hidden="true">
+    <div className={`${styles.tour} ${ambient ? styles.ambient : ""} ${ready ? styles.ready : ""}`} dir={rtl ? "rtl" : "ltr"} aria-hidden="true">
       <div ref={host} className={styles.stage} />
       <div ref={labelsRef} className={styles.labels} />
       <div className={styles.captionBox}>
-        {caption && (
+        {caption && !ambient && (
           <p key={`${act}-${five}-${l}`} className={styles.caption}>
             {caption.small && <small>{caption.small}</small>}
             <strong>{caption.big}</strong>

@@ -42,7 +42,7 @@ const Footer = () => {
             <div className={styles.socials}>
               {SOCIALS.map(({ href, icon: Icon, label }) => (
                 <a key={label} href={href} target="_blank" rel="noopener noreferrer" className={styles.social} aria-label={label}>
-                  <Icon size={20} stroke={1.7} />
+                  <Icon size={17} stroke={1.6} />
                 </a>
               ))}
             </div>
@@ -66,13 +66,13 @@ const Footer = () => {
             <ul className={styles.contact}>
               <li>
                 <span className={styles.contactIcon} aria-hidden="true">
-                  <IconMail size={17} stroke={1.8} />
+                  <IconMail size={16} stroke={1.6} />
                 </span>
                 <a href="mailto:info@markazalhijaz.org">info@markazalhijaz.org</a>
               </li>
               <li>
                 <span className={styles.contactIcon} aria-hidden="true">
-                  <IconPhone size={17} stroke={1.8} />
+                  <IconPhone size={16} stroke={1.6} />
                 </span>
                 <a href="tel:+6281210010733" dir="ltr">
                   0812-1001-0733

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Loader } from "@mantine/core";
 import { IconNews } from "@tabler/icons-react";
@@ -9,8 +9,11 @@ import { SkeletonCard } from "./FadeImage";
 import styles from "./Blog.module.css";
 import { CATEGORIES, fetchPublished } from "./blogSchema";
 
+// the home page's night Earth, turning quietly behind the banner (loaded after the page)
+const GlobeTour = lazy(() => import("../HomePage/Hero/GlobeTour"));
+
 export default function BlogList() {
-  const { t } = useTranslation("blog/Blog");
+  const { t, i18n } = useTranslation("blog/Blog");
   const [params, setParams] = useSearchParams();
   const category = CATEGORIES.includes(params.get("kategori")) ? params.get("kategori") : "";
   const [state, setState] = useState({ posts: [], last: null, hasMore: false, loading: true, error: false });
@@ -49,6 +52,11 @@ export default function BlogList() {
   return (
     <BlogShell>
       <header className={styles.listHero}>
+        <div className={styles.listHeroGlobe} aria-hidden="true">
+          <Suspense fallback={null}>
+            <GlobeTour ambient lang={i18n.language} rtl={i18n.language === "ar"} />
+          </Suspense>
+        </div>
         <span className={styles.eyebrow}>
           <IconNews size={15} /> Markaz Tadarus Indonesia
         </span>

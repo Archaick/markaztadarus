@@ -168,3 +168,14 @@
     translate: -50% 18px;
   }
 }
+
+/* ambient: a page banner's quiet background, the Earth rising from its bottom edge */
+.ambient,
+.ambient[dir="rtl"] {
+  background: radial-gradient(ellipse 70% 90% at 50% 100%, #0c1d3d 0%, #060f24 65%, #040a19 100%);
+}
+.ambient::after,
+.ambient[dir="rtl"]::after {
+  transform: none;
+  background: linear-gradient(180deg, rgba(4, 10, 25, 0.35) 0%, rgba(4, 10, 25, 0) 55%);
+}

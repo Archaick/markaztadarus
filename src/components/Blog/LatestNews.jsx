@@ -1,6 +1,4 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { IconArrowRight } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import PostCard from "./PostCard";
 import { SkeletonCard } from "./FadeImage";
@@ -31,13 +29,8 @@ export default function LatestNews() {
     <section className={styles.latest} id="news" dir={i18n.language === "ar" ? "rtl" : "ltr"}>
       <div className={styles.container}>
         <div className={styles.latestHead}>
-          <div>
-            <h2 className={styles.latestTitle}>{t("sectionTitle")}</h2>
-            <p className={styles.latestSubtitle}>{t("sectionSubtitle")}</p>
-          </div>
-          <Link to="/berita" className={styles.seeAll}>
-            {t("seeAll")} <IconArrowRight size={16} className={styles.flipRtl} />
-          </Link>
+          <h2 className={styles.latestTitle}>{t("sectionTitle")}</h2>
+          <p className={styles.latestSubtitle}>{t("sectionSubtitle")}</p>
         </div>
         <div className={`${styles.grid} ${styles.latestGrid}`}>
           {posts === undefined

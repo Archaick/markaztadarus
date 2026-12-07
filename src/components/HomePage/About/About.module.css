@@ -4,32 +4,20 @@
   --gold: #b8960c;
   --gold-light: #e8c65a;
   position: relative;
-  padding: 5rem 0 4rem;
+  padding: 3.5rem 0 2.5rem;
   background: transparent;
   overflow: hidden;
   font-family: "Outfit", "Inter", sans-serif;
 }
 
-/* soft gold glow in the corner */
-.about::before {
-  content: "";
-  position: absolute;
-  top: -10%;
-  right: -5%;
-  width: 460px;
-  height: 460px;
-  background: radial-gradient(circle, rgba(232, 198, 90, 0.12) 0%, transparent 70%);
-  z-index: 0;
-  pointer-events: none;
-}
 
 .container {
-  max-width: 1200px;
+  max-width: 1060px;
   margin: 0 auto;
   padding: 0 2rem;
   display: flex;
   align-items: center;
-  gap: 6rem;
+  gap: 4rem;
   position: relative;
   z-index: 1;
 }
@@ -45,38 +33,25 @@
 .imageWrapper {
   position: relative;
   width: 100%;
-  max-width: 420px;
-  padding: 0 0 28px;
-}
-
-/* an eight-point-star lattice behind the arch */
-.pattern {
-  position: absolute;
-  inset: -36px -48px 0 -48px;
-  z-index: 0;
-  opacity: 0.55;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23b8960c' stroke-opacity='0.35' stroke-width='1'%3E%3Crect x='18' y='18' width='20' height='20'/%3E%3Crect x='18' y='18' width='20' height='20' transform='rotate(45 28 28)'/%3E%3C/g%3E%3C/svg%3E");
-  background-size: 56px 56px;
-  -webkit-mask-image: radial-gradient(ellipse 60% 60% at 50% 45%, #000 30%, transparent 75%);
-  mask-image: radial-gradient(ellipse 60% 60% at 50% 45%, #000 30%, transparent 75%);
-  pointer-events: none;
+  max-width: 330px;
+  padding: 0 0 22px;
 }
 
 /* the gold outline, offset from the photo */
 .frame {
   position: absolute;
-  top: 18px;
-  bottom: 10px;
-  left: 18px;
-  right: -18px;
+  top: 14px;
+  bottom: 8px;
+  left: 14px;
+  right: -14px;
   z-index: 1;
   border: 1.5px solid var(--gold-light);
   border-radius: 50% 50% 26px 26px / 18% 18% 26px 26px;
   pointer-events: none;
 }
 [dir="rtl"] .frame {
-  left: -18px;
-  right: 18px;
+  left: -14px;
+  right: 14px;
 }
 
 .arch {
@@ -85,7 +60,7 @@
   overflow: hidden;
   border-radius: 50% 50% 26px 26px / 18% 18% 26px 26px;
   background: #e9eef5;
-  box-shadow: 0 30px 60px -30px rgba(16, 33, 65, 0.45), 0 0 0 6px #fff;
+  box-shadow: 0 0 0 5px #fff;
 }
 
 .image {
@@ -102,37 +77,36 @@
   position: absolute;
   z-index: 3;
   bottom: 0;
-  inset-inline-start: -28px;
+  inset-inline-start: -22px;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 18px 12px 12px;
-  border-radius: 18px;
+  gap: 10px;
+  padding: 9px 14px 9px 9px;
+  border-radius: 14px;
   background: #fff;
-  box-shadow: 0 18px 40px -18px rgba(16, 33, 65, 0.4);
-  border: 1px solid rgba(184, 150, 12, 0.25);
+  border: 1px solid rgba(184, 150, 12, 0.3);
 }
 [dir="rtl"] .badge {
-  padding: 12px 12px 12px 18px;
+  padding: 9px 9px 9px 14px;
 }
 .badgeLogo {
-  width: 46px;
-  height: 46px;
-  padding: 6px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #fdf6dc, #f3e3a6);
+  width: 38px;
+  height: 38px;
+  padding: 5px;
+  border-radius: 10px;
+  background: #f8efd2;
 }
 .badgeName {
   display: block;
   font-family: "Cairo", "Amiri", serif;
   font-weight: 700;
-  font-size: 1.05rem;
+  font-size: 0.95rem;
   line-height: 1.3;
   color: var(--navy-deep);
 }
 .badgePlace {
   display: block;
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.06em;
   color: var(--gold);
@@ -140,48 +114,23 @@
 
 /* ── text ── */
 .content {
-  flex: 1.2;
+  flex: 1.3;
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
-  padding: 2.4rem 2.6rem;
-  border-radius: 30px;
-  background: var(--glass, rgba(255, 255, 255, 0.6));
-  border: 1px solid var(--glass-line, rgba(255, 255, 255, 0.85));
-  box-shadow: var(--glass-shadow, 0 24px 60px -32px rgba(16, 33, 65, 0.35));
-  backdrop-filter: var(--glass-blur, blur(20px));
-  -webkit-backdrop-filter: var(--glass-blur, blur(20px));
-}
-
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  margin: 0;
-  font-size: 0.82rem;
-  font-weight: 700;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--gold);
-}
-.eyebrow::before {
-  content: "";
-  width: 36px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--gold);
-}
-[dir="rtl"] .eyebrow {
-  letter-spacing: 0;
-  font-size: 1rem;
+  align-items: flex-start;
+  gap: 1.4rem;
 }
 
 .title {
-  font-size: clamp(2.5rem, 5vw, 3.5rem);
+  /* centred above, like the other sections' titles */
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  font-size: clamp(2rem, 4vw, 2.9rem);
   font-weight: 800;
-  color: var(--navy);
+  color: #0f2a4a;
   line-height: 1.1;
-  margin: -0.5rem 0 0;
+  margin: 0 0 2.2rem;
   letter-spacing: -1px;
 }
 
@@ -192,24 +141,20 @@
 }
 
 .text {
-  font-size: 1.1rem;
-  line-height: 1.8;
-  color: #4a5568;
+  font-size: 1rem;
+  line-height: 1.75;
+  color: #4a5470;
   margin: 0;
 }
 
 .highlight {
   color: var(--navy);
   font-weight: 700;
-  background: linear-gradient(120deg, rgba(232, 198, 90, 0.3), rgba(232, 198, 90, 0.3));
-  background-repeat: no-repeat;
-  background-size: 100% 40%;
-  background-position: 0 80%;
 }
 
 /* CTA */
 .ctaContainer {
-  margin-top: 0.5rem;
+  margin-top: 0.2rem;
   display: flex;
   align-items: center;
   gap: 1.5rem;
@@ -219,32 +164,30 @@
   background: var(--navy);
   color: white;
   border: none;
-  padding: 0.7rem 1.6rem 0.7rem 0.7rem;
+  padding: 0.45rem 1.2rem 0.45rem 0.45rem;
   border-radius: 100px;
   font-weight: 600;
-  font-size: 1rem;
+  font-size: 0.92rem;
   cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: background 0.25s ease;
   display: flex;
   align-items: center;
-  gap: 0.85rem;
-  box-shadow: 0 14px 28px -16px rgba(26, 73, 112, 0.7);
+  gap: 0.7rem;
 }
 [dir="rtl"] .modalButton {
-  padding: 0.7rem 0.7rem 0.7rem 1.6rem;
+  padding: 0.45rem 0.45rem 0.45rem 1.2rem;
 }
 .playIcon {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   background: var(--gold-light);
   color: var(--navy-deep);
 }
 .modalButton:hover {
   background: var(--navy-deep);
-  transform: translateY(-3px);
 }
 
 /* Video Modal Styling */
@@ -289,7 +232,7 @@
 @media (max-width: 992px) {
   .container {
     flex-direction: column;
-    gap: 4rem;
+    gap: 2.5rem;
     text-align: center;
   }
 
@@ -309,12 +252,11 @@
 }
 
 @media (max-width: 576px) {
-  .content {
-    padding: 1.6rem 1.3rem;
-    border-radius: 24px;
-  }
   .about {
-    padding: 4rem 0;
+    padding: 2.5rem 0;
+  }
+  .title {
+    margin-bottom: 1.6rem;
   }
 
   .container {
@@ -322,7 +264,7 @@
   }
 
   .imageWrapper {
-    max-width: 300px;
+    max-width: 270px;
   }
 
   .badge {

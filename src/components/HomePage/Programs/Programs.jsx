@@ -26,7 +26,6 @@ const Programs = () => {
     <section className={styles.programsSection} id="programs" dir={rtl ? "rtl" : "ltr"}>
       <div className={styles.inner}>
         <div className={styles.headerContainer}>
-          <span className={styles.headerTag}>{t("tagline")}</span>
           <h2 className={styles.header}>{t("header")}</h2>
         </div>
 
