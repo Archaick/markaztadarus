@@ -1,12 +1,16 @@
+import { useContext } from "react";
 import { ActionIcon, Badge, Button, Checkbox, Group, Radio, Select, Text, TextInput, Textarea } from "@mantine/core";
 import { IconArrowDown, IconArrowUp, IconCheck, IconChevronDown, IconChevronUp, IconCircleDot, IconPlus, IconTrash } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { AYAH_TYPES, NS, QUESTION_TYPES, STEM_OPTIONAL, audioRef, blankQuestion, questionIssues } from "./belajarSchema";
 import { CircleEditor, FillBlankEditor, OrderEditor } from "./WordEditors";
 import { ListenEditor, WhichEditor } from "./ListenEditor";
+import TraceEditor from "./TraceEditor";
 import AyahPicker, { AudioTag, useAyahInsert } from "./AyahPicker";
 import { wrapRtl } from "./ayahTools";
 import { ICON } from "./questionTypeList";
+import { DataContext } from "./BelajarData";
+import { PictureSlot } from "../Anak/pictures";
 import styles from "./Belajar.module.css";
 
 /** One question with its answer: the correct options are ticked (green). */
@@ -20,7 +24,7 @@ const nextOnEnter = (e) => {
 
 // the first words of a question, for its folded one-line view
 const firstWords = (q, t) => {
-  const text = q.stem || (AYAH_TYPES.includes(q.type) && q.ayah ? t("listen.folded", { n: q.ayah }) : "") || (q.type === "fillblank" ? q.sentence : q.type === "order" ? (q.words || []).join(" ") : q.type === "circle" ? q.rows?.[0]?.sentence : "") || "";
+  const text = q.stem || (AYAH_TYPES.includes(q.type) && q.ayah ? t("listen.folded", { n: q.ayah }) : "") || (q.type === "fillblank" ? q.sentence : q.type === "order" ? (q.words || []).join(" ") : q.type === "circle" ? q.rows?.[0]?.sentence : q.type === "trace" ? (q.source === "ayah" ? (q.ayah ? t("trace.folded", { n: q.ayah }) : "") : q.text) : "") || "";
   const words = text.replace(/\*/g, "").trim().split(/\s+/);
   return words.length > 12 ? `${words.slice(0, 12).join(" ")}…` : words.join(" ");
 };
@@ -32,6 +36,13 @@ export default function QuestionEditor({ n, q, onChange, onMove, onRemove, autoF
   const { t } = useTranslation(NS);
   const issues = questionIssues(q);
   const set = (patch) => onChange({ ...q, ...patch });
+  // Tadarus Anak: a question may show a picture, and its answer choices may be pictures
+  const pictures = useContext(DataContext)?.program === "anak";
+  const optionPics = (q.optionImages || []).slice(0, (q.options || []).length);
+  const setOptionPic = (k, ref) => {
+    const next = (q.options || []).map((_, j) => (j === k ? ref : optionPics[j] || null));
+    set({ optionImages: next.some(Boolean) ? next : null });
+  };
   const [stemCaret, insertInStem] = useAyahInsert(q.stem);
   // "+ suara": the question also plays the ayah it quotes
   const withAudio = (a, opts) => (opts?.withAudio ? { audio: { surah: Number(surah), ayah: a.n } } : {});
@@ -116,6 +127,17 @@ export default function QuestionEditor({ n, q, onChange, onMove, onRemove, autoF
         </>
       )}
 
+      {pictures && (
+        <Group mb="sm" gap="xs" align="center">
+          <PictureSlot value={q.image || null} onChange={(image) => set({ image })} />
+          {!q.image && (
+            <Text size="xs" c="dimmed">
+              {t("picture.hint")}
+            </Text>
+          )}
+        </Group>
+      )}
+
       {q.type === "listen" ? (
         <ListenEditor q={q} set={set} surah={surah} autoFocus={autoFocus} />
       ) : q.type === "which" ? (
@@ -124,6 +146,8 @@ export default function QuestionEditor({ n, q, onChange, onMove, onRemove, autoF
         <FillBlankEditor q={q} set={set} surah={surah} autoFocus={autoFocus} />
       ) : q.type === "order" ? (
         <OrderEditor q={q} set={set} surah={surah} autoFocus={autoFocus} />
+      ) : q.type === "trace" ? (
+        <TraceEditor q={q} set={set} surah={surah} />
       ) : q.type === "circle" ? (
         <CircleEditor q={q} set={set} surah={surah} autoFocus={autoFocus} />
       ) : q.type === "match" ? (
@@ -213,12 +237,19 @@ export default function QuestionEditor({ n, q, onChange, onMove, onRemove, autoF
                   dir="auto"
                   onChange={(e) => set({ options: q.options.map((x, j) => (j === k ? e.currentTarget.value : x)) })}
                 />
+                {pictures && q.type !== "truefalse" && <PictureSlot compact value={optionPics[k] || null} onChange={(ref) => setOptionPic(k, ref)} />}
                 {q.type !== "truefalse" && <AyahPicker compact surah={surah} audioOption={false} onPick={(a) => set({ options: q.options.map((x, j) => (j === k ? wrapRtl(a.text) : x)) })} />}
                 {q.type !== "truefalse" && q.options.length > 2 && (
                   <ActionIcon
                     variant="subtle"
                     color="red"
-                    onClick={() => set({ options: q.options.filter((_, j) => j !== k), correct: (q.correct || []).filter((x) => x !== k).map((x) => (x > k ? x - 1 : x)) })}
+                    onClick={() =>
+                      set({
+                        options: q.options.filter((_, j) => j !== k),
+                        ...(q.optionImages ? { optionImages: q.optionImages.filter((_, j) => j !== k) } : {}),
+                        correct: (q.correct || []).filter((x) => x !== k).map((x) => (x > k ? x - 1 : x)),
+                      })
+                    }
                   >
                     <IconTrash size={14} />
                   </ActionIcon>

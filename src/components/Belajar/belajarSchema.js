@@ -51,7 +51,9 @@ export const SECTION_TYPES = [
   { key: "amalku", kind: "written", t: "tazkiyah" },
 ];
 
-export const sectionType = (key) => SECTION_TYPES.find((s) => s.key === key);
+export const sectionType = (key) => SECTION_TYPES.find((s) => s.key === key) || ANAK_SECTION_TYPES.find((s) => s.key === key);
+/** The standard items of one platform. */
+export const typesFor = (program) => (program === "anak" ? ANAK_SECTION_TYPES : SECTION_TYPES);
 
 // Sections are the admin's own: each has an order, a kind, an optional name
 // and an optional 5T tag. The standard list above is only the template a new
@@ -77,9 +79,117 @@ const templateRank = (s) => {
 /** The admin's order (older sections without one keep the book's order). */
 export const bySectionOrder = (a, b) => (a.order ?? templateRank(a)) - (b.order ?? templateRank(b)) || templateRank(a) - templateRank(b);
 
-/** The standard sections as new documents for one surah. */
-export const templateSections = (lessonId) =>
-  SECTION_TYPES.map((s, i) => ({ lessonId, key: s.key, kind: s.kind, fiveT: s.t || "", title: "", order: i + 1, reading: [], parts: s.kind === "quiz" ? [{ heading: "", instructions: "", questions: [] }] : [], tasks: [], instructions: "" }));
+/** The standard sections as new documents for one surah (Buku Guru, or the children's books). */
+export const templateSections = (lessonId, program = "guru") =>
+  (program === "anak" ? ANAK_SECTION_TYPES : SECTION_TYPES).map((s, i) => ({
+    lessonId,
+    key: s.key,
+    kind: s.kind,
+    fiveT: s.t || "",
+    title: "",
+    order: i + 1,
+    reading: [],
+    parts: s.kind === "quiz" ? [{ heading: "", instructions: "", questions: [] }] : [],
+    tasks: [],
+    instructions: "",
+    ...(s.tz ? { tazkiyah: { text: "" } } : {}),
+  }));
+
+// ---------- the children's platform (/anak), owner 9 Dec 2026 ----------
+
+/** Which platform a lesson, class or section's surah belongs to ("guru" when it does not say). */
+export const programOf = (x) => (x?.program === "anak" ? "anak" : "guru");
+
+// Ten items per surah, in the books' order; the eleventh, "Apa Kata Guruku", is not an item:
+// it is written by the app from the child's results. `tz`: the item ends with the child's tazkiyah.
+export const ANAK_SECTION_TYPES = [
+  { key: "pendahuluan", kind: "quiz", t: "tamhid" }, // مدخل مشوق
+  { key: "tilawah", kind: "quiz", t: "tilawah" }, // تلاوة
+  { key: "tafsir", kind: "quiz", t: "tafsir" }, // تفسير
+  { key: "tuhanku", kind: "quiz", t: "tadabbur", tz: true }, // عرفت ربي
+  { key: "doaku", kind: "quiz", t: "tadabbur", tz: true }, // دعائي
+  // item 6, علمني رسولي (the key keeps its first name so surahs already made stay the same)
+  { key: "tuhanMengajariku", kind: "quiz", t: "tadabbur", tz: true }, // علمني رسولي (item 6; the key keeps its first name so surahs already made stay the same)
+  { key: "akhlakku", kind: "quiz", t: "tazkiyah", tz: true }, // القرآن أخلاقي
+  { key: "keterampilan", kind: "quiz", t: "tadabbur", tz: true }, // مهارتي
+  { key: "amalku", kind: "quiz", t: "tazkiyah", tz: true }, // عملي
+  { key: "diskusi", kind: "quiz", t: "" }, // مناقشة / اختبار نهائي
+];
+export const TAZKIYAH_KEYS = ANAK_SECTION_TYPES.filter((s) => s.tz).map((s) => s.key);
+
+// The six books and their surahs, in order.
+export const ANAK_BOOKS = [
+  { no: 1, surahs: [1, 114, 113, 112] },
+  { no: 2, surahs: [111, 110, 109, 108] },
+  { no: 3, surahs: [107, 106, 105, 104] },
+  { no: 4, surahs: [103, 102, 101, 100] },
+  { no: 5, surahs: [99, 98, 97] },
+  { no: 6, surahs: [96, 95, 94, 93] },
+];
+/** The book a surah belongs to (1–6), or null. */
+export const bookOfSurah = (no) => ANAK_BOOKS.find((b) => b.surahs.includes(Number(no)))?.no || null;
+/** A children's surah's book number, from its tag ("Jilid 3" or 3) or else its surah. */
+export const bookOf = (lesson) => {
+  const n = Number(String(lesson?.book ?? "").replace(/[^0-9]/g, ""));
+  return n >= 1 && n <= 6 ? n : bookOfSurah(lesson?.surah) || 1;
+};
+/** Its place in the books: book first, then the surah's place in it. */
+export const anakOrder = (lesson) => {
+  const book = bookOf(lesson);
+  const at = ANAK_BOOKS[book - 1].surahs.indexOf(Number(lesson?.surah));
+  return book * 100 + (at < 0 ? 50 : at);
+};
+
+/**
+ * How a child gives their tazkiyah, by book: 1–2 record themselves reading a text the
+ * admin wrote; 3–4 write it in their own words; 5–6 record themselves with no text.
+ */
+export const tazkiyahMode = (book) => (book <= 2 ? "read" : book <= 4 ? "write" : "free");
+/** Whether a children's section ends with a tazkiyah. */
+export const hasTazkiyah = (section) => TAZKIYAH_KEYS.includes(section?.key) || !!section?.tazkiyah;
+
+// "Apa Kata Guruku": four boxes filled from the child's own results (owner: for now,
+// until asked to recheck). Each reads the sections it is made of.
+export const REPORT_BOXES = [
+  { key: "tilawah", from: ["tilawah"] },
+  { key: "hafalan", from: ["diskusi"] },
+  { key: "pemahaman", from: ["tafsir", "tuhanku", "doaku", "tuhanMengajariku"] },
+  { key: "amal", from: ["akhlakku", "keterampilan", "amalku"], tazkiyah: true },
+];
+
+/**
+ * The four boxes for one surah: each a level 0–4 (0 = not yet) and its percent.
+ * Scores are the best of each section; for Amal, each tazkiyah sent counts as full marks.
+ */
+export function surahReport(steps) {
+  return REPORT_BOXES.map((box) => {
+    const parts = steps.filter((x) => box.from.includes(x.section.key));
+    let got = 0;
+    let of = 0;
+    let started = false;
+    parts.forEach(({ section, progress }) => {
+      if (progress?.max) {
+        got += progress.best / progress.max;
+        of += 1;
+        started = true;
+      } else if (progress?.done) {
+        got += 1;
+        of += 1;
+        started = true;
+      } else if (questionsOf(section).length) of += 1;
+      if (box.tazkiyah && hasTazkiyah(section)) {
+        of += 1;
+        if (progress?.tazkiyah) {
+          got += 1;
+          started = true;
+        }
+      }
+    });
+    const percent = of ? Math.round((got / of) * 100) : 0;
+    const level = !started ? 0 : percent >= 90 ? 4 : percent >= 75 ? 3 : percent >= 50 ? 2 : 1;
+    return { key: box.key, percent, level };
+  });
+}
 
 export const FIVE_T = ["tamhid", "tilawah", "tafsir", "tadabbur", "tazkiyah"];
 
@@ -88,7 +198,8 @@ export const FIVE_T = ["tamhid", "tilawah", "tafsir", "tadabbur", "tazkiyah"];
 // sentence and its words, the right one circled (or underlined), as in the book.
 // listen: an ayah of the surah is played; the teacher picks its text among a few ayat
 // which: an ayah is shown and/or played; the teacher picks its number
-export const QUESTION_TYPES = ["single", "truefalse", "multi", "match", "fillblank", "order", "circle", "listen", "which"];
+// trace: a word, or words of an ayah, traced over with a finger (owner, 9 Dec 2026)
+export const QUESTION_TYPES = ["single", "truefalse", "multi", "match", "fillblank", "order", "circle", "listen", "which", "trace"];
 
 /** The two types whose options are ayah numbers of the question's own surah. */
 export const AYAH_TYPES = ["listen", "which"];
@@ -144,12 +255,13 @@ export const blankQuestion = (type = "single") => {
   if (type === "order") return { ...base, words: ["", "", ""], decoys: [], dir: "rtl" };
   if (type === "listen") return { ...base, surah: null, ayah: null, options: [], answer: null };
   if (type === "which") return { ...base, surah: null, ayah: null, options: [], answer: null, showText: true, audio: true };
+  if (type === "trace") return { ...base, source: "text", text: "", surah: null, ayah: null, from: null, to: null };
   if (type === "circle") return { ...base, mode: "circle", rows: [{ sentence: "", options: ["", ""], correct: null }] };
   return { ...base, options: ["", "", "", ""], correct: [] };
 };
 
 /** The three word types say what to do on their own, so their question line may stay empty. */
-export const STEM_OPTIONAL = ["fillblank", "order", "circle", "listen", "which"];
+export const STEM_OPTIONAL = ["fillblank", "order", "circle", "listen", "which", "trace"];
 
 export const blankAyah = (no = 1) => ({ no, arabic: "", tema: "", tafsir: [], tadabbur: [], tazkiyah: [] });
 
@@ -171,6 +283,13 @@ export function questionIssues(q) {
     if (keyOf(q).length < 2) issues.push("fewWords");
     // an empty row between two words would make a gap in the sentence
     else if (words.slice(0, words.map((w) => !!(w || "").trim()).lastIndexOf(true)).some((w) => !(w || "").trim())) issues.push("emptyOption");
+    return issues;
+  }
+  if (q.type === "trace") {
+    if (q.source === "ayah") {
+      if (!(Number(q.ayah) > 0)) issues.push("noAyah");
+      if (!(Number(q.surah) > 0)) issues.push("noSurah");
+    } else if (!(q.text || "").trim()) issues.push("noText");
     return issues;
   }
   if (q.type === "circle") {
@@ -196,13 +315,27 @@ export function questionIssues(q) {
     if ((q.answer || []).some((a) => a === null || a === undefined)) issues.push("noAnswer");
     return issues;
   }
-  if ((q.options || []).some((x) => !x.trim())) issues.push("emptyOption");
+  // a choice may be a picture alone (Tadarus Anak)
+  if ((q.options || []).some((x, k) => !x.trim() && !q.optionImages?.[k])) issues.push("emptyOption");
   const n = (q.correct || []).length;
   if (n === 0) issues.push("noAnswer");
   if ((q.type === "single" || q.type === "truefalse") && n > 1) issues.push("tooMany");
   if (q.type === "multi" && n === 1) issues.push("onlyOne");
   return issues;
 }
+
+/**
+ * The words of an ayah a trace question asks for (`from`/`to` count from 1; none: the
+ * whole ayah). The text itself always comes from the Qur'an API, never typed in.
+ */
+export const traceWords = (ayahText, q) => {
+  const words = (ayahText || "").split(/\s+/).filter(Boolean);
+  const from = Math.max(1, Number(q?.from) || 1);
+  const to = Math.min(words.length, Number(q?.to) || words.length);
+  return words.slice(from - 1, Math.max(from, to)).join(" ");
+};
+/** A trace question that takes its words from an ayah. */
+export const traceAyah = (q) => (q?.type === "trace" && q.source === "ayah" && Number(q.surah) > 0 && Number(q.ayah) > 0 ? { surah: Number(q.surah), ayah: Number(q.ayah) } : null);
 
 export const questionsOf = (section) => (section?.parts || []).flatMap((p) => p.questions || []);
 

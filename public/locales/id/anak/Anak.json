@@ -1,0 +1,165 @@
+{
+  "back": "Kembali",
+  "menu": {
+    "account": "Akun",
+    "profile": "Profilku",
+    "join": "Gabung sekolah lain",
+    "install": "Pasang aplikasi",
+    "language": "Bahasa",
+    "signOut": "Keluar"
+  },
+  "watch": {
+    "title": "Melihat sebagai {{name}}.",
+    "text": "Ini halaman anak seperti yang mereka lihat. Tidak ada yang tersimpan dari sini.",
+    "empty": "Anak ini belum masuk sekolah yang memiliki surat.",
+    "stop": "Kembali ke admin"
+  },
+  "signIn": {
+    "text": "Belajar Al-Qur'an surat demi surat: dengar, baca, pahami, dan amalkan.",
+    "google": "Masuk dengan Google",
+    "parents": "Minta ayah atau ibu membantu masuk dengan akun Google keluarga.",
+    "failed": "Belum berhasil masuk. Coba lagi ya."
+  },
+  "profile": {
+    "title": "Kenalan dulu, yuk!",
+    "text": "Tulis namamu dan tempat tinggalmu.",
+    "name": "Nama panggilan",
+    "country": "Negara",
+    "province": "Provinsi",
+    "pick": "Pilih provinsi",
+    "city": "Kota",
+    "privacy": "Namamu tidak pernah ditampilkan di peta Tadarus Global; yang dihitung hanya sekolahmu.",
+    "save": "Simpan",
+    "failed": "Belum tersimpan. Coba lagi ya."
+  },
+  "join": {
+    "title": "Masuk ke sekolahmu",
+    "text": "Ketik kode 6 huruf dari gurumu.",
+    "code": "Kode sekolah",
+    "button": "Gabung",
+    "waiting": "Permintaanmu sudah terkirim. Tunggu gurumu menerima, ya!",
+    "requested": "Permintaanmu sudah terkirim.",
+    "already": "Kamu sudah ada di sekolah ini.",
+    "failed": "Belum berhasil. Coba lagi ya.",
+    "otherAccount": "Bukan {{email}}? Ganti akun",
+    "unknown": "Kode itu tidak ditemukan. Cek lagi ya.",
+    "closed": "Sekolah ini sedang tidak menerima murid.",
+    "watching": "Tidak bisa bergabung saat melihat sebagai anak.",
+    "otherApp": "Kode ini untuk Tadarus Guru (aplikasi guru), bukan untuk anak."
+  },
+  "home": {
+    "hello": "Assalamu'alaikum, {{name}}!",
+    "progress": "{{done}} dari {{total}} bagian selesai. Hebat!",
+    "empty": "Surat dari gurumu akan muncul di sini.",
+    "next": "Lanjutkan",
+    "book": "Jilid {{n}}",
+    "items": "{{done}}/{{total}} bagian",
+    "finished": "Selesai",
+    "greet": "Assalamu'alaikum,",
+    "name": "{{name}}!",
+    "start": "Mulai"
+  },
+  "surah": {
+    "back": "Semua surat",
+    "missing": "Surat ini tidak ditemukan.",
+    "locked": "Selesaikan bagian sebelumnya dulu",
+    "open": "Buka",
+    "done": "Selesai",
+    "best": "Nilai terbaik {{best}}/{{max}}",
+    "questions": "{{count}} soal",
+    "tzTag": "+ Tazkiyah",
+    "tz": {
+      "read": "Tinggal rekam bacaan tazkiyahmu",
+      "write": "Tinggal tulis tazkiyahmu",
+      "free": "Tinggal rekam tazkiyahmu"
+    }
+  },
+  "report": {
+    "title": "Apa Kata Guruku",
+    "text": "Ditulis otomatis dari hasil belajarmu di surat ini.",
+    "box": {
+      "tilawah": "Tilawah",
+      "hafalan": "Hafalan",
+      "pemahaman": "Pemahaman",
+      "amal": "Amal"
+    },
+    "level": {
+      "0": "Belum dimulai. Ayo mulai!",
+      "1": "{{area}}: sudah mulai, terus berlatih ya.",
+      "2": "{{area}}: cukup baik, sedikit lagi!",
+      "3": "{{area}}: baik sekali!",
+      "4": "{{area}}: luar biasa, mumtaz!"
+    }
+  },
+  "tz": {
+    "badge": "Tazkiyah",
+    "ask": {
+      "read": "Baca teks di bawah ini dengan suaramu, lalu rekam.",
+      "write": "Tuliskan idemu sendiri.",
+      "free": "Rekam suaramu: ceritakan dengan kata-katamu sendiri."
+    },
+    "writeHere": "Tulis di sini…",
+    "record": "Tekan untuk merekam",
+    "stop": "Berhenti",
+    "recording": "Merekam… {{s}} detik",
+    "again": "Dengarkan, atau tekan untuk merekam ulang",
+    "denied": "Mikrofon belum diizinkan. Minta ayah atau ibu mengizinkannya.",
+    "unsupported": "Perangkat ini belum bisa merekam.",
+    "send": "Kirim",
+    "sentBefore": "Kamu sudah pernah mengirim; kiriman baru menggantikannya.",
+    "failed": "Belum terkirim. Coba lagi ya."
+  },
+  "section": {
+    "pendahuluan": "Pendahuluan Menarik",
+    "tilawah": "Tilawah",
+    "tafsir": "Tafsir & Makna Kata",
+    "tuhanku": "Mengenal Tuhanku",
+    "doaku": "Doaku",
+    "tuhanMengajariku": "Rasulku Mengajariku",
+    "akhlakku": "Al-Qur'an Akhlakku",
+    "keterampilan": "Keterampilanku",
+    "amalku": "Amalku",
+    "diskusi": "Diskusi & Ujian Akhir"
+  },
+  "nav": {
+    "home": "Beranda",
+    "join": "Sekolah",
+    "me": "Aku"
+  },
+  "bintang": {
+    "start": [
+      "Ayo, kamu bisa!",
+      "Baca pelan-pelan, ya",
+      "Bismillah!",
+      "Aku di sini menemanimu"
+    ],
+    "pick": [
+      "Yang ini?",
+      "Hmm, pilihan bagus?",
+      "Yakin?",
+      "Ayo periksa!"
+    ],
+    "right": [
+      "MasyaAllah!",
+      "Hebat sekali!",
+      "Benar!",
+      "Alhamdulillah!"
+    ],
+    "wrong": [
+      "Tidak apa-apa!",
+      "Ayo coba lagi nanti",
+      "Belajar itu pelan-pelan",
+      "Kamu pasti bisa!"
+    ],
+    "end": [
+      "Kamu luar biasa!",
+      "MasyaAllah, selesai!"
+    ],
+    "trace": [
+      "Terus, pelan-pelan!",
+      "Bagus, ikuti hurufnya",
+      "Aku ikut di belakangmu!",
+      "Hampir!"
+    ]
+  }
+}

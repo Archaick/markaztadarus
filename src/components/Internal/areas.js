@@ -1,9 +1,9 @@
-import { IconUsersGroup } from "@tabler/icons-react";
+import { AccessIcon } from "./portalIcons";
 import { FEATURES, featureByKey } from "./access";
 
 // The parts of the dashboards the history and the recycle bin file things
 // under: every dashboard, plus Access Control.
-export const ACCESS = { key: "access", icon: IconUsersGroup, color: "linear-gradient(135deg, #7c3aed 0%, #4c1d95 100%)" };
+export const ACCESS = { key: "access", icon: AccessIcon, color: "#4a3a72" };
 export const AREAS = [...FEATURES, ACCESS];
 export const areaOf = (key) => featureByKey(key) || ACCESS;
 

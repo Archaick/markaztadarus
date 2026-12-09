@@ -157,7 +157,7 @@ export async function restoreGroup(user, group, items, onProgress) {
         action: "trash.restore",
         target: group.target,
         label: group.label,
-        details: { count: part.length, ...(parts.length > 1 && { part: `${i + 1}/${parts.length}` }), deletedBy: group.actor },
+        details: { count: part.length, ...(parts.length > 1 && { part: `${i + 1}/${parts.length}` }), deletedBy: group.actor, ...(group.program && { program: group.program }) },
       },
       (batch, auditId) => {
         part.forEach((item) => {
@@ -238,7 +238,7 @@ export async function purgeGroup(user, group, items) {
         action: "trash.purge",
         target: group.target,
         label: group.label,
-        details: { count: part.length, deletedBy: group.actor },
+        details: { count: part.length, deletedBy: group.actor, ...(group.program && { program: group.program }) },
       },
       (batch) => {
         part.forEach((item) => batch.delete(item.ref));

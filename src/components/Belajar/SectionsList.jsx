@@ -5,7 +5,7 @@ import { IconArrowDown, IconArrowUp, IconChevronRight, IconLayoutList, IconPenci
 import { useTranslation } from "react-i18next";
 import { useAccess } from "../Internal/accessContext";
 import { addTemplateSections, createSection, deleteSection, reorderSections, updateSectionMeta } from "./actions";
-import { BASE, FIVE_T, NS, SECTION_TYPES, cleanReading, fiveTOf, issuesOfSection, kindOf, questionsOf, sectionTitle } from "./belajarSchema";
+import { BASE, FIVE_T, NS, typesFor, cleanReading, fiveTOf, issuesOfSection, kindOf, questionsOf, sectionTitle } from "./belajarSchema";
 import styles from "./Belajar.module.css";
 
 /**
@@ -19,7 +19,7 @@ export default function SectionsList({ lesson, sections }) {
   const [editing, setEditing] = useState(null);
   const [removing, setRemoving] = useState(null);
   const [busy, setBusy] = useState(false);
-  const missing = SECTION_TYPES.filter((s) => !sections.some((x) => x.key === s.key));
+  const missing = typesFor(lesson.program).filter((s) => !sections.some((x) => x.key === s.key));
 
   const run = async (fn) => {
     setBusy(true);
@@ -45,7 +45,7 @@ export default function SectionsList({ lesson, sections }) {
           <p className={styles.pageSub}>{t("sections.empty")}</p>
           <Group justify="center">
             <Button color="#003366" loading={busy} onClick={() => run(() => addTemplateSections(user, lesson, sections))}>
-              {t("sections.useTemplate", { count: SECTION_TYPES.length })}
+              {t("sections.useTemplate", { count: typesFor(lesson.program).length })}
             </Button>
             <Button variant="light" color="#003366" leftSection={<IconPlus size={16} />} onClick={() => setAdding(true)}>
               {t("sections.add")}
@@ -171,7 +171,7 @@ function SectionForm({ opened, onClose, lesson, sections, section = null, missin
     : { source: missing.length ? "standard" : "own", key: missing[0]?.key || "", title: "", kind: "quiz", fiveT: "" };
   const value = form || start;
   const set = (patch) => setForm({ ...value, ...patch });
-  const standard = SECTION_TYPES.find((s) => s.key === value.key);
+  const standard = typesFor(lesson.program).find((s) => s.key === value.key);
   const hasContent = section && (questionsOf(section).length || (section.tasks || []).length);
 
   const close = () => {
@@ -182,7 +182,7 @@ function SectionForm({ opened, onClose, lesson, sections, section = null, missin
     setBusy(true);
     try {
       if (section) await updateSectionMeta(user, lesson, section, { title: value.title.trim(), kind: value.kind, fiveT: value.fiveT });
-      else if (value.source === "standard" && standard) await createSection(user, lesson, sections, { key: standard.key, kind: standard.kind, fiveT: standard.t || "", title: "" });
+      else if (value.source === "standard" && standard) await createSection(user, lesson, sections, { key: standard.key, kind: standard.kind, fiveT: standard.t || "", title: "", ...(standard.tz ? { tazkiyah: { text: "" } } : {}) });
       else await createSection(user, lesson, sections, { title: value.title.trim(), kind: value.kind, fiveT: value.fiveT });
       close();
     } finally {
@@ -220,8 +220,8 @@ function SectionForm({ opened, onClose, lesson, sections, section = null, missin
           <>
             <TextInput
               label={t("sections.name")}
-              placeholder={section && SECTION_TYPES.some((s) => s.key === section.key) ? t(`section.${section.key}`) : t("sections.namePlaceholder")}
-              description={section && SECTION_TYPES.some((s) => s.key === section.key) ? t("sections.nameHint") : undefined}
+              placeholder={section && typesFor(lesson.program).some((s) => s.key === section.key) ? t(`section.${section.key}`) : t("sections.namePlaceholder")}
+              description={section && typesFor(lesson.program).some((s) => s.key === section.key) ? t("sections.nameHint") : undefined}
               value={value.title}
               onChange={(e) => set({ title: e.currentTarget.value })}
               data-autofocus

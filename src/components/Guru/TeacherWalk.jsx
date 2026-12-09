@@ -48,6 +48,7 @@ export default function TeacherWalk({ lesson, sections, onClose }) {
           }}
           onExit={() => (finished.current ? next() : setPlaying(false))}
           preview
+          skin={lesson.program === "anak" ? "anak" : undefined}
         />
       ) : (
         <main className={styles.page}>

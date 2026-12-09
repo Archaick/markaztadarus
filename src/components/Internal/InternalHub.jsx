@@ -2,16 +2,19 @@ import { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "../../../firebaseConfig";
 import { Avatar, Card, TextInput } from "@mantine/core";
-import { IconArrowRight, IconDatabase, IconEye, IconHistory, IconSearch, IconShieldLock, IconTrash, IconUserCog, IconUsersGroup, IconX } from "@tabler/icons-react";
+import { IconArrowRight, IconDatabase, IconEye, IconHistory, IconSearch, IconTrash, IconUserCog, IconUsersGroup, IconX } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { useAccess } from "./accessContext";
 import { ADMINS_COLLECTION, FEATURES, normalizeEmail } from "./access";
+import { AnakIcon } from "./portalIcons";
 import { AccessGate, AccountBar, FullPageLoader, InternalLayout } from "./InternalUI";
 import styles from "./InternalPortal.module.css";
 
 // The platforms (owner, 15 Nov 2026): whole apps rather than single dashboards, shown first
 // with a tag; Belajar keeps its own history, recycle bin, backup and access.
-const PLATFORMS = ["belajar", "supervisi"];
+const PLATFORMS = ["belajar", "anak", "supervisi"];
+// the children's books share Belajar 5T's dashboard (and its access), opened on their side
+const ANAK_TILE = { key: "anak", href: "/belajar?program=anak", icon: AnakIcon, color: "#1d8a6b" };
 const PLATFORM_TOOLS = {
   belajar: [
     { key: "history", href: "/belajar/riwayat", icon: IconHistory },
@@ -21,8 +24,8 @@ const PLATFORM_TOOLS = {
   ],
 };
 
-// the Tadarus Global globe behind the tiles, loaded after the portal itself
-const HubGlobe = lazy(() => import("../Global/HubGlobe"));
+// the homepage's night Earth drifting slowly behind the banner, loaded after the portal itself
+const GlobeTour = lazy(() => import("../HomePage/Hero/GlobeTour"));
 
 // the two super-admin tools sit as small buttons in the header, not as tiles
 const ADMIN_TOOLS = [
@@ -69,7 +72,7 @@ function usePreview(isSuperAdmin) {
  * appears once there are enough to need it.
  */
 export default function InternalHub() {
-  const { t } = useTranslation("internal/Internal");
+  const { t, i18n } = useTranslation("internal/Internal");
   const access = useAccess();
   const preview = usePreview(access.isSuperAdmin);
   const previewing = !!preview?.admin;
@@ -82,7 +85,9 @@ export default function InternalHub() {
   const recent = useMemo(() => (previewing ? [] : readRecent()), [previewing]);
 
   const tiles = useMemo(() => {
-    const allowed = FEATURES.filter((f) => features.includes(f.key));
+    const allowed = FEATURES.filter((f) => features.includes(f.key)).flatMap((f) =>
+      f.key === "belajar" ? [{ ...f, href: "/belajar?program=guru" }, ANAK_TILE] : [f]
+    );
     const rank = (key) => {
       const i = recent.indexOf(key);
       return i === -1 ? 99 : i;
@@ -134,10 +139,30 @@ export default function InternalHub() {
   const shown = q ? tiles.filter((f) => `${t(`features.${f.key}.title`)} ${t(`features.${f.key}.description`)}`.toLowerCase().includes(q)) : tiles;
 
   return (
-    <InternalLayout align="top">
-      <div className={styles.hubStack}>
+    <InternalLayout align="top" night>
+      {/* the homepage's night Earth across the top of the page, rising on one side */}
+      <div className={styles.nightSky} aria-hidden="true">
+        <Suspense fallback={null}>
+          <GlobeTour ambient aside lang={i18n.language} rtl={i18n.language === "ar"} />
+        </Suspense>
+      </div>
+      <div className={`${styles.hubStack} ${styles.night}`}>
         {banner}
-        <Card className={`${styles.card} ${styles.hubCard}`}>
+        <header className={styles.nightHead}>
+          <div className={styles.nightIntro}>
+            <h1 className={styles.nightTitle}>{t("gate.title")}</h1>
+            <p className={styles.nightSub}>{tiles.length === 1 ? t("hub.single") : t("hub.pick")}</p>
+            {isSuperAdmin && (
+              <div className={styles.adminTools}>
+                {ADMIN_TOOLS.map((tool) => (
+                  <a key={tool.key} href={tool.href} className={styles.adminTool} title={t(`features.${tool.key}.description`)} aria-label={t(`features.${tool.key}.title`)}>
+                    <tool.icon size={16} />
+                    <span>{t(`features.${tool.key}.title`)}</span>
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
           {previewing ? (
             // their account, as their own portal shows it
             <div className={styles.previewAccount}>
@@ -146,39 +171,15 @@ export default function InternalHub() {
               </Avatar>
               <div>
                 <b>{preview.admin.displayName || preview.email}</b>
-              {preview.admin.displayName && <span>{preview.email}</span>}
+                {preview.admin.displayName && <span>{preview.email}</span>}
               </div>
             </div>
           ) : (
             <AccountBar />
           )}
+        </header>
 
-          {/* a night-sky banner with the Tadarus Global Earth rising behind the title */}
-          <div className={`${styles.hubHead} ${styles.hubBanner}`}>
-            <Suspense fallback={null}>
-              <HubGlobe />
-            </Suspense>
-            <div className={styles.hubTitleRow}>
-              <span className={styles.hubIcon}>
-                <IconShieldLock size={24} />
-              </span>
-              <div>
-                <h1 className={styles.hubTitle}>{t("gate.title")}</h1>
-                <p className={styles.hubSub}>{tiles.length === 1 ? t("hub.single") : t("hub.pick")}</p>
-              </div>
-            </div>
-            {isSuperAdmin && (
-              <div className={styles.adminTools}>
-                {ADMIN_TOOLS.map((tool) => (
-                  <a key={tool.key} href={tool.href} className={styles.adminTool} title={t(`features.${tool.key}.description`)} aria-label={t(`features.${tool.key}.title`)}>
-                    <tool.icon size={17} />
-                    <span>{t(`features.${tool.key}.title`)}</span>
-                  </a>
-                ))}
-              </div>
-            )}
-          </div>
-
+        <section className={styles.nightPanel}>
           {tiles.length > 5 && (
             <TextInput
               className={styles.hubSearch}
@@ -199,7 +200,7 @@ export default function InternalHub() {
                   {/* the whole card opens the dashboard; the tool links sit above it */}
                   <a href={f.href} className={styles.tileCover} onClick={() => remember(f.key)} aria-label={t(`features.${f.key}.title`)} />
                   <span className={styles.tileIcon} style={{ background: f.color }}>
-                    <f.icon size={24} />
+                    <f.icon size={32} />
                   </span>
                   <span className={styles.tileText}>
                     {platform && <span className={styles.platformBadge}>{t("hub.platform")}</span>}
@@ -222,7 +223,7 @@ export default function InternalHub() {
             })}
             {shown.length === 0 && <p className={styles.hubEmpty}>{t("hub.noMatch")}</p>}
           </div>
-        </Card>
+        </section>
       </div>
     </InternalLayout>
   );

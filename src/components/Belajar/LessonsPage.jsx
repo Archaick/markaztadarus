@@ -6,24 +6,29 @@ import { useTranslation } from "react-i18next";
 import { useAccess } from "../Internal/accessContext";
 import { useBelajar } from "./BelajarData";
 import { createLessonWithSections, saveLesson } from "./actions";
-import { BASE, NS, blankAyah, hasContent, issuesOfSection } from "./belajarSchema";
+import { ANAK_BOOKS, BASE, NS, blankAyah, bookOf, bookOfSurah, hasContent, issuesOfSection } from "./belajarSchema";
 import { SURAHS, surahByNo } from "./surahs";
 import styles from "./Belajar.module.css";
 
 /** Every surah of Buku Guru as a card, with how complete it is. */
 export default function LessonsPage() {
   const { t } = useTranslation(NS);
-  const { lessons, loading, sectionsOf } = useBelajar();
+  const { lessons, loading, sectionsOf, program } = useBelajar();
   const [creating, setCreating] = useState(false);
 
   if (loading) return <Loader />;
+  const anak = program === "anak";
+  // the children's surahs under their book (Jilid 1–6); Buku Guru's as one list
+  const groups = anak
+    ? ANAK_BOOKS.map((b) => ({ book: b.no, list: lessons.filter((l) => bookOf(l) === b.no) })).filter((g) => g.list.length)
+    : [{ book: null, list: lessons }];
 
   return (
     <>
       <div className={styles.pageHead}>
         <div>
-          <h1 className={styles.pageTitle}>{t("lessons.title")}</h1>
-          <p className={styles.pageSub}>{t("lessons.intro")}</p>
+          <h1 className={styles.pageTitle}>{t(anak ? "anak.title" : "lessons.title")}</h1>
+          <p className={styles.pageSub}>{t(anak ? "anak.intro" : "lessons.intro")}</p>
         </div>
         <Button color="#003366" leftSection={<IconPlus size={18} />} onClick={() => setCreating(true)}>
           {t("lessons.new")}
@@ -32,14 +37,17 @@ export default function LessonsPage() {
 
       {lessons.length === 0 ? (
         <div className={styles.drop}>
-          <p className={styles.pageSub}>{t("lessons.empty")}</p>
+          <p className={styles.pageSub}>{t(anak ? "anak.empty" : "lessons.empty")}</p>
           <Button color="#003366" leftSection={<IconPlus size={18} />} onClick={() => setCreating(true)}>
             {t("lessons.new")}
           </Button>
         </div>
       ) : (
+        groups.map((g) => (
+        <section key={g.book ?? "all"} className={styles.bookGroup}>
+        {g.book && <h2 className={styles.bookTitle}>{t("anak.book", { n: g.book })}</h2>}
         <div className={styles.grid}>
-          {lessons.map((lesson) => {
+          {g.list.map((lesson) => {
             const secs = sectionsOf(lesson.id);
             const questions = secs.reduce((n, s) => n + (s.parts || []).reduce((m, p) => m + (p.questions || []).length, 0), 0);
             const issues = secs.reduce((n, s) => n + issuesOfSection(s), 0);
@@ -71,15 +79,17 @@ export default function LessonsPage() {
             );
           })}
         </div>
+        </section>
+        ))
       )}
 
-      <NewLesson opened={creating} onClose={() => setCreating(false)} taken={new Set(lessons.map((l) => Number(l.surah)))} nextOrder={(lessons.at(-1)?.order || 0) + 1} />
+      <NewLesson opened={creating} onClose={() => setCreating(false)} program={program} taken={new Set(lessons.map((l) => Number(l.surah)))} nextOrder={(lessons.at(-1)?.order || 0) + 1} />
     </>
   );
 }
 
 /** A new surah card: pick the surah, its name, number and ayat come with it. */
-function NewLesson({ opened, onClose, taken, nextOrder }) {
+function NewLesson({ opened, onClose, taken, nextOrder, program }) {
   const { t } = useTranslation(NS);
   const { user } = useAccess();
   const navigate = useNavigate();
@@ -99,12 +109,19 @@ function NewLesson({ opened, onClose, taken, nextOrder }) {
         titleAr: surah.ar,
         surah: surah.no,
         order: nextOrder,
-        book: "Jilid 1",
+        program,
+        // the children's surahs carry their book, from the list of the six books
+        book: `Jilid ${program === "anak" ? bookOfSurah(surah.no) || 1 : 1}`,
         // one empty card per ayah, for the 5T material
         ayat: Array.from({ length: surah.ayat }, (_, i) => blankAyah(i + 1)),
       });
       close();
       navigate(`${BASE}/surat/${id}`);
+    } catch (err) {
+      // already made (maybe in another tab): open that one instead of a second copy
+      if (err?.code !== "surah-exists") throw err;
+      close();
+      navigate(`${BASE}/surat/${err.lessonId}`);
     } finally {
       setBusy(false);
     }
@@ -119,7 +136,17 @@ function NewLesson({ opened, onClose, taken, nextOrder }) {
           searchable
           data-autofocus
           nothingFoundMessage={t("lesson.none")}
-          data={SURAHS.map((s) => ({ value: String(s.no), label: `${s.no}. ${s.name} · ${s.ar}`, disabled: taken.has(s.no) }))}
+          data={
+            program === "anak"
+              ? ANAK_BOOKS.map((b) => ({
+                  group: t("anak.book", { n: b.no }),
+                  items: b.surahs.map((no) => {
+                    const x = surahByNo(no);
+                    return { value: String(no), label: `${no}. ${x.name} · ${x.ar}`, disabled: taken.has(no) };
+                  }),
+                }))
+              : SURAHS.map((s) => ({ value: String(s.no), label: `${s.no}. ${s.name} · ${s.ar}`, disabled: taken.has(s.no) }))
+          }
           value={pick}
           onChange={setPick}
         />

@@ -145,6 +145,7 @@ export function SurahPicker({ value, onChange }) {
 function ClassForm({ opened, onClose }) {
   const { t } = useTranslation(NS);
   const { user } = useAccess();
+  const { program } = useBelajar();
   const navigate = useNavigate();
   const [name, setName] = useState("");
   const [lessonIds, setLessonIds] = useState([]);
@@ -160,7 +161,7 @@ function ClassForm({ opened, onClose }) {
   const save = async () => {
     setBusy(true);
     try {
-      const id = await createClass(user, { name: name.trim().slice(0, 120), lessonIds, location });
+      const id = await createClass(user, { name: name.trim().slice(0, 120), lessonIds, location, program });
       close();
       navigate(`${BASE}/kelas/${id}`);
     } finally {

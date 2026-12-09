@@ -17,7 +17,8 @@
     "backup": "Backup",
     "classes": "Schools",
     "teachers": "Teachers",
-    "progress": "Progress"
+    "progress": "Progress",
+    "anak": "Children's Books"
   },
   "fiveT": {
     "tamhid": "Tamhid",
@@ -38,7 +39,9 @@
     "akhlakku": "The Qur'an, My Character",
     "keterampilan": "My Skills",
     "amalku": "My Deeds",
-    "materi": "Surah Tadarus Material"
+    "materi": "Surah Tadarus Material",
+    "tuhanMengajariku": "My Prophet Teaches Me",
+    "diskusi": "Discussion & Final Test"
   },
   "kind": {
     "quiz": "Questions with answers",
@@ -59,7 +62,8 @@
     "order": "Word ordering",
     "circle": "Circle the word",
     "listen": "Listen & choose",
-    "which": "Which ayah?"
+    "which": "Which ayah?",
+    "trace": "Tracing"
   },
   "block": {
     "heading": "Heading",
@@ -81,7 +85,8 @@
     "noAyah": "No ayah chosen",
     "fewOptions": "At least 2 choices",
     "noSurah": "No surah number",
-    "noPrompt": "Both the ayah's text and its audio are off"
+    "noPrompt": "Both the ayah's text and its audio are off",
+    "noText": "No text yet"
   },
   "lessons": {
     "title": "Teacher's Book",
@@ -414,6 +419,11 @@
         "name": "Which ayah?",
         "desc": "An ayah is shown and/or played; the teacher picks its number.",
         "ex": "▶ (the ayah, unnumbered) → 2 · 3 · 4 · 5"
+      },
+      "trace": {
+        "name": "Tracing",
+        "desc": "A word, or words of an ayah; the learner traces over them with a finger.",
+        "ex": "الرَّحْمٰن → trace with a finger"
       }
     },
     "pickNamed": "Question type"
@@ -579,5 +589,69 @@
     "audio": "Play its recitation",
     "others": "Other numbers to choose from",
     "othersHint": "Other ayah numbers of the same surah, up to {{count}}."
+  },
+  "program": {
+    "guru": "Teachers",
+    "anak": "Children"
+  },
+  "anak": {
+    "title": "Children's surahs",
+    "intro": "Surahs for children, grouped by book (6 books, from Al-Fatihah to Ad-Duha). Each surah has 10 items; \"Apa Kata Guruku\" fills in by itself from the child's results.",
+    "empty": "No surahs for children yet. Add the first one; its book is set automatically.",
+    "book": "Book {{n}}"
+  },
+  "tazkiyah": {
+    "heading": "Tazkiyah",
+    "mode": {
+      "read": "Book {{n}}: the child reads this text aloud and records it.",
+      "write": "Book {{n}}: the child writes their own tazkiyah idea.",
+      "free": "Book {{n}}: the child records their own tazkiyah, with no text."
+    },
+    "textRead": "Text the child reads",
+    "textReadHint": "Shown large; the child reads it while recording.",
+    "textWrite": "Question or prompt",
+    "textWriteHint": "The child writes their own answer under this prompt.",
+    "textFree": "Short prompt (optional)",
+    "textFreeHint": "There is no text to read; the child speaks in their own words."
+  },
+  "brandAnak": "Anak",
+  "picture": {
+    "title": "Tadarus Anak picture library",
+    "intro": "Story pictures made for the children's platform: children, families and animals in scenes with a meaning (without faces). Pick one, or upload your own.",
+    "add": "Question picture",
+    "addOption": "Picture for this choice",
+    "change": "Change picture",
+    "remove": "Remove picture",
+    "hint": "Optional: a picture above the question. Answer choices can be pictures too.",
+    "search": "Search pictures…",
+    "none": "No matching pictures.",
+    "upload": "Upload picture",
+    "uploadName": "Picture name (optional)",
+    "uploadHint": "Pictures are made smaller automatically before saving.",
+    "noUploads": "No uploaded pictures yet.",
+    "tooLarge": "The picture is too large even after shrinking.",
+    "failed": "The picture was not saved. Try again.",
+    "delete": "Delete from library",
+    "group": {
+      "akhlak": "Character & mercy",
+      "ibadah": "Worship",
+      "kisah": "Surah stories",
+      "benda": "Objects & symbols",
+      "upload": "Uploads"
+    }
+  },
+  "trace": {
+    "fromText": "My own word",
+    "fromAyah": "From an ayah of this surah",
+    "pickAyah": "Choose an ayah",
+    "changeAyah": "Ayah {{n}} · change",
+    "wholeAyah": "Whole ayah",
+    "tapWords": "Tap the first and the last word to trace (none chosen: the whole ayah).",
+    "textHint": "One word or a few letters. Shorter is better: the letters get bigger.",
+    "preview": "What will be traced",
+    "long": "{{n}} words: the letters will be small on a phone. Choose fewer words.",
+    "folded": "Ayah {{n}}",
+    "apiError": "The ayah's text could not be loaded yet.",
+    "retry": "Try again"
   }
 }

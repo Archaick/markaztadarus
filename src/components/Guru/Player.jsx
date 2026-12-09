@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { IconCheck, IconClock, IconRefresh, IconStarFilled, IconTarget, IconVolume, IconVolumeOff, IconX } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
-import { AYAH_TYPES, STEM_OPTIONAL, audioRef, isArabic, keyOf, questionsOf, stripMarks, textDir } from "../Belajar/belajarSchema";
+import { AYAH_TYPES, STEM_OPTIONAL, audioRef, isArabic, keyOf, questionsOf, stripMarks, textDir, traceAyah, traceWords } from "../Belajar/belajarSchema";
 import { play, setSoundOn, soundOn } from "./sounds";
 import { useScrollLock } from "./scrollLock";
 import Sky, { FIVE_COLOR, fiveNames, quizShares, sharesOf } from "./Sky";
 import ArabicText from "./ArabicText";
+import TraceBoard from "./TraceBoard";
 import { CircleRows, WordBank } from "./WordQuestions";
 import { rowsRight, shuffle, wordsAnswer, wordsRight } from "./wordLogic";
+import { Picture } from "../Anak/pictures";
+import StarGuide, { Bintang } from "../Anak/Bintang";
 import { arabicDigits, useReciter, useSurah } from "./quranApi";
 import { AyahPlayButton, ListenButton } from "./Recitation";
 import rec from "./Recitation.module.css";
@@ -20,7 +23,7 @@ const AUTO_NEXT = { right: 1600, wrong: 4500, note: 2500 };
 
 const WORD_TYPES = ["fillblank", "order"];
 // the types answered with a Check button (the others are marked on the first tap)
-const CHECKED = ["multi", "match", "fillblank", "order", "circle"];
+const CHECKED = ["multi", "match", "fillblank", "order", "circle", "trace"];
 
 const sameSet = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
 // the options that are right: "Listen & choose" and "Which ayah?" keep the ayah's number, the others their places
@@ -43,8 +46,14 @@ const AyahNo = ({ n }) => (
  * the right answer and the explanation); a missed question comes back a
  * little later until it is right; the score counts first tries. The end
  * shows stars, accuracy and time. `onFinish({ score, max })` saves it.
+ * `skin="anak"`: the children's look, with Bintang the star flying to each answer.
  */
-export default function Player({ section, title, guide, onFinish, onExit, preview = false }) {
+export default function Player({ section, title, guide, onFinish, onExit, preview = false, skin }) {
+  const kids = skin === "anak";
+  const [anchor, setAnchor] = useState(null); // Tadarus Anak: the answer Bintang sits on
+  const [stemEl, setStemEl] = useState(null);
+  const [traced, setTraced] = useState(false); // tracing: far enough along the letters
+  const [pen, setPen] = useState(null); // Tadarus Anak: the finger while tracing, for Bintang
   const { t } = useTranslation(NS);
   const questions = useMemo(() => questionsOf(section), [section]);
   const [queue, setQueue] = useState(() => questions.map((_, i) => i));
@@ -79,7 +88,9 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
           ? places.length > 0 && places.every((x) => x !== null && x !== undefined)
           : q.type === "circle"
             ? (q.rows || []).every((_, i) => rowPicks[i] !== undefined)
-            : false;
+            : q.type === "trace"
+              ? traced
+              : false;
   const order = useMemo(
     () => (q?.type === "match" ? shuffle(q.right.length, q.id) : q?.type === "listen" ? shuffle((q.options || []).length, q.id) : q?.type === "which" ? ascending(q.options || []) : []),
     [q]
@@ -88,7 +99,10 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
   // "Listen & choose", "Which ayah?", and any question that plays an ayah (`q.audio`)
   const [reciter] = useReciter(section?.reciter);
   const plays = audioRef(q);
-  const heard = useSurah(AYAH_TYPES.includes(q?.type) ? q.surah : plays ? plays.surah : 0, reciter);
+  const tracesAyah = traceAyah(q);
+  const heard = useSurah(AYAH_TYPES.includes(q?.type) ? q.surah : tracesAyah ? tracesAyah.surah : plays ? plays.surah : 0, reciter);
+  // tracing: the admin's own word, or words of an ayah as the Qur'an API gives them
+  const traceText = q?.type !== "trace" ? "" : tracesAyah ? traceWords(heard.data?.ayahs.find((a) => a.n === tracesAyah.ayah)?.text, q) : (q.text || "").trim();
   const praises = t("player.praise", { returnObjects: true });
 
   const reset = () => {
@@ -99,6 +113,9 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
     setRowPicks({});
     setVerdict(null);
     setHold(false);
+    setAnchor(null);
+    setTraced(false);
+    setPen(null);
   };
 
   const mark = useCallback(
@@ -146,6 +163,7 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
     if (q.type === "match") mark(q.left.every((_, k) => pairs[k] === q.answer[k]));
     else if (WORD_TYPES.includes(q.type)) mark(wordsRight(q, places));
     else if (q.type === "circle") mark(rowsRight(q, rowPicks));
+    else if (q.type === "trace") mark(true);
     else mark(sameSet(picked, q.correct || []));
   };
 
@@ -217,7 +235,7 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
   const frac = solved.size / questions.length;
   const steps = guide?.steps || [];
   const firedQuestion = fired ? questions.find((x) => x.id === fired) : null;
-  const sky = (
+  const sky = kids ? null : (
     <Sky
       className={styles.skyFull}
       label={title}
@@ -235,9 +253,10 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
     const stars = pct >= 90 ? 3 : pct >= 70 ? 2 : pct > 0 ? 1 : 0;
     const time = `${Math.floor(ended.seconds / 60)}:${String(ended.seconds % 60).padStart(2, "0")}`;
     return (
-      <div className={`${styles.player} ${styles.skyOn}`}>
+      <div className={`${styles.player} ${kids ? styles.skinAnak : styles.skyOn}`}>
       {sky}
         <div className={styles.endWrap}>
+          {kids && <Bintang mood="cheer" className={styles.endStar} />}
           <div className={styles.stars}>
             {[0, 1, 2].map((i) => (
               <IconStarFilled key={i} className={i < stars ? styles.starOn : styles.starOff} style={{ animationDelay: `${0.25 + i * 0.18}s` }} />
@@ -309,11 +328,14 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
       ? ayahText(q.answer)
       : q.type === "which"
         ? `${arabicDigits(q.answer)} (${q.answer})`
+      : q.type === "trace"
+        ? traceText
       : q.type === "match" ? q.left.map((l, k) => `${l} → ${q.right[q.answer[k]] ?? "?"}`).join("\n") : q.options ? (q.correct || []).map((k) => q.options[k]).join("\n") : stripMarks(wordsAnswer(q));
 
   return (
-    <div className={`${styles.player} ${styles.skyOn}`}>
+    <div className={`${styles.player} ${kids ? styles.skinAnak : styles.skyOn}`}>
       {sky}
+      {kids && <StarGuide target={anchor || stemEl} at={!verdict ? pen : null} mood={verdict ? (verdict.ok ? "happy" : "oops") : pen ? "trace" : anchor ? "pick" : "idle"} sayKey={pos * 3 + (anchor ? 1 : 0) + Object.keys(first).length} />}
       <div className={styles.playerTop}>
         <button type="button" className={styles.close} onClick={onExit} aria-label={t("player.exit")}>
           <IconX size={22} />
@@ -338,7 +360,18 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
         </button>
       </div>
 
-      <ScrollCard className={`${styles.stage} ${q.type === "task" || CHECKED.includes(q.type) ? styles.stageBar : ""}`} key={`${pos}-${qi}`}>
+      <ScrollCard
+        className={`${styles.stage} ${q.type === "task" || CHECKED.includes(q.type) ? styles.stageBar : ""}`}
+        key={`${pos}-${qi}`}
+        onClickCapture={
+          kids
+            ? (e) => {
+                const b = e.target.closest("button");
+                if (b && !b.disabled && !verdict) setAnchor(b);
+              }
+            : undefined
+        }
+      >
         <div className={styles.kickerRow}>
           <span className={styles.kicker}>{!verdict && first[qi] === false ? t("player.tryAgain") : t(`qtype.${q.type}`)}</span>
           {(q.fiveT || guide?.tag) && (
@@ -349,9 +382,11 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
           {/* the admin trying it out; teachers never see this, nor the answer key marked below */}
           {preview && <span className={styles.previewChip}>{t("player.preview")}</span>}
         </div>
-        <p className={`${styles.stem} ${isArabic(q.stem) ? styles.arabic : ""}`} dir={textDir(q.stem)}>
+        <p className={`${styles.stem} ${isArabic(q.stem) ? styles.arabic : ""}`} dir={textDir(q.stem)} ref={kids ? setStemEl : undefined}>
           <ArabicText text={q.stem || (STEM_OPTIONAL.includes(q.type) ? t(`player.do.${q.type}${q.type === "circle" && q.mode === "underline" ? "Line" : ""}`) : "")} />
         </p>
+        {/* Tadarus Anak: the question's picture */}
+        {q.image && <Picture value={q.image} className={styles.qPicture} />}
         {plays && <AyahPlayButton key={`${qi}-${playsAyah?.audio || ""}`} ayah={plays.ayah} audio={playsAyah?.audio} fallback={playsAyah?.fallback} t={t} disabled={!playsAyah} />}
 
         {q.type === "task" ? (
@@ -442,12 +477,39 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
               ))}
             </div>
           </>
+        ) : q.type === "trace" ? (
+          tracesAyah && heard.error ? (
+            <div className={rec.error} role="alert">
+              <div>
+                <b>{t("recite.errorTitle")}</b>
+                <span>{t("recite.errorBody")}</span>
+              </div>
+              <button type="button" className={rec.retry} onClick={heard.retry}>
+                <IconRefresh size={16} /> {t("recite.retry")}
+              </button>
+            </div>
+          ) : traceText ? (
+            <TraceBoard
+              key={`${qi}-${traceText}`}
+              text={traceText}
+              kids={kids}
+              color={kids ? "#6c5ce7" : "#1a4970"}
+              done={!!verdict}
+              onDone={setTraced}
+              onPen={kids ? (x, y, box) => setPen(x === null ? null : { x, y, edge: box.top }) : undefined}
+              clearLabel={t("player.traceClear")}
+              hint={traced ? t("player.traceReady") : t("player.traceHint")}
+            />
+          ) : (
+            <p className={styles.traceHint}>…</p>
+          )
         ) : q.type === "circle" ? (
           <CircleRows q={q} picks={rowPicks} onPick={(row, k) => setRowPicks((p) => ({ ...p, [row]: p[row] === k ? undefined : k }))} verdict={verdict} preview={preview} t={t} />
         ) : (
-          <div className={q.type === "truefalse" ? styles.twoUp : styles.options}>
+          <div className={q.type === "truefalse" ? styles.twoUp : (q.optionImages || []).some(Boolean) ? styles.pictureOptions : styles.options}>
             {q.options.map((opt, k) => (
-              <button key={k} type="button" className={optionClass(k)} onClick={() => tap(k)} dir={textDir(opt)}>
+              <button key={k} type="button" className={`${optionClass(k)} ${q.optionImages?.[k] ? styles.optionWithPicture : ""}`} onClick={() => tap(k)} dir={textDir(opt)}>
+                {q.optionImages?.[k] && <Picture value={q.optionImages[k]} className={styles.optionPicture} />}
                 {q.type !== "truefalse" && <span className={`${styles.letter} ${q.type === "multi" ? styles.letterBox : ""}`}>{q.type === "multi" ? (picked.includes(k) || (verdict && q.correct.includes(k)) ? "✓" : "") : String.fromCharCode(65 + k)}</span>}
                 <span>
                   <ArabicText text={opt} />
@@ -516,7 +578,7 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
  * and the five stars above it stay in view. A soft fade at the bottom edge
  * says there is more below.
  */
-function ScrollCard({ className, children }) {
+function ScrollCard({ className, children, onClickCapture }) {
   const body = useRef(null);
   const [more, setMore] = useState(false);
   const measure = useCallback(() => {
@@ -534,7 +596,7 @@ function ScrollCard({ className, children }) {
     return () => ro.disconnect();
   }, [measure]);
   return (
-    <div className={className}>
+    <div className={className} onClickCapture={onClickCapture}>
       <div className={styles.stageBody} ref={body} onScroll={measure}>
         {children}
       </div>

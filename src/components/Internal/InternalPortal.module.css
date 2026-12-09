@@ -645,7 +645,7 @@
   align-items: flex-start;
   padding: 26px 26px 22px;
   border-radius: 20px;
-  background: radial-gradient(120% 140% at 70% 120%, #16397a 0%, #0a1d4a 45%, #040b22 100%);
+  background: #060f24;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
 }
 .hubBanner::before {
@@ -657,6 +657,12 @@
     radial-gradient(1.5px 1.5px at 260px 30px, #fff 50%, transparent 51%), radial-gradient(1px 1px at 380px 120px, rgba(255, 240, 200, 0.8) 50%, transparent 51%);
   background-size: 420px 160px;
   opacity: 0.7;
+}
+.hubGlobe {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
 }
 .hubBanner > :not(:first-child) {
   position: relative;
@@ -849,16 +855,27 @@
   outline: 3px solid #c9a227;
   outline-offset: 3px;
 }
+/* each portal's icon in a mihrab arch of its own colour, ringed in gold like the stats panel */
 .tileIcon {
-  width: 58px;
-  height: 58px;
+  position: relative;
+  width: 54px;
+  height: 62px;
   margin-bottom: 4px;
-  border-radius: 19px;
-  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.22), 0 10px 22px -10px rgba(8, 26, 53, 0.55);
+  border-radius: 27px 27px 9px 9px;
+  color: #fbf3df;
+  box-shadow: 0 10px 20px -12px rgba(8, 26, 53, 0.6);
   transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
+.tileIcon::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(232, 196, 110, 0.6);
+  border-radius: 23px 23px 6px 6px;
+  pointer-events: none;
+}
 .tile:hover .tileIcon {
-  transform: scale(1.06) rotate(-3deg);
+  transform: translateY(-2px);
 }
 .tileTitle {
   color: #12233d;
@@ -939,4 +956,249 @@
 .platformTool:hover {
   border-color: #c9a227;
   background: #fffaf0;
+}
+
+/* ---------- owner, 9 Dec 2026: the portal with the homepage's Earth ----------
+   The night Earth fills a dark band across the top, where the title and account sit in
+   white; below it everything is light and plain for older eyes: a white panel ruled in
+   hairlines like the homepage stats, dark navy text, gold only as a detail. */
+.containerNight {
+  background: #eef1f6;
+  padding-top: 5.5rem;
+}
+.nightSky {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 430px;
+  z-index: 0;
+  overflow: hidden;
+  background: #040a1b;
+  pointer-events: none;
+}
+.night {
+  max-width: 1120px;
+}
+.nightHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px 32px;
+  min-height: 250px;
+  padding: 0.5rem 0.25rem 2rem;
+}
+.nightIntro {
+  max-width: 520px;
+}
+.nightTitle {
+  margin: 0;
+  color: #ffffff;
+  font-size: clamp(2.1rem, 4.4vw, 3rem);
+  font-weight: 800;
+  line-height: 1.05;
+}
+.nightSub {
+  margin: 0.6rem 0 0;
+  color: #e6ebf5;
+  font-size: 1.05rem;
+}
+.night .adminTools {
+  margin-top: 1.4rem;
+}
+.night .adminTool {
+  border: 1px solid rgba(243, 223, 166, 0.8);
+  background: rgba(4, 10, 27, 0.6);
+  color: #fbe9b7;
+  font-size: 0.9rem;
+}
+.night .adminTool:hover {
+  border-color: #f3dfa6;
+  background: rgba(217, 180, 90, 0.22);
+}
+
+/* the account: a white strip on the dark band */
+.night .accountBar,
+.night .previewAccount {
+  min-width: 280px;
+  max-width: 400px;
+  padding: 8px 10px 8px 8px;
+  border-radius: 999px;
+  border: 0;
+  background: #ffffff;
+}
+.night .accountName,
+.night .previewAccount b {
+  color: #12233d;
+  font-size: 0.95rem;
+}
+.night .accountEmail,
+.night .previewAccount span {
+  color: #4a5a70;
+  font-size: 0.82rem;
+}
+.night .superBadge {
+  color: #6b5214;
+  background: #f4e6bd;
+}
+
+/* the panel of portals, white, lifted over the dark band's edge */
+.nightPanel {
+  position: relative;
+  padding: 20px;
+  border-radius: 22px;
+  border: 1px solid #dfe4ec;
+  background: #ffffff;
+  box-shadow: 0 24px 50px -30px rgba(8, 26, 53, 0.45);
+}
+.night .hubSearch {
+  position: relative;
+  z-index: 1;
+  max-width: 360px;
+  margin: 0 0 16px;
+}
+.night .hubSearch :global(.mantine-Input-input) {
+  height: 44px;
+  border-color: #cfd6e2;
+  background: #f7f9fc;
+  color: #12233d;
+  font-size: 1rem;
+}
+.night .hubSearch :global(.mantine-Input-input::placeholder) {
+  color: #6b7a90;
+}
+.night .tiles {
+  position: relative;
+  z-index: 1;
+  gap: 0;
+  margin-top: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid #e1e6ee;
+  border-right: 0;
+  border-bottom: 0;
+  background: #ffffff;
+  box-shadow: inset -1px -1px 0 #e1e6ee;
+}
+.night .tile {
+  min-height: 196px;
+  padding: 22px 20px 20px;
+  border: 0;
+  border-radius: 0;
+  background: #ffffff;
+  /* a hairline on the right and below each cell; the grid's own border draws the top and left */
+  box-shadow: inset -1px 0 0 #e1e6ee, inset 0 -1px 0 #e1e6ee;
+  transition: background 0.25s ease;
+}
+.night .tile:hover,
+.night .tile:focus-within {
+  transform: none;
+  background: #f8f5ec;
+  box-shadow: inset -1px 0 0 #e1e6ee, inset 0 -1px 0 #e1e6ee, inset 0 3px 0 #c9a227;
+}
+.night .tilePlatform {
+  background: #fdfbf5;
+}
+.night .tileIcon {
+  box-shadow: none;
+}
+.night .tileTitle {
+  color: #12233d;
+  font-size: 1.12rem;
+}
+.night .tileDesc {
+  color: #44546b;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+.night .tileArrow {
+  border: 0;
+  padding: 6px;
+  background: #12305e;
+  color: #ffffff;
+}
+.night .tile:hover .tileArrow {
+  background: #c9a227;
+  color: #12233d;
+}
+.night .tileRecent {
+  border: 0;
+  background: #f4e6bd;
+  color: #5a4410;
+  font-size: 0.76rem;
+}
+.night .platformBadge {
+  border: 0;
+  background: #12305e;
+  color: #f3d27a;
+}
+.night .platformTool {
+  width: 36px;
+  height: 36px;
+  border-color: #d6dce6;
+  background: #f7f9fc;
+  color: #12305e;
+}
+.night .platformTool:hover {
+  border-color: #c9a227;
+  background: #fff8e6;
+}
+.night .hubEmpty {
+  padding: 24px 0;
+  color: #44546b;
+}
+@media (max-width: 760px) {
+  .containerNight {
+    padding-top: 4.25rem;
+  }
+  .nightSky {
+    height: 500px;
+  }
+  .nightHead {
+    min-height: 0;
+    padding-bottom: 1.5rem;
+  }
+  .night .accountBar,
+  .night .previewAccount {
+    min-width: 0;
+    width: 100%;
+    max-width: none;
+  }
+  .nightPanel {
+    padding: 10px;
+  }
+  .night .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: auto;
+  }
+  .night .tile {
+    min-height: 0;
+    padding: 16px 12px 14px;
+    gap: 8px;
+  }
+  .night .tileIcon {
+    width: 42px;
+    height: 48px;
+    border-radius: 21px 21px 7px 7px;
+  }
+  .night .tileIcon::after {
+    inset: 3px;
+    border-radius: 18px 18px 5px 5px;
+  }
+  .night .tileIcon svg {
+    width: 26px;
+    height: 26px;
+  }
+  .night .tileTitle {
+    font-size: 0.95rem;
+  }
+  .night .tileDesc {
+    font-size: 0.8rem;
+  }
+  .night .tileArrow,
+  .night .tileRecent {
+    display: none;
+  }
+  .night .platformBadge {
+    font-size: 0.6rem;
+  }
 }

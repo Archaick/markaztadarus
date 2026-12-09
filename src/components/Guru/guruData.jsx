@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { collection, doc, getDoc, onSnapshot, query, serverTimestamp, setDoc, updateDoc, where } from "firebase/firestore";
 import { db } from "../../../firebaseConfig";
 import { useAccess } from "../Internal/accessContext";
-import { CLASSES, CODES, INVITES, LEARNERS, LESSONS, PROGRESS, SECTIONS, normalizeCode, surahState } from "../Belajar/belajarSchema";
+import { CLASSES, CODES, INVITES, LEARNERS, LESSONS, PROGRESS, SECTIONS, normalizeCode, programOf, surahState } from "../Belajar/belajarSchema";
 import { GURU_MAP } from "./places";
 
 // What a learner sees at /guru: the classes they joined, the surahs those
@@ -10,7 +10,7 @@ import { GURU_MAP } from "./places";
 // learner's own progress, all live. Writes go only to their own learner
 // record and progress (see firestore.rules).
 
-const LearnerContext = createContext(null);
+export const LearnerContext = createContext(null);
 export const useLearner = () => useContext(LearnerContext);
 
 const chunks = (list, size) => {
@@ -38,7 +38,13 @@ const readViewAs = () => {
   }
 };
 
-export function LearnerProvider({ children }) {
+/**
+ * `program`: "guru" for /guru (Buku Guru), "anak" for the children's app (/anak). One Google
+ * account has one learner record; each app shows only its own platform's schools, and counts
+ * the learner on its own map of Tadarus Global.
+ */
+export function LearnerProvider({ children, program = "guru" }) {
+  const mapCollection = program === "anak" ? "anak_map" : GURU_MAP;
   const { user, hasFeature } = useAccess();
   const [viewAs] = useState(readViewAs);
   const watching = !!viewAs && hasFeature("belajar");
@@ -116,7 +122,7 @@ export function LearnerProvider({ children }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [classKey]);
 
-  const myClasses = useMemo(() => classIds.map((id) => classes[id]).filter(Boolean), [classIds, classes]);
+  const myClasses = useMemo(() => classIds.map((id) => classes[id]).filter((c) => c && programOf(c) === program), [classIds, classes, program]);
   const lessonIds = useMemo(() => Array.from(new Set(myClasses.flatMap((c) => c.lessonIds || []))), [myClasses]);
   const lessonKey = lessonIds.join(",");
 
@@ -179,6 +185,8 @@ export function LearnerProvider({ children }) {
       const snap = await getDoc(doc(db, CODES, code));
       if (!snap.exists()) return "unknown";
       if (!snap.data().active) return "closed";
+      // a code for the other app (a children's school typed in /guru, or the reverse)
+      if ((snap.data().program || "guru") !== program) return "otherApp";
       const classId = snap.data().classId;
       if (classIds.includes(classId)) return "already";
       if (pendingIds.includes(classId)) return "waiting";
@@ -189,7 +197,7 @@ export function LearnerProvider({ children }) {
       );
       return "requested";
     },
-    [uid, classIds, pendingIds, learner, base, watching]
+    [uid, classIds, pendingIds, learner, base, watching, program]
   );
 
   const progress = useMemo(() => new Map((progressList || []).map((p) => [p.sectionId, p])), [progressList]);
@@ -200,16 +208,20 @@ export function LearnerProvider({ children }) {
       // a teacher deleted while answering keeps nothing: they start over if invited again
       if (!learner || watching) return;
       const old = progress.get(section.id);
+      // `pending`: the questions are answered but the item is not finished yet (a child's
+      // tazkiyah is still to come); an item once done stays done
+      const done = !result.pending || !!old?.done;
       const data = {
         uid,
         lessonId: section.lessonId,
         sectionId: section.id,
         sectionKey: section.key,
-        done: true,
+        done,
         updatedAt: serverTimestamp(),
-        attempts: (old?.attempts || 0) + 1,
-        ...(old?.doneAt ? {} : { doneAt: serverTimestamp() }),
+        ...(result.tazkiyah ? {} : { attempts: (old?.attempts || 0) + 1 }),
+        ...(old?.doneAt || !done ? {} : { doneAt: serverTimestamp() }),
       };
+      if (result.tazkiyah) data.tazkiyah = result.tazkiyah;
       if (result.max) Object.assign(data, { best: Math.max(old?.best || 0, result.score), last: result.score, max: result.max });
       if (result.answers) Object.assign(data, { answers: result.answers, submittedAt: serverTimestamp() });
       await setDoc(doc(db, PROGRESS, `${uid}_${section.id}`), data, { merge: true });
@@ -224,8 +236,8 @@ export function LearnerProvider({ children }) {
     (c, online = true) =>
       watching || (online && leaving === uid)
         ? Promise.resolve()
-        : setDoc(doc(db, GURU_MAP, uid), { country: c.country, province: c.country === "ID" ? c.province || "" : "", schoolId, online, updatedAt: serverTimestamp() }),
-    [uid, schoolId, watching]
+        : setDoc(doc(db, mapCollection, uid), { country: c.country, province: c.country === "ID" ? c.province || "" : "", schoolId, online, updatedAt: serverTimestamp() }),
+    [uid, schoolId, watching, mapCollection]
   );
   // their school known (or changed) while they study: the map follows at once, not at the next heartbeat
   const mappedSchool = useRef(null);
@@ -292,13 +304,14 @@ export function LearnerProvider({ children }) {
       join,
       pendingIds,
       watching,
+      uid,
       stopWatching,
       saveProfile,
       saveProgress,
       touch,
       offline,
     };
-  }, [learner, myClasses, classes, lessonIds, lessons, sections, progress, progressList, classIds, pendingIds, join, saveProgress, touch, offline, saveProfile, watching, stopWatching]);
+  }, [uid, learner, myClasses, classes, lessonIds, lessons, sections, progress, progressList, classIds, pendingIds, join, saveProgress, touch, offline, saveProfile, watching, stopWatching]);
 
   return <LearnerContext.Provider value={value}>{children}</LearnerContext.Provider>;
 }

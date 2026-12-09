@@ -9,7 +9,7 @@ import { createElement as h, useId } from "react";
 const SOFT = { soft: true };
 
 /** One icon: `parts` are [tag, attributes] pairs drawn on a 24 × 24 grid. */
-const icon = (parts) => {
+export const icon = (parts) => {
   const Icon = ({ size = 24, ...rest }) => {
     const id = `hatch${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
     return h(

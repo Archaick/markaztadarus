@@ -88,7 +88,7 @@ export default function ClassPage() {
 
   const pending = pendingOf(klass.id);
   const shownTab = tab === "requests" && !pending.length ? "learners" : tab || (pending.length ? "requests" : "learners");
-  const link = `${window.location.origin}/guru`;
+  const link = `${window.location.origin}/${klass.program === "anak" ? "anak" : "guru"}`;
   const share = t("classes.shareText", { name: klass.name, code: klass.code, link });
   const run = async (fn) => {
     setBusy(true);
@@ -569,6 +569,7 @@ function LearnerDrawer({ row, klass, onClose }) {
                   )}
                   {progress?.attempts > 1 && <span className={styles.stepTries}>×{progress.attempts}</span>}
                   {progress?.answers && Object.keys(progress.answers).length > 0 && <WrittenAnswers section={section} progress={progress} learner={l} user={user} />}
+                  {progress?.tazkiyah && <TazkiyahAnswer tazkiyah={progress.tazkiyah} />}
                 </li>
               ))}
             </ol>
@@ -578,7 +579,7 @@ function LearnerDrawer({ row, klass, onClose }) {
 
       <footer className={styles.ldFoot}>
         {/* their /guru as they see it, in a new tab, read-only */}
-        <Button component="a" href={`/guru?lihat=${encodeURIComponent(l.id)}`} target="_blank" rel="noopener" color="#003366" size="md" leftSection={<IconEye size={18} />} className={styles.ldMain}>
+        <Button component="a" href={`/${klass?.program === "anak" ? "anak" : "guru"}?lihat=${encodeURIComponent(l.id)}`} target="_blank" rel="noopener" color="#003366" size="md" leftSection={<IconEye size={18} />} className={styles.ldMain}>
           {t("classes.viewAs")}
         </Button>
         <Tooltip label={t("classes.removeLearner")}>
@@ -616,6 +617,24 @@ function LearnerDrawer({ row, klass, onClose }) {
         </Button>
       </Modal>
     </Drawer>
+  );
+}
+
+/** A child's tazkiyah (the children's books): their recording, or what they wrote. */
+function TazkiyahAnswer({ tazkiyah }) {
+  const { t } = useTranslation(NS);
+  return (
+    <div className={styles.answers}>
+      <Text size="xs" fw={700} c="dimmed">
+        {t("tazkiyah.heading")}
+      </Text>
+      {tazkiyah.audioUrl && <audio controls preload="none" src={tazkiyah.audioUrl} style={{ width: "100%", marginTop: 4 }} />}
+      {tazkiyah.text && (
+        <Text size="sm" className={styles.answerText} dir="auto" style={{ whiteSpace: "pre-line" }}>
+          {tazkiyah.text}
+        </Text>
+      )}
+    </div>
   );
 }
 

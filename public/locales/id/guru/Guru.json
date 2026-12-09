@@ -25,7 +25,8 @@
     "failed": "Gagal bergabung. Periksa koneksi Anda.",
     "otherAccount": "Bukan {{email}}? Ganti akun",
     "back": "Kembali ke beranda",
-    "waiting": "Permintaan terkirim. Admin sekolah Anda akan segera menerima; surat-surat Anda terbuka di sini begitu diterima."
+    "waiting": "Permintaan terkirim. Admin sekolah Anda akan segera menerima; surat-surat Anda terbuka di sini begitu diterima.",
+    "otherApp": "Kode ini untuk Tadarus Anak (aplikasi anak). Buka di /anak."
   },
   "home": {
     "morning": "Selamat pagi",
@@ -77,7 +78,8 @@
     "order": "Susun kata",
     "circle": "Lingkari kata yang benar",
     "listen": "Dengarkan & pilih",
-    "which": "Ayat ke-berapa?"
+    "which": "Ayat ke-berapa?",
+    "trace": "Tebalkan tulisan"
   },
   "player": {
     "preview": "Pratinjau admin",
@@ -115,14 +117,18 @@
       "circle": "Lingkari kata yang benar di setiap baris.",
       "circleLine": "Garis bawahi kata yang benar di setiap baris.",
       "listen": "Dengarkan ayat ini, lalu pilih teksnya.",
-      "which": "Ayat ini ayat ke-berapa dalam surat ini?"
+      "which": "Ayat ini ayat ke-berapa dalam surat ini?",
+      "trace": "Tebalkan tulisan ini dengan jarimu."
     },
     "bank": "Pilihan kata",
     "wordUndo": "Salah pilih? Ketuk katanya untuk mengembalikan.",
     "slotFilled": "Tempat {{n}}: {{word}} (ketuk untuk melepas)",
     "slotEmpty": "Tempat {{n}}: kosong",
     "circleHint": "Ketuk kata yang benar untuk melingkarinya.",
-    "underlineHint": "Ketuk kata yang benar untuk menggarisbawahinya."
+    "underlineHint": "Ketuk kata yang benar untuk menggarisbawahinya.",
+    "traceClear": "Hapus",
+    "traceHint": "Ikuti huruf-hurufnya sampai bilah penuh.",
+    "traceReady": "Bagus! Sekarang tekan Periksa."
   },
   "section": {
     "tadarus": "Tadarus Surat",
@@ -136,7 +142,9 @@
     "akhlakku": "Al-Qur'an Akhlakku",
     "keterampilan": "Keterampilanku",
     "amalku": "Amalku",
-    "materi": "Materi Tadarus Surat"
+    "materi": "Materi Tadarus Surat",
+    "tuhanMengajariku": "Rasulku Mengajariku",
+    "diskusi": "Diskusi & Ujian Akhir"
   },
   "fiveT": {
     "tamhid": "Tamhid",

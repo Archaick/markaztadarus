@@ -175,7 +175,7 @@ function usePlaces() {
  * `ambient`: a quiet background for a page banner (the news page): no story, no captions, stars
  * or Sun; the Earth at night turns slowly at the bottom of the banner with every place alight.
  */
-export default function GlobeTour({ lang = "id", rtl, steps = [], onFinale, ambient = false }) {
+export default function GlobeTour({ lang = "id", rtl, steps = [], onFinale, ambient = false, aside = false }) {
   const stepsRef = useRef(steps);
   stepsRef.current = steps;
   // the film's end: the slogan is written under the title (by the hero), not over the globe
@@ -419,9 +419,13 @@ export default function GlobeTour({ lang = "id", rtl, steps = [], onFinale, ambi
       size.narrow = narrow;
       // a narrow screen sees less of the Earth at the same distance: step back a little
       size.far = narrow ? 1.3 : 1;
-      const dx = ambient || narrow ? 0 : (rtl ? 1 : -1) * w * 0.2;
+      // aside (the internal portal's short banner): come closer and set the Earth to one side, clear of the title
+      const side = ambient && aside && !narrow;
+      // the wider the strip, the larger the Earth, its top always about a third of the way down
+      camera.zoom = side ? Math.min(2, Math.max(1.3, (w / h) * 0.45)) : 1;
+      const dx = side ? (rtl ? 1 : -1) * w * 0.22 : ambient || narrow ? 0 : (rtl ? 1 : -1) * w * 0.2;
       // ambient: the Earth sits low, its top rising out of the banner's bottom edge like a horizon
-      const dy = ambient ? -h * 0.5 : narrow ? h * 0.2 : 0;
+      const dy = side ? -h * (0.8 * camera.zoom - 0.2) : ambient ? -h * 0.5 : narrow ? h * 0.2 : 0;
       camera.setViewOffset(w, h, dx, dy, w, h);
       camera.updateProjectionMatrix();
     };
@@ -611,7 +615,7 @@ export default function GlobeTour({ lang = "id", rtl, steps = [], onFinale, ambi
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [rtl, ambient]);
+  }, [rtl, ambient, aside]);
 
   const word = (w) => w[l] || w.id;
   const caption =

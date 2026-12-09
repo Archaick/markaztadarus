@@ -164,7 +164,8 @@ export async function auditedWrite(user, entry, fill, options = {}) {
     copies.forEach((c) => {
       kinds[kindOf(c.path)] = (kinds[kindOf(c.path)] || 0) + 1;
     });
-    const summary = { area: entry.area, action: entry.action, label, target, audit: ref.id };
+    // the children's dashboard (Tadarus Anak) keeps its own bin inside Belajar's
+    const summary = { area: entry.area, action: entry.action, label, target, audit: ref.id, ...(entry.details?.program === "anak" ? { program: "anak" } : {}) };
     const groupRef = doc(db, TRASH_COLLECTION, group);
     if (options.trash?.more) {
       batch.update(groupRef, {

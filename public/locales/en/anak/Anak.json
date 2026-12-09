@@ -1,0 +1,165 @@
+{
+  "back": "Back",
+  "menu": {
+    "account": "Account",
+    "profile": "My profile",
+    "join": "Join another school",
+    "install": "Install the app",
+    "language": "Language",
+    "signOut": "Sign out"
+  },
+  "watch": {
+    "title": "Viewing as {{name}}.",
+    "text": "This is the child's page as they see it. Nothing you do here is saved.",
+    "empty": "This child is not in a school with surahs yet.",
+    "stop": "Back to admin"
+  },
+  "signIn": {
+    "text": "Learn the Qur'an one surah at a time: listen, read, understand and live it.",
+    "google": "Sign in with Google",
+    "parents": "Ask your mum or dad to help you sign in with the family's Google account.",
+    "failed": "That did not work. Please try again."
+  },
+  "profile": {
+    "title": "Let's get to know you!",
+    "text": "Write your name and where you live.",
+    "name": "Your name",
+    "country": "Country",
+    "province": "Province",
+    "pick": "Choose a province",
+    "city": "City",
+    "privacy": "Your name is never shown on the Tadarus Global map; only your school is counted.",
+    "save": "Save",
+    "failed": "Not saved yet. Please try again."
+  },
+  "join": {
+    "title": "Join your school",
+    "text": "Type the 6-letter code from your teacher.",
+    "code": "School code",
+    "button": "Join",
+    "waiting": "Your request was sent. Wait for your teacher to accept it!",
+    "requested": "Your request was sent.",
+    "already": "You are already in this school.",
+    "failed": "That did not work. Please try again.",
+    "otherAccount": "Not {{email}}? Switch account",
+    "unknown": "That code was not found. Check it again.",
+    "closed": "This school is not taking students now.",
+    "watching": "You cannot join while viewing as a child.",
+    "otherApp": "This code is for Tadarus Guru (the teachers' app), not for children."
+  },
+  "home": {
+    "hello": "Assalamu'alaikum, {{name}}!",
+    "progress": "{{done}} of {{total}} items done. Well done!",
+    "empty": "Surahs from your teacher will appear here.",
+    "next": "Continue",
+    "book": "Book {{n}}",
+    "items": "{{done}}/{{total}} items",
+    "finished": "Finished",
+    "greet": "Assalamu'alaikum,",
+    "name": "{{name}}!",
+    "start": "Start"
+  },
+  "surah": {
+    "back": "All surahs",
+    "missing": "This surah was not found.",
+    "locked": "Finish the item before first",
+    "open": "Open",
+    "done": "Done",
+    "best": "Best score {{best}}/{{max}}",
+    "questions": "{{count}} questions",
+    "tzTag": "+ Tazkiyah",
+    "tz": {
+      "read": "Now record your tazkiyah reading",
+      "write": "Now write your tazkiyah",
+      "free": "Now record your tazkiyah"
+    }
+  },
+  "report": {
+    "title": "Apa Kata Guruku",
+    "text": "Written automatically from your results in this surah.",
+    "box": {
+      "tilawah": "Tilawah",
+      "hafalan": "Memorisation",
+      "pemahaman": "Understanding",
+      "amal": "Practice"
+    },
+    "level": {
+      "0": "Not started yet. Let's begin!",
+      "1": "{{area}}: a good start, keep practising.",
+      "2": "{{area}}: quite good, nearly there!",
+      "3": "{{area}}: very good!",
+      "4": "{{area}}: excellent, mumtaz!"
+    }
+  },
+  "tz": {
+    "badge": "Tazkiyah",
+    "ask": {
+      "read": "Read the text below in your own voice, and record it.",
+      "write": "Write your own idea.",
+      "free": "Record yourself: tell it in your own words."
+    },
+    "writeHere": "Write here…",
+    "record": "Tap to record",
+    "stop": "Stop",
+    "recording": "Recording… {{s}} s",
+    "again": "Listen, or tap to record again",
+    "denied": "The microphone is not allowed yet. Ask your mum or dad to allow it.",
+    "unsupported": "This device cannot record yet.",
+    "send": "Send",
+    "sentBefore": "You sent one before; a new one replaces it.",
+    "failed": "Not sent yet. Please try again."
+  },
+  "section": {
+    "pendahuluan": "Engaging Introduction",
+    "tilawah": "Tilawah",
+    "tafsir": "Tafsir & Word Meanings",
+    "tuhanku": "Knowing My Lord",
+    "doaku": "My Du'a",
+    "tuhanMengajariku": "My Prophet Teaches Me",
+    "akhlakku": "The Qur'an, My Character",
+    "keterampilan": "My Skills",
+    "amalku": "My Deeds",
+    "diskusi": "Discussion & Final Test"
+  },
+  "nav": {
+    "home": "Home",
+    "join": "School",
+    "me": "Me"
+  },
+  "bintang": {
+    "start": [
+      "You can do it!",
+      "Read slowly, okay?",
+      "Bismillah!",
+      "I'm right here with you"
+    ],
+    "pick": [
+      "This one?",
+      "Good choice?",
+      "Sure?",
+      "Let's check!"
+    ],
+    "right": [
+      "MashaAllah!",
+      "Well done!",
+      "Correct!",
+      "Alhamdulillah!"
+    ],
+    "wrong": [
+      "That's okay!",
+      "We'll try again soon",
+      "Learning takes time",
+      "You can do it!"
+    ],
+    "end": [
+      "You're amazing!",
+      "MashaAllah, all done!"
+    ],
+    "trace": [
+      "Keep going, slowly!",
+      "Nice, follow the letters",
+      "I'm right behind you!",
+      "Almost!"
+    ]
+  }
+}

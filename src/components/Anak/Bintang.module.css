@@ -1,0 +1,173 @@
+/* Bintang, the children's helper star. Calm motion only: a slow float, a slow
+   breathing glow, a hop when happy; nothing flashes or blinks. */
+
+.star {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.glow {
+  transform-origin: 60px 64px;
+  animation: breathe 3.2s ease-in-out infinite;
+}
+.body {
+  transform-origin: 60px 70px;
+  animation: float 3s ease-in-out infinite;
+}
+@keyframes breathe {
+  50% {
+    transform: scale(1.08);
+    opacity: 0.8;
+  }
+}
+@keyframes float {
+  50% {
+    transform: translateY(-3px) rotate(-3deg);
+  }
+}
+.mood_happy .body,
+.mood_cheer .body {
+  animation: hop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) 2, float 3s ease-in-out 1.2s infinite;
+}
+@keyframes hop {
+  40% {
+    transform: translateY(-12px) rotate(8deg) scale(1.06);
+  }
+}
+.mood_oops .body {
+  animation: tilt 0.7s ease both, float 3s ease-in-out 0.7s infinite;
+}
+@keyframes tilt {
+  50% {
+    transform: rotate(-10deg);
+  }
+}
+.mood_pick .body {
+  animation: lean 0.4s ease both, float 3s ease-in-out 0.4s infinite;
+}
+@keyframes lean {
+  60% {
+    transform: scale(1.08);
+  }
+}
+.sparks path {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spark 1.2s ease-out both;
+}
+.sparks path:nth-child(2) {
+  animation-delay: 0.12s;
+}
+.sparks path:nth-child(3) {
+  animation-delay: 0.24s;
+}
+@keyframes spark {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  35% {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.9) translateY(-6px);
+    opacity: 0;
+  }
+}
+
+/* ---------- flying beside the child ---------- */
+.guide {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 140;
+  width: 72px;
+  height: 72px;
+  pointer-events: none;
+  transition: transform 0.5s cubic-bezier(0.34, 1.35, 0.6, 1);
+}
+.guideStar {
+  filter: drop-shadow(0 6px 8px rgba(108, 92, 231, 0.28));
+  transition: rotate 0.3s ease;
+}
+.moving_left .guideStar {
+  rotate: -16deg;
+}
+.moving_right .guideStar {
+  rotate: 16deg;
+}
+.trail {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 139;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff7c2 0%, #ffd84d 55%, transparent 72%);
+  pointer-events: none;
+  transition: transform 0.66s cubic-bezier(0.34, 1.2, 0.6, 1);
+}
+.trail2 {
+  width: 7px;
+  height: 7px;
+  transition-duration: 0.82s;
+}
+.bubble {
+  position: absolute;
+  top: 14px;
+  max-width: min(220px, 60vw);
+  padding: 6px 12px;
+  border-radius: 16px;
+  background: #fff;
+  color: #4b3cc4;
+  box-shadow: 0 0 0 2px #e4e0ff, 0 8px 18px -10px rgba(75, 60, 196, 0.5);
+  font-family: "Baloo 2", "Baloo Bhaijaan 2", system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 0.95rem;
+  line-height: 1.25;
+  white-space: nowrap;
+  animation: bubbleIn 0.3s ease 0.35s both;
+}
+.bubbleLeft {
+  right: 100%;
+  margin-right: 2px;
+}
+.bubbleRight {
+  left: 100%;
+  margin-left: 2px;
+}
+.bubble_happy,
+.bubble_cheer {
+  color: #0b8a62;
+  box-shadow: 0 0 0 2px #c8f3e1, 0 8px 18px -10px rgba(11, 138, 98, 0.5);
+}
+.bubble_oops {
+  color: #c2410c;
+  box-shadow: 0 0 0 2px #ffe0c7, 0 8px 18px -10px rgba(194, 65, 12, 0.4);
+}
+@keyframes bubbleIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow,
+  .body,
+  .sparks path {
+    animation: none !important;
+  }
+  .guide,
+  .trail {
+    transition-duration: 0.01s;
+  }
+}
+/* while the child traces: a little smaller, riding the top edge of the box */
+.riding .guideStar {
+  scale: 0.78;
+  transform-origin: 50% 100%;
+}

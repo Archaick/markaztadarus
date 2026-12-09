@@ -66,7 +66,7 @@ export default function History() {
       const snap = await getDocs(query(collection(db, AUDIT_COLLECTION), ...parts));
       setCursor(snap.docs[snap.docs.length - 1] || after || null);
       setMore(snap.size === PAGE);
-      return snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((e) => scope.includes(e.area));
+      return snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((e) => scope.includes(e.area, e));
     },
     [scope]
   );

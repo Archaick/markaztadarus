@@ -33,15 +33,15 @@ export function LanguageSwitcher({ language, remember = true, className = "" }) 
   );
 }
 
-export function InternalLayout({ children, align = "center" }) {
+export function InternalLayout({ children, align = "center", night = false }) {
   const { t } = useTranslation(NS);
   const [initial] = useState(savedLanguage);
   const language = useLanguageDirection(initial);
 
   return (
-    <div className={`${styles.container} ${align === "top" ? styles.containerTop : ""}`}>
-      {/* the same dawn sky as every sign-in: the five 5T stars over still water */}
-      <DawnScene className={`${guru.skyFull} ${styles.skyBehind}`} />
+    <div className={`${styles.container} ${align === "top" ? styles.containerTop : ""} ${night ? styles.containerNight : ""}`}>
+      {/* the same dawn sky as every sign-in: the five 5T stars over still water (the portal itself is night, with the Earth) */}
+      {!night && <DawnScene className={`${guru.skyFull} ${styles.skyBehind}`} />}
       <a href="/" className={styles.homeButton}>
         <IconHome2 size={16} />
         <span>{t("home")}</span>

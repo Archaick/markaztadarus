@@ -61,6 +61,10 @@
     "belajar": {
       "title": "Belajar 5T",
       "description": "The 5T Method learning platform: the Teacher's Book by surah, questions with answers, and import from Word."
+    },
+    "anak": {
+      "title": "Tadarus Anak",
+      "description": "The children's platform: 6 books from Al-Fatihah to Ad-Duha, questions per surah, tazkiyah and an automatic Apa Kata Guruku."
     }
   },
   "hub": {
@@ -303,7 +307,11 @@
           "accept": "Accepted a teacher into a school",
           "decline": "Declined a teacher's request to join"
         },
-        "note": "Left a note on an answer"
+        "note": "Left a note on an answer",
+        "picture": {
+          "create": "Uploaded a children's picture",
+          "delete": "Deleted a children's picture"
+        }
       }
     },
     "fields": {

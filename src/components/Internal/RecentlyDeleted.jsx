@@ -46,7 +46,7 @@ export default function RecentlyDeleted() {
 function BinPage({ t, i18n, user }) {
   const live = useTrashList();
   const scope = useScope();
-  const groups = useMemo(() => (Array.isArray(live) ? live.filter((g) => scope.includes(g.area)) : live === "error" ? NO_GROUPS : null), [live, scope]);
+  const groups = useMemo(() => (Array.isArray(live) ? live.filter((g) => scope.includes(g.area, g)) : live === "error" ? NO_GROUPS : null), [live, scope]);
   const [search, setSearch] = useState("");
   const [area, setArea] = useState(null);
   const [actor, setActor] = useState(null);

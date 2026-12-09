@@ -1,4 +1,4 @@
-import { Suspense, lazy } from "react";
+import { Suspense, lazy, useMemo } from "react";
 import { Loader } from "@mantine/core";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { IconBook2, IconChartBar, IconDatabaseExport, IconHistory, IconSchool, IconTrash, IconUsersGroup } from "@tabler/icons-react";
@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import RequireFeature from "../Internal/RequireFeature";
 import AppShell from "../Internal/AppShell";
 import { TrashListProvider, useTrashList } from "../Internal/AdminShell";
-import { BELAJAR_SCOPE, ScopeProvider } from "../Internal/scope";
+import { BELAJAR_SCOPE, ScopeProvider, belajarScope } from "../Internal/scope";
 import { useAccess } from "../Internal/accessContext";
 import { BelajarProvider, useBelajar } from "./BelajarData";
 import LessonsPage from "./LessonsPage";
@@ -27,13 +27,14 @@ const Backup = lazy(() => import("../Internal/Backup"));
 function Shell({ children }) {
   const { t } = useTranslation(NS);
   const { isSuperAdmin } = useAccess();
-  const { lessons, classes, learners, pendingOf } = useBelajar();
+  const { lessons, classes, learners, pendingOf, program } = useBelajar();
   const requests = learners ? pendingOf().reduce((n, l) => n + l.pendingIds.filter((id) => !(l.classIds || []).includes(id)).length, 0) : 0;
   const trash = useTrashList();
-  const waiting = Array.isArray(trash) ? trash.filter((g) => !g.restoredAt && BELAJAR_SCOPE.includes(g.area)).length : null;
+  const scope = useMemo(() => belajarScope(program), [program]);
+  const waiting = Array.isArray(trash) ? trash.filter((g) => !g.restoredAt && scope.includes(g.area, g)).length : null;
   const sections = [
     {
-      label: t("nav.guru"),
+      label: t(program === "anak" ? "nav.anak" : "nav.guru"),
       items: [
         { to: BASE, end: true, icon: IconBook2, label: t("nav.lessons"), count: lessons?.length ?? null },
         { to: `${BASE}/kelas`, icon: IconSchool, label: t("nav.classes"), count: classes?.length ?? null, alert: requests || null, alertLabel: t("classes.waitingCount", { count: requests }) },
@@ -55,8 +56,16 @@ function Shell({ children }) {
       : []),
   ];
   return (
-    <AppShell brand={t("brand")} role={isSuperAdmin ? t("role.super") : t("role.admin")} sections={sections} collapseKey="mt.belajarMenu" variant="glass">
-      {children}
+    <AppShell
+      // two separate dashboards, opened from their own tiles in the portal: Belajar 5T (teachers) and Tadarus Anak
+      brand={t(program === "anak" ? "brandAnak" : "brand")}
+      role={isSuperAdmin ? t("role.super") : t("role.admin")}
+      sections={sections}
+      collapseKey="mt.belajarMenu"
+      variant="glass"
+    >
+      {/* history and the bin show only this dashboard's records */}
+      <ScopeProvider scope={scope}>{children}</ScopeProvider>
     </AppShell>
   );
 }

@@ -1,12 +1,4 @@
-import {
-  IconBarcode,
-  IconClipboardCheck,
-  IconClipboardText,
-  IconLink,
-  IconSchool,
-  IconWorld,
-  IconWorldWww,
-} from "@tabler/icons-react";
+import { BelajarIcon, CertificatesIcon, FormsIcon, GlobalIcon, RedirectsIcon, SiteIcon, SupervisiIcon } from "./portalIcons";
 
 // The one account that can invite admins. Mirrored in firestore.rules.
 export const SUPER_ADMIN_EMAIL = "saeedhareez@gmail.com";
@@ -21,44 +13,44 @@ export const FEATURES = [
   {
     key: "certificates",
     href: "/cert-admin",
-    icon: IconBarcode,
-    color: "linear-gradient(135deg, #f59e0b 0%, #ea580c 100%)",
+    icon: CertificatesIcon,
+    color: "#a85a1c",
   },
   {
     key: "redirects",
     href: "/internal/redirect-manager",
-    icon: IconLink,
-    color: "linear-gradient(135deg, #0ea5e9 0%, #1d4ed8 100%)",
+    icon: RedirectsIcon,
+    color: "#244f8a",
   },
   {
     key: "forms",
     href: "/internal/forms",
-    icon: IconClipboardText,
-    color: "linear-gradient(135deg, #10b981 0%, #047857 100%)",
+    icon: FormsIcon,
+    color: "#1c6650",
   },
   {
     key: "supervisi",
     href: "/internal/supervisi",
-    icon: IconClipboardCheck,
-    color: "linear-gradient(135deg, #cc9933 0%, #003366 100%)",
+    icon: SupervisiIcon,
+    color: "#7a5a1e",
   },
   {
     key: "site",
     href: "/internal/website",
-    icon: IconWorldWww,
-    color: "linear-gradient(135deg, #b8960c 0%, #102141 100%)",
+    icon: SiteIcon,
+    color: "#3a4b69",
   },
   {
     key: "global",
     href: "/internal/global",
-    icon: IconWorld,
-    color: "linear-gradient(135deg, #f2c94c 0%, #0a1d4a 100%)",
+    icon: GlobalIcon,
+    color: "#1f4a86",
   },
   {
     key: "belajar",
     href: "/belajar",
-    icon: IconSchool,
-    color: "linear-gradient(135deg, #10b981 0%, #003366 100%)",
+    icon: BelajarIcon,
+    color: "#14574a",
   },
 ];
 

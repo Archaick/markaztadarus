@@ -1,0 +1,653 @@
+@import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap");
+
+/* Tadarus Anak (/anak): the children's app in the "Segar" look (theme A, chosen by
+   the owner 9 Dec 2026): bright lavender and mint, white cards, chunky pressable
+   violet buttons, rounded Baloo letters, one colour per book (--book), and Bintang
+   the star as the helper. No flashing; motion only on press and Bintang's float. */
+.app {
+  --mint: #6c5ce7;
+  --mint-2: #00c2a8;
+  --cream: #f3f5ff;
+  --ink: #24224a;
+  --muted: #6d6a94;
+  --book: #6c5ce7;
+  font-family: "Baloo 2", "Baloo Bhaijaan 2", system-ui, sans-serif;
+  color: var(--ink);
+}
+
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(60vmax 40vmax at 100% -5%, rgba(201, 194, 255, 0.75), transparent 70%),
+    radial-gradient(50vmax 40vmax at -10% 105%, rgba(155, 227, 201, 0.55), transparent 70%),
+    #f3f5ff;
+}
+
+.splash {
+  width: 84px;
+  border-radius: 22px;
+}
+
+.flip:dir(rtl) {
+  transform: scaleX(-1);
+}
+
+/* ---------- top bar ---------- */
+.topBar {
+  background: rgba(243, 245, 255, 0.88);
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 1.15rem;
+  text-decoration: none;
+}
+.brand img {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+.brand b {
+  color: var(--mint);
+}
+
+/* ---------- cards, buttons ---------- */
+.card {
+  border-radius: 26px;
+  background: #fff;
+  border: 1px solid #ece9ff;
+  box-shadow: 0 18px 40px -28px rgba(91, 75, 214, 0.45);
+  padding: 22px;
+}
+.welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  width: min(420px, 100%);
+  text-align: center;
+}
+.welcomeLogo {
+  width: 92px;
+  height: 92px;
+  margin: 0 auto;
+  border-radius: 26px;
+}
+.welcomeTitle {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 800;
+}
+.welcomeTitle span {
+  color: var(--mint);
+}
+.cardTitle {
+  margin: 0;
+  font-size: 1.45rem;
+  font-weight: 800;
+}
+.welcomeText {
+  margin: 0;
+  color: var(--muted);
+  font-size: 1.02rem;
+  line-height: 1.55;
+}
+.small {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+.bigButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--mint);
+  color: #fff;
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 800;
+  box-shadow: 0 6px 0 #4b3cc4;
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.bigButton:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #4b3cc4;
+}
+.bigButton:disabled {
+  background: #c9c3f2;
+  box-shadow: 0 6px 0 #b0a8e6;
+  cursor: default;
+}
+.softButton {
+  align-self: center;
+  border: 2px solid #e4e0ff;
+  background: #fff;
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 10px 20px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  color: var(--muted);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+/* ---------- home ---------- */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: min(760px, 100%);
+  margin: 0 auto;
+  padding: 14px 16px 70px;
+}
+.hello {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 2px;
+}
+.helloStar {
+  flex: none;
+  width: 64px;
+  height: 64px;
+}
+.helloWords {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.15;
+}
+.helloWords small {
+  display: block;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.helloTitle {
+  margin: 0;
+  font-size: 1.7rem;
+  font-weight: 800;
+}
+.helloText {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+.ring {
+  --p: 0;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: conic-gradient(var(--mint) calc(var(--p) * 1%), #ebe9fb 0);
+  box-shadow: 0 8px 18px -10px rgba(91, 75, 214, 0.6);
+}
+.ring b {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #fff;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--mint);
+}
+/* the next step: a big card with a picture and one button */
+.nextCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-radius: 28px;
+  background: #fff;
+  color: var(--ink);
+  text-decoration: none;
+  box-shadow: 0 18px 36px -22px rgba(91, 75, 214, 0.6);
+}
+.nextPic {
+  display: block;
+  flex: none;
+  width: clamp(104px, 32%, 150px);
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 20px;
+  background: #ece9ff;
+}
+.nextBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 2px 4px 4px 0;
+}
+.tag {
+  align-self: flex-start;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #dff8f2;
+  color: #0a8f7a;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+.nextTitle {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.nextButton {
+  margin-top: 6px;
+  min-height: 46px;
+  border-radius: 20px;
+  background: var(--mint);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 1.12rem;
+  box-shadow: 0 6px 0 #4b3cc4;
+}
+.nextCard:active .nextButton {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #4b3cc4;
+}
+.book {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.bookTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 2px 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+.bookTitle::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border-radius: 5px;
+  background: var(--book);
+}
+.surahGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px;
+}
+/* each surah: a tile in its book's colour, pressable */
+.surahTile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 14px 12px;
+  border-radius: 22px;
+  background: var(--book);
+  color: #fff;
+  text-decoration: none;
+  box-shadow: 0 6px 0 color-mix(in srgb, var(--book) 72%, #000);
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.surahTile:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--book) 72%, #000);
+}
+.surahAr {
+  font-family: "Amiri", "Scheherazade New", serif;
+  font-size: 1.7rem;
+  line-height: 1.3;
+}
+.surahName {
+  font-weight: 800;
+  font-size: 1.02rem;
+}
+.surahMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  opacity: 0.92;
+}
+.surahTile .bar {
+  background: rgba(255, 255, 255, 0.3);
+}
+.surahTile .bar i {
+  background: #fff;
+}
+.bar {
+  display: block;
+  height: 8px;
+  border-radius: 999px;
+  background: #ebe9fb;
+  overflow: hidden;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--book);
+}
+
+/* ---------- one surah: the path of items ---------- */
+.surahHero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--book) 12%, #fff) 0%, #fff 100%);
+}
+.heroBook {
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--book);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+.heroAr {
+  font-family: "Amiri", "Scheherazade New", serif;
+  font-size: 2.4rem;
+  color: var(--book);
+  line-height: 1.4;
+}
+.heroTitle {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+.surahHero .bar {
+  width: min(280px, 100%);
+  margin-top: 6px;
+}
+.heroMeta {
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.path {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.path::before {
+  content: "";
+  position: absolute;
+  top: 24px;
+  bottom: 24px;
+  inset-inline-start: 25px;
+  border-inline-start: 4px dotted color-mix(in srgb, var(--book) 40%, #fff);
+}
+.pathLink {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.node {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 4px solid #fff;
+  box-shadow: 0 4px 12px -6px rgba(23, 50, 74, 0.4);
+  z-index: 1;
+}
+.node_done {
+  background: var(--book);
+  color: #fff;
+}
+.node_open {
+  background: #ffcf4d;
+  color: #5a3d00;
+  box-shadow: 0 0 0 6px color-mix(in srgb, #ffcf4d 35%, transparent);
+}
+.node_locked {
+  background: #ebe9f6;
+  color: #a5a2c4;
+}
+.stepCard {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 12px 16px;
+  border-radius: 18px;
+  background: #fff;
+  border: 1px solid #ece9ff;
+}
+.pathNow .stepCard {
+  border: 2px solid #ffcf4d;
+}
+.pathLocked .stepCard {
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--muted);
+}
+.stepMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+.tzTag {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #fff1d6;
+  color: #8a5a00;
+  font-style: normal;
+  font-size: 0.75rem;
+}
+.stars {
+  display: inline-flex;
+  gap: 2px;
+}
+.starOn {
+  color: #f5b301;
+}
+.starOff {
+  color: #e4e1f5;
+}
+
+/* ---------- Apa Kata Guruku ---------- */
+.report {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: linear-gradient(180deg, #fffaf0 0%, #fff 100%);
+  border-color: #f1e4c4;
+}
+.reportTitle {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+.reportGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+.reportBox {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  border-radius: 18px;
+  background: #fff;
+  border: 2px solid color-mix(in srgb, var(--c) 30%, #fff);
+}
+.reportHead {
+  color: var(--c);
+  font-weight: 800;
+}
+.reportStars {
+  display: inline-flex;
+  gap: 2px;
+}
+.reportBox p {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+/* ---------- tazkiyah ---------- */
+.tzCard {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-align: center;
+}
+.tzBadge {
+  align-self: center;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: #fff1d6;
+  color: #8a5a00;
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+.tzText {
+  padding: 18px;
+  border-radius: 18px;
+  background: #f6f4ff;
+  border: 2px dashed color-mix(in srgb, var(--book) 40%, #fff);
+  font-size: 1.25rem;
+  line-height: 1.8;
+  white-space: pre-line;
+  text-align: start;
+}
+.tzPrompt {
+  margin: 0;
+  font-weight: 700;
+  white-space: pre-line;
+}
+.tzWrite {
+  width: 100%;
+  padding: 14px;
+  border-radius: 16px;
+  border: 2px solid #e4e0ff;
+  font: inherit;
+  font-size: 1.05rem;
+  resize: vertical;
+}
+.tzWrite:focus {
+  outline: none;
+  border-color: var(--mint);
+}
+.recorder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.micButton {
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--book);
+  color: #fff;
+  box-shadow: 0 6px 0 color-mix(in srgb, var(--book) 70%, #000);
+  cursor: pointer;
+}
+.micButton:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--book) 70%, #000);
+}
+.micOn {
+  background: #e5484d;
+  box-shadow: 0 0 0 8px rgba(229, 72, 77, 0.18), 0 6px 0 #a32a2e;
+}
+.recLabel {
+  color: var(--muted);
+  font-weight: 800;
+}
+.recAudio {
+  width: min(320px, 100%);
+}
+
+/* ---------- the menu at the bottom ---------- */
+.bottomNav {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: space-around;
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 -10px 30px -20px rgba(91, 75, 214, 0.55);
+  border-radius: 24px 24px 0 0;
+}
+.navItem {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  min-width: 72px;
+  padding: 4px 10px;
+  border-radius: 16px;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 0.78rem;
+  text-decoration: none;
+}
+.navOn {
+  color: var(--mint);
+  background: #f1efff;
+}
+.page {
+  padding-bottom: 110px;
+}
+
+@media (max-width: 520px) {
+  .surahGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .helloTitle {
+    font-size: 1.35rem;
+  }
+}

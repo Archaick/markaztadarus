@@ -17,7 +17,8 @@
     "backup": "Cadangan",
     "classes": "Sekolah",
     "teachers": "Guru",
-    "progress": "Kemajuan"
+    "progress": "Kemajuan",
+    "anak": "Buku Anak"
   },
   "fiveT": {
     "tamhid": "Tamhid",
@@ -38,7 +39,9 @@
     "akhlakku": "Al-Qur'an Akhlakku",
     "keterampilan": "Keterampilanku",
     "amalku": "Amalku",
-    "materi": "Materi Tadarus Surat"
+    "materi": "Materi Tadarus Surat",
+    "tuhanMengajariku": "Rasulku Mengajariku",
+    "diskusi": "Diskusi & Ujian Akhir"
   },
   "kind": {
     "quiz": "Soal dengan kunci jawaban",
@@ -57,7 +60,8 @@
     "order": "Susun kata",
     "circle": "Lingkari kata",
     "listen": "Dengarkan & pilih",
-    "which": "Ayat ke-berapa?"
+    "which": "Ayat ke-berapa?",
+    "trace": "Menebalkan tulisan"
   },
   "block": {
     "heading": "Judul",
@@ -79,7 +83,8 @@
     "noAyah": "Ayat belum dipilih",
     "fewOptions": "Minimal 2 pilihan",
     "noSurah": "Nomor surat belum diisi",
-    "noPrompt": "Teks dan suara ayat sama-sama dimatikan"
+    "noPrompt": "Teks dan suara ayat sama-sama dimatikan",
+    "noText": "Belum ada tulisan"
   },
   "lessons": {
     "title": "Buku Guru",
@@ -398,6 +403,11 @@
         "name": "Ayat ke-berapa?",
         "desc": "Satu ayat ditampilkan dan/atau diperdengarkan; guru memilih nomor ayatnya.",
         "ex": "▶ (ayat tanpa nomor) → ٢ · ٣ · ٤ · ٥"
+      },
+      "trace": {
+        "name": "Menebalkan tulisan",
+        "desc": "Sebuah kata atau beberapa kata dari ayat; peserta menebalkannya dengan jari.",
+        "ex": "الرَّحْمٰن ← tebalkan dengan jari"
       }
     },
     "pickNamed": "Jenis soal"
@@ -559,5 +569,69 @@
     "audio": "Putar bacaannya",
     "others": "Nomor pengecoh",
     "othersHint": "Nomor ayat lain dari surat yang sama, maksimal {{count}}."
+  },
+  "program": {
+    "guru": "Guru",
+    "anak": "Anak"
+  },
+  "anak": {
+    "title": "Surat Buku Anak",
+    "intro": "Surat untuk anak-anak, dikelompokkan per jilid (6 jilid, dari Al-Fatihah sampai Ad-Duha). Setiap surat punya 10 bagian; \"Apa Kata Guruku\" terisi otomatis dari hasil anak.",
+    "empty": "Belum ada surat untuk anak. Tambahkan surat pertama; jilidnya terisi otomatis.",
+    "book": "Jilid {{n}}"
+  },
+  "tazkiyah": {
+    "heading": "Tazkiyah",
+    "mode": {
+      "read": "Jilid {{n}}: anak membaca teks ini dengan suaranya sendiri dan merekamnya.",
+      "write": "Jilid {{n}}: anak menuliskan ide tazkiyahnya sendiri.",
+      "free": "Jilid {{n}}: anak merekam tazkiyahnya sendiri tanpa teks."
+    },
+    "textRead": "Teks yang dibaca anak",
+    "textReadHint": "Ditampilkan besar; anak membacanya sambil merekam.",
+    "textWrite": "Pertanyaan atau arahan",
+    "textWriteHint": "Anak menulis jawabannya sendiri di bawah arahan ini.",
+    "textFree": "Arahan singkat (boleh kosong)",
+    "textFreeHint": "Tidak ada teks untuk dibaca; anak berbicara dengan kata-katanya sendiri."
+  },
+  "brandAnak": "Anak",
+  "picture": {
+    "title": "Pustaka gambar Tadarus Anak",
+    "intro": "Gambar cerita khusus platform anak: anak-anak, keluarga, dan hewan dalam adegan yang bermakna (tanpa wajah). Pilih satu, atau unggah gambar sendiri.",
+    "add": "Gambar soal",
+    "addOption": "Gambar untuk pilihan ini",
+    "change": "Ganti gambar",
+    "remove": "Hapus gambar",
+    "hint": "Opsional: gambar di atas soal. Pilihan jawaban juga bisa berupa gambar.",
+    "search": "Cari gambar…",
+    "none": "Tidak ada gambar yang cocok.",
+    "upload": "Unggah gambar",
+    "uploadName": "Nama gambar (opsional)",
+    "uploadHint": "Gambar diperkecil otomatis sebelum disimpan.",
+    "noUploads": "Belum ada gambar yang diunggah.",
+    "tooLarge": "Gambar terlalu besar walau sudah diperkecil.",
+    "failed": "Gambar belum tersimpan. Coba lagi.",
+    "delete": "Hapus dari pustaka",
+    "group": {
+      "akhlak": "Akhlak & kasih sayang",
+      "ibadah": "Ibadah",
+      "kisah": "Kisah surat",
+      "benda": "Benda & simbol",
+      "upload": "Unggahan"
+    }
+  },
+  "trace": {
+    "fromText": "Kata sendiri",
+    "fromAyah": "Dari ayat surat ini",
+    "pickAyah": "Pilih ayat",
+    "changeAyah": "Ayat {{n}} · ganti",
+    "wholeAyah": "Seluruh ayat",
+    "tapWords": "Ketuk kata pertama dan terakhir yang akan ditebalkan (tanpa memilih: seluruh ayat).",
+    "textHint": "Satu kata atau beberapa huruf. Pendek lebih baik: hurufnya jadi besar.",
+    "preview": "Yang akan ditebalkan",
+    "long": "{{n}} kata: hurufnya akan kecil di HP. Pilih lebih sedikit kata.",
+    "folded": "Ayat {{n}}",
+    "apiError": "Teks ayat belum bisa dimuat.",
+    "retry": "Coba lagi"
   }
 }

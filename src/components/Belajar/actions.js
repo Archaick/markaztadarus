@@ -2,12 +2,18 @@ import { collection, doc, getDoc, getDocs, query, serverTimestamp, where } from 
 import { db } from "../../../firebaseConfig";
 import { auditedWrite } from "../Internal/audit";
 import { SCHOOL_MAP, cleanLocation, schoolProjection } from "../Global/schoolMap";
-import { CLASSES, CODES, INVITES, LEARNERS, LESSONS, PROGRESS, SECTIONS, SECTION_TYPES, newCode, templateSections } from "./belajarSchema";
+import { ANAK_SECTION_TYPES, CLASSES, CODES, INVITES, LEARNERS, LESSONS, PROGRESS, SECTIONS, SECTION_TYPES, newCode, templateSections } from "./belajarSchema";
 
 // Every write of the learning platform's admin, each recorded in the
 // activity history and deletes kept in the recycle bin (see Internal/audit.js).
 
-const entry = (action, label, details, target = "") => ({ area: "belajar", action, label, target, details });
+// which dashboard the admin is in (Belajar 5T for teachers, or Tadarus Anak): every record of
+// the history and the bin carries it, so each dashboard shows only its own (set by BelajarData)
+let currentProgram = "guru";
+export const useProgramForRecords = (program) => {
+  currentProgram = program === "anak" ? "anak" : "guru";
+};
+const entry = (action, label, details, target = "") => ({ area: "belajar", action, label, target, details: { ...(details || {}), ...(currentProgram === "anak" ? { program: "anak" } : {}) } });
 
 // Firestore refuses `undefined`; questions edited in the browser may carry it
 const plain = (value) => JSON.parse(JSON.stringify(value ?? null));
@@ -46,9 +52,21 @@ const sectionBody = (data) => {
 export async function createLessonWithSections(user, data) {
   const ref = doc(collection(db, LESSONS));
   const clean = plain(data);
-  await auditedWrite(user, entry("bel.lesson.create", clean.title || "", { sections: SECTION_TYPES.length }, ref.id), (batch, auditId) => {
-    batch.set(ref, { program: "guru", published: false, tamhid: { text: [], themes: [] }, ayat: [], ...clean, auditId, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
-    templateSections(ref.id).forEach((section) => batch.set(doc(collection(db, SECTIONS)), { ...section, auditId, createdAt: serverTimestamp(), updatedAt: serverTimestamp() }));
+  const program = clean.program === "anak" ? "anak" : "guru";
+  // one surah once per dashboard: checked against the database too, not only the list on
+  // screen (a second tab or a slow list could otherwise make it twice)
+  const same = await getDocs(query(collection(db, LESSONS), where("surah", "==", Number(clean.surah))));
+  const twin = same.docs.find((d) => (d.data().program === "anak" ? "anak" : "guru") === program);
+  if (twin) {
+    const err = new Error("surah-exists");
+    err.code = "surah-exists";
+    err.lessonId = twin.id;
+    throw err;
+  }
+  const list = templateSections(ref.id, program);
+  await auditedWrite(user, entry("bel.lesson.create", clean.title || "", { sections: list.length, program }, ref.id), (batch, auditId) => {
+    batch.set(ref, { program, published: false, tamhid: { text: [], themes: [] }, ayat: [], ...clean, auditId, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+    list.forEach((section) => batch.set(doc(collection(db, SECTIONS)), { ...section, auditId, createdAt: serverTimestamp(), updatedAt: serverTimestamp() }));
   });
   return ref.id;
 }
@@ -61,9 +79,11 @@ export async function createLessonWithSections(user, data) {
  */
 export async function addTemplateSections(user, lesson, existing) {
   const have = new Set(existing.map((s) => s.key));
-  const missing = templateSections(lesson.id).filter((s) => !have.has(s.key));
+  const program = lesson.program === "anak" ? "anak" : "guru";
+  const missing = templateSections(lesson.id, program).filter((s) => !have.has(s.key));
   if (!missing.length) return;
-  const rank = (key) => SECTION_TYPES.findIndex((x) => x.key === key);
+  const types = program === "anak" ? ANAK_SECTION_TYPES : SECTION_TYPES;
+  const rank = (key) => types.findIndex((x) => x.key === key);
   const list = [...existing].sort((a, b) => (a.order || 0) - (b.order || 0)).map((s) => ({ old: s }));
   missing.forEach((section) => {
     const r = rank(section.key);
@@ -90,7 +110,7 @@ export async function addTemplateSections(user, lesson, existing) {
 }
 
 /** A new section of the admin's own (or a standard one), at the end. */
-export async function createSection(user, lesson, existing, { title, key, kind, fiveT }) {
+export async function createSection(user, lesson, existing, { title, key, kind, fiveT, tazkiyah }) {
   const ref = doc(collection(db, SECTIONS));
   const order = existing.reduce((n, s) => Math.max(n, s.order || 0), 0) + 1;
   const data = sectionBody({
@@ -104,6 +124,7 @@ export async function createSection(user, lesson, existing, { title, key, kind, 
     parts: kind === "quiz" ? [{ heading: "", instructions: "", questions: [] }] : [],
     tasks: [],
     instructions: "",
+    ...(tazkiyah ? { tazkiyah } : {}),
   });
   await auditedWrite(user, entry("bel.section.create", `${lesson.title} · ${data.title || data.key}`, { kind }, ref.id), (batch, auditId) =>
     batch.set(ref, { ...data, auditId, createdAt: serverTimestamp(), updatedAt: serverTimestamp() })
@@ -154,8 +175,8 @@ export async function createClass(user, data) {
   const code = newCode();
   const location = cleanLocation(data.location);
   await auditedWrite(user, entry("bel.class.create", data.name, { lessons: data.lessonIds.length, code, ...(location && { province: location.province || location.country }) }, ref.id), (batch, auditId) => {
-    batch.set(ref, { ...plain(data), location, code, active: true, program: "guru", auditId, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
-    batch.set(doc(db, CODES, code), { classId: ref.id, active: true, auditId, createdAt: serverTimestamp() });
+    batch.set(ref, { ...plain(data), location, code, active: true, program: data.program === "anak" ? "anak" : "guru", auditId, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+    batch.set(doc(db, CODES, code), { classId: ref.id, active: true, program: data.program === "anak" ? "anak" : "guru", auditId, createdAt: serverTimestamp() });
     // its public copy for Tadarus Global, once it has a pin (never the code)
     if (location) batch.set(doc(db, SCHOOL_MAP, ref.id), { ...schoolProjection(data, location), auditId, updatedAt: serverTimestamp() });
   });
@@ -188,7 +209,7 @@ export async function renewCode(user, klass, oldCodeDoc) {
   const code = newCode();
   await auditedWrite(user, entry("bel.class.update", klass.name, { code }, klass.id), (batch, auditId, markDelete) => {
     batch.update(doc(db, CLASSES, klass.id), { code, auditId, updatedAt: serverTimestamp() });
-    batch.set(doc(db, CODES, code), { classId: klass.id, active: klass.active !== false, auditId, createdAt: serverTimestamp() });
+    batch.set(doc(db, CODES, code), { classId: klass.id, active: klass.active !== false, program: klass.program === "anak" ? "anak" : "guru", auditId, createdAt: serverTimestamp() });
     batch.delete(doc(db, CODES, klass.code));
     markDelete(`${CODES}~${klass.code}`, oldCodeDoc?.auditId);
   });

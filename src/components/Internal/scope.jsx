@@ -39,6 +39,14 @@ export const BELAJAR_SCOPE = {
   restoreOff: [],
 };
 
+/** Belajar's pages for one of its two dashboards: Belajar 5T (teachers) or Tadarus Anak.
+ * A record made in the children's dashboard carries program "anak"; everything else is the teachers'. */
+export const belajarScope = (program) => ({
+  ...BELAJAR_SCOPE,
+  program,
+  includes: (area, rec) => area === "belajar" && (!rec || ((rec.program || rec.details?.program) === "anak" ? "anak" : "guru") === program),
+});
+
 const ScopeContext = createContext(SITE_SCOPE);
 
 export const ScopeProvider = ({ scope, children }) => <ScopeContext.Provider value={scope}>{children}</ScopeContext.Provider>;

@@ -2023,3 +2023,57 @@ a.row:hover {
   font-weight: 800;
   opacity: 0.7;
 }
+
+/* the children's surahs, under their book (Jilid 1–6) */
+.bookGroup + .bookGroup {
+  margin-top: 28px;
+}
+.bookTitle {
+  margin: 0 0 12px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #0f2a4a;
+}
+
+/* ---------- tracing questions ---------- */
+.traceInput {
+  font-family: "Amiri", "Scheherazade New", serif;
+  font-size: 1.6rem;
+  min-height: 56px;
+}
+.traceWords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.traceWord {
+  padding: 2px 10px;
+  border: 2px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fff;
+  font-family: "Amiri", "Scheherazade New", serif;
+  font-size: 1.35rem;
+  line-height: 1.7;
+  cursor: pointer;
+}
+.traceWordOn {
+  border-color: #6c5ce7;
+  background: #f1efff;
+}
+.tracePreview {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 8px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+}
+.tracePreview span {
+  font-family: "Amiri", "Scheherazade New", serif;
+  font-size: 1.8rem;
+  line-height: 1.8;
+  text-align: center;
+}

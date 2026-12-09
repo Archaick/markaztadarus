@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ActionIcon, Alert, Button, Group, Loader, Modal, SegmentedControl, Select, Text, Textarea, Tooltip } from "@mantine/core";
-import { IconAlertTriangle, IconArrowLeft, IconCheck, IconChevronsUp, IconEye, IconHeadphones, IconPlayerPlayFilled, IconPlus, IconTrash } from "@tabler/icons-react";
+import { IconAlertTriangle, IconArrowLeft, IconCheck, IconChevronsUp, IconEye, IconHeadphones, IconHeart, IconPlayerPlayFilled, IconPlus, IconTrash } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { useAccess } from "../Internal/accessContext";
 import { useBelajar } from "./BelajarData";
 import { deleteSection, saveSectionContent } from "./actions";
-import { BASE, NS, blankQuestion, cleanReading, fiveTOf, isTilawah, kindOf, newId, questionIssues, sectionTitle } from "./belajarSchema";
+import { BASE, NS, blankQuestion, bookOf, cleanReading, fiveTOf, hasTazkiyah, isTilawah, kindOf, newId, questionIssues, sectionTitle, tazkiyahMode } from "./belajarSchema";
 import PageEditor from "./PageEditor";
 import PdfSlot from "./PdfSlot";
 import { bare } from "./bareInput";
@@ -89,6 +89,9 @@ export default function SectionPage() {
   const tilawah = isTilawah(section);
   const surahNo = Number(lesson.surah) || 0;
   const reciter = knownReciter(value.reciter) || DEFAULT_RECITER;
+  // the children's items 4–9 end with the child's tazkiyah, done in the way their book asks
+  const tazkiyah = lesson.program === "anak" && hasTazkiyah(section);
+  const tzMode = tazkiyahMode(bookOf(lesson));
 
   const save = async () => {
     setBusy(true);
@@ -101,6 +104,7 @@ export default function SectionPage() {
         reading: cleanReading(reading),
         parts,
         tasks: tasks.filter((x) => x.prompt.trim()),
+        ...(tazkiyah && { tazkiyah: { text: String(value.tazkiyah?.text || "").slice(0, 4000) } }),
       });
       setDraft(null);
     } finally {
@@ -138,6 +142,40 @@ export default function SectionPage() {
       </div>
 
       <>
+          {tazkiyah && (
+            <div className={styles.panel} style={{ marginBottom: 18 }}>
+              <h3 className={styles.canvasQuestions} style={{ marginTop: 0 }}>
+                <IconHeart size={18} style={{ verticalAlign: "-3px" }} /> {t("tazkiyah.heading")}
+              </h3>
+              <Text size="sm" c="dimmed" mb="sm">
+                {t(`tazkiyah.mode.${tzMode}`, { n: bookOf(lesson) })}
+              </Text>
+              {tzMode !== "free" ? (
+                <Textarea
+                  label={t(tzMode === "read" ? "tazkiyah.textRead" : "tazkiyah.textWrite")}
+                  description={t(tzMode === "read" ? "tazkiyah.textReadHint" : "tazkiyah.textWriteHint")}
+                  autosize
+                  minRows={3}
+                  maxLength={4000}
+                  dir="auto"
+                  value={value.tazkiyah?.text || ""}
+                  onChange={(e) => set({ tazkiyah: { ...(value.tazkiyah || {}), text: e.currentTarget.value } })}
+                />
+              ) : (
+                <Textarea
+                  label={t("tazkiyah.textFree")}
+                  description={t("tazkiyah.textFreeHint")}
+                  autosize
+                  minRows={2}
+                  maxLength={4000}
+                  dir="auto"
+                  value={value.tazkiyah?.text || ""}
+                  onChange={(e) => set({ tazkiyah: { ...(value.tazkiyah || {}), text: e.currentTarget.value } })}
+                />
+              )}
+            </div>
+          )}
+
           {bad > 0 && (
             <Alert color="orange" icon={<IconAlertTriangle size={18} />} mb="md">
               {t("sectionPage.bad", { count: bad })}
@@ -316,7 +354,7 @@ export default function SectionPage() {
       {/* one question, played as the teacher plays it */}
       {single && (
         <div className={guru.app} style={{ display: "contents" }}>
-          <Player section={{ kind: "quiz", parts: [{ heading: "", instructions: "", questions: [single] }] }} title={`${lesson.title} · ${name}`} onFinish={() => {}} onExit={() => setSingle(null)} preview />
+          <Player section={{ kind: "quiz", parts: [{ heading: "", instructions: "", questions: [single] }] }} title={`${lesson.title} · ${name}`} onFinish={() => {}} onExit={() => setSingle(null)} preview skin={lesson.program === "anak" ? "anak" : undefined} />
         </div>
       )}
 
@@ -343,7 +381,7 @@ export default function SectionPage() {
       {/* the questions, played as the teacher plays them, with the answer key marked for the admin */}
       {playing && (
         <div className={guru.app} style={{ display: "contents" }}>
-          <Player section={value} title={`${lesson.title} · ${name}`} onFinish={() => {}} onExit={() => setPlaying(false)} preview />
+          <Player section={value} title={`${lesson.title} · ${name}`} onFinish={() => {}} onExit={() => setPlaying(false)} preview skin={lesson.program === "anak" ? "anak" : undefined} />
         </div>
       )}
 

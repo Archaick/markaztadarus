@@ -49,6 +49,20 @@ service firebase.storage {
       allow delete: if hasFeature("belajar");
     }
 
+    // The children's books (/anak): a child's tazkiyah recorded in their own voice, under their
+    // account and the item. Only they add it (never replaced: a new take is a new file); they and
+    // the Belajar admins open it through the link kept on their progress.
+    match /anak/{uid}/{sectionId}/{fileName} {
+      allow get: if hasFeature("belajar") || (request.auth != null && request.auth.uid == uid);
+      allow list: if false;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && firestore.exists(/databases/(default)/documents/belajar_learners/$(uid))
+        && request.resource.contentType.matches("audio/.*")
+        && request.resource.size < 15 * 1024 * 1024;
+      allow update: if false;
+      allow delete: if isSuperAdmin();
+    }
+
     match /{allPaths=**} {
       allow read, write: if false;
     }

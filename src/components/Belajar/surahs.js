@@ -35,7 +35,7 @@ export const SURAHS = [
   { no: 108, name: "Al-Kautsar", ar: "الكوثر", ayat: 3 },
   { no: 109, name: "Al-Kafirun", ar: "الكافرون", ayat: 6 },
   { no: 110, name: "An-Nasr", ar: "النصر", ayat: 3 },
-  { no: 111, name: "Al-Lahab", ar: "المسد", ayat: 5 },
+  { no: 111, name: "Al-Masad", ar: "المسد", ayat: 5 },
   { no: 112, name: "Al-Ikhlas", ar: "الإخلاص", ayat: 4 },
   { no: 113, name: "Al-Falaq", ar: "الفلق", ayat: 5 },
   { no: 114, name: "An-Nas", ar: "الناس", ayat: 6 },

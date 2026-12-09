@@ -8,18 +8,24 @@ import { createContext, useCallback, useContext, useEffect, useState } from "rea
 const InstallContext = createContext({ canInstall: false, ios: false, installed: false, install: async () => false });
 export const useInstall = () => useContext(InstallContext);
 
-const HEAD = [
-  ["link", { rel: "manifest", href: "/guru-app/manifest.webmanifest" }],
-  ["link", { rel: "apple-touch-icon", href: "/guru-app/apple-touch-icon.png" }],
+// each installable app: its folder of icons and manifest, its name, colour and service worker
+export const APPS = {
+  guru: { dir: "/guru-app", name: "Tadarus Guru", theme: "#0f2a4a", sw: "/guru-sw.js", scope: "/guru" },
+  anak: { dir: "/anak-app", name: "Tadarus Anak", theme: "#1d8a6b", sw: "/anak-sw.js", scope: "/anak" },
+};
+const headOf = (app) => [
+  ["link", { rel: "manifest", href: `${app.dir}/manifest.webmanifest` }],
+  ["link", { rel: "apple-touch-icon", href: `${app.dir}/apple-touch-icon.png` }],
   ["meta", { name: "apple-mobile-web-app-capable", content: "yes" }],
   ["meta", { name: "mobile-web-app-capable", content: "yes" }],
-  ["meta", { name: "apple-mobile-web-app-title", content: "Tadarus Guru" }],
+  ["meta", { name: "apple-mobile-web-app-title", content: app.name }],
   ["meta", { name: "apple-mobile-web-app-status-bar-style", content: "default" }],
 ];
 
 const standalone = () => window.matchMedia?.("(display-mode: standalone)").matches || window.navigator.standalone === true;
 
-export function InstallProvider({ children }) {
+export function InstallProvider({ children, app: appKey = "guru" }) {
+  const app = APPS[appKey] || APPS.guru;
   const [prompt, setPrompt] = useState(null);
   const [installed, setInstalled] = useState(standalone);
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
@@ -37,7 +43,7 @@ export function InstallProvider({ children }) {
     window.addEventListener("appinstalled", onInstalled);
 
     // the app's own head tags while /guru is open
-    const added = HEAD.map(([tag, attrs]) => {
+    const added = headOf(app).map(([tag, attrs]) => {
       const el = document.createElement(tag);
       Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
       document.head.appendChild(el);
@@ -45,12 +51,12 @@ export function InstallProvider({ children }) {
     });
     const theme = document.querySelector('meta[name="theme-color"]') || document.head.appendChild(Object.assign(document.createElement("meta"), { name: "theme-color" }));
     const themeBefore = theme.getAttribute("content");
-    theme.setAttribute("content", "#0f2a4a");
+    theme.setAttribute("content", app.theme);
     const titleBefore = document.title;
-    document.title = "Tadarus Guru";
+    document.title = app.name;
 
     if ("serviceWorker" in navigator && import.meta.env.PROD) {
-      navigator.serviceWorker.register("/guru-sw.js", { scope: "/guru" }).catch((err) => console.error("Could not register the app:", err));
+      navigator.serviceWorker.register(app.sw, { scope: app.scope }).catch((err) => console.error("Could not register the app:", err));
     }
 
     return () => {
@@ -61,7 +67,8 @@ export function InstallProvider({ children }) {
       else theme.setAttribute("content", themeBefore);
       document.title = titleBefore;
     };
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [appKey]);
 
   const install = useCallback(async () => {
     if (!prompt) return false;

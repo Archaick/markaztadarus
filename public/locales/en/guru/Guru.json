@@ -25,7 +25,8 @@
     "failed": "Could not join. Check your connection.",
     "otherAccount": "Not {{email}}? Switch account",
     "back": "Back to home",
-    "waiting": "Request sent. Your school's admin will accept you soon; your surahs open here as soon as they do."
+    "waiting": "Request sent. Your school's admin will accept you soon; your surahs open here as soon as they do.",
+    "otherApp": "This code is for Tadarus Anak, the children's app. Open it at /anak."
   },
   "home": {
     "morning": "Good morning",
@@ -77,7 +78,8 @@
     "order": "Put the words in order",
     "circle": "Circle the right word",
     "listen": "Listen & choose",
-    "which": "Which ayah?"
+    "which": "Which ayah?",
+    "trace": "Trace the writing"
   },
   "player": {
     "preview": "Admin preview",
@@ -115,14 +117,18 @@
       "circle": "Circle the right word in each row.",
       "circleLine": "Underline the right word in each row.",
       "listen": "Listen to the ayah, then choose its text.",
-      "which": "Which ayah of the surah is this?"
+      "which": "Which ayah of the surah is this?",
+      "trace": "Trace over this writing with your finger."
     },
     "bank": "Word bank",
     "wordUndo": "Picked the wrong one? Tap the word to send it back.",
     "slotFilled": "Place {{n}}: {{word}} (tap to remove)",
     "slotEmpty": "Place {{n}}: empty",
     "circleHint": "Tap the right word to circle it.",
-    "underlineHint": "Tap the right word to underline it."
+    "underlineHint": "Tap the right word to underline it.",
+    "traceClear": "Clear",
+    "traceHint": "Follow the letters until the bar is full.",
+    "traceReady": "Well done! Now press Check."
   },
   "section": {
     "tadarus": "Surah Tadarus",
@@ -136,7 +142,9 @@
     "akhlakku": "The Qur'an, My Character",
     "keterampilan": "My Skills",
     "amalku": "My Deeds",
-    "materi": "Surah Tadarus Material"
+    "materi": "Surah Tadarus Material",
+    "tuhanMengajariku": "My Prophet Teaches Me",
+    "diskusi": "Discussion & Final Test"
   },
   "fiveT": {
     "tamhid": "Tamhid",
