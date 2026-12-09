@@ -651,3 +651,92 @@
     font-size: 1.35rem;
   }
 }
+
+/* ---------- the path look (owner, 9 Dec 2026) ---------- */
+/* a book's banner on the home path, and a surah's banner on its own page: a chunky slab in the book's colour */
+.bookBanner,
+.banner {
+  position: relative;
+  display: grid;
+  align-items: center;
+  gap: 2px 12px;
+  padding: 14px 18px;
+  border-radius: 22px;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--book) 85%, #fff), var(--book));
+  color: #fff;
+  box-shadow:
+    0 7px 0 color-mix(in srgb, var(--book) 70%, #1b1450),
+    0 18px 28px -18px color-mix(in srgb, var(--book) 70%, #000);
+}
+.bookBanner {
+  grid-template-columns: 1fr auto;
+  margin-bottom: 6px;
+}
+.bookBanner small,
+.banner small {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+.bookBanner b,
+.banner b {
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+.bookBanner small {
+  grid-column: 1;
+}
+.bookBanner b {
+  grid-column: 1;
+}
+.bookBannerCount {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  padding: 6px 12px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.22);
+  font-weight: 800;
+}
+.banner {
+  position: sticky;
+  top: 70px;
+  z-index: 5;
+  grid-template-columns: auto 1fr auto;
+  margin-bottom: 18px;
+}
+.bannerBack {
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+.bannerText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.bannerAr {
+  font-family: "Amiri", "Scheherazade New", serif;
+  font-size: 1.9rem;
+  line-height: 1;
+}
+.bannerBar {
+  grid-column: 2 / span 2;
+  height: 8px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.25);
+  overflow: hidden;
+}
+.bannerBar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #ffd84d;
+}

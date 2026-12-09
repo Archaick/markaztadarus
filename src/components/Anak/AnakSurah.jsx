@@ -1,12 +1,43 @@
 import { Link, useParams } from "react-router-dom";
-import { IconArrowLeft, IconCheck, IconLock, IconMicrophone, IconPencil, IconPlayerPlayFilled, IconStarFilled } from "@tabler/icons-react";
+import {
+  IconArrowLeft,
+  IconBook2,
+  IconBulb,
+  IconHeart,
+  IconHeartHandshake,
+  IconMessageHeart,
+  IconMicrophone,
+  IconPencil,
+  IconPlant2,
+  IconPlayerPlayFilled,
+  IconPray,
+  IconPuzzle,
+  IconSparkles,
+  IconStarFilled,
+  IconTrophy,
+} from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { bookOf, hasTazkiyah, kindOf, questionsOf, sectionTitle, surahReport, tazkiyahMode } from "../Belajar/belajarSchema";
 import { useLearner } from "../Guru/guruData";
 import { starsOf } from "../Guru/SurahPage";
 import { ANAK, NS, TopBar } from "./AnakApp";
 import { BOOK_COLORS } from "./AnakHome";
+import Trail from "./Trail";
 import a from "./Anak.module.css";
+
+// each of the ten items its own picture on the path
+const ITEM_ICONS = {
+  pendahuluan: IconSparkles,
+  tilawah: IconBook2,
+  tafsir: IconBulb,
+  tuhanku: IconHeart,
+  doaku: IconPray,
+  tuhanMengajariku: IconMessageHeart,
+  akhlakku: IconHeartHandshake,
+  keterampilan: IconPuzzle,
+  amalku: IconPlant2,
+  diskusi: IconTrophy,
+};
 
 const BOX_COLORS = { tilawah: "#2fa36b", hafalan: "#8a5cc7", pemahaman: "#d9468b", amal: "#f08a24" };
 
@@ -35,74 +66,63 @@ export default function AnakSurah() {
     <>
       <TopBar />
       <main className={a.page} style={{ "--book": BOOK_COLORS[book - 1] }}>
-        <Link to={ANAK} className={a.back}>
-          <IconArrowLeft size={18} className={a.flip} /> {t("surah.back")}
-        </Link>
-        <section className={`${a.card} ${a.surahHero}`}>
-          <span className={a.heroBook}>{t("home.book", { n: book })}</span>
-          <span className={a.heroAr}>{s.lesson.titleAr}</span>
-          <h1 className={a.heroTitle}>{s.lesson.title}</h1>
-          <span className={a.bar}>
+        <header className={a.banner}>
+          <Link to={ANAK} className={a.bannerBack} aria-label={t("surah.back")}>
+            <IconArrowLeft size={22} className={a.flip} />
+          </Link>
+          <span className={a.bannerText}>
+            <small>
+              {t("home.book", { n: book })} · {t("surah.surahNo", { n: s.lesson.surah })}
+            </small>
+            <b>{s.lesson.title}</b>
+          </span>
+          <span className={a.bannerAr}>{s.lesson.titleAr}</span>
+          <span className={a.bannerBar}>
             <i style={{ width: `${s.percent}%` }} />
           </span>
-          <span className={a.heroMeta}>{t("home.items", { done: s.done, total: s.total })}</span>
-        </section>
+        </header>
 
-        <ol className={a.path}>
-          {s.steps.map(({ section, progress, state }, i) => {
-            const stars = starsOf(progress);
-            const tz = hasTazkiyah(section);
-            const waitingTz = tz && progress && !progress.done;
-            const Icon = state === "done" ? IconCheck : state === "locked" ? IconLock : waitingTz ? (mode === "write" ? IconPencil : IconMicrophone) : IconPlayerPlayFilled;
-            const body = (
-              <>
-                <span className={`${a.node} ${a[`node_${state}`]}`}>
-                  <Icon size={state === "locked" ? 16 : 20} />
-                </span>
-                <span className={a.stepCard}>
-                  <b>
-                    {i + 1}. {sectionTitle(section, t)}
-                  </b>
-                  <span className={a.stepMeta}>
-                    {state === "locked"
-                      ? t("surah.locked")
-                      : waitingTz
-                        ? t(`surah.tz.${mode}`)
-                        : progress?.max
-                          ? t("surah.best", { best: progress.best, max: progress.max })
-                          : kindOf(section) === "quiz" && questionsOf(section).length
-                            ? t("surah.questions", { count: questionsOf(section).length })
-                            : state === "done"
-                              ? t("surah.done")
-                              : t("surah.open")}
-                    {tz && !waitingTz && state !== "locked" && <em className={a.tzTag}>{t("surah.tzTag")}</em>}
-                  </span>
-                  {stars !== null && (
-                    <span className={a.stars}>
-                      {[0, 1, 2].map((k) => (
-                        <IconStarFilled key={k} size={14} className={k < stars ? a.starOn : a.starOff} />
-                      ))}
-                    </span>
-                  )}
-                </span>
-              </>
-            );
-            return (
-              <li key={section.id}>
-                {state === "locked" ? (
-                  <div className={`${a.pathLink} ${a.pathLocked}`}>{body}</div>
-                ) : (
-                  <Link to={`${ANAK}/bagian/${section.id}`} className={`${a.pathLink} ${state === "open" ? a.pathNow : ""}`}>
-                    {body}
-                  </Link>
-                )}
-              </li>
-            );
-          })}
-        </ol>
+        <Trail
+          color={BOOK_COLORS[book - 1]}
+          say={s.done ? t("surah.sayNext") : t("surah.sayStart")}
+          nodes={[
+            ...s.steps.map(({ section, progress, state }, i) => {
+              const tz = hasTazkiyah(section);
+              const waitingTz = tz && progress && !progress.done;
+              return {
+                key: section.id,
+                to: `${ANAK}/bagian/${section.id}`,
+                state,
+                icon: waitingTz ? (mode === "write" ? IconPencil : IconMicrophone) : ITEM_ICONS[section.key] || IconPlayerPlayFilled,
+                doneIcon: ITEM_ICONS[section.key],
+                label: `${i + 1}. ${sectionTitle(section, t)}`,
+                sub:
+                  state === "locked"
+                    ? null
+                    : waitingTz
+                      ? t(`surah.tz.${mode}`)
+                      : progress?.max
+                        ? t("surah.best", { best: progress.best, max: progress.max })
+                        : state === "open" && kindOf(section) === "quiz" && questionsOf(section).length
+                          ? t("surah.questions", { count: questionsOf(section).length })
+                          : null,
+                stars: state === "done" ? starsOf(progress) : null,
+              };
+            }),
+            {
+              key: "report",
+              state: s.total && s.done === s.total ? "done" : "locked",
+              doneIcon: IconTrophy,
+              onClick: () => document.getElementById("guruku")?.scrollIntoView({ behavior: "smooth", block: "start" }),
+              label: t("report.title"),
+              sub: s.total && s.done === s.total ? t("surah.reportReady") : t("surah.reportLater"),
+              color: "#ffb020",
+            },
+          ]}
+        />
 
         {/* the eleventh item: written by the app from the child's own results */}
-        <section className={`${a.card} ${a.report}`}>
+        <section id="guruku" className={`${a.card} ${a.report}`}>
           <h2 className={a.reportTitle}>{t("report.title")}</h2>
           <p className={a.small}>{t("report.text")}</p>
           <div className={a.reportGrid}>

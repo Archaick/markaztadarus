@@ -1,11 +1,12 @@
 import { Link } from "react-router-dom";
-import { IconArrowRight, IconCheck } from "@tabler/icons-react";
+import { IconArrowRight } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { ANAK_BOOKS, anakOrder, bookOf, questionsOf, sectionTitle } from "../Belajar/belajarSchema";
 import { useLearner } from "../Guru/guruData";
 import { ANAK, NS, TopBar } from "./AnakApp";
 import { Bintang } from "./Bintang";
 import { Picture } from "./pictures";
+import Trail from "./Trail";
 import a from "./Anak.module.css";
 
 // one cheerful colour per book (the "Segar" look)
@@ -19,6 +20,8 @@ export default function AnakHome() {
   const { learner, surahs, overall, next } = useLearner();
   const name = (learner?.name || "").split(" ")[0];
   const sorted = [...surahs].sort((x, y) => anakOrder(x.lesson) - anakOrder(y.lesson));
+  // the surah the child is on: the first one not finished, in the books' order
+  const current = sorted.find((x) => x.percent < 100) || null;
   const books = ANAK_BOOKS.map((b) => ({ ...b, list: sorted.filter((s) => bookOf(s.lesson) === b.no) })).filter((b) => b.list.length);
 
   return (
@@ -57,27 +60,26 @@ export default function AnakHome() {
 
         {books.map((b) => (
           <section key={b.no} className={a.book} style={{ "--book": BOOK_COLORS[b.no - 1] }}>
-            <h2 className={a.bookTitle}>{t("home.book", { n: b.no })}</h2>
-            <div className={a.surahGrid}>
-              {b.list.map((s) => (
-                <Link key={s.lesson.id} to={`${ANAK}/surat/${s.lesson.id}`} className={a.surahTile}>
-                  <span className={a.surahAr}>{s.lesson.titleAr}</span>
-                  <span className={a.surahName}>{s.lesson.title}</span>
-                  <span className={a.bar}>
-                    <i style={{ width: `${s.percent}%` }} />
-                  </span>
-                  <span className={a.surahMeta}>
-                    {s.percent === 100 ? (
-                      <>
-                        <IconCheck size={14} /> {t("home.finished")}
-                      </>
-                    ) : (
-                      t("home.items", { done: s.done, total: s.total })
-                    )}
-                  </span>
-                </Link>
-              ))}
-            </div>
+            <header className={a.bookBanner}>
+              <small>{t("home.book", { n: b.no })}</small>
+              <b>{t("home.bookSurahs", { count: b.list.length })}</b>
+              <span className={a.bookBannerCount}>
+                {b.list.filter((x) => x.percent === 100).length}/{b.list.length}
+              </span>
+            </header>
+            <Trail
+              color={BOOK_COLORS[b.no - 1]}
+              say={current?.done ? t("home.sayNext") : t("home.sayStart")}
+              nodes={b.list.map((x) => ({
+                key: x.lesson.id,
+                to: `${ANAK}/surat/${x.lesson.id}`,
+                state: x.percent === 100 ? "done" : x === current ? "open" : "todo",
+                text: String(x.lesson.surah || ""),
+                percent: x.percent,
+                label: x.lesson.title,
+                sub: x.percent === 100 ? t("home.finished") : t("home.items", { done: x.done, total: x.total }),
+              }))}
+            />
           </section>
         ))}
       </main>

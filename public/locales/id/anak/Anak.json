@@ -57,7 +57,10 @@
     "finished": "Selesai",
     "greet": "Assalamu'alaikum,",
     "name": "{{name}}!",
-    "start": "Mulai"
+    "start": "Mulai",
+    "bookSurahs": "{{count}} surat",
+    "sayStart": "Mulai di sini!",
+    "sayNext": "Lanjut, yuk!"
   },
   "surah": {
     "back": "Semua surat",
@@ -72,7 +75,12 @@
       "read": "Tinggal rekam bacaan tazkiyahmu",
       "write": "Tinggal tulis tazkiyahmu",
       "free": "Tinggal rekam tazkiyahmu"
-    }
+    },
+    "surahNo": "Surat {{n}}",
+    "sayStart": "Mulai di sini!",
+    "sayNext": "Lanjut, yuk!",
+    "reportReady": "Lihat hasilmu",
+    "reportLater": "Terbuka setelah semua selesai"
   },
   "report": {
     "title": "Apa Kata Guruku",

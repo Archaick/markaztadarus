@@ -57,7 +57,11 @@
     "finished": "Finished",
     "greet": "Assalamu'alaikum,",
     "name": "{{name}}!",
-    "start": "Start"
+    "start": "Start",
+    "bookSurahs_one": "{{count}} surah",
+    "bookSurahs_other": "{{count}} surahs",
+    "sayStart": "Start here!",
+    "sayNext": "Keep going!"
   },
   "surah": {
     "back": "All surahs",
@@ -72,7 +76,12 @@
       "read": "Now record your tazkiyah reading",
       "write": "Now write your tazkiyah",
       "free": "Now record your tazkiyah"
-    }
+    },
+    "surahNo": "Surah {{n}}",
+    "sayStart": "Start here!",
+    "sayNext": "Keep going!",
+    "reportReady": "See your results",
+    "reportLater": "Opens when all are done"
   },
   "report": {
     "title": "Apa Kata Guruku",
