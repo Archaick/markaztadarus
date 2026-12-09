@@ -157,7 +157,10 @@
     "readingHint": "Teks, ayat Al-Qur'an dan hadis yang dibaca guru sebelum menjawab. Soal baru terbuka setelah bacaan dibaca sampai akhir.",
     "addSkill": "Tambah bagian keterampilan",
     "skill": "Keterampilan",
-    "skillPlaceholder": "Judul keterampilan, mis. Tuliskan tadabbur dari ayat ini…"
+    "skillPlaceholder": "Judul keterampilan, mis. Tuliskan tadabbur dari ayat ini…",
+    "tryAsTeacher": "Coba sebagai guru",
+    "addPoint": "Tambah poin {{letter}}.",
+    "pointPlaceholder": "Tulis poin, mis. Per kata (pilih satu kata)"
   },
   "question": {
     "stem": "Tulis soalnya…",

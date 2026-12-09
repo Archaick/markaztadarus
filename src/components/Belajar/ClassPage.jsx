@@ -653,6 +653,8 @@ function WrittenAnswers({ section, progress, learner, user }) {
             </Text>
             <Text size="sm" mb={4} style={{ whiteSpace: "pre-line" }} dir="auto">
               {task.prompt}
+              {(task.points || []).map((pt, k) => `
+${String.fromCharCode(97 + k)}. ${pt}`).join("")}
             </Text>
             <Text size="sm" className={styles.answerText} dir="auto">
               {progress.answers[task.id]}

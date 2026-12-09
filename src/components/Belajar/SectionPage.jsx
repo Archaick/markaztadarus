@@ -11,6 +11,7 @@ import PageEditor from "./PageEditor";
 import PdfSlot from "./PdfSlot";
 import { bare } from "./bareInput";
 import Player from "../Guru/Player";
+import SectionScreen from "../Guru/SectionScreen";
 import RecitationPanel from "../Guru/Recitation";
 import { ANAK_RECITER, DEFAULT_RECITER, knownReciter, recitersFor } from "../Guru/quranApi";
 import guru from "../Guru/Guru.module.css";
@@ -42,6 +43,8 @@ export default function SectionPage() {
   const [busy, setBusy] = useState(false);
   const [removing, setRemoving] = useState(false);
   const [playing, setPlaying] = useState(false);
+  // the item as a teacher opens it: its reading (and the lock until it is read), its written tasks
+  const [trying, setTrying] = useState(false);
   const [reciteView, setReciteView] = useState("editor");
   const [adding, setAdding] = useState(null); // { part, at: "top" | "end" }: where a new question goes, while its type is picked
   // questions open in their editor; the others show as a card with the answer key, as on the questions board
@@ -103,7 +106,7 @@ export default function SectionPage() {
         instructions,
         reading: cleanReading(reading),
         parts,
-        tasks: tasks.filter((x) => x.prompt.trim()),
+        tasks: tasks.filter((x) => x.prompt.trim()).map((x) => (x.points ? { ...x, points: x.points.map((p) => p.trim()).filter(Boolean).slice(0, 10) } : x)),
         ...(tazkiyah && { tazkiyah: { text: String(value.tazkiyah?.text || "").slice(0, 4000) } }),
       });
       setDraft(null);
@@ -131,6 +134,11 @@ export default function SectionPage() {
           </p>
         </div>
         <Group>
+          {lesson.program !== "anak" && (kind === "written" || hasOwnReading(section, lesson.program)) && (
+            <Button variant="light" color="#003366" leftSection={<IconEye size={16} />} onClick={() => setTrying(true)}>
+              {t("sectionPage.tryAsTeacher")}
+            </Button>
+          )}
           {section && isSuperAdmin && (
             <Tooltip label={t("sectionPage.delete")}>
               <ActionIcon variant="light" color="red" size="lg" onClick={() => setRemoving(true)}>
@@ -298,19 +306,37 @@ export default function SectionPage() {
                       <div className={`${guru.taskPrompt} ${styles.canvasLine}`}>
                         <Textarea variant="unstyled" autosize minRows={1} styles={bare} placeholder={t("pageEditor.task")} value={task.prompt} onChange={(e) => set({ tasks: value.tasks.map((x, j) => (j === i ? { ...x, prompt: e.currentTarget.value } : x)) })} />
                       </div>
+                      {/* the task's own points, lettered a, b, c (as in the book: "1. … sesuai dengan: a. per kata …") */}
+                      {(task.points || []).map((pt, k) => (
+                        <div key={k} className={styles.pointRow}>
+                          <span className={styles.pointNo}>{String.fromCharCode(97 + k)}.</span>
+                          <Textarea
+                            variant="unstyled"
+                            autosize
+                            minRows={1}
+                            styles={bare}
+                            className={styles.pointInput}
+                            placeholder={t("sectionPage.pointPlaceholder")}
+                            value={pt}
+                            onChange={(e) => set({ tasks: value.tasks.map((x, j) => (j === i ? { ...x, points: x.points.map((y, m) => (m === k ? e.currentTarget.value : y)) } : x)) })}
+                          />
+                          <ActionIcon size="sm" variant="subtle" color="red" onClick={() => set({ tasks: value.tasks.map((x, j) => (j === i ? { ...x, points: x.points.filter((_, m) => m !== k) } : x)) })} aria-label={t("delete")}>
+                            <IconTrash size={13} />
+                          </ActionIcon>
+                        </div>
+                      ))}
+                      {(task.points || []).length < 10 && (
+                        <Button size="compact-xs" variant="subtle" color="#003366" leftSection={<IconPlus size={12} />} mb={8} onClick={() => set({ tasks: value.tasks.map((x, j) => (j === i ? { ...x, points: [...(x.points || []), ""] } : x)) })}>
+                          {t("sectionPage.addPoint", { letter: String.fromCharCode(97 + (task.points || []).length) })}
+                        </Button>
+                      )}
                       <textarea className={guru.textarea} rows={Math.max(3, task.lines || 3)} placeholder={tg("view.writeHere")} disabled />
                     </div>
                     )
                   )}
-                  <Group gap="xs">
-                    <Button variant="light" color="#003366" leftSection={<IconPlus size={14} />} onClick={() => set({ tasks: [...value.tasks, { id: newId(), prompt: "", lines: 3 }] })}>
-                      {t("sectionPage.addTask")}
-                    </Button>
-                    {/* a new skill: its heading, then the tasks added after it belong to it */}
-                    <Button variant="outline" color="#003366" leftSection={<IconPlus size={14} />} onClick={() => set({ tasks: [...value.tasks, { id: newId(), prompt: "", heading: true }] })}>
-                      {t("sectionPage.addSkill")}
-                    </Button>
-                  </Group>
+                  <Button variant="light" color="#003366" leftSection={<IconPlus size={14} />} onClick={() => set({ tasks: [...value.tasks, { id: newId(), prompt: "", lines: 3 }] })}>
+                    {t("sectionPage.addTask")}
+                  </Button>
                 </>
               </main>
             </div>
@@ -414,6 +440,27 @@ export default function SectionPage() {
             {t("board.remove")}
           </Button>
         </Group>
+      </Modal>
+
+      <Modal opened={trying} onClose={() => setTrying(false)} fullScreen title={<b className={styles.modalTitle}>{t("sectionPage.tryAsTeacher")}</b>}>
+        {trying && (
+          <div className={guru.app}>
+            <main className={guru.page}>
+              <SectionScreen
+                section={{ ...section, ...value, reading: cleanReading(value.reading), tasks: (value.tasks || []).filter((x) => (x.prompt || "").trim()) }}
+                surahTitle={lesson.title}
+                surahNo={lesson.surah}
+                mine={null}
+                onStart={() => {
+                  setTrying(false);
+                  setPlaying(true);
+                }}
+                onRead={() => {}}
+                onWritten={async () => {}}
+              />
+            </main>
+          </div>
+        )}
       </Modal>
 
       {/* the questions, played as the teacher plays them, with the answer key marked for the admin */}

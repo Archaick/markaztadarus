@@ -2920,3 +2920,12 @@
   padding-top: 10px;
   margin-top: 10px;
 }
+.taskPoints {
+  margin: 0 0 12px;
+  padding-inline-start: 34px;
+  line-height: 1.7;
+}
+.taskPoints li::marker {
+  font-weight: 700;
+  color: var(--navy-2, #1a4970);
+}

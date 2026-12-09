@@ -164,7 +164,10 @@
     "readingHint": "Text, Qur'an ayat and hadith the teacher reads before answering. The questions open once the reading has been read to the end.",
     "addSkill": "Add a skill section",
     "skill": "Skill",
-    "skillPlaceholder": "Skill title, e.g. Write your tadabbur of this ayah…"
+    "skillPlaceholder": "Skill title, e.g. Write your tadabbur of this ayah…",
+    "tryAsTeacher": "Try as a teacher",
+    "addPoint": "Add point {{letter}}.",
+    "pointPlaceholder": "Write the point, e.g. Per word (pick one word)"
   },
   "question": {
     "stem": "Write the question…",

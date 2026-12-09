@@ -2128,3 +2128,19 @@ a.row:hover {
   border-radius: 999px;
   padding: 3px 10px;
 }
+/* a task's lettered points (a, b, c) */
+.pointRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0 0 4px 18px;
+}
+.pointNo {
+  font-weight: 700;
+  color: #003366;
+  padding-top: 2px;
+  min-width: 18px;
+}
+.pointInput {
+  flex: 1;
+}

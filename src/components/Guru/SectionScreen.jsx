@@ -180,6 +180,15 @@ function Written({ section, mine, onSubmit, locked, lockedText }) {
           <p className={styles.taskPrompt} dir={textDir(task.prompt)}>
             <ArabicText text={task.prompt} />
           </p>
+          {(task.points || []).length > 0 && (
+            <ol type="a" className={styles.taskPoints}>
+              {task.points.map((pt, k) => (
+                <li key={k} dir={textDir(pt)}>
+                  <ArabicText text={pt} />
+                </li>
+              ))}
+            </ol>
+          )}
           <textarea
             className={styles.textarea}
             rows={Math.max(3, task.lines || 3)}
