@@ -646,5 +646,118 @@
     "folded": "Ayat {{n}}",
     "apiError": "Teks ayat belum bisa dimuat.",
     "retry": "Coba lagi"
+  },
+  "anakText": {
+    "ayah": {
+      "withAudio": "+ suara (anak bisa memutar ayat ini)"
+    },
+    "board": {
+      "tryAll": "Coba semua sebagai anak",
+      "types": {
+        "circle": {
+          "desc": "Baris-baris kalimat; anak melingkari kata yang benar di tiap baris, seperti di buku."
+        },
+        "fillblank": {
+          "desc": "Kalimat dengan kotak kosong; anak mengisinya dari pilihan kata."
+        },
+        "listen": {
+          "desc": "Satu ayat diperdengarkan; anak memilih teks ayat yang sesuai."
+        },
+        "order": {
+          "desc": "Kata-kata diacak; anak menyusunnya menjadi kalimat yang benar."
+        },
+        "task": {
+          "desc": "Anak menjawab dengan kata-katanya sendiri; Anda membaca dan memberi catatan."
+        },
+        "truefalse": {
+          "desc": "Sebuah pernyataan; anak memilih benar atau salah."
+        },
+        "which": {
+          "desc": "Satu ayat ditampilkan dan/atau diperdengarkan; anak memilih nomor ayatnya."
+        }
+      },
+      "view": "Tampilan anak"
+    },
+    "classes": {
+      "allTeachers": "Semua anak ({{count}})",
+      "codeHint": "Anak (bersama orang tuanya) membuka {{link}} lalu memasukkan kode ini.",
+      "intro": "Buat sekolah, pilih surat yang dipelajari, lalu bagikan kodenya. Anak masuk di /anak dengan kode itu.",
+      "inviteHint": "Tempel email Google anak atau orang tuanya (satu per baris). Mereka otomatis masuk sekolah ini saat pertama kali masuk di /anak, tanpa kode.",
+      "namePlaceholder": "mis. TPQ Baitussalam, kelas pagi",
+      "notPublished": "Belum diterbitkan untuk anak",
+      "note": "Catatan untuk anak",
+      "requestsSub": "Anak-anak ini memasukkan kode sekolah. Terima yang Anda kenal; surat-surat mereka langsung terbuka. Yang ditolak dapat meminta lagi dengan kode.",
+      "surahsHint": "Nyalakan surat yang dibuka untuk sekolah ini. Anak di sekolah ini melihat surat yang menyala (yang sudah diterbitkan).",
+      "unpublishedHint": "Surat bertanda • belum terbit; anak baru melihatnya setelah diterbitkan.",
+      "viewAs": "Lihat sebagai anak ini",
+      "waitingCard": "{{count}} anak menunggu persetujuan"
+    },
+    "lesson": {
+      "publish": "Terbitkan untuk anak"
+    },
+    "lessons": {
+      "intro": "Setiap surat adalah satu kartu. Isi soal di setiap bagian; anak akan melihatnya di /anak.",
+      "title": "Buku Anak"
+    },
+    "listen": {
+      "choices": "Pilihan yang dilihat anak",
+      "shuffled": "Urutan pilihan diacak untuk anak."
+    },
+    "nav": {
+      "teachers": "Anak"
+    },
+    "pageEditor": {
+      "hint": "Ini halaman anak. Tulis langsung di sini: yang Anda ketik muncul persis di tempat ini untuk anak."
+    },
+    "pdf": {
+      "addHint": "File PDF, paling besar {{mb}} MB. Anak membacanya langsung di halaman ini dan bisa mengunduhnya.",
+      "oldText": "Teks yang diketik sebelumnya (tampil untuk anak sampai diganti PDF):"
+    },
+    "progressPage": {
+      "everyone": "Semua anak",
+      "none": "Belum ada anak di sekolah ini.",
+      "scoreNote": "Nilai = nilai terbaik setiap anak di setiap bagian bersoal.",
+      "tile": {
+        "teachers": "Anak"
+      },
+      "title": "Kemajuan anak",
+      "triedBy": "dikerjakan {{count}} anak"
+    },
+    "question": {
+      "explanationHint": "Ditampilkan kepada anak setelah menjawab.",
+      "matchHint": "Untuk setiap baris kiri, pilih pasangan yang benar di kanan. Anak akan melihat pilihan kanan diacak."
+    },
+    "recite": {
+      "note": "Anak melihat bacaan lengkap: semua ayat dalam rasm Utsmani, masing-masing dengan tombol putar, di atas PDF.",
+      "reciterHint": "Anak bisa memilih qari lain di perangkatnya; pilihannya yang dipakai.",
+      "viewTeacher": "Tampilan anak"
+    },
+    "schoolLocation": {
+      "hint": "Untuk peta Tadarus Global: pengunjung melihat nama sekolah dan berapa anak yang sedang belajar. Kode sekolah tidak pernah ditampilkan."
+    },
+    "sectionPage": {
+      "livePreview": "Pratinjau langsung · seperti dilihat anak",
+      "modePreview": "Tampilan anak",
+      "noReading": "Tidak ada bacaan. Tambahkan doa, hadis, atau teks yang dibaca anak sebelum menjawab.",
+      "previewNote": "Beginilah anak akan melihat bagian ini. Perubahan yang belum disimpan juga ikut tampil."
+    },
+    "sections": {
+      "empty": "Surat ini belum punya bagian. Pakai susunan Buku Anak, atau buat bagian sendiri.",
+      "fromBook": "Dari Buku Anak",
+      "kindWarning": "Bagian ini sudah berisi soal atau tugas. Mengubah jenisnya bisa menyembunyikan isi itu dari anak.",
+      "useTemplate": "Pakai susunan Buku Anak ({{count}} bagian)"
+    },
+    "teachers": {
+      "delete": "Hapus anak",
+      "empty": "Belum ada anak. Anak muncul di sini setelah bergabung dengan kode sekolah atau undangan email.",
+      "intro": "Semua anak yang sudah bergabung, dari semua sekolah. Hapus anak untuk menghapus data dan kemajuannya.",
+      "title": "Anak"
+    },
+    "words": {
+      "bankCount": "Pilihan kata berisi {{count}} kata; anak mengisi {{places}} tempat.",
+      "orderHow2": "Anak melihatnya diacak, lalu menyusunnya kembali.",
+      "preview": "Pratinjau (seperti yang dilihat anak)",
+      "stemHint": "Kosongkan saja: anak akan melihat \"{{fallback}}\""
+    }
   }
 }

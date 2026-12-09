@@ -1,5 +1,6 @@
 import { collection, doc, getDoc, getDocs, query, serverTimestamp, where } from "firebase/firestore";
 import { db } from "../../../firebaseConfig";
+import { setWordsSide } from "./sideWords";
 import { auditedWrite } from "../Internal/audit";
 import { SCHOOL_MAP, cleanLocation, schoolProjection } from "../Global/schoolMap";
 import { ANAK_SECTION_TYPES, CLASSES, CODES, INVITES, LEARNERS, LESSONS, PROGRESS, SECTIONS, SECTION_TYPES, newCode, templateSections } from "./belajarSchema";
@@ -12,6 +13,7 @@ import { ANAK_SECTION_TYPES, CLASSES, CODES, INVITES, LEARNERS, LESSONS, PROGRES
 let currentProgram = "guru";
 export const useProgramForRecords = (program) => {
   currentProgram = program === "anak" ? "anak" : "guru";
+  setWordsSide(currentProgram);
 };
 const entry = (action, label, details, target = "") => ({ area: "belajar", action, label, target, details: { ...(details || {}), ...(currentProgram === "anak" ? { program: "anak" } : {}) } });
 

@@ -666,5 +666,122 @@
     "folded": "Ayah {{n}}",
     "apiError": "The ayah's text could not be loaded yet.",
     "retry": "Try again"
+  },
+  "anakText": {
+    "ayah": {
+      "withAudio": "+ audio (children can play this ayah)"
+    },
+    "board": {
+      "tryAll": "Try them all as a child",
+      "types": {
+        "circle": {
+          "desc": "Rows of sentences; the child circles the right word in each row, as in the book."
+        },
+        "fillblank": {
+          "desc": "A sentence with gaps; the child fills them from a bank of words."
+        },
+        "listen": {
+          "desc": "An ayah is played; the child picks its text."
+        },
+        "order": {
+          "desc": "The words are shuffled; the child puts them back in order."
+        },
+        "task": {
+          "desc": "The child answers in their own words; you read it and leave a note."
+        },
+        "truefalse": {
+          "desc": "A statement; the child picks true or false."
+        },
+        "which": {
+          "desc": "An ayah is shown and/or played; the child picks its number."
+        }
+      },
+      "view": "Child view"
+    },
+    "classes": {
+      "allTeachers": "All children ({{count}})",
+      "codeHint": "Children (with a parent) open {{link}} and enter this code.",
+      "intro": "Create a school, choose the surahs it studies, then share its code. Children join at /anak with that code.",
+      "inviteHint": "Paste the children's (or their parents') Google emails, one per line. They join this school by themselves the first time they sign in at /anak, no code needed.",
+      "namePlaceholder": "e.g. Baitussalam Qur'an class, mornings",
+      "notPublished": "Not yet published to children",
+      "note": "Note for the child",
+      "requestsSub": "These children entered the school code. Accept the ones you know; their surahs open right away. A declined child can ask again with the code.",
+      "surahsHint": "Switch on the surahs open to this school. Its children see the surahs switched on (once they are published).",
+      "unpublishedHint": "Surahs marked • are not published yet; children see them once published.",
+      "viewAs": "View as this child",
+      "waitingCard_one": "{{count}} child waiting for approval",
+      "waitingCard_other": "{{count}} children waiting for approval",
+      "acceptAll_one": "Accept {{count}} child",
+      "acceptAll_other": "Accept {{count}} children"
+    },
+    "lesson": {
+      "publish": "Publish for children"
+    },
+    "lessons": {
+      "intro": "Each surah is one card. Fill in the questions of each section; children will see them at /anak.",
+      "title": "Children's Books"
+    },
+    "listen": {
+      "choices": "Choices the child sees",
+      "shuffled": "Children see the choices shuffled."
+    },
+    "nav": {
+      "teachers": "Children"
+    },
+    "pageEditor": {
+      "hint": "This is the child's page. Type straight onto it: what you type appears exactly here for children."
+    },
+    "pdf": {
+      "addHint": "A PDF file, up to {{mb}} MB. Children read it right on this page and can download it.",
+      "oldText": "Text typed before (children see it until a PDF replaces it):"
+    },
+    "progressPage": {
+      "everyone": "All children",
+      "none": "No children in this school yet.",
+      "scoreNote": "Score = each child's best score in each section with questions.",
+      "tile": {
+        "teachers": "Children"
+      },
+      "title": "Children's progress",
+      "triedBy_one": "done by {{count}} child",
+      "triedBy_other": "done by {{count}} children"
+    },
+    "question": {
+      "explanationHint": "Shown to the child after answering.",
+      "matchHint": "For each row on the left, pick its correct match on the right. Children see the right-hand options shuffled."
+    },
+    "recite": {
+      "note": "Children see the full recitation: every ayah in Uthmani script, each with its own play button, above the PDF.",
+      "reciterHint": "Children may pick another reciter on their own device; their choice is used.",
+      "viewTeacher": "Child's view"
+    },
+    "schoolLocation": {
+      "hint": "For the Tadarus Global map: visitors see the school's name and how many children are studying now. The school code is never shown."
+    },
+    "sectionPage": {
+      "livePreview": "Live preview · as children see it",
+      "modePreview": "Child view",
+      "noReading": "No reading. Add the du'a, hadith or text children read before answering.",
+      "previewNote": "This is how children will see this section. Unsaved changes are shown too."
+    },
+    "sections": {
+      "empty": "This surah has no sections yet. Use the Children's Book layout, or make your own.",
+      "fromBook": "From the Children's Book",
+      "kindWarning": "This section already has questions or tasks. Changing its type may hide them from children.",
+      "useTemplate": "Use the Children's Book layout ({{count}} sections)"
+    },
+    "teachers": {
+      "delete": "Delete child",
+      "empty": "No children yet. Children appear here once they join with a school code or an email invite.",
+      "intro": "Every child who has joined, from all schools. Delete a child to remove their record and progress.",
+      "title": "Children"
+    },
+    "words": {
+      "bankCount": "The word bank holds {{count}} words; the child fills {{places}} places.",
+      "orderHow2": "The child sees them shuffled and puts them back in order.",
+      "preview": "Preview (as the child sees it)",
+      "stemHint": "Leave it empty and the child sees \"{{fallback}}\""
+    }
   }
 }

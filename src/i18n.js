@@ -1,10 +1,12 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import Backend from "i18next-http-backend";
+import { sideWords } from "./components/Belajar/sideWords";
 
 // src/i18n.js
 i18n
   .use(Backend)
+  .use(sideWords)
   .use(initReactI18next)
   .init({
     lng: "id",
@@ -28,6 +30,8 @@ i18n
       "hidayah/Hidayah"
     ], 
     defaultNS: "homepage/Navbar",
+    // the learning platform's admin words on the Tadarus Anak side (see sideWords.js)
+    postProcess: ["belajarSide"],
     interpolation: {
       escapeValue: false,
     },
