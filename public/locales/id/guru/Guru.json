@@ -128,7 +128,9 @@
     "underlineHint": "Ketuk kata yang benar untuk menggarisbawahinya.",
     "traceClear": "Hapus",
     "traceHint": "Ikuti huruf-hurufnya sampai bilah penuh.",
-    "traceReady": "Bagus! Sekarang tekan Periksa."
+    "traceReady": "Bagus! Sekarang tekan Periksa.",
+    "traceBig": "Layar penuh",
+    "traceSmall": "Kecilkan"
   },
   "section": {
     "tadarus": "Tadarus Surat",

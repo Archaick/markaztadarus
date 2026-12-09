@@ -367,7 +367,8 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
           kids
             ? (e) => {
                 const b = e.target.closest("button");
-                if (b && !b.disabled && !verdict) setAnchor(b);
+                // an answer, not the tracing box's own buttons (clear, full screen)
+                if (b && !b.disabled && !verdict && !b.closest(`.${styles.trace}`)) setAnchor(b);
               }
             : undefined
         }
@@ -498,6 +499,8 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
               onDone={setTraced}
               onPen={kids ? (x, y, box) => setPen(x === null ? null : { x, y, edge: box.top }) : undefined}
               clearLabel={t("player.traceClear")}
+              bigLabel={t("player.traceBig")}
+              smallLabel={t("player.traceSmall")}
               hint={traced ? t("player.traceReady") : t("player.traceHint")}
             />
           ) : (

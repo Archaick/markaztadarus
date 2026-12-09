@@ -128,7 +128,9 @@
     "underlineHint": "Tap the right word to underline it.",
     "traceClear": "Clear",
     "traceHint": "Follow the letters until the bar is full.",
-    "traceReady": "Well done! Now press Check."
+    "traceReady": "Well done! Now press Check.",
+    "traceBig": "Full screen",
+    "traceSmall": "Smaller"
   },
   "section": {
     "tadarus": "Surah Tadarus",

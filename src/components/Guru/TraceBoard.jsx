@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { IconEraser } from "@tabler/icons-react";
+import { IconArrowsMaximize, IconArrowsMinimize, IconEraser } from "@tabler/icons-react";
 import styles from "./Guru.module.css";
 
 /*
@@ -14,16 +14,19 @@ import styles from "./Guru.module.css";
 
 const CELL = 8;
 const STEP = 3;
-const DONE_AT = 0.85;
+// a finger is wider and less steady than a mouse or a pen: on a touch screen the ink is
+// thicker, one touch fills a little more, and a little less is enough (owner, 9 Dec 2026)
+const TOUCH = typeof window !== "undefined" && !!window.matchMedia?.("(pointer: coarse)").matches;
+const DONE_AT = TOUCH ? 0.8 : 0.85;
 // how far one touch fills, in cells: a little more than the letters' own stroke, so a
 // pass along a letter fills it but one letter does not fill its neighbours
-const seedOf = (fontSize) => Math.max(2, Math.round((fontSize * 0.1) / CELL));
+const seedOf = (fontSize) => Math.max(TOUCH ? 3 : 2, Math.round((fontSize * (TOUCH ? 0.13 : 0.1)) / CELL));
 const hopsOf = (fontSize) => Math.max(2, Math.round((fontSize * 0.16) / CELL));
 const MAX_VISITS = 700;
 const FONT = '"Amiri", "Scheherazade New", "Noto Naskh Arabic", "Traditional Arabic", serif';
 const REF = 100;
 // the box grows with the words, so a phone shows a long ayah big, on several lines
-const TALL = ["52vw", "52vw", "56vw", "66vw", "78vw", "92vw", "104vw", "116vw", "128vw"];
+const TALL = ["64vw", "64vw", "72vw", "84vw", "98vw", "112vw", "126vw", "140vw", "150vw"];
 const wordCount = (text) => (text || "").trim().split(/\s+/).filter(Boolean).length;
 const GAP = 0.12;
 
@@ -68,8 +71,8 @@ function layoutText(text, w, h) {
   ctx.font = `${REF}px ${FONT}`;
   ctx.direction = "rtl";
   ctx.textAlign = "center";
-  const padX = w * 0.05;
-  const padY = h * 0.06;
+  const padX = w * (w < 500 ? 0.03 : 0.05);
+  const padY = h * 0.05;
   let best = null;
   for (const lines of wraps(ctx, clean.split(/\s+/))) {
     const ms = lines.map((t) => measure(ctx, t));
@@ -149,7 +152,7 @@ function buildGrid(layout, w, h) {
   return { mask, required, cols, rows, total };
 }
 
-export default function TraceBoard({ text, color = "#0f2a4a", done, onDone, onPen, clearLabel, hint, kids = false }) {
+export default function TraceBoard({ text, color = "#0f2a4a", done, onDone, onPen, clearLabel, bigLabel, smallLabel, hint, kids = false }) {
   const wrap = useRef(null);
   const guide = useRef(null);
   const ink = useRef(null);
@@ -161,6 +164,11 @@ export default function TraceBoard({ text, color = "#0f2a4a", done, onDone, onPe
   const last = useRef(null);
   const penAt = useRef(0);
   const [count, setCount] = useState(0);
+  const [big, setBig] = useState(false); // the whole screen, for small hands on a phone
+  const drawn = useRef("");
+  const complete = useRef(false); // traced far enough: stays so when the box changes size
+  const [pressing, setPressing] = useState(false); // the finger is on the glass
+  const fontsReady = useRef(0);
   const [total, setTotal] = useState(0);
 
   const setup = useCallback(() => {
@@ -171,6 +179,11 @@ export default function TraceBoard({ text, color = "#0f2a4a", done, onDone, onPe
     const w = Math.floor(r.width);
     const h = Math.floor(r.height);
     if (!w || !h) return;
+    // the same size and words: nothing to draw again (a phone's bar sliding must not wipe the ink)
+    const sig = `${w}x${h}:${text}:${color}:${kids}:${fontsReady.current}`;
+    if (sig === drawn.current) return;
+    drawn.current = sig;
+    if (!complete.current) onDone?.(false);
     [guide.current, ink.current].forEach((c) => {
       c.width = w * dpr;
       c.height = h * dpr;
@@ -218,12 +231,19 @@ export default function TraceBoard({ text, color = "#0f2a4a", done, onDone, onPe
     c.lineCap = "round";
     c.lineJoin = "round";
     c.strokeStyle = color;
-    c.lineWidth = Math.max(14, Math.round(layout.fontSize * 0.18));
+    c.lineWidth = TOUCH ? Math.max(22, Math.round(layout.fontSize * 0.26)) : Math.max(14, Math.round(layout.fontSize * 0.18));
     grid.current = layout.lines.length ? buildGrid(layout, w, h) : { mask: new Uint8Array(0), required: new Uint8Array(0), cols: 0, rows: 0, total: 0 };
     covered.current = new Uint8Array(grid.current.mask.length);
-    setCount(0);
+    setCount(complete.current ? grid.current.total : 0);
+    if (complete.current && layout.lines.length) {
+      // already done (the box only changed size): the word stays filled in
+      c.save();
+      c.fillStyle = color;
+      paintText(c, layout, (t, x, y) => c.fillText(t, x, y));
+      c.restore();
+    }
     setTotal(grid.current.total);
-  }, [text, color, kids]);
+  }, [text, color, kids, onDone]);
 
   useEffect(() => {
     setup();
@@ -231,7 +251,11 @@ export default function TraceBoard({ text, color = "#0f2a4a", done, onDone, onPe
     if (wrap.current) ro.observe(wrap.current);
     // the Arabic font may arrive after the first drawing: draw again with it
     let live = true;
-    document.fonts?.load?.(`40px Amiri`).finally(() => live && setup());
+    document.fonts?.load?.(`40px Amiri`).finally(() => {
+      if (!live) return;
+      fontsReady.current = 1;
+      setup();
+    });
     return () => {
       live = false;
       ro.disconnect();
@@ -331,7 +355,8 @@ export default function TraceBoard({ text, color = "#0f2a4a", done, onDone, onPe
     drawing.current = true;
     last.current = at(e);
     stroke(last.current, last.current);
-    if (coverPoint(last.current.x, last.current.y)) setCount(counted());
+    if (!complete.current && coverPoint(last.current.x, last.current.y)) setCount(counted());
+    setPressing(true);
     tell(e);
   };
   const move = (e) => {
@@ -339,7 +364,7 @@ export default function TraceBoard({ text, color = "#0f2a4a", done, onDone, onPe
     e.preventDefault();
     const p = at(e);
     stroke(last.current, p);
-    if (coverSegment(last.current, p)) setCount(counted());
+    if (!complete.current && coverSegment(last.current, p)) setCount(counted());
     last.current = p;
     tell(e);
   };
@@ -347,18 +372,36 @@ export default function TraceBoard({ text, color = "#0f2a4a", done, onDone, onPe
     if (!drawing.current) return;
     drawing.current = false;
     last.current = null;
+    setPressing(false);
     onPen?.(null);
   };
   const clear = () => {
+    drawn.current = "";
+    complete.current = false;
     setup();
-    onDone?.(false);
   };
+  // full screen: the page behind stays still
+  useEffect(() => {
+    if (!big) return undefined;
+    const before = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = before;
+    };
+  }, [big]);
 
   const pct = total ? Math.min(100, Math.round((count / total) * 100)) : 0;
   const reached = pct >= DONE_AT * 100;
   useEffect(() => {
+    if (reached) complete.current = true;
     if (reached && !done) onDone?.(true);
   }, [reached, done, onDone]);
+  // done in full screen: back to the page after a moment, where "Check" is
+  useEffect(() => {
+    if (!reached || !big || pressing) return undefined;
+    const id = setTimeout(() => setBig(false), 900);
+    return () => clearTimeout(id);
+  }, [reached, big, pressing]);
   // traced far enough: the whole word fills in, clean
   useEffect(() => {
     if (!reached || !layoutRef.current?.lines.length || !ink.current) return;
@@ -372,18 +415,23 @@ export default function TraceBoard({ text, color = "#0f2a4a", done, onDone, onPe
   }, [reached, color]);
 
   return (
-    <div className={`${styles.trace} ${kids ? styles.traceKids : ""}`}>
+    <div className={`${styles.trace} ${kids ? styles.traceKids : ""} ${big ? styles.traceBig : ""}`}>
       <div ref={wrap} className={`${styles.traceBox} ${reached ? styles.traceDone : ""}`} style={{ "--trace-h": TALL[Math.min(TALL.length - 1, wordCount(text))] }}>
         <canvas ref={guide} className={styles.traceLayer} aria-hidden="true" />
         <canvas ref={ink} className={`${styles.traceLayer} ${styles.traceInk}`} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={up} onPointerCancel={up} aria-label={text} role="img" />
       </div>
       <div className={styles.traceFoot}>
-        <span className={styles.traceBar}>
+        <span className={styles.traceBar} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
           <i style={{ width: `${pct}%` }} />
         </span>
         <button type="button" className={styles.traceClear} onClick={clear} disabled={done || count === 0}>
           <IconEraser size={16} /> {clearLabel}
         </button>
+        {(bigLabel || smallLabel) && (
+          <button type="button" className={`${styles.traceClear} ${big ? styles.traceSizeOn : ""}`} onClick={() => setBig((b) => !b)} aria-pressed={big}>
+            {big ? <IconArrowsMinimize size={16} /> : <IconArrowsMaximize size={16} />} {big ? smallLabel : bigLabel}
+          </button>
+        )}
       </div>
       {hint && <p className={styles.traceHint}>{hint}</p>}
     </div>

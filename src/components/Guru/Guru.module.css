@@ -2703,7 +2703,7 @@
   position: relative;
   width: 100%;
   /* tall enough on a phone for the words to be big; capped on a big screen */
-  height: clamp(200px, var(--trace-h, 52vw), min(440px, 60vh));
+  height: clamp(220px, var(--trace-h, 64vw), min(460px, 62svh));
   border-radius: 22px;
   border: 3px dashed rgba(26, 73, 112, 0.25);
   background: #fcfbf8;
@@ -2781,4 +2781,37 @@
   color: var(--muted);
   font-weight: 700;
   font-size: 0.92rem;
+}
+
+/* on a phone: the box reaches the card's edges and grows taller, so the letters are big */
+@media (max-width: 600px) {
+  .traceBox {
+    width: calc(100% + 24px);
+    margin-inline: -12px;
+    height: clamp(240px, var(--trace-h, 64vw), 66svh);
+    border-width: 2px;
+  }
+}
+/* full screen: only the words, the bar and the buttons */
+.traceBig {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 100svh;
+  z-index: 130;
+  padding: max(74px, env(safe-area-inset-top)) 12px max(14px, env(safe-area-inset-bottom));
+  background: #f6f4ff;
+}
+.traceBig .traceBox {
+  flex: 1;
+  width: 100%;
+  margin: 0;
+  height: auto;
+  min-height: 0;
+}
+.traceBig .traceHint {
+  display: none;
+}
+.traceSizeOn {
+  border-color: #6c5ce7;
+  color: #6c5ce7;
 }
