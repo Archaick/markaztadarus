@@ -11,7 +11,7 @@ export const useInstall = () => useContext(InstallContext);
 // each installable app: its folder of icons and manifest, its name, colour and service worker
 export const APPS = {
   guru: { dir: "/guru-app", name: "Tadarus Guru", theme: "#0f2a4a", sw: "/guru-sw.js", scope: "/guru" },
-  anak: { dir: "/anak-app", name: "Tadarus Anak", theme: "#1d8a6b", sw: "/anak-sw.js", scope: "/anak" },
+  anak: { dir: "/anak-app", name: "Tadarus Anak", theme: "#6c5ce7", sw: "/anak-sw.js", scope: "/anak" },
 };
 const headOf = (app) => [
   ["link", { rel: "manifest", href: `${app.dir}/manifest.webmanifest` }],

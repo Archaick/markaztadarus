@@ -1,4 +1,4 @@
-import { BelajarIcon, CertificatesIcon, FormsIcon, GlobalIcon, RedirectsIcon, SiteIcon, SupervisiIcon } from "./portalIcons";
+import { AnakIcon, BelajarIcon, CertificatesIcon, FormsIcon, GlobalIcon, RedirectsIcon, SiteIcon, SupervisiIcon } from "./portalIcons";
 
 // The one account that can invite admins. Mirrored in firestore.rules.
 export const SUPER_ADMIN_EMAIL = "saeedhareez@gmail.com";
@@ -48,11 +48,21 @@ export const FEATURES = [
   },
   {
     key: "belajar",
-    href: "/belajar",
+    href: "/belajar?program=guru",
     icon: BelajarIcon,
     color: "#14574a",
   },
+  // the children's books: its own permission, apart from Belajar 5T (the teachers')
+  {
+    key: "anak",
+    href: "/belajar?program=anak",
+    icon: AnakIcon,
+    color: "#1d8a6b",
+  },
 ];
+
+// the learning platform's two permissions, given from its own Admin access page
+export const LEARNING_KEYS = ["belajar", "anak"];
 
 export const FEATURE_KEYS = FEATURES.map((f) => f.key);
 

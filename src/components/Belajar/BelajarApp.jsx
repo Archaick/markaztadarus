@@ -4,6 +4,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { IconBook2, IconChartBar, IconDatabaseExport, IconHistory, IconSchool, IconTrash, IconUsersGroup } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import RequireFeature from "../Internal/RequireFeature";
+import { LEARNING_KEYS } from "../Internal/access";
 import AppShell from "../Internal/AppShell";
 import { TrashListProvider, useTrashList } from "../Internal/AdminShell";
 import { BELAJAR_SCOPE, ScopeProvider, belajarScope } from "../Internal/scope";
@@ -89,7 +90,7 @@ function SuperOnly({ children }) {
  */
 export default function BelajarApp() {
   return (
-    <RequireFeature feature="belajar">
+    <RequireFeature feature={LEARNING_KEYS}>
       <ScopeProvider scope={BELAJAR_SCOPE}>
         <BelajarProvider>
           <MaybeTrash>

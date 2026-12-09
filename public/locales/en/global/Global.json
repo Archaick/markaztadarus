@@ -46,8 +46,8 @@
   "studyingPin": "{{count}} studying",
   "studyingNow": "{{count}} studying now",
   "schoolsTitle": "Tadarus Guru schools",
-  "schoolStudying_one": "{{count}} teacher studying now",
-  "schoolStudying_other": "{{count}} teachers studying now",
+  "schoolStudying_one": "{{count}} studying now",
+  "schoolStudying_other": "{{count}} studying now",
   "schoolQuiet": "No one studying right now",
   "schoolNames": "Studying:",
   "schoolsMore_one": "Show {{count}} more school",
@@ -61,5 +61,9 @@
     "tadabbur": "Tadabbur",
     "tazkiyah": "Tazkiyah"
   },
-  "openFull": "Open full screen"
+  "openFull": "Open full screen",
+  "children": "Tadarus children",
+  "childrenIn_one": "{{count}} Tadarus child",
+  "childrenIn_other": "{{count}} Tadarus children",
+  "anakPin": "Children"
 }

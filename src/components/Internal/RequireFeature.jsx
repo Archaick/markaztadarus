@@ -22,13 +22,14 @@ export default function RequireFeature({ feature, children }) {
 
   if (loading) return <FullPageLoader />;
 
-  const allowed = feature === "super" ? isSuperAdmin : hasFeature(feature);
+  // a list: any one of them is enough (the learning platform: Belajar 5T or Tadarus Anak)
+  const allowed = feature === "super" ? isSuperAdmin : Array.isArray(feature) ? feature.some(hasFeature) : hasFeature(feature);
   if (allowed) return children;
 
   if (feature === "super") {
     return user ? <Navigate to="/internal" replace /> : <FeatureGate />;
   }
-  return <FeatureGate feature={feature} />;
+  return <FeatureGate feature={Array.isArray(feature) ? feature[0] : feature} />;
 }
 
 // The old /cert-login style URLs: sign in here, then go on to the dashboard.
@@ -37,5 +38,5 @@ export function FeatureLogin({ feature }) {
 
   if (loading) return <FullPageLoader />;
   if (hasFeature(feature)) return <Navigate to={featureByKey(feature).href} replace />;
-  return <FeatureGate feature={feature} />;
+  return <FeatureGate feature={Array.isArray(feature) ? feature[0] : feature} />;
 }

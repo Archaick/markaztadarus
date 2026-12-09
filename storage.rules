@@ -38,22 +38,29 @@ service firebase.storage {
     // surah and the section. Admins with Belajar add and remove them; teachers
     // open them through the link kept on the section. Mirrored in
     // src/components/Belajar/pdfFiles.js.
+    // the surah's side: Belajar 5T ("belajar") or Tadarus Anak ("anak"), each its own permission
+    function canSurah(lessonId) {
+      let lesson = /databases/(default)/documents/belajar_lessons/$(lessonId);
+      return firestore.exists(lesson) && (firestore.get(lesson).data.get("program", "guru") == "anak"
+        ? hasFeature("anak") : hasFeature("belajar"));
+    }
+
     match /belajar/{lessonId}/{sectionId}/{fileName} {
-      allow get: if hasFeature("belajar")
+      allow get: if canSurah(lessonId)
         || (request.auth != null && firestore.exists(/databases/(default)/documents/belajar_learners/$(request.auth.uid)));
       allow list: if false;
-      allow create: if hasFeature("belajar")
+      allow create: if canSurah(lessonId)
         && request.resource.contentType == "application/pdf"
         && request.resource.size < 30 * 1024 * 1024;
       allow update: if false;
-      allow delete: if hasFeature("belajar");
+      allow delete: if canSurah(lessonId);
     }
 
     // The children's books (/anak): a child's tazkiyah recorded in their own voice, under their
     // account and the item. Only they add it (never replaced: a new take is a new file); they and
-    // the Belajar admins open it through the link kept on their progress.
+    // the Tadarus Anak admins open it through the link kept on their progress.
     match /anak/{uid}/{sectionId}/{fileName} {
-      allow get: if hasFeature("belajar") || (request.auth != null && request.auth.uid == uid);
+      allow get: if hasFeature("anak") || (request.auth != null && request.auth.uid == uid);
       allow list: if false;
       allow create: if request.auth != null && request.auth.uid == uid
         && firestore.exists(/databases/(default)/documents/belajar_learners/$(uid))

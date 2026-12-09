@@ -91,7 +91,7 @@ export default function Backup() {
       link.download = `${scope.fileName}-${day}.json`;
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 60000);
-      await auditedWrite(user, { area: scope.auditArea, action: scope.backupAction, label: link.download, details: { documents: count, size: sizeText(blob.size) } }, () => {});
+      await auditedWrite(user, { area: scope.auditArea, action: scope.backupAction, label: link.download, details: { documents: count, size: sizeText(blob.size), ...(scope.tag || {}) } }, () => {});
       setResult({ count, size: sizeText(blob.size) });
       loadLast();
     } catch (err) {

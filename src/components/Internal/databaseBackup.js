@@ -31,6 +31,49 @@ export const TREE = [
 
 // The learning platform (/belajar) is backed up apart, from its own page.
 export const BELAJAR_TREE = [["belajar_lessons"], ["belajar_sections"], ["belajar_classes"], ["school_map"], ["belajar_codes"], ["belajar_invites"], ["belajar_learners"], ["belajar_progress"]];
+// Tadarus Anak's own: its picture library too
+export const ANAK_TREE = [...BELAJAR_TREE, ["anak_pictures"]];
+
+/**
+ * The learning platform's two sides, each backed up on its own: a fresh `keep(path, data)`
+ * for one pass over the tree (in the tree's order: surahs and schools come first, and what
+ * hangs on them is sorted by them). Learners and their invites go with the side of their
+ * schools (in both when they have schools on both); one with none, with the teachers'.
+ */
+export const sideKeeper = (program) => () => {
+  const side = (data) => (data?.program === "anak" ? "anak" : "guru");
+  const lessons = new Map();
+  const classes = new Map();
+  const mine = (ids) => (ids || []).some((id) => classes.get(id) === program);
+  return (path, data) => {
+    const [top, id] = path.split("/");
+    switch (top) {
+      case "belajar_lessons":
+        lessons.set(id, side(data));
+        return side(data) === program;
+      case "belajar_classes":
+        classes.set(id, side(data));
+        return side(data) === program;
+      case "belajar_sections":
+      case "belajar_progress":
+        return (lessons.get(data?.lessonId) || "guru") === program;
+      case "school_map":
+        return (classes.get(id) || "guru") === program;
+      case "belajar_codes":
+        return (data?.program ? side(data) : classes.get(data?.classId) || "guru") === program;
+      case "belajar_invites":
+        return mine(data?.classIds) || (program === "guru" && !(data?.classIds || []).some((c) => classes.has(c)));
+      case "belajar_learners": {
+        const ids = [...(data?.classIds || []), ...(data?.pendingIds || [])];
+        return mine(ids) || (program === "guru" && !ids.some((c) => classes.has(c)));
+      }
+      case "anak_pictures":
+        return program === "anak";
+      default:
+        return true;
+    }
+  };
+};
 
 // documents whose inner collections are read at once
 const PARALLEL = 8;
@@ -53,7 +96,7 @@ export const areaOfPath = (path) => {
   if (top === "forms") return "forms";
   if (top === "posts") return "news";
   if (top.startsWith("supervisi")) return "supervision";
-  if (top.startsWith("belajar") || top === "school_map") return "learning";
+  if (top.startsWith("belajar") || top === "school_map" || top.startsWith("anak_")) return "learning";
   if (top.startsWith("redirect")) return "links";
   if (top.startsWith("site_")) return "site";
   if (top === "internal_admins" || top === "internal_settings") return "admins";
@@ -61,9 +104,10 @@ export const areaOfPath = (path) => {
 };
 
 // Every document of `tree` (the site's by default), one at a time.
-async function readAll(onDoc, onProgress, tree = TREE) {
+async function readAll(onDoc, onProgress, tree = TREE, keep = null) {
   let count = 0;
   const add = async (snapDoc) => {
+    if (keep && !keep(snapDoc.ref.path, snapDoc.data())) return;
     await onDoc(snapDoc, count);
     count += 1;
   };
@@ -83,9 +127,9 @@ async function readAll(onDoc, onProgress, tree = TREE) {
 }
 
 /** Every document as it is now: path to its encoded data. */
-export async function readCurrent(onProgress, tree = TREE) {
+export async function readCurrent(onProgress, tree = TREE, keep = null) {
   const current = new Map();
-  await readAll((d) => current.set(d.ref.path, encode(d.data())), onProgress, tree);
+  await readAll((d) => current.set(d.ref.path, encode(d.data())), onProgress, tree, keep);
   return current;
 }
 
@@ -142,7 +186,7 @@ async function saveStorage(usage, name) {
 /** `scope` (see scope.js) says which documents and where the figure is kept. */
 export async function countStorage(onProgress, scope) {
   const sum = tally();
-  await readAll((d) => sum.add(d.ref.path, JSON.stringify(encode(d.data()))), onProgress, scope?.tree);
+  await readAll((d) => sum.add(d.ref.path, JSON.stringify(encode(d.data()))), onProgress, scope?.tree, scope?.makeKeep?.());
   return saveStorage(sum.result(), scope?.storageDoc);
 }
 
@@ -176,10 +220,10 @@ export async function buildBackup(email, onProgress, scope) {
     const json = JSON.stringify(await withFile(encode(snapDoc.data())));
     parts.push(`${index ? "," : ""}\n${JSON.stringify(snapDoc.ref.path)}:${json}`);
     sum.add(snapDoc.ref.path, JSON.stringify(encode(snapDoc.data())));
-  }, onProgress, scope?.tree);
+  }, onProgress, scope?.tree, scope?.makeKeep?.());
 
   // `scope` tells a site backup from a learning-platform one when it is put back
-  const head = { project: "markaz-tadarus", scope: scope?.key || "site", createdAt: new Date().toISOString(), createdBy: email, count };
+  const head = { project: "markaz-tadarus", scope: scope?.fileScope || scope?.key || "site", createdAt: new Date().toISOString(), createdBy: email, count };
   const opening = JSON.stringify(head).replace(/}$/, ',"documents":{');
   const blob = new Blob([opening, ...parts, "\n}}\n"], { type: "application/json" });
   return { blob, count, usage: await saveStorage(sum.result(), scope?.storageDoc) };

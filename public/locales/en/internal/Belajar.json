@@ -192,7 +192,7 @@
   },
   "access": {
     "title": "Admin access",
-    "intro": "Invite the admins who run the learning platform. They sign in with Google using the email you invite.",
+    "intro": "Belajar 5T (Teacher's Book): invite the admins who run the teachers' books. They cannot open Tadarus Anak unless invited there too.",
     "invite": "Invite an admin",
     "email": "Google email",
     "inviteButton": "Invite",
@@ -211,7 +211,20 @@
     "pending": "Not signed in yet",
     "alsoSite": "Also has site dashboards (managed in /internal)",
     "remove": "Remove access",
-    "removeBody": "{{email}} will no longer be able to open the learning platform. Any site dashboards they have stay as they are."
+    "removeBody": "{{email}} will no longer be able to open the learning platform. Any site dashboards they have stay as they are.",
+    "introAnak": "Tadarus Anak: invite the admins who run the children's books. They cannot open Belajar 5T (Teacher's Book) unless invited there too.",
+    "listGuru_zero": "Belajar 5T admins ({{count}})",
+    "listAnak_zero": "Tadarus Anak admins ({{count}})",
+    "listGuru_one": "Belajar 5T admins ({{count}})",
+    "listAnak_one": "Tadarus Anak admins ({{count}})",
+    "listGuru_two": "Belajar 5T admins ({{count}})",
+    "listAnak_two": "Tadarus Anak admins ({{count}})",
+    "listGuru_few": "Belajar 5T admins ({{count}})",
+    "listAnak_few": "Tadarus Anak admins ({{count}})",
+    "listGuru_many": "Belajar 5T admins ({{count}})",
+    "listAnak_many": "Tadarus Anak admins ({{count}})",
+    "listGuru_other": "Belajar 5T admins ({{count}})",
+    "listAnak_other": "Tadarus Anak admins ({{count}})"
   },
   "classes": {
     "title": "Schools",

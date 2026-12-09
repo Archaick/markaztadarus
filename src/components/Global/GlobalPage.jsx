@@ -219,6 +219,12 @@ export default function GlobalPage({ embedded = false }) {
                   <span>{t("teachers")}</span>
                 </div>
               )}
+              {teachers.anakTotal > 0 && (
+                <div>
+                  <b>{teachers.anakTotal}</b>
+                  <span>{t("children")}</span>
+                </div>
+              )}
             </div>
             <LivePanel live={sessions.live} next={sessions.next} onPick={pickSession} />
             <SchoolsPanel schools={bySchool.schools} onPick={pickSchool} />
@@ -257,6 +263,7 @@ export default function GlobalPage({ embedded = false }) {
                 <h2 className={styles.panelTitle}>{sel.name}</h2>
                 {sel.code === ORIGIN && <span className={styles.badgeOrigin}>{t("origin.badge")}</span>}
                 {teachers.byCountry[sel.code] > 0 && <span className={styles.badgeGuru}>{t("teachersIn", { count: teachers.byCountry[sel.code] })}</span>}
+                {teachers.anakByCountry[sel.code] > 0 && <span className={styles.badgeGuru}>{t("childrenIn", { count: teachers.anakByCountry[sel.code] })}</span>}
                 {teachers.activeByCountry[sel.code] > 0 && <span className={styles.badgeStudying}>{t("studyingNow", { count: teachers.activeByCountry[sel.code] })}</span>}
                 {sel.program ? (
                   <span className={styles.badge}>{t("hasPrograms")}</span>
@@ -296,6 +303,7 @@ export default function GlobalPage({ embedded = false }) {
                     <b>{getDisplayName(province, provinces)}</b>
                     <span>{provinces[province] ? `${programCount(provinces[province])} ${t("programs")}` : t("noPrograms")}</span>
                     {teachers.byProvince[province] > 0 && <span className={styles.guruText}>{t("teachersIn", { count: teachers.byProvince[province] })}</span>}
+                    {teachers.anakByProvince[province] > 0 && <span className={styles.guruText}>{t("childrenIn", { count: teachers.anakByProvince[province] })}</span>}
                     {teachers.activeByProvince[province] > 0 && <span className={styles.guruText}>{t("studyingNow", { count: teachers.activeByProvince[province] })}</span>}
                   </p>
                 )}
@@ -338,8 +346,8 @@ export default function GlobalPage({ embedded = false }) {
                 )}
                 {sel.code === "ID" && provinceList && (
                   <ul className={styles.provinceList}>
-                    {[...new Set([...Object.keys(provinces), ...Object.keys(teachers.byProvince)])]
-                      .map((name) => ({ name, programs: provinces[name] ? programCount(provinces[name]) : 0, guru: teachers.byProvince[name] || 0, active: teachers.activeByProvince[name] || 0 }))
+                    {[...new Set([...Object.keys(provinces), ...Object.keys(teachers.byProvince), ...Object.keys(teachers.anakByProvince)])]
+                      .map((name) => ({ name, programs: provinces[name] ? programCount(provinces[name]) : 0, guru: teachers.byProvince[name] || 0, anak: teachers.anakByProvince[name] || 0, active: teachers.activeByProvince[name] || 0 }))
                       .sort((a, b) => b.active - a.active || b.programs - a.programs || b.guru - a.guru || a.name.localeCompare(b.name))
                       .map((p) => (
                         <li key={p.name}>
@@ -347,7 +355,7 @@ export default function GlobalPage({ embedded = false }) {
                             <span className={styles.listName}>{getDisplayName(p.name, provinces)}</span>
                             {p.active > 0 && <span className={styles.studyingDot} title={t("studyingNow", { count: p.active })} />}
                             <span className={styles.listCount}>
-                              {[p.programs && `${p.programs} ${t("programs")}`, p.guru && `${p.guru} ${t("guruPin")}`].filter(Boolean).join(" · ")}
+                              {[p.programs && `${p.programs} ${t("programs")}`, p.guru && `${p.guru} ${t("guruPin")}`, p.anak && `${p.anak} ${t("anakPin")}`].filter(Boolean).join(" · ")}
                             </span>
                           </button>
                         </li>

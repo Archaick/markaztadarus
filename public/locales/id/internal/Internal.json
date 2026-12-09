@@ -560,6 +560,7 @@
       "history": "Riwayat dan keranjang sampah",
       "learning": "Platform belajar (surat dan soal)"
     },
-    "introBelajar": "Satu file berisi semua data platform belajar: surat, bagian dan soal. Simpan di tempat pribadi, misalnya Google Drive Anda."
+    "introBelajar": "Satu file berisi semua data Belajar 5T (Buku Guru): surat, bagian, soal, sekolah dan guru. Simpan di tempat pribadi, misalnya Google Drive Anda.",
+    "introAnak": "Satu file berisi semua data Tadarus Anak: surat, bagian, soal, gambar, sekolah dan anak-anak. Simpan di tempat pribadi, misalnya Google Drive Anda."
   }
 }

@@ -55,8 +55,8 @@ export async function createLessonWithSections(user, data) {
   const program = clean.program === "anak" ? "anak" : "guru";
   // one surah once per dashboard: checked against the database too, not only the list on
   // screen (a second tab or a slow list could otherwise make it twice)
-  const same = await getDocs(query(collection(db, LESSONS), where("surah", "==", Number(clean.surah))));
-  const twin = same.docs.find((d) => (d.data().program === "anak" ? "anak" : "guru") === program);
+  const same = await getDocs(query(collection(db, LESSONS), where("program", "==", program), where("surah", "==", Number(clean.surah))));
+  const twin = same.docs[0];
   if (twin) {
     const err = new Error("surah-exists");
     err.code = "surah-exists";

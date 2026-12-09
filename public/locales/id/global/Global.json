@@ -58,5 +58,11 @@
     "tadabbur": "Tadabbur",
     "tazkiyah": "Tazkiyah"
   },
-  "openFull": "Buka layar penuh"
+  "openFull": "Buka layar penuh",
+  "children": "Anak Tadarus",
+  "childrenIn_one": "{{count}} anak Tadarus",
+  "childrenIn_other": "{{count}} anak Tadarus",
+  "anakPin": "Anak",
+  "schoolStudying_one": "{{count}} sedang belajar",
+  "schoolStudying_other": "{{count}} sedang belajar"
 }

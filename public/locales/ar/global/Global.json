@@ -46,11 +46,11 @@
   "studyingNow": "يتعلّمون الآن: {{count}}",
   "schoolsTitle": "مدارس تدارس للمعلّمين",
   "schoolStudying_zero": "لا أحد يتعلّم الآن",
-  "schoolStudying_one": "معلّم واحد يتعلّم الآن",
-  "schoolStudying_two": "معلّمان يتعلّمان الآن",
-  "schoolStudying_few": "{{count}} معلّمين يتعلّمون الآن",
-  "schoolStudying_many": "{{count}} معلّمًا يتعلّمون الآن",
-  "schoolStudying_other": "{{count}} معلّم يتعلّمون الآن",
+  "schoolStudying_one": "واحد يتعلّم الآن",
+  "schoolStudying_two": "اثنان يتعلّمان الآن",
+  "schoolStudying_few": "{{count}} يتعلّمون الآن",
+  "schoolStudying_many": "{{count}} يتعلّمون الآن",
+  "schoolStudying_other": "{{count}} يتعلّمون الآن",
   "schoolQuiet": "لا أحد يتعلّم الآن",
   "schoolNames": "يتعلّم الآن:",
   "schoolsMore": "عرض المدارس الأخرى ({{count}})",
@@ -63,5 +63,13 @@
     "tadabbur": "التدبّر",
     "tazkiyah": "التزكية"
   },
-  "openFull": "فتح بملء الشاشة"
+  "openFull": "فتح بملء الشاشة",
+  "children": "أطفال تدارس",
+  "childrenIn_zero": "{{count}} طفل",
+  "childrenIn_one": "طفل واحد",
+  "childrenIn_two": "طفلان",
+  "childrenIn_few": "{{count}} أطفال",
+  "childrenIn_many": "{{count}} طفلًا",
+  "childrenIn_other": "{{count}} طفل",
+  "anakPin": "أطفال"
 }

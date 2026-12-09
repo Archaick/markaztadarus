@@ -57,9 +57,18 @@ export function useSchoolMap() {
   return list;
 }
 
-/** Teachers on Tadarus Guru, counted by country, province and school (no names are stored on the map). */
+const ANAK_MAP = "anak_map";
+const tagged = (snap, kind) => snap.docs.map((d) => ({ id: `${kind}:${d.id}`, uid: d.id, kind, ...d.data() }));
+
+/**
+ * Teachers on Tadarus Guru and children on Tadarus Anak, counted by country, province and
+ * school (no names are stored on the map). `byCountry`/`byProvince`/`total`: the teachers;
+ * `anakByCountry`/`anakByProvince`/`anakTotal`: the children; who is studying now: both.
+ */
 export function useGuruMap() {
-  const [list, setList] = useState([]);
+  const [guru, setGuru] = useState([]);
+  const [anak, setAnak] = useState([]);
+  const list = useMemo(() => [...guru, ...anak], [guru, anak]);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 60 * 1000);
@@ -67,16 +76,17 @@ export function useGuruMap() {
   }, []);
   useEffect(
     () =>
-      onSnapshot(
-        collection(db, GURU_MAP),
-        (snap) => setList(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
-        () => setList([])
-      ),
+      [
+        onSnapshot(collection(db, GURU_MAP), (snap) => setGuru(tagged(snap, "guru")), () => setGuru([])),
+        onSnapshot(collection(db, ANAK_MAP), (snap) => setAnak(tagged(snap, "anak")), () => setAnak([])),
+      ].reduce((a, b) => () => (a(), b())),
     []
   );
   return useMemo(() => {
     const byCountry = {};
     const byProvince = {};
+    const anakByCountry = {};
+    const anakByProvince = {};
     const activeByCountry = {};
     const activeByProvince = {};
     const add = (o, k) => (o[k] = (o[k] || 0) + 1);
@@ -84,20 +94,23 @@ export function useGuruMap() {
       .filter((x) => x.country)
       .map((x) => ({
         id: x.id,
+        uid: x.uid,
+        kind: x.kind,
         country: x.country,
         province: x.province || "",
         schoolId: typeof x.schoolId === "string" ? x.schoolId : "",
         active: x.online !== false && now - (x.updatedAt?.toMillis?.() || 0) < ACTIVE_MS,
       }));
     places.forEach((x) => {
-      add(byCountry, x.country);
-      if (x.province) add(byProvince, x.province);
+      add(x.kind === "anak" ? anakByCountry : byCountry, x.country);
+      if (x.province) add(x.kind === "anak" ? anakByProvince : byProvince, x.province);
       if (x.active) {
         add(activeByCountry, x.country);
         if (x.province) add(activeByProvince, x.province);
       }
     });
-    return { total: places.length, list: places, byCountry, byProvince, activeByCountry, activeByProvince };
+    const anakTotal = places.filter((x) => x.kind === "anak").length;
+    return { total: places.length - anakTotal, anakTotal, list: places, byCountry, byProvince, anakByCountry, anakByProvince, activeByCountry, activeByProvince };
   }, [list, now]);
 }
 
@@ -112,7 +125,7 @@ export function schoolGroups(teachers, schools) {
   teachers.forEach((x) => {
     const school = x.schoolId && byId.get(x.schoolId);
     if (school) {
-      if (x.active) school.active.push(x.id);
+      if (x.active) school.active.push(x.uid || x.id);
     } else rest.push(x);
   });
   const list = [...byId.values()].sort((a, b) => b.active.length - a.active.length || a.name.localeCompare(b.name));

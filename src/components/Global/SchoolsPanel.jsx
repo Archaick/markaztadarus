@@ -16,7 +16,7 @@ const SHOWN = 8;
 export default function SchoolsPanel({ schools, onPick }) {
   const { t } = useTranslation("global/Global");
   const { hasFeature } = useAccess();
-  const admin = hasFeature("belajar");
+  const admin = hasFeature("belajar") || hasFeature("anak");
   const [all, setAll] = useState(false);
   const shown = all ? schools : schools.slice(0, SHOWN);
   const names = useTeacherNames(

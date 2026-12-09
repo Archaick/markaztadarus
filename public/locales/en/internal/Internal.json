@@ -586,6 +586,7 @@
       "history": "History and recycle bin",
       "learning": "Learning platform (surahs and questions)"
     },
-    "introBelajar": "One file with every record of the learning platform: surahs, sections and questions. Keep it somewhere private, such as your own Google Drive."
+    "introBelajar": "One file with every record of Belajar 5T (Teacher's Book): surahs, sections, questions, schools and teachers. Keep it somewhere private, such as your own Google Drive.",
+    "introAnak": "One file with every record of Tadarus Anak: surahs, sections, questions, pictures, schools and children. Keep it somewhere private, such as your own Google Drive."
   }
 }

@@ -185,7 +185,7 @@
   },
   "access": {
     "title": "Akses admin",
-    "intro": "Undang admin yang mengelola platform belajar. Mereka masuk dengan akun Google dari email yang Anda undang.",
+    "intro": "Belajar 5T (Buku Guru): undang admin yang mengelola buku guru. Admin ini tidak bisa membuka Tadarus Anak, kecuali juga diundang di sana.",
     "invite": "Undang admin",
     "email": "Email Google",
     "inviteButton": "Undang",
@@ -203,7 +203,20 @@
     "pending": "Belum masuk",
     "alsoSite": "Juga memegang dasbor situs (diatur di /internal)",
     "remove": "Cabut akses",
-    "removeBody": "{{email}} tidak akan bisa membuka platform belajar lagi. Dasbor situs lain yang dipegangnya tidak berubah."
+    "removeBody": "{{email}} tidak akan bisa membuka platform belajar lagi. Dasbor situs lain yang dipegangnya tidak berubah.",
+    "introAnak": "Tadarus Anak: undang admin yang mengelola buku anak. Admin ini tidak bisa membuka Belajar 5T (Buku Guru), kecuali juga diundang di sana.",
+    "listGuru_zero": "Admin Belajar 5T ({{count}})",
+    "listAnak_zero": "Admin Tadarus Anak ({{count}})",
+    "listGuru_one": "Admin Belajar 5T ({{count}})",
+    "listAnak_one": "Admin Tadarus Anak ({{count}})",
+    "listGuru_two": "Admin Belajar 5T ({{count}})",
+    "listAnak_two": "Admin Tadarus Anak ({{count}})",
+    "listGuru_few": "Admin Belajar 5T ({{count}})",
+    "listAnak_few": "Admin Tadarus Anak ({{count}})",
+    "listGuru_many": "Admin Belajar 5T ({{count}})",
+    "listAnak_many": "Admin Tadarus Anak ({{count}})",
+    "listGuru_other": "Admin Belajar 5T ({{count}})",
+    "listAnak_other": "Admin Tadarus Anak ({{count}})"
   },
   "classes": {
     "title": "Sekolah",

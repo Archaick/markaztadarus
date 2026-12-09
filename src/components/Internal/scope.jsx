@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react";
 import AdminShell from "./AdminShell";
-import { BELAJAR_TREE, TREE } from "./databaseBackup";
+import { ANAK_TREE, BELAJAR_TREE, TREE, sideKeeper } from "./databaseBackup";
 
 // Which part of the system the History, Recently deleted and Backup pages
 // look after. /internal (the site's dashboards) is the default; the learning
@@ -45,6 +45,21 @@ export const belajarScope = (program) => ({
   ...BELAJAR_SCOPE,
   program,
   includes: (area, rec) => area === "belajar" && (!rec || ((rec.program || rec.details?.program) === "anak" ? "anak" : "guru") === program),
+  // the backup, its figure and putting it back: this side's records only
+  makeKeep: sideKeeper(program),
+  ...(program === "anak"
+    ? {
+        tree: ANAK_TREE,
+        fileScope: "anak",
+        alsoReads: ["belajar"],
+        storageDoc: "storage_anak",
+        backupAction: "anak.backup.download",
+        restoreAction: "anak.backup.restore",
+        fileName: "markaztadarus-anak-backup",
+        introKey: "backup.introAnak",
+        tag: { program: "anak" },
+      }
+    : {}),
 });
 
 const ScopeContext = createContext(SITE_SCOPE);

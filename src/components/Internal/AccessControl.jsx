@@ -33,11 +33,10 @@ import { collection, doc, getDoc, onSnapshot, orderBy, query, serverTimestamp } 
 import { db } from "../../../firebaseConfig";
 import { useAccess } from "./accessContext";
 import { auditedWrite } from "./audit";
-import { ADMINS_COLLECTION, FEATURES, SUPER_ADMIN_EMAIL, isValidEmail, normalizeEmail } from "./access";
+import { ADMINS_COLLECTION, FEATURES, LEARNING_KEYS, SUPER_ADMIN_EMAIL, isValidEmail, normalizeEmail } from "./access";
 
 // the learning platform's admins are invited from its own app (/belajar/akses)
-const SITE_FEATURES = FEATURES.filter((f) => f.key !== "belajar");
-const OWN = "belajar";
+const SITE_FEATURES = FEATURES.filter((f) => !LEARNING_KEYS.includes(f.key));
 import AdminShell from "./AdminShell";
 import { timeAgo } from "./timeAgo";
 import a from "./AdminApp.module.css";
@@ -171,12 +170,13 @@ export default function AccessControl() {
     setBusyEmail(removeTarget.id);
     try {
       const from = removeTarget.features || [];
-      if (from.includes(OWN)) {
+      const own = from.filter((k) => LEARNING_KEYS.includes(k));
+      if (own.length) {
         // still an admin of the learning platform: only the site's dashboards go
         await auditedWrite(
           user,
-          { area: "access", action: "admin.update", target: removeTarget.id, label: removeTarget.id, details: { from, to: [OWN] } },
-          (batch, auditId) => batch.update(doc(db, ADMINS_COLLECTION, removeTarget.id), { features: [OWN], auditId, updatedAt: serverTimestamp() })
+          { area: "access", action: "admin.update", target: removeTarget.id, label: removeTarget.id, details: { from, to: own } },
+          (batch, auditId) => batch.update(doc(db, ADMINS_COLLECTION, removeTarget.id), { features: own, auditId, updatedAt: serverTimestamp() })
         );
       } else {
         await auditedWrite(
@@ -200,7 +200,7 @@ export default function AccessControl() {
   };
 
   // someone who only has the learning platform is looked after in /belajar
-  const list = useMemo(() => (admins || []).filter((x) => !(x.features || []).length || (x.features || []).some((k) => k !== OWN)), [admins]);
+  const list = useMemo(() => (admins || []).filter((x) => !(x.features || []).length || (x.features || []).some((k) => !LEARNING_KEYS.includes(k))), [admins]);
   const active = list.filter((x) => x.lastLoginAt).length;
   const shown = useMemo(() => {
     const term = search.trim().toLowerCase();

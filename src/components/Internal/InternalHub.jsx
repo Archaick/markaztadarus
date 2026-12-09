@@ -6,23 +6,21 @@ import { IconArrowRight, IconDatabase, IconEye, IconHistory, IconSearch, IconTra
 import { useTranslation } from "react-i18next";
 import { useAccess } from "./accessContext";
 import { ADMINS_COLLECTION, FEATURES, normalizeEmail } from "./access";
-import { AnakIcon } from "./portalIcons";
 import { AccessGate, AccountBar, FullPageLoader, InternalLayout } from "./InternalUI";
 import styles from "./InternalPortal.module.css";
 
 // The platforms (owner, 15 Nov 2026): whole apps rather than single dashboards, shown first
 // with a tag; Belajar keeps its own history, recycle bin, backup and access.
 const PLATFORMS = ["belajar", "anak", "supervisi"];
-// the children's books share Belajar 5T's dashboard (and its access), opened on their side
-const ANAK_TILE = { key: "anak", href: "/belajar?program=anak", icon: AnakIcon, color: "#1d8a6b" };
-const PLATFORM_TOOLS = {
-  belajar: [
-    { key: "history", href: "/belajar/riwayat", icon: IconHistory },
-    { key: "trash", href: "/belajar/sampah", icon: IconTrash },
-    { key: "backup", href: "/belajar/cadangan", icon: IconDatabase },
-    { key: "access", href: "/belajar/akses", icon: IconUserCog },
-  ],
-};
+// Belajar 5T and the children's books: one dashboard app, two permissions, each side with its
+// own history, recycle bin, backup and access
+const toolsOf = (program) => [
+  { key: "history", href: `/belajar/riwayat?program=${program}`, icon: IconHistory },
+  { key: "trash", href: `/belajar/sampah?program=${program}`, icon: IconTrash },
+  { key: "backup", href: `/belajar/cadangan?program=${program}`, icon: IconDatabase },
+  { key: "access", href: `/belajar/akses?program=${program}`, icon: IconUserCog },
+];
+const PLATFORM_TOOLS = { belajar: toolsOf("guru"), anak: toolsOf("anak") };
 
 // the homepage's night Earth drifting slowly behind the banner, loaded after the portal itself
 const GlobeTour = lazy(() => import("../HomePage/Hero/GlobeTour"));
@@ -85,9 +83,7 @@ export default function InternalHub() {
   const recent = useMemo(() => (previewing ? [] : readRecent()), [previewing]);
 
   const tiles = useMemo(() => {
-    const allowed = FEATURES.filter((f) => features.includes(f.key)).flatMap((f) =>
-      f.key === "belajar" ? [{ ...f, href: "/belajar?program=guru" }, ANAK_TILE] : [f]
-    );
+    const allowed = FEATURES.filter((f) => features.includes(f.key));
     const rank = (key) => {
       const i = recent.indexOf(key);
       return i === -1 ? 99 : i;

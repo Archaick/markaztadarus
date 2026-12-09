@@ -47,7 +47,7 @@ export function LearnerProvider({ children, program = "guru" }) {
   const mapCollection = program === "anak" ? "anak_map" : GURU_MAP;
   const { user, hasFeature } = useAccess();
   const [viewAs] = useState(readViewAs);
-  const watching = !!viewAs && hasFeature("belajar");
+  const watching = !!viewAs && hasFeature(program === "anak" ? "anak" : "belajar");
   const uid = watching ? viewAs : user?.uid;
   // signed out at last: the next sign-in may be counted again
   if (!uid) leaving = null;

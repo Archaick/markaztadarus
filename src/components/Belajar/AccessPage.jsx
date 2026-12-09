@@ -8,9 +8,9 @@ import { useAccess } from "../Internal/accessContext";
 import { ADMINS_COLLECTION, SUPER_ADMIN_EMAIL, isValidEmail, normalizeEmail } from "../Internal/access";
 import { auditedWrite } from "../Internal/audit";
 import { NS } from "./belajarSchema";
+import { useBelajar } from "./BelajarData";
 import styles from "./Belajar.module.css";
 
-const KEY = "belajar";
 
 /**
  * Who may run the learning platform: the super admin invites an admin by
@@ -19,6 +19,10 @@ const KEY = "belajar";
  */
 export default function AccessPage() {
   const { t } = useTranslation(NS);
+  // each side its own permission: Belajar 5T ("belajar") or Tadarus Anak ("anak")
+  const { program } = useBelajar();
+  const KEY = program === "anak" ? "anak" : "belajar";
+  const tag = program === "anak" ? { program: "anak" } : {};
   const { user, email: myEmail } = useAccess();
   const [admins, setAdmins] = useState(null);
   const [email, setEmail] = useState("");
@@ -37,7 +41,7 @@ export default function AccessPage() {
           setAdmins([]);
         }
       ),
-    []
+    [KEY]
   );
 
   const sorted = useMemo(() => (admins || []).slice().sort((a, b) => a.id.localeCompare(b.id)), [admins]);
@@ -58,11 +62,11 @@ export default function AccessPage() {
           setNotice({ color: "yellow", text: t("access.already", { email: target }) });
           return;
         }
-        await auditedWrite(user, { area: KEY, action: "admin.update", target, label: target, details: { from, to: [...from, KEY] } }, (batch, auditId) =>
+        await auditedWrite(user, { area: "belajar", action: "admin.update", target, label: target, details: { from, to: [...from, KEY], ...tag } }, (batch, auditId) =>
           batch.update(ref, { features: [...from, KEY], auditId, updatedAt: serverTimestamp() })
         );
       } else {
-        await auditedWrite(user, { area: KEY, action: "admin.invite", target, label: target, details: { to: [KEY] } }, (batch, auditId) =>
+        await auditedWrite(user, { area: "belajar", action: "admin.invite", target, label: target, details: { to: [KEY], ...tag } }, (batch, auditId) =>
           batch.set(ref, { email: target, features: [KEY], auditId, invitedBy: myEmail, invitedAt: serverTimestamp(), updatedAt: serverTimestamp() })
         );
       }
@@ -83,11 +87,11 @@ export default function AccessPage() {
       const from = admin.features || [];
       const rest = from.filter((k) => k !== KEY);
       if (rest.length) {
-        await auditedWrite(user, { area: KEY, action: "admin.update", target: admin.id, label: admin.id, details: { from, to: rest } }, (batch, auditId) =>
+        await auditedWrite(user, { area: "belajar", action: "admin.update", target: admin.id, label: admin.id, details: { from, to: rest, ...tag } }, (batch, auditId) =>
           batch.update(doc(db, ADMINS_COLLECTION, admin.id), { features: rest, auditId, updatedAt: serverTimestamp() })
         );
       } else {
-        await auditedWrite(user, { area: KEY, action: "admin.remove", target: admin.id, label: admin.id, details: { from } }, (batch, _a, markDelete) => {
+        await auditedWrite(user, { area: "belajar", action: "admin.remove", target: admin.id, label: admin.id, details: { from, ...tag } }, (batch, _a, markDelete) => {
           batch.delete(doc(db, ADMINS_COLLECTION, admin.id));
           markDelete(`admins~${admin.id}`, admin.auditId);
         });
@@ -101,14 +105,14 @@ export default function AccessPage() {
     }
   };
 
-  const message = invited ? t("access.message", { email: invited, link: `${window.location.origin}/belajar` }) : "";
+  const message = invited ? t("access.message", { email: invited, link: `${window.location.origin}/belajar?program=${program}` }) : "";
 
   return (
     <>
       <div className={styles.pageHead}>
         <div>
           <h1 className={styles.pageTitle}>{t("access.title")}</h1>
-          <p className={styles.pageSub}>{t("access.intro")}</p>
+          <p className={styles.pageSub}>{t(program === "anak" ? "access.introAnak" : "access.intro")}</p>
         </div>
       </div>
 
@@ -143,7 +147,7 @@ export default function AccessPage() {
       </form>
 
       <div className={styles.panel}>
-        <h3 className={styles.panelTitle}>{t("access.list", { count: sorted.length })}</h3>
+        <h3 className={styles.panelTitle}>{t(program === "anak" ? "access.listAnak" : "access.listGuru", { count: sorted.length })}</h3>
         {admins === null ? (
           <Loader size="sm" />
         ) : sorted.length === 0 ? (

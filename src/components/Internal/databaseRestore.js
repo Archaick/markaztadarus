@@ -63,7 +63,9 @@ export async function readBackupFile(file, scope) {
   try {
     const parsed = JSON.parse(await file.text());
     if (parsed?.project !== "markaz-tadarus" || !parsed.documents || typeof parsed.documents !== "object") return null;
-    if ((parsed.scope || "site") !== (scope?.key || "site")) return null;
+    // a side of the learning platform also takes an older backup of the whole platform
+    const fits = [scope?.fileScope || scope?.key || "site", ...(scope?.alsoReads || [])];
+    if (!fits.includes(parsed.scope || "site")) return null;
     return { name: file.name, createdAt: parsed.createdAt, documents: parsed.documents };
   } catch {
     return null;
@@ -72,10 +74,13 @@ export async function readBackupFile(file, scope) {
 
 /** What differs from the database now, per part of the system. Reads only. */
 export async function comparePlan(backup, onProgress, scope) {
-  const current = await readCurrent(onProgress, scope?.tree);
+  const current = await readCurrent(onProgress, scope?.tree, scope?.makeKeep?.());
   const areas = {};
+  // only this side's records of the file (the file keeps the tree's order)
+  const keep = scope?.makeKeep?.();
   Object.entries(backup.documents).forEach(([path, data]) => {
     if (!isKnownPath(path, scope?.tree) || NEVER.has(path.split("/")[0]) || STORAGE_FIGURES.has(path)) return;
+    if (keep && !keep(path, data)) return;
     const area = (areas[areaOfPath(path)] ||= { missing: [], changed: [], same: 0 });
     if (!current.has(path)) area.missing.push(path);
     else if (contentOf(current.get(path)) !== contentOf(data)) area.changed.push(path);
@@ -142,7 +147,7 @@ export async function runRestore(user, backup, paths, onProgress, scope) {
     await putFilesBack(group);
     return auditedWrite(
       user,
-      { area: scope?.auditArea || "access", action: scope?.restoreAction || "backup.restore", label: backup.name, details: { documents: group.length, from: backup.createdAt } },
+      { area: scope?.auditArea || "access", action: scope?.restoreAction || "backup.restore", label: backup.name, details: { documents: group.length, from: backup.createdAt, ...(scope?.tag || {}) } },
       (batch, auditId) => group.forEach((path) => batch.set(doc(db, path), restoredData(path, backup.documents[path], auditId)))
     );
   };

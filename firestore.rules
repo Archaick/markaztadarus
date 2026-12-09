@@ -169,7 +169,7 @@ service cloud.firestore {
         && audited();
       // the figure on the Backup page, added up in the browser
       allow write: if isSuperAdmin()
-        && docId in ["storage", "storage_belajar"]
+        && docId in ["storage", "storage_belajar", "storage_anak"]
         && request.resource.data.keys().hasOnly(["bytes", "count", "areas", "at"])
         && request.resource.data.bytes is int
         && request.resource.data.count is int
@@ -196,7 +196,7 @@ service cloud.firestore {
       return data.email == email
         && email == email.lower()
         && data.features is list
-        && data.features.hasOnly(["certificates", "redirects", "forms", "site", "supervisi", "global", "belajar"]);
+        && data.features.hasOnly(["certificates", "redirects", "forms", "site", "supervisi", "global", "belajar", "anak"]);
     }
 
     match /internal_admins/{email} {
@@ -601,10 +601,29 @@ service cloud.firestore {
     // sections (reading, questions with answers, written tasks). Admins given
     // "belajar" only for now; teachers (/guru) will get read access later.
 
+    // The learning platform's two sides, each its own permission (owner, 9 Dec 2026):
+    // Belajar 5T (teachers, "belajar") and Tadarus Anak (children, "anak"). A surah, a
+    // school and its code carry `program`; what hangs on them goes with them. The people
+    // (learners, their invites and progress) are shared: one account may be in both.
+    function canSide(program) {
+      return (program == "anak" && hasFeature("anak")) || (program != "anak" && hasFeature("belajar"));
+    }
+    function canLearning() {
+      return hasFeature("belajar") || hasFeature("anak");
+    }
+    // a write keeps the record on a side this admin has, and never moves it to the other
+    function writesSide() {
+      return canSide(request.resource.data.get("program", "guru"))
+        && (resource == null || resource.data.get("program", "guru") == request.resource.data.get("program", "guru"));
+    }
+    function lessonSide(lessonId) {
+      return getAfter(/databases/$(database)/documents/belajar_lessons/$(lessonId)).data.get("program", "guru");
+    }
+
     match /belajar_lessons/{lessonId} {
       // learners (any signed-in Google account) see only published surahs
-      allow read: if hasFeature("belajar") || (hasVerifiedEmail() && resource.data.get("published", false) == true);
-      allow create, update: if hasFeature("belajar") && audited()
+      allow read: if isSuperAdmin() || canSide(resource.data.program) || (hasVerifiedEmail() && resource.data.get("published", false) == true);
+      allow create, update: if writesSide() && audited()
         && request.resource.data.title is string && request.resource.data.title.size() <= 200
         && request.resource.data.get("program", "guru") in ["guru", "anak"]
         && request.resource.data.get("published", false) is bool
@@ -613,9 +632,11 @@ service cloud.firestore {
     }
 
     match /belajar_sections/{sectionId} {
-      allow read: if hasFeature("belajar") || hasVerifiedEmail();
-      allow create, update: if hasFeature("belajar") && audited()
+      allow read: if canLearning() || hasVerifiedEmail();
+      allow create, update: if audited()
         && request.resource.data.lessonId is string
+        && canSide(lessonSide(request.resource.data.lessonId))
+        && (resource == null || resource.data.lessonId == request.resource.data.lessonId)
         && request.resource.data.key is string && request.resource.data.key.size() <= 40
         && request.resource.data.kind in ["quiz", "reading", "written"]
         && request.resource.data.get("parts", []) is list && request.resource.data.get("parts", []).size() <= 10
@@ -656,8 +677,8 @@ service cloud.firestore {
     }
 
     match /belajar_classes/{classId} {
-      allow read: if hasFeature("belajar") || inClass(classId);
-      allow create, update: if hasFeature("belajar") && audited()
+      allow read: if isSuperAdmin() || canSide(resource.data.program) || inClass(classId);
+      allow create, update: if writesSide() && audited()
         && request.resource.data.name is string && request.resource.data.name.size() <= 120
         && request.resource.data.lessonIds is list && request.resource.data.lessonIds.size() <= 120
         && request.resource.data.code is string && request.resource.data.code.size() <= 12
@@ -669,9 +690,10 @@ service cloud.firestore {
     // Tadarus Global: each pinned school's name and place, public. Never its join code.
     match /school_map/{schoolId} {
       allow read: if true;
-      allow create, update: if hasFeature("belajar") && audited()
+      allow create, update: if audited()
         // existsAfter: a new pinned school and its copy are written in one batch
         && existsAfter(/databases/$(database)/documents/belajar_classes/$(schoolId))
+        && canSide(getAfter(/databases/$(database)/documents/belajar_classes/$(schoolId)).data.get("program", "guru"))
         && request.resource.data.keys().hasOnly(["name", "country", "province", "city", "lat", "lng", "scene", "auditId", "updatedAt"])
         && request.resource.data.name is string && request.resource.data.name.size() <= 120
         && request.resource.data.get("scene", "") is string && request.resource.data.get("scene", "").size() <= 30
@@ -682,14 +704,14 @@ service cloud.firestore {
              "lat": request.resource.data.lat,
              "lng": request.resource.data.lng
            });
-      allow delete: if hasFeature("belajar") && marked("school_map~" + schoolId);
+      allow delete: if canLearning() && marked("school_map~" + schoolId);
     }
 
     // CODE -> class; a signed-in learner looks one up to join
     match /belajar_codes/{code} {
       allow get: if isSignedIn();
-      allow list: if hasFeature("belajar");
-      allow create, update: if hasFeature("belajar") && audited()
+      allow list: if isSuperAdmin() || canSide(resource.data.program);
+      allow create, update: if writesSide() && audited()
         && request.resource.data.keys().hasOnly(["classId", "active", "program", "auditId", "createdAt", "updatedAt"])
         && request.resource.data.classId is string
         && request.resource.data.active is bool
@@ -700,11 +722,11 @@ service cloud.firestore {
 
     // classes an email was invited to, claimed when that account signs in
     match /belajar_invites/{email} {
-      allow read: if hasFeature("belajar") || (hasVerifiedEmail() && signedInEmail() == email);
-      allow create, update: if hasFeature("belajar") && audited()
+      allow read: if canLearning() || (hasVerifiedEmail() && signedInEmail() == email);
+      allow create, update: if canLearning() && audited()
         && email == email.lower()
         && request.resource.data.classIds is list && request.resource.data.classIds.size() <= 50;
-      allow delete: if hasFeature("belajar") && marked("belajar_invites~" + email);
+      allow delete: if canLearning() && marked("belajar_invites~" + email);
     }
 
     // what a learner may add in this write: classes only from their email invites (an
@@ -746,7 +768,7 @@ service cloud.firestore {
     // questions, compressed in the browser first (a JPEG data URL of at most ~220k characters)
     match /anak_pictures/{pictureId} {
       allow read: if isSignedIn();
-      allow create, update: if hasFeature("belajar") && audited()
+      allow create, update: if hasFeature("anak") && audited()
         && request.resource.data.keys().hasOnly(["name", "data", "width", "height", "auditId", "createdAt"])
         && request.resource.data.name is string && request.resource.data.name.size() <= 80
         && request.resource.data.data is string && request.resource.data.data.size() <= 240000
@@ -770,7 +792,7 @@ service cloud.firestore {
     }
 
     match /belajar_learners/{uid} {
-      allow read: if (isSignedIn() && request.auth.uid == uid) || hasFeature("belajar");
+      allow read: if (isSignedIn() && request.auth.uid == uid) || canLearning();
       allow create, update: if hasVerifiedEmail() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(["uid", "email", "name", "photoURL", "classIds", "pendingIds", "requestedAt", "joinCode", "joinedAt", "lastSeenAt", "country", "province", "city", "auditId", "updatedAt"])
         && request.resource.data.uid == uid
@@ -780,10 +802,10 @@ service cloud.firestore {
         && (resource == null || request.resource.data.get("auditId", "") == resource.data.get("auditId", ""))
         && learnerAdds(uid);
       // an admin accepts or declines a request to join, or takes someone out of a class
-      allow update: if hasFeature("belajar") && audited()
+      allow update: if canLearning() && audited()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["classIds", "pendingIds", "auditId", "updatedAt"]);
       // a deleted teacher put back from the recycle bin
-      allow create: if hasFeature("belajar") && audited()
+      allow create: if canLearning() && audited()
         && request.resource.data.uid == uid && request.resource.data.classIds is list;
       allow delete: if isSuperAdmin() && marked("belajar_learners~" + uid); // whole items: the super admin only
     }
@@ -803,7 +825,7 @@ service cloud.firestore {
     }
 
     match /belajar_progress/{progressId} {
-      allow read: if (isSignedIn() && resource.data.uid == request.auth.uid) || hasFeature("belajar");
+      allow read: if (isSignedIn() && resource.data.uid == request.auth.uid) || canLearning();
       // only while the teacher still has a learner record: a deleted teacher saves nothing more
       allow create: if isSignedIn()
         && exists(learnerPath(request.auth.uid))
@@ -820,10 +842,10 @@ service cloud.firestore {
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(["note", "noteBy", "noteAt", "auditId"])
         && (resource.data.get("done", false) == false || request.resource.data.get("done", false) == true);
       // a deleted teacher's progress put back from the recycle bin
-      allow create: if hasFeature("belajar") && audited() && validProgress()
+      allow create: if canLearning() && audited() && validProgress()
         && progressId == request.resource.data.uid + "_" + request.resource.data.sectionId;
       // the admin's note on a written answer
-      allow update: if hasFeature("belajar") && audited()
+      allow update: if canLearning() && audited()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["note", "noteBy", "noteAt", "auditId"]);
       allow delete: if isSuperAdmin() && marked("belajar_progress~" + progressId); // whole items: the super admin only
     }
