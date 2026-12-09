@@ -14,14 +14,50 @@ const TEXT_EDITION = "quran-uthmani";
 // from AlQuran.cloud (owner, 16 Nov 2026: the default).
 const EVERYAYAH = "https://everyayah.com/data";
 const FOLDERS = { "everyayah.husary-muallim": "Husary_Muallim_128kbps" };
+// Tadarus Anak's own: al-Minshawi reading each ayah and a group of children repeating it,
+// from Quran.com's audio API (one file per surah, with the time of every ayah, so it still
+// plays and lights up ayah by ayah). `anak: true` keeps it out of Tadarus Guru's lists
+// (owner, 9 Dec 2026: a child reciter for anak only).
+const QDC = "https://api.qurancdn.com/api/qdc/audio/reciters";
+const QDC_IDS = { "qdc.minshawi-kids": 168 };
+export const ANAK_RECITER = "qdc.minshawi-kids";
+
 export const RECITERS = [
   { id: "everyayah.husary-muallim", key: "husaryMuallim" },
+  { id: ANAK_RECITER, key: "minshawiKids", anak: true },
   { id: "ar.husary", key: "husary" },
   { id: "ar.alafasy", key: "alafasy" },
   { id: "ar.abdurrahmaansudais", key: "sudais" },
   { id: "ar.minshawi", key: "minshawi" },
 ];
 export const DEFAULT_RECITER = RECITERS[0].id;
+/** The reciters a side may pick: Tadarus Anak has every one, Tadarus Guru not the children's. */
+export const recitersFor = (program) => RECITERS.filter((r) => program === "anak" || !r.anak);
+
+/** "file.mp3#t=8.165,13.589" → { from: 8.165, to: 13.589 }; a whole file → { from: 0, to: 0 }. */
+export function clipOf(url) {
+  const m = /#t=([\d.]+),([\d.]+)$/.exec(url || "");
+  return m ? { from: Number(m[1]), to: Number(m[2]) } : { from: 0, to: 0 };
+}
+/** Where an <audio> playing one ayah of a surah file should stop: true once it is there. */
+export const pastClip = (a, url) => {
+  const { to } = clipOf(url);
+  return !!to && a.currentTime >= to - 0.06;
+};
+
+// one surah's file and the time of each ayah (ms) from Quran.com's audio API
+async function qdcTimings(id, surah) {
+  const res = await fetch(`${QDC}/${id}/audio_files?chapter=${surah}&segments=true`);
+  if (!res.ok) throw new Error(`quran-audio-${res.status}`);
+  const file = (await res.json())?.audio_files?.[0];
+  if (!file?.audio_url || !file.verse_timings?.length) throw new Error("quran-audio-shape");
+  const at = new Map(file.verse_timings.map((v) => [Number(String(v.verse_key).split(":")[1]), v]));
+  const clip = (n) => {
+    const v = at.get(n);
+    return v ? `${file.audio_url}#t=${v.timestamp_from / 1000},${v.timestamp_to / 1000}` : "";
+  };
+  return clip;
+}
 export const knownReciter = (id) => (RECITERS.some((r) => r.id === id) ? id : "");
 export const reciterKey = (id) => (RECITERS.find((r) => r.id === id) || RECITERS[0]).key;
 
@@ -86,14 +122,20 @@ export async function loadSurah(surah, reciter) {
   if (pending.has(key)) return pending.get(key);
   const job = (async () => {
     const folder = FOLDERS[reciter];
-    const res = await fetch(`${API}/surah/${surah}/editions/${folder ? TEXT_EDITION : `${TEXT_EDITION},${reciter}`}`);
+    const qdc = QDC_IDS[reciter];
+    const own = folder || qdc; // the text alone from AlQuran.cloud, the audio from elsewhere
+    // the children's recitation: this surah's ayah times, and al-Fatihah's first ayah for the basmala
+    const [clip, fatihah] = qdc ? await Promise.all([qdcTimings(qdc, surah), surah === 1 ? null : qdcTimings(qdc, 1)]) : [];
+    const res = await fetch(`${API}/surah/${surah}/editions/${own ? TEXT_EDITION : `${TEXT_EDITION},${reciter}`}`);
     if (!res.ok) throw new Error(`quran-api-${res.status}`);
     const body = await res.json();
     const list = Array.isArray(body?.data) ? body.data : [body?.data].filter(Boolean);
     const textEd = list.find((e) => e?.edition?.identifier === TEXT_EDITION);
     // EveryAyah: one file per ayah, named by surah and ayah (001007.mp3)
     const pad = (x) => String(x).padStart(3, "0");
-    const audioEd = folder
+    const audioEd = qdc
+      ? { ayahs: (textEd?.ayahs || []).map((a) => ({ numberInSurah: a.numberInSurah, audio: clip(a.numberInSurah), audioSecondary: [] })) }
+      : folder
       ? { ayahs: (textEd?.ayahs || []).map((a) => ({ numberInSurah: a.numberInSurah, audio: `${EVERYAYAH}/${folder}/${pad(surah)}${pad(a.numberInSurah)}.mp3`, audioSecondary: [] })) }
       : list.find((e) => e?.edition?.identifier === reciter);
     if (!textEd?.ayahs?.length || !audioEd?.ayahs?.length) throw new Error("quran-api-shape");
@@ -105,7 +147,7 @@ export async function loadSurah(surah, reciter) {
       const audio = audioOf.get(a.numberInSurah) || {};
       return { n: a.numberInSurah, text: split.text, audio: audio.audio || "", fallback: (audio.audioSecondary || [])[0] || "" };
     });
-    const basmalaUrl = !basmala ? "" : folder ? `${EVERYAYAH}/${folder}/001001.mp3` : basmalaAudio(ayahs[0]?.audio);
+    const basmalaUrl = !basmala ? "" : qdc ? (fatihah || clip)(1) : folder ? `${EVERYAYAH}/${folder}/001001.mp3` : basmalaAudio(ayahs[0]?.audio);
     const out = { surah, reciter, name: textEd.name || "", basmala, basmalaAudio: basmalaUrl, ayahs };
     memory.set(key, out);
     writeStore(key, out);
@@ -173,4 +215,81 @@ export function useReciter(itemDefault) {
     setOwn(ok);
   }, []);
   return [own || knownReciter(itemDefault) || DEFAULT_RECITER, choose];
+}
+
+// ---------- quoting the Qur'an in a reading (owner, 9 Dec 2026) ----------
+// An ayah quoted in an item's reading is stored as a reference only ({ surah, from, to });
+// its words and its translation always come from AlQuran.cloud, never typed by hand.
+
+const once = new Map();
+/** One GET from AlQuran.cloud, kept for the visit and in sessionStorage. */
+function cachedGet(path) {
+  if (once.has(path)) return once.get(path);
+  const key = `qapi:${path}`;
+  const stored = readStore(key);
+  const job = stored
+    ? Promise.resolve(stored)
+    : fetch(`${API}${path}`)
+        .then((r) => {
+          if (!r.ok) throw new Error(`quran-api-${r.status}`);
+          return r.json();
+        })
+        .then((body) => {
+          writeStore(key, body?.data);
+          return body?.data;
+        });
+  once.set(path, job);
+  job.catch(() => once.delete(path));
+  return job;
+}
+
+function useCached(path) {
+  const [state, setState] = useState({ path: "", data: null, error: null });
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    if (!path) return undefined;
+    let live = true;
+    cachedGet(path).then(
+      (data) => live && setState({ path, data, error: null }),
+      (error) => live && setState({ path, data: null, error })
+    );
+    return () => {
+      live = false;
+    };
+  }, [path, attempt]);
+  const retry = useCallback(() => setAttempt((x) => x + 1), []);
+  const mine = state.path === path ? state : { data: null, error: null };
+  return { ...mine, loading: !!path && !mine.data && !mine.error, retry };
+}
+
+/** The 114 surahs: [{ no, name, ar, ayat }]. */
+export function useSurahList() {
+  const { data, ...rest } = useCached("/surah");
+  const list = (data || []).map((s) => ({ no: s.number, name: s.englishName, ar: s.name, ayat: s.numberOfAyahs }));
+  return { list, ...rest };
+}
+
+// the translation shown under a quoted ayah, by the page's language (none in Arabic)
+const TRANSLATIONS = { id: "id.indonesian", en: "en.sahih" };
+
+/**
+ * Ayat `from`–`to` of one surah: { ayahs: [{ n, text, meaning }], error, loading, retry }.
+ * `text` is the Uthmani text; `meaning` the translation in `lang` (empty in Arabic).
+ */
+export function useAyahRange(surah, from, to, lang) {
+  const n = Number(surah) || 0;
+  const tr = TRANSLATIONS[String(lang || "").slice(0, 2)] || "";
+  const text = useCached(n ? `/surah/${n}/${TEXT_EDITION}` : "");
+  const meaning = useCached(n && tr ? `/surah/${n}/${tr}` : "");
+  const a = Math.max(1, Number(from) || 1);
+  const b = Math.max(a, Number(to) || a);
+  const ayahs = (text.data?.ayahs || [])
+    .filter((x) => x.numberInSurah >= a && x.numberInSurah <= b)
+    .map((x) => {
+      // ayah 1 of most surahs carries the basmala in this edition: a quote shows the ayah itself
+      const own = x.numberInSurah === 1 ? splitBasmala(n, x.text).text : (x.text || "").replace(/^\uFEFF/, "");
+      const m = (meaning.data?.ayahs || []).find((y) => y.numberInSurah === x.numberInSurah);
+      return { n: x.numberInSurah, text: own, meaning: m?.text || "" };
+    });
+  return { ayahs, name: text.data?.englishName || "", error: text.error, loading: text.loading, retry: text.retry };
 }

@@ -1,18 +1,18 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ActionIcon, Alert, Button, Group, Loader, Modal, SegmentedControl, Select, Text, Textarea, Tooltip } from "@mantine/core";
-import { IconAlertTriangle, IconArrowLeft, IconCheck, IconChevronsUp, IconEye, IconHeadphones, IconHeart, IconPlayerPlayFilled, IconPlus, IconTrash } from "@tabler/icons-react";
+import { IconAlertTriangle, IconArrowDown, IconArrowLeft, IconArrowUp, IconBook2, IconCheck, IconChevronsUp, IconEye, IconHeadphones, IconHeart, IconPlayerPlayFilled, IconPlus, IconTrash } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { useAccess } from "../Internal/accessContext";
 import { useBelajar } from "./BelajarData";
 import { deleteSection, saveSectionContent } from "./actions";
-import { BASE, NS, blankQuestion, bookOf, cleanReading, fiveTOf, hasTazkiyah, isTilawah, kindOf, newId, questionIssues, sectionTitle, tazkiyahMode } from "./belajarSchema";
+import { BASE, NS, blankQuestion, hasOwnReading, bookOf, cleanReading, fiveTOf, hasTazkiyah, isTilawah, kindOf, newId, questionIssues, sectionTitle, tazkiyahMode } from "./belajarSchema";
 import PageEditor from "./PageEditor";
 import PdfSlot from "./PdfSlot";
 import { bare } from "./bareInput";
 import Player from "../Guru/Player";
 import RecitationPanel from "../Guru/Recitation";
-import { DEFAULT_RECITER, RECITERS, knownReciter } from "../Guru/quranApi";
+import { ANAK_RECITER, DEFAULT_RECITER, knownReciter, recitersFor } from "../Guru/quranApi";
 import guru from "../Guru/Guru.module.css";
 import QuestionEditor from "./QuestionEditor";
 import { QuestionCard } from "./QuestionsBoard";
@@ -88,7 +88,7 @@ export default function SectionPage() {
   const questionCount = (value.parts || []).reduce((n, p) => n + (p.questions || []).length, 0);
   const tilawah = isTilawah(section);
   const surahNo = Number(lesson.surah) || 0;
-  const reciter = knownReciter(value.reciter) || DEFAULT_RECITER;
+  const reciter = knownReciter(value.reciter) || (lesson.program === "anak" ? ANAK_RECITER : DEFAULT_RECITER);
   // the children's items 4–9 end with the child's tazkiyah, done in the way their book asks
   const tazkiyah = lesson.program === "anak" && hasTazkiyah(section);
   const tzMode = tazkiyahMode(bookOf(lesson));
@@ -192,11 +192,25 @@ export default function SectionPage() {
               <PdfSlot lesson={lesson} section={section} />
             </>
           )}
-          {!section.pdf?.url && cleanReading(value.reading).length > 0 && (
+          {/* a question or written item's own reading (text, Qur'an, hadith), read before its questions */}
+          {!section.pdf?.url && hasOwnReading(section, lesson.program) ? (
             <>
-              <p className={styles.canvasLabel}>{t("pdf.oldText")}</p>
-              <PageEditor value={value.reading} onChange={(reading) => set({ reading })} />
+              <h3 className={styles.canvasQuestions}>
+                <IconBook2 size={18} style={{ verticalAlign: "-3px" }} /> {t("sectionPage.readingHeading")}
+              </h3>
+              <Text size="sm" c="dimmed" mb="xs">
+                {t("sectionPage.readingHint")}
+              </Text>
+              <PageEditor value={value.reading} onChange={(reading) => set({ reading })} quotes surah={lesson.surah} />
             </>
+          ) : (
+            !section.pdf?.url &&
+            cleanReading(value.reading).length > 0 && (
+              <>
+                <p className={styles.canvasLabel}>{t("pdf.oldText")}</p>
+                <PageEditor value={value.reading} onChange={(reading) => set({ reading })} />
+              </>
+            )
           )}
 
           {/* Tilawah: the surah read aloud; teachers see every ayah with its own play button */}
@@ -214,7 +228,7 @@ export default function SectionPage() {
                       allowDeselect={false}
                       maw={360}
                       style={{ flex: 1 }}
-                      data={RECITERS.map((r) => ({ value: r.id, label: tg(`recite.reciter.${r.key}`) }))}
+                      data={recitersFor(lesson.program).map((r) => ({ value: r.id, label: tg(`recite.reciter.${r.key}`) }))}
                       value={reciter}
                       onChange={(v) => set({ reciter: v })}
                     />
@@ -231,7 +245,8 @@ export default function SectionPage() {
                   </div>
                   {reciteView === "teacher" ? (
                     <div className={`${guru.app} ${styles.teacherView}`}>
-                      <RecitationPanel key={`t-${reciter}`} surah={surahNo} itemReciter={reciter} />
+                      {/* children never pick: the admin's reciter is the one they hear */}
+                      {lesson.program === "anak" ? <RecitationPanel key={`t-${reciter}`} surah={surahNo} reciter={reciter} /> : <RecitationPanel key={`t-${reciter}`} surah={surahNo} itemReciter={reciter} />}
                     </div>
                   ) : (
                     <RecitationPanel key={reciter} surah={surahNo} reciter={reciter} compact />
@@ -256,10 +271,26 @@ export default function SectionPage() {
                   <p className={`${guru.instructions} ${styles.canvasLine}`}>
                     <Textarea variant="unstyled" autosize minRows={1} styles={bare} placeholder={t("sectionPage.instructions")} value={value.instructions} onChange={(e) => set({ instructions: e.currentTarget.value })} />
                   </p>
-                  {value.tasks.map((task, i) => (
+                  {value.tasks.map((task, i) =>
+                    task.heading ? (
+                      // one skill: a numbered heading, its tasks under it
+                      <div key={task.id} className={styles.skillRow}>
+                        <span className={styles.skillNo}>{value.tasks.slice(0, i + 1).filter((x) => x.heading).length}.</span>
+                        <Textarea variant="unstyled" autosize minRows={1} styles={bare} className={styles.skillInput} placeholder={t("sectionPage.skillPlaceholder")} value={task.prompt} onChange={(e) => set({ tasks: value.tasks.map((x, j) => (j === i ? { ...x, prompt: e.currentTarget.value } : x)) })} />
+                        <ActionIcon size="sm" variant="subtle" onClick={() => i > 0 && set({ tasks: value.tasks.map((x, j) => (j === i - 1 ? value.tasks[i] : j === i ? value.tasks[i - 1] : x)) })} disabled={i === 0} aria-label={t("sections.up")}>
+                          <IconArrowUp size={14} />
+                        </ActionIcon>
+                        <ActionIcon size="sm" variant="subtle" onClick={() => i < value.tasks.length - 1 && set({ tasks: value.tasks.map((x, j) => (j === i + 1 ? value.tasks[i] : j === i ? value.tasks[i + 1] : x)) })} disabled={i === value.tasks.length - 1} aria-label={t("sections.down")}>
+                          <IconArrowDown size={14} />
+                        </ActionIcon>
+                        <ActionIcon size="sm" variant="subtle" color="red" onClick={() => set({ tasks: value.tasks.filter((_, j) => j !== i) })} aria-label={t("delete")}>
+                          <IconTrash size={14} />
+                        </ActionIcon>
+                      </div>
+                    ) : (
                     <div key={task.id} className={`${guru.glassCard} ${guru.task} ${styles.canvasTask}`}>
                       <Group justify="space-between" wrap="nowrap">
-                        <span className={guru.kicker}>{tg("view.task", { n: i + 1 })}</span>
+                        <span className={guru.kicker}>{tg("view.task", { n: value.tasks.slice(0, i + 1).filter((x) => !x.heading).length })}</span>
                         <ActionIcon size="sm" variant="subtle" color="red" onClick={() => set({ tasks: value.tasks.filter((_, j) => j !== i) })} aria-label={t("delete")}>
                           <IconTrash size={14} />
                         </ActionIcon>
@@ -269,10 +300,17 @@ export default function SectionPage() {
                       </div>
                       <textarea className={guru.textarea} rows={Math.max(3, task.lines || 3)} placeholder={tg("view.writeHere")} disabled />
                     </div>
-                  ))}
-                  <Button variant="light" color="#003366" leftSection={<IconPlus size={14} />} onClick={() => set({ tasks: [...value.tasks, { id: newId(), prompt: "", lines: 3 }] })}>
-                    {t("sectionPage.addTask")}
-                  </Button>
+                    )
+                  )}
+                  <Group gap="xs">
+                    <Button variant="light" color="#003366" leftSection={<IconPlus size={14} />} onClick={() => set({ tasks: [...value.tasks, { id: newId(), prompt: "", lines: 3 }] })}>
+                      {t("sectionPage.addTask")}
+                    </Button>
+                    {/* a new skill: its heading, then the tasks added after it belong to it */}
+                    <Button variant="outline" color="#003366" leftSection={<IconPlus size={14} />} onClick={() => set({ tasks: [...value.tasks, { id: newId(), prompt: "", heading: true }] })}>
+                      {t("sectionPage.addSkill")}
+                    </Button>
+                  </Group>
                 </>
               </main>
             </div>

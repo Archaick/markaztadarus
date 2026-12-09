@@ -69,7 +69,9 @@
     "heading": "Heading",
     "text": "Text",
     "arabic": "Arabic",
-    "table": "Table"
+    "table": "Table",
+    "ayah": "Qur'an ayah",
+    "hadith": "Hadith"
   },
   "issue": {
     "noStem": "Empty question",
@@ -157,7 +159,12 @@
     "collapseAll": "Collapse all",
     "expandAll": "Expand all",
     "doneEditing": "Done",
-    "removeQuestionBody": "The question is taken out of this section when you save. Until then, Cancel at the bottom brings it back."
+    "removeQuestionBody": "The question is taken out of this section when you save. Until then, Cancel at the bottom brings it back.",
+    "readingHeading": "Reading before the questions",
+    "readingHint": "Text, Qur'an ayat and hadith the teacher reads before answering. The questions open once the reading has been read to the end.",
+    "addSkill": "Add a skill section",
+    "skill": "Skill",
+    "skillPlaceholder": "Skill title, e.g. Write your tadabbur of this ayah…"
   },
   "question": {
     "stem": "Write the question…",
@@ -453,7 +460,22 @@
     "removeColumn": "Remove the last column",
     "headerRow": "First row is the header",
     "task": "Write the task…",
-    "drag": "Drag to move"
+    "drag": "Drag to move",
+    "surah": "Surah",
+    "fromAyah": "From ayah",
+    "toAyah": "To ayah",
+    "note": "Note (optional)",
+    "notePlaceholder": "E.g. why this ayah is quoted",
+    "hadithArabic": "Arabic text of the hadith",
+    "hadithMeaning": "Translation",
+    "hadithSource": "Source",
+    "hadithSourcePlaceholder": "E.g. Bukhari no. 1",
+    "emptyQuotes": "No reading yet. Add a Qur'an ayah or a hadith, then write its explanation under it.",
+    "add_ayah": "Add a Qur'an ayah",
+    "add_hadith": "Add a hadith",
+    "explain": "Explanation",
+    "explainAyah": "Explain this ayah for teachers…",
+    "explainHadith": "Explain this hadith for teachers…"
   },
   "status": {
     "done": "Filled in",
@@ -753,7 +775,7 @@
     },
     "recite": {
       "note": "Children see the full recitation: every ayah in Uthmani script, each with its own play button, above the PDF.",
-      "reciterHint": "Children may pick another reciter on their own device; their choice is used.",
+      "reciterHint": "The reciter children hear in this item; they cannot change it. (Left unset: Al-Minshawi with children.)",
       "viewTeacher": "Child's view"
     },
     "schoolLocation": {

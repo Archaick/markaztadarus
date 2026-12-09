@@ -10,7 +10,7 @@ import { isValidEmail, normalizeEmail } from "../Internal/access";
 import { timeAgo } from "../Internal/timeAgo";
 import { useBelajar } from "./BelajarData";
 import { answerRequest, deleteClass, inviteEmails, removeLearner, renewCode, saveNote, updateClass } from "./actions";
-import { BASE, NS, PROGRESS, sectionTitle, surahState } from "./belajarSchema";
+import { BASE, NS, PROGRESS, answerTasks, sectionTitle, surahState } from "./belajarSchema";
 
 import { DeleteTeacher } from "./TeachersPage";
 import SchoolScene, { SCENES } from "../Supervisi/SchoolScene";
@@ -645,7 +645,7 @@ function WrittenAnswers({ section, progress, learner, user }) {
   const [saved, setSaved] = useState(false);
   return (
     <div className={styles.answers}>
-      {(section.tasks || []).map((task, i) =>
+      {answerTasks(section).map((task, i) =>
         progress.answers[task.id] ? (
           <div key={task.id} className={styles.answer}>
             <Text size="xs" fw={700} c="dimmed">

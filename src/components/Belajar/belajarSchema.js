@@ -51,6 +51,12 @@ export const SECTION_TYPES = [
   { key: "amalku", kind: "written", t: "tazkiyah" },
 ];
 
+// The Teacher's Book items with their own written reading before the questions (text, Qur'an,
+// hadith): 8 My Du'a, 9 My Prophet Teaches Me, 10 The Qur'an, My Character (owner, 9 Dec 2026).
+export const READING_KEYS = ["doaku", "rasulku", "akhlakku"];
+/** This item has a reading before its questions (Tadarus Guru only). */
+export const hasOwnReading = (section, program) => program !== "anak" && READING_KEYS.includes(section?.key);
+
 export const sectionType = (key) => SECTION_TYPES.find((s) => s.key === key) || ANAK_SECTION_TYPES.find((s) => s.key === key);
 /** The standard items of one platform. */
 export const typesFor = (program) => (program === "anak" ? ANAK_SECTION_TYPES : SECTION_TYPES);
@@ -346,7 +352,19 @@ export const byOrder = (a, b) => (a.order ?? 999) - (b.order ?? 999) || (a.title
 
 /** A section has something for a learner (questions, text or tasks). */
 /** A line of reading with something in it: text, or a table with at least one filled cell. */
-export const blockFilled = (b) => (b?.type === "table" ? (b.rows || []).some((r) => (r.cells || []).some((c) => (c || "").trim())) : !!(b?.text || "").trim());
+export const blockFilled = (b) =>
+  b?.type === "table"
+    ? (b.rows || []).some((r) => (r.cells || []).some((c) => (c || "").trim()))
+    : b?.type === "ayah" // a Qur'an quote: a reference only, its words come from the API
+    ? Number(b.surah) >= 1 && Number(b.surah) <= 114 && Number(b.from) >= 1
+    : b?.type === "hadith"
+    ? !!((b.arabic || "").trim() || (b.text || "").trim() || (b.note || "").trim())
+    : !!(b?.text || "").trim();
+
+// Written tasks may be grouped under headings, one per skill (owner, 9 Dec 2026): a heading is
+// a task entry with `heading: true` and its title in `prompt`; it asks for no answer.
+/** The tasks a learner answers (headings left out). */
+export const answerTasks = (s) => (s?.tasks || []).filter((x) => !x.heading);
 export const cleanReading = (blocks) => (blocks || []).filter(blockFilled);
 
 export const hasContent = (s) => !!s?.pdf?.url || questionsOf(s).length > 0 || (s?.reading || []).some(blockFilled) || (s?.tasks || []).length > 0;

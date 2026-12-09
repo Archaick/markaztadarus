@@ -2815,3 +2815,108 @@
   border-color: #6c5ce7;
   color: #6c5ce7;
 }
+
+/* ---------- an item's written reading: Qur'an and hadith quotes ---------- */
+.quoteAyah,
+.quoteHadith {
+  position: relative;
+  margin: 14px 0 16px;
+  padding: 16px 18px 14px;
+  border-radius: 16px;
+  background: #fbf7ec;
+  border: 1px solid rgba(201, 162, 39, 0.35);
+}
+.quoteHadith {
+  background: #f2f6fb;
+  border-color: rgba(26, 73, 112, 0.18);
+  padding-top: 22px;
+}
+.quoteMark {
+  position: absolute;
+  top: 8px;
+  inset-inline-start: 10px;
+  color: rgba(26, 73, 112, 0.3);
+}
+.reading .quoteArabic,
+.quoteArabic {
+  font-family: "Scheherazade New", "Amiri", "Traditional Arabic", serif;
+  font-size: 1.65rem;
+  line-height: 2.15;
+  text-align: right;
+  margin: 0 0 8px;
+  color: #13263f;
+}
+.quoteNo {
+  font-size: 1.05rem;
+  color: #a8841f;
+}
+.reading .quoteMeaning,
+.quoteMeaning {
+  margin: 0 0 6px;
+  font-style: italic;
+  color: #34475f;
+  line-height: 1.6;
+}
+.quoteMeaning sup {
+  font-style: normal;
+  color: #a8841f;
+  margin-inline-end: 2px;
+}
+.quoteSource {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #8a6d17;
+}
+.quoteHadith .quoteSource {
+  color: var(--navy-2, #1a4970);
+}
+.reading .quoteNote,
+.quoteNote {
+  margin: 8px 0 0;
+  font-size: 0.92rem;
+  color: #4d5b6c;
+}
+.quoteLoading {
+  margin: 0;
+  color: #8a96a6;
+}
+.quoteRetry {
+  border: 0;
+  background: none;
+  color: var(--navy-2, #1a4970);
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+/* a heading among the written tasks: one skill, its tasks under it */
+.skillHead {
+  margin: 22px 0 10px;
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--navy-2, #1a4970);
+  display: flex;
+  gap: 8px;
+}
+.skillHead b {
+  flex: none;
+}
+.readGate {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.85rem;
+  color: #a8841f;
+  font-weight: 700;
+}
+/* the admin's explanation under a quote: an ordinary paragraph to read */
+.reading .quoteNote,
+.quoteNote {
+  font-size: 1rem;
+  color: #22324a;
+  line-height: 1.7;
+  white-space: pre-line;
+  border-top: 1px dashed rgba(0, 0, 0, 0.12);
+  padding-top: 10px;
+  margin-top: 10px;
+}

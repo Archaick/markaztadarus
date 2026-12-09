@@ -1,5 +1,6 @@
 {
   "mustRead": "Read the PDF to its last page first",
   "pages": "Page {{seen}} of {{total}}",
-  "done": "Material read"
+  "done": "Material read",
+  "mustReadText": "Read the reading above to the end first"
 }

@@ -5,7 +5,7 @@ import { IconArrowDown, IconArrowUp, IconChevronRight, IconLayoutList, IconPenci
 import { useTranslation } from "react-i18next";
 import { useAccess } from "../Internal/accessContext";
 import { addTemplateSections, createSection, deleteSection, reorderSections, updateSectionMeta } from "./actions";
-import { BASE, FIVE_T, NS, typesFor, cleanReading, fiveTOf, issuesOfSection, kindOf, questionsOf, sectionTitle } from "./belajarSchema";
+import { BASE, FIVE_T, NS, answerTasks, typesFor, cleanReading, fiveTOf, issuesOfSection, kindOf, questionsOf, sectionTitle } from "./belajarSchema";
 import styles from "./Belajar.module.css";
 
 /**
@@ -69,7 +69,7 @@ export default function SectionsList({ lesson, sections }) {
               const kind = kindOf(section);
               const tag = fiveTOf(section);
               const issues = issuesOfSection(section);
-              const count = kind === "written" ? (section.tasks || []).length : kind === "quiz" ? questionsOf(section).length : 0;
+              const count = kind === "written" ? answerTasks(section).length : kind === "quiz" ? questionsOf(section).length : 0;
               // what is filled in, at a glance: the reading (lines and tables) and the questions or tasks
               const reading = cleanReading(section.reading);
               const tables = reading.filter((b) => b.type === "table").length;
@@ -172,7 +172,7 @@ function SectionForm({ opened, onClose, lesson, sections, section = null, missin
   const value = form || start;
   const set = (patch) => setForm({ ...value, ...patch });
   const standard = typesFor(lesson.program).find((s) => s.key === value.key);
-  const hasContent = section && (questionsOf(section).length || (section.tasks || []).length);
+  const hasContent = section && (questionsOf(section).length || answerTasks(section).length);
 
   const close = () => {
     setForm(null);

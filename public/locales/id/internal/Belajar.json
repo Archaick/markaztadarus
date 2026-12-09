@@ -67,7 +67,9 @@
     "heading": "Judul",
     "text": "Teks",
     "arabic": "Arab",
-    "table": "Tabel"
+    "table": "Tabel",
+    "ayah": "Ayat Al-Qur'an",
+    "hadith": "Hadis"
   },
   "issue": {
     "noStem": "Soal kosong",
@@ -150,7 +152,12 @@
     "collapseAll": "Ciutkan semua",
     "expandAll": "Buka semua",
     "doneEditing": "Selesai",
-    "removeQuestionBody": "Soal dikeluarkan dari bagian ini saat Anda menyimpan. Sebelum itu, tombol Batal di bawah mengembalikannya."
+    "removeQuestionBody": "Soal dikeluarkan dari bagian ini saat Anda menyimpan. Sebelum itu, tombol Batal di bawah mengembalikannya.",
+    "readingHeading": "Bacaan sebelum soal",
+    "readingHint": "Teks, ayat Al-Qur'an dan hadis yang dibaca guru sebelum menjawab. Soal baru terbuka setelah bacaan dibaca sampai akhir.",
+    "addSkill": "Tambah bagian keterampilan",
+    "skill": "Keterampilan",
+    "skillPlaceholder": "Judul keterampilan, mis. Tuliskan tadabbur dari ayat ini…"
   },
   "question": {
     "stem": "Tulis soalnya…",
@@ -437,7 +444,22 @@
     "removeColumn": "Hapus kolom terakhir",
     "headerRow": "Baris pertama sebagai judul",
     "task": "Tulis tugas…",
-    "drag": "Seret untuk memindahkan"
+    "drag": "Seret untuk memindahkan",
+    "surah": "Surat",
+    "fromAyah": "Dari ayat",
+    "toAyah": "Sampai ayat",
+    "note": "Keterangan (boleh kosong)",
+    "notePlaceholder": "Mis. mengapa ayat ini dikutip",
+    "hadithArabic": "Teks Arab hadis",
+    "hadithMeaning": "Terjemah",
+    "hadithSource": "Sumber",
+    "hadithSourcePlaceholder": "Mis. HR. Bukhari no. 1",
+    "emptyQuotes": "Belum ada bacaan. Tambahkan ayat Al-Qur'an atau hadis, lalu tulis penjelasannya di bawahnya.",
+    "add_ayah": "Tambah ayat Al-Qur'an",
+    "add_hadith": "Tambah hadis",
+    "explain": "Penjelasan",
+    "explainAyah": "Tulis penjelasan ayat ini untuk guru…",
+    "explainHadith": "Tulis penjelasan hadis ini untuk guru…"
   },
   "status": {
     "done": "Sudah terisi",
@@ -729,7 +751,7 @@
     },
     "recite": {
       "note": "Anak melihat bacaan lengkap: semua ayat dalam rasm Utsmani, masing-masing dengan tombol putar, di atas PDF.",
-      "reciterHint": "Anak bisa memilih qari lain di perangkatnya; pilihannya yang dipakai.",
+      "reciterHint": "Qari yang didengar anak di item ini; anak tidak bisa menggantinya. (Tanpa pilihan: Al-Minsyawi bersama anak-anak.)",
       "viewTeacher": "Tampilan anak"
     },
     "schoolLocation": {

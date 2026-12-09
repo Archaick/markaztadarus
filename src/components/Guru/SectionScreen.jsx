@@ -1,9 +1,10 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { IconBook2, IconCheck, IconMessageCircle, IconPlayerPlayFilled } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { isArabic, isTilawah, kindOf, questionsOf, sectionTitle, textDir } from "../Belajar/belajarSchema";
 import ArabicText from "./ArabicText";
 import ReadingTable from "./ReadingTable";
+import { AyahQuote, HadithQuote } from "./ReadingBlocks";
 import PdfView from "./PdfView";
 import RecitationPanel from "./Recitation";
 import styles from "./Guru.module.css";
@@ -31,6 +32,11 @@ export default function SectionScreen({ section, surahTitle, surahNo, back, mine
   const hasPdf = !!section.pdf?.url;
   const mustRead = hasPdf && !mine?.done && !(progress.total && progress.seen >= progress.total);
   const onProgress = useCallback((seen, total) => setProgress({ seen, total }), []);
+  // a written reading before the questions: they open once its end has been reached
+  // (owner, 9 Dec 2026); a teacher who has finished the item before is not held back
+  const hasText = !hasPdf && (section.reading || []).length > 0;
+  const [readToEnd, setReadToEnd] = useState(false);
+  const mustReadText = hasText && !mine?.done && !readToEnd;
 
   return (
     <>
@@ -40,7 +46,7 @@ export default function SectionScreen({ section, surahTitle, surahNo, back, mine
 
       {isTilawah(section) && Number(surahNo) > 0 && <RecitationPanel surah={Number(surahNo)} itemReciter={section.reciter} />}
 
-      {section.pdf?.url ? <PdfView pdf={section.pdf} onProgress={onProgress} /> : (section.reading || []).length > 0 && <Reading blocks={section.reading} />}
+      {section.pdf?.url ? <PdfView pdf={section.pdf} onProgress={onProgress} /> : hasText && <Reading blocks={section.reading} onEnd={() => setReadToEnd(true)} />}
 
       {hasPdf && (kind === "quiz" ? questions.length > 0 : readOnly) && (
         <div className={dock.dock}>
@@ -73,9 +79,10 @@ export default function SectionScreen({ section, surahTitle, surahNo, back, mine
             <div>
               <b>{t("view.ready", { count: questions.length })}</b>
               <span>{mine?.max ? t("surah.best", { best: mine.best, max: mine.max }) : t("view.readyHint")}</span>
+              {mustReadText && <span className={styles.readGate}>{tr("mustReadText")}</span>}
             </div>
-            <button type="button" className={styles.primaryBig} onClick={onStart}>
-              <IconPlayerPlayFilled size={18} /> {mine?.done ? t("view.again") : t("view.start")}
+            <button type="button" className={styles.primaryBig} onClick={onStart} disabled={mustReadText}>
+              {mustReadText ? <IconBook2 size={18} /> : <IconPlayerPlayFilled size={18} />} {mine?.done ? t("view.again") : t("view.start")}
             </button>
           </div>
         </div>
@@ -89,16 +96,43 @@ export default function SectionScreen({ section, surahTitle, surahNo, back, mine
         </div>
       )}
 
-      {kind === "written" && <Written section={section} mine={mine} onSubmit={onWritten} />}
+      {kind === "written" && <Written section={section} mine={mine} onSubmit={onWritten} locked={mustReadText} lockedText={tr("mustReadText")} />}
     </>
   );
 }
 
-function Reading({ blocks }) {
+function Reading({ blocks, onEnd }) {
+  // the end of the reading reached (in view, or scrolled past) counts as read
+  const end = useRef(null);
+  const told = useRef(false);
+  const tell = useRef(onEnd);
+  tell.current = onEnd;
+  useEffect(() => {
+    const check = () => {
+      const el = end.current;
+      if (!el || told.current || !tell.current) return;
+      if (el.getBoundingClientRect().top <= window.innerHeight - 8) {
+        told.current = true;
+        tell.current();
+      }
+    };
+    check();
+    // any scrolling box on the page (capture), and a phone turning
+    document.addEventListener("scroll", check, { capture: true, passive: true });
+    window.addEventListener("resize", check);
+    return () => {
+      document.removeEventListener("scroll", check, { capture: true });
+      window.removeEventListener("resize", check);
+    };
+  }, []);
   return (
     <div className={`${styles.glassCard} ${styles.reading}`}>
       {blocks.map((b, i) =>
-        b.type === "table" ? (
+        b.type === "ayah" ? (
+          <AyahQuote key={i} block={b} />
+        ) : b.type === "hadith" ? (
+          <HadithQuote key={i} block={b} />
+        ) : b.type === "table" ? (
           <ReadingTable key={i} block={b} />
         ) : b.type === "heading" ? (
           <h3 key={i}>{b.text}</h3>
@@ -108,16 +142,20 @@ function Reading({ blocks }) {
           </p>
         )
       )}
+      <span ref={end} aria-hidden="true" style={{ display: "block", height: 1 }} />
     </div>
   );
 }
 
-function Written({ section, mine, onSubmit }) {
+function Written({ section, mine, onSubmit, locked, lockedText }) {
   const { t } = useTranslation(NS);
   const [answers, setAnswers] = useState(() => ({ ...(mine?.answers || {}) }));
   const [busy, setBusy] = useState(false);
   const tasks = section.tasks || [];
-  const filled = tasks.every((task) => (answers[task.id] || "").trim());
+  // headings (one per skill) ask for no answer
+  const filled = tasks.every((task) => task.heading || (answers[task.id] || "").trim());
+  let no = 0;
+  let skill = 0;
 
   return (
     <>
@@ -131,9 +169,14 @@ function Written({ section, mine, onSubmit }) {
           </div>
         </div>
       )}
-      {tasks.map((task, i) => (
+      {tasks.map((task) =>
+        task.heading ? (
+          <h3 key={task.id} className={styles.skillHead} dir={textDir(task.prompt)}>
+            <b>{++skill}.</b> <ArabicText text={task.prompt} />
+          </h3>
+        ) : (
         <div key={task.id} className={`${styles.glassCard} ${styles.task}`}>
-          <span className={styles.kicker}>{t("view.task", { n: i + 1 })}</span>
+          <span className={styles.kicker}>{t("view.task", { n: ++no })}</span>
           <p className={styles.taskPrompt} dir={textDir(task.prompt)}>
             <ArabicText text={task.prompt} />
           </p>
@@ -146,11 +189,13 @@ function Written({ section, mine, onSubmit }) {
             onChange={(e) => setAnswers({ ...answers, [task.id]: e.currentTarget.value.slice(0, 4000) })}
           />
         </div>
-      ))}
+        )
+      )}
+      {locked && <span className={styles.readGate}>{lockedText}</span>}
       <button
         type="button"
         className={styles.primaryBig}
-        disabled={!filled || busy}
+        disabled={!filled || busy || locked}
         onClick={async () => {
           setBusy(true);
           try {

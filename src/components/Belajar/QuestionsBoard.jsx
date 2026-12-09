@@ -18,7 +18,7 @@ import Player from "../Guru/Player";
 import TeacherWalk from "../Guru/TeacherWalk";
 import guru from "../Guru/Guru.module.css";
 import { saveSectionContent } from "./actions";
-import { AYAH_TYPES, BASE, NS, STEM_OPTIONAL, audioRef, blankCount, blankQuestion, fiveTOf, kindOf, learnerSections, newId, questionIssues, questionsOf, sectionTitle } from "./belajarSchema";
+import { AYAH_TYPES, BASE, answerTasks, NS, STEM_OPTIONAL, audioRef, blankCount, blankQuestion, fiveTOf, kindOf, learnerSections, newId, questionIssues, questionsOf, sectionTitle } from "./belajarSchema";
 import QuestionEditor from "./QuestionEditor";
 import { TypeCards } from "./QuestionTypes";
 import { ICON } from "./questionTypeList";
@@ -26,7 +26,7 @@ import styles from "./Belajar.module.css";
 
 const LETTER = (i) => String.fromCharCode(65 + i);
 
-const countOf = (s) => (kindOf(s) === "written" ? (s.tasks || []).length : questionsOf(s).length);
+const countOf = (s) => (kindOf(s) === "written" ? answerTasks(s).length : questionsOf(s).length);
 const partsOf = (s) => (s.parts?.length ? s.parts : [{ heading: "", instructions: "", questions: [] }]);
 
 // a question put back (edited) or added at the end of the last part
@@ -66,7 +66,7 @@ export default function QuestionsBoard({ lesson, sections }) {
 
   const shown = filter === "all" ? targets : targets.filter((s) => s.id === filter);
   const total = targets.reduce((n, s) => n + countOf(s), 0);
-  const tasksOf = (s) => (s.tasks || []).map((x) => ({ ...x, type: "task", stem: x.prompt }));
+  const tasksOf = (s) => answerTasks(s).map((x) => ({ ...x, type: "task", stem: x.prompt }));
   const sectionById = (id) => targets.find((s) => s.id === id);
 
   const write = async (section, data) => {
@@ -189,9 +189,9 @@ export default function QuestionsBoard({ lesson, sections }) {
                   <div className={styles.qtop}>
                     <span className={styles.qno}>#{i + 1}</span>
                     <span className={styles.qtype}>
-                      <IconPencil size={14} /> {t("board.types.task.name")}
+                      <IconPencil size={14} /> {task.heading ? t("sectionPage.skill") : t("board.types.task.name")}
                     </span>
-                    <span className={styles.qmeta}>{t("board.lines", { count: task.lines || 3 })}</span>
+                    {!task.heading && <span className={styles.qmeta}>{t("board.lines", { count: task.lines || 3 })}</span>}
                     <div className={styles.qactions}>
                       <button type="button" disabled={i === 0 || busy} onClick={() => write(s, { tasks: swap(s.tasks, i, -1) })} aria-label={t("sections.up")}>
                         <IconArrowUp size={15} />
@@ -199,9 +199,11 @@ export default function QuestionsBoard({ lesson, sections }) {
                       <button type="button" disabled={i === s.tasks.length - 1 || busy} onClick={() => write(s, { tasks: swap(s.tasks, i, 1) })} aria-label={t("sections.down")}>
                         <IconArrowDown size={15} />
                       </button>
-                      <button type="button" onClick={() => setEditing({ sectionId: s.id, type: "task", item: task, isNew: false })}>
-                        {t("board.edit")}
-                      </button>
+                      {!task.heading && (
+                        <button type="button" onClick={() => setEditing({ sectionId: s.id, type: "task", item: task, isNew: false })}>
+                          {t("board.edit")}
+                        </button>
+                      )}
                       <button type="button" className={styles.qdel} onClick={() => setRemoving({ section: s, item: task })}>
                         {t("board.remove")}
                       </button>

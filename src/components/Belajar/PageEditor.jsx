@@ -1,16 +1,22 @@
 import { useState } from "react";
-import { ActionIcon, Button, Group, Switch, Textarea, Tooltip } from "@mantine/core";
-import { IconArrowDown, IconArrowUp, IconGripVertical, IconColumnInsertRight, IconColumnRemove, IconRowInsertBottom, IconRowRemove, IconTrash } from "@tabler/icons-react";
+import { ActionIcon, Button, Group, NumberInput, Select, Switch, TextInput, Textarea, Tooltip } from "@mantine/core";
+import { IconArrowDown, IconArrowUp, IconBook2, IconQuote, IconGripVertical, IconColumnInsertRight, IconColumnRemove, IconRowInsertBottom, IconRowRemove, IconTrash } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { NS } from "./belajarSchema";
 import guru from "../Guru/Guru.module.css";
 import styles from "./Belajar.module.css";
 import { bare } from "./bareInput";
+import { AyahQuote } from "../Guru/ReadingBlocks";
+import { useSurahList } from "../Guru/quranApi";
+import { SURAHS } from "./surahs";
 
 
 const KINDS = ["text", "heading", "arabic", "table"];
+// an item's own reading may also quote the Qur'an (a reference: the words come from the API) and hadith
+const QUOTES = ["ayah", "hadith"];
 const blankTable = () => ({ type: "table", head: true, rows: [{ cells: ["", ""] }, { cells: ["", ""] }] });
-const blankOfKind = (type) => (type === "table" ? blankTable() : { type, text: "" });
+const blankOfKind = (type, surah) =>
+  type === "table" ? blankTable() : type === "ayah" ? { type, surah: Number(surah) || 1, from: 1, to: 1, text: "" } : type === "hadith" ? { type, arabic: "", text: "", source: "" } : { type, text: "" };
 
 const swap = (arr, i, d) => {
   const j = i + d;
@@ -25,10 +31,13 @@ const swap = (arr, i, d) => {
  * where, and looks as, the teacher will see it. Lines are text, headings,
  * Arabic or tables (navy and gold, like the rest of Tadarus).
  */
-export default function PageEditor({ value, onChange }) {
+export default function PageEditor({ value, onChange, quotes = false, surah }) {
   const { t } = useTranslation(NS);
   const set = (i, patch) => onChange(value.map((b, j) => (j === i ? { ...b, ...patch } : b)));
-  const add = (type, at = value.length) => onChange([...value.slice(0, at), blankOfKind(type), ...value.slice(at)]);
+  const add = (type, at = value.length) => onChange([...value.slice(0, at), blankOfKind(type, surah), ...value.slice(at)]);
+  // items 8–10: paragraphs, Qur'an and hadith only (owner, 9 Dec 2026: the rest was confusing)
+  // (then 9 Dec: only the Qur'an and hadith, each with its own explanation paragraph)
+  const kinds = quotes ? QUOTES : KINDS;
   // dragging a line by its grip: armed on the grip only, so selecting text inside a line still works
   const [armed, setArmed] = useState(null);
   const [dragging, setDragging] = useState(null);
@@ -50,7 +59,7 @@ export default function PageEditor({ value, onChange }) {
     <div className={styles.pageBlock}>
       <div>
         <div className={`${guru.glassCard} ${guru.reading} ${styles.pageSheet} ${value.length ? "" : styles.pageSheetEmpty}`}>
-          {value.length === 0 && <p className={styles.pageEmpty}>{t("sectionPage.noReading")}</p>}
+          {value.length === 0 && <p className={styles.pageEmpty}>{t(quotes ? "pageEditor.emptyQuotes" : "sectionPage.noReading")}</p>}
           {value.map((b, i) => (
             <div
               key={i}
@@ -76,7 +85,8 @@ export default function PageEditor({ value, onChange }) {
                 <span className={styles.grip} onMouseDown={() => setArmed(i)} onMouseUp={() => setArmed(null)} title={t("pageEditor.drag")} aria-hidden="true">
                   <IconGripVertical size={16} />
                 </span>
-                {KINDS.filter((k) => k !== "table").includes(b.type) && (
+                {quotes && <span className={styles.quoteKind}>{t(`block.${b.type}`)}</span>}
+                {!quotes && KINDS.filter((k) => k !== "table").includes(b.type) && (
                   <Group gap={2} wrap="nowrap">
                     {["text", "heading", "arabic"].map((k) => (
                       <button key={k} type="button" className={`${styles.kindPill} ${b.type === k ? styles.kindPillOn : ""}`} onClick={() => set(i, { type: k })}>
@@ -97,7 +107,11 @@ export default function PageEditor({ value, onChange }) {
                   </ActionIcon>
                 </Group>
               </div>
-              {b.type === "table" ? (
+              {b.type === "ayah" ? (
+                <AyahEditor block={b} onChange={(patch) => set(i, patch)} />
+              ) : b.type === "hadith" ? (
+                <HadithEditor block={b} onChange={(patch) => set(i, patch)} />
+              ) : b.type === "table" ? (
                 <TableEditor block={b} onChange={(patch) => set(i, patch)} />
               ) : b.type === "heading" ? (
                 <h3>
@@ -118,12 +132,54 @@ export default function PageEditor({ value, onChange }) {
       </div>
       <Group gap="xs" mt="sm">
         <span className={styles.chipsLabel}>{t("pageEditor.add")}</span>
-        {KINDS.map((k) => (
-          <Button key={k} size="xs" variant="light" color="#003366" onClick={() => add(k)}>
-            + {t(`block.${k}`)}
+        {kinds.map((k) => (
+          <Button key={k} size={quotes ? "sm" : "xs"} variant={quotes ? "filled" : "light"} color={k === "ayah" ? "#8a6d17" : "#003366"} leftSection={quotes ? k === "ayah" ? <IconBook2 size={16} /> : <IconQuote size={16} /> : undefined} onClick={() => add(k)}>
+            {quotes ? "" : "+ "}
+            {t(quotes ? `pageEditor.add_${k}` : `block.${k}`)}
           </Button>
         ))}
       </Group>
+    </div>
+  );
+}
+
+/** A Qur'an quote: the surah and ayat only; the words and their meaning show from the API. */
+function AyahEditor({ block, onChange }) {
+  const { t } = useTranslation(NS);
+  const { list } = useSurahList();
+  const max = list.find((x) => x.no === Number(block.surah))?.ayat || 286;
+  const from = Math.min(max, Math.max(1, Number(block.from) || 1));
+  const to = Math.min(max, Math.max(from, Number(block.to) || from));
+  return (
+    <div className={styles.quoteEdit}>
+      <div className={styles.quoteEditRow}>
+        <Select
+          label={t("pageEditor.surah")}
+          searchable
+          allowDeselect={false}
+          style={{ flex: "1 1 220px" }}
+          data={list.length ? list.map((x) => ({ value: String(x.no), label: `${x.no}. ${SURAHS.find((y) => y.no === x.no)?.name || x.name} · ${x.ar}` })) : [{ value: String(block.surah || 1), label: String(block.surah || 1) }]}
+          value={String(block.surah || 1)}
+          onChange={(v) => onChange({ surah: Number(v) || 1, from: 1, to: 1 })}
+        />
+        <NumberInput label={t("pageEditor.fromAyah")} min={1} max={max} w={96} value={from} onChange={(v) => onChange({ from: Number(v) || 1, to: Math.max(Number(v) || 1, to) })} />
+        <NumberInput label={t("pageEditor.toAyah")} min={from} max={Math.min(max, from + 19)} w={96} value={to} onChange={(v) => onChange({ to: Math.min(from + 19, Math.max(from, Number(v) || from)) })} />
+      </div>
+      <AyahQuote block={{ ...block, from, to, text: "" }} />
+      <Textarea label={t("pageEditor.explain")} placeholder={t("pageEditor.explainAyah")} autosize minRows={3} maxLength={4000} value={block.text || ""} onChange={(e) => onChange({ text: e.currentTarget.value })} />
+    </div>
+  );
+}
+
+/** A hadith: its Arabic, its meaning and its source, as the teacher will see it. */
+function HadithEditor({ block, onChange }) {
+  const { t } = useTranslation(NS);
+  return (
+    <div className={styles.quoteEdit}>
+      <Textarea label={t("pageEditor.hadithArabic")} autosize minRows={2} maxLength={3000} dir="rtl" styles={{ input: { fontFamily: "\"Scheherazade New\", Amiri, serif", fontSize: 22, lineHeight: 1.9 } }} value={block.arabic || ""} onChange={(e) => onChange({ arabic: e.currentTarget.value })} />
+      <Textarea label={t("pageEditor.hadithMeaning")} autosize minRows={2} maxLength={3000} value={block.text || ""} onChange={(e) => onChange({ text: e.currentTarget.value })} />
+      <TextInput label={t("pageEditor.hadithSource")} placeholder={t("pageEditor.hadithSourcePlaceholder")} maxLength={300} value={block.source || ""} onChange={(e) => onChange({ source: e.currentTarget.value })} />
+      <Textarea label={t("pageEditor.explain")} placeholder={t("pageEditor.explainHadith")} autosize minRows={3} maxLength={4000} value={block.note || ""} onChange={(e) => onChange({ note: e.currentTarget.value })} />
     </div>
   );
 }

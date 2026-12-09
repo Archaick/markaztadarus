@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { IconAlertTriangle, IconPlayerPauseFilled, IconPlayerPlayFilled, IconPlayerStopFilled, IconRefresh, IconRepeat, IconRepeatOnce, IconVolume } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
-import { RECITERS, arabicDigits, reciterKey, useReciter, useSurah } from "./quranApi";
+import { RECITERS, arabicDigits, clipOf, pastClip, reciterKey, useReciter, useSurah } from "./quranApi";
 import rec from "./Recitation.module.css";
 
 const NS = "guru/Guru";
@@ -61,7 +61,9 @@ function useAyahAudio(items) {
         now.src = item.audio;
       }
       now.dataset.fallback = item.fallback || "";
-      now.currentTime = 0;
+      now.dataset.done = "";
+      // one ayah of a whole-surah file (the children's recitation) starts at its own time
+      now.currentTime = clipOf(item.audio).from;
       now.playbackRate = rate;
       now.defaultPlaybackRate = rate;
       setState({ at, playing: true, all });
@@ -90,7 +92,9 @@ function useAyahAudio(items) {
 
   const onEnded = useCallback(
     (e) => {
-      if (e.currentTarget !== el(cur.current)) return;
+      const a = e.currentTarget;
+      if (a !== el(cur.current) || a.dataset.done) return;
+      a.dataset.done = "1";
       const { state: s, repeat: again, items: list } = live.current;
       if (again) {
         start(s.at, s.all);
@@ -123,7 +127,18 @@ function useAyahAudio(items) {
   // a new reciter or surah: start again from silence; leaving the page stops it
   useEffect(() => stop, [items, stop]);
 
-  const audio = [0, 1].map((i) => <audio key={i} ref={(a) => (els.current[i] = a)} preload="none" onEnded={onEnded} onError={onError} data-role={`ayah-audio-${i}`} />);
+  // one ayah of a whole-surah file: reaching its end time counts as the end
+  const onTime = useCallback(
+    (e) => {
+      const a = e.currentTarget;
+      if (a.dataset.done || !pastClip(a, a.dataset.src)) return;
+      a.pause();
+      onEnded(e);
+    },
+    [onEnded]
+  );
+
+  const audio = [0, 1].map((i) => <audio key={i} ref={(a) => (els.current[i] = a)} preload="none" onEnded={onEnded} onTimeUpdate={onTime} onPause={onTime} onError={onError} data-role={`ayah-audio-${i}`} />);
   return { audio, ...state, repeat, setRepeat, rate, setRate, start, stop, pause, resume };
 }
 
@@ -131,7 +146,8 @@ function useAyahAudio(items) {
 function ReciterSelect({ value, onChange, t, id }) {
   return (
     <select id={id} className={rec.select} value={value} onChange={(e) => onChange(e.currentTarget.value)} aria-label={t("recite.reciterLabel")}>
-      {RECITERS.map((r) => (
+      {/* the children's reciter is Tadarus Anak's: shown here only when it is the one in use */}
+      {RECITERS.filter((r) => !r.anak || r.id === value).map((r) => (
         <option key={r.id} value={r.id}>
           {t(`recite.reciter.${r.key}`)}
         </option>
@@ -316,7 +332,7 @@ export function ListenButton({ ayah, audio, fallback, t, disabled }) {
       a.dataset.tried = "";
       a.src = audio;
     }
-    a.currentTime = 0;
+    a.currentTime = clipOf(audio).from;
     setPlaying(true);
     a.play().catch(() => setPlaying(false));
   };
@@ -334,6 +350,7 @@ export function ListenButton({ ayah, audio, fallback, t, disabled }) {
         data-role="listen-audio"
         data-ayah={ayah}
         onEnded={() => setPlaying(false)}
+        onTimeUpdate={(e) => pastClip(e.currentTarget, audio) && e.currentTarget.pause()}
         onPause={() => setPlaying(false)}
         onError={(e) => {
           const a = e.currentTarget;
@@ -365,7 +382,7 @@ export function AyahPlayButton({ ayah, audio, fallback, t, disabled }) {
       a.pause();
       return;
     }
-    a.currentTime = 0;
+    a.currentTime = clipOf(audio).from;
     setPlaying(true);
     a.play().catch(() => setPlaying(false));
   };
@@ -382,6 +399,7 @@ export function AyahPlayButton({ ayah, audio, fallback, t, disabled }) {
         data-role="ayah-play"
         data-ayah={ayah}
         onEnded={() => setPlaying(false)}
+        onTimeUpdate={(e) => pastClip(e.currentTarget, audio) && e.currentTarget.pause()}
         onPause={() => setPlaying(false)}
         onError={(e) => {
           const a = e.currentTarget;

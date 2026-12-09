@@ -1,7 +1,7 @@
 import { Link, useParams } from "react-router-dom";
 import { IconArrowLeft, IconBook, IconCheck, IconLock, IconPencil, IconPlayerPlayFilled, IconStarFilled } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
-import { fiveTOf, kindOf, sectionTitle } from "../Belajar/belajarSchema";
+import { answerTasks, fiveTOf, kindOf, sectionTitle } from "../Belajar/belajarSchema";
 import { useLearner } from "./guruData";
 import { GURU, NS, TopBar } from "./GuruApp";
 import Sky, { FIVE, FIVE_COLOR, fiveNames, sharesOf, stepItems } from "./Sky";
@@ -90,7 +90,7 @@ export default function SurahPage() {
                             ? progress.note
                               ? t("surah.noted")
                               : t("surah.sent")
-                            : t("surah.tasks", { count: (section.tasks || []).length })
+                            : t("surah.tasks", { count: answerTasks(section).length })
                           : progress?.done
                             ? t("surah.read")
                             : t("surah.toRead")}

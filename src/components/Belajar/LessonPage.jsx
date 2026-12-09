@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useAccess } from "../Internal/accessContext";
 import { useBelajar } from "./BelajarData";
 import { deleteLesson, saveLesson } from "./actions";
-import { BASE, NS, kindOf, learnerSections, questionsOf } from "./belajarSchema";
+import { BASE, NS, answerTasks, kindOf, learnerSections, questionsOf } from "./belajarSchema";
 import SectionsList from "./SectionsList";
 import TeacherWalk from "../Guru/TeacherWalk";
 import { LessonForm } from "./LessonsPage";
@@ -74,7 +74,7 @@ export default function LessonPage() {
         <h2 className={styles.listTitle}>{t("lesson.tabSections")}</h2>
         <Group gap="sm">
           <Text size="sm" c="dimmed">
-            {t("lesson.questionCount", { count: sections.reduce((n, s) => n + (kindOf(s) === "written" ? (s.tasks || []).length : questionsOf(s).length), 0) })}
+            {t("lesson.questionCount", { count: sections.reduce((n, s) => n + (kindOf(s) === "written" ? answerTasks(s).length : questionsOf(s).length), 0) })}
           </Text>
           <Button variant="light" color="violet" radius="xl" leftSection={<IconEye size={16} />} disabled={!learnerSections(sections, lesson.id).length} onClick={() => setWalking(true)}>
             {t("board.tryAll")}
