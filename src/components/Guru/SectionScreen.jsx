@@ -7,6 +7,7 @@ import ReadingTable from "./ReadingTable";
 import { AyahQuote, HadithQuote } from "./ReadingBlocks";
 import PdfView from "./PdfView";
 import RecitationPanel from "./Recitation";
+import { ANAK_RECITER, knownReciter } from "./quranApi";
 import styles from "./Guru.module.css";
 import dock from "./SectionDock.module.css";
 
@@ -19,7 +20,7 @@ const NS = "guru/Guru";
  * A Tilawah item also has the surah (`surahNo`, the lesson's number) read
  * aloud, above its PDF; listening is offered, never required.
  */
-export default function SectionScreen({ section, surahTitle, surahNo, back, mine, onStart, onRead, onWritten }) {
+export default function SectionScreen({ section, surahTitle, surahNo, back, mine, onStart, onRead, onWritten, kids = false }) {
   const { t } = useTranslation(NS);
   const kind = kindOf(section);
   const questions = questionsOf(section);
@@ -44,7 +45,10 @@ export default function SectionScreen({ section, surahTitle, surahNo, back, mine
       <span className={styles.helloSmall}>{surahTitle}</span>
       <h1 className={styles.helloTitle}>{sectionTitle(section, t)}</h1>
 
-      {isTilawah(section) && Number(surahNo) > 0 && <RecitationPanel surah={Number(surahNo)} itemReciter={section.reciter} />}
+      {isTilawah(section) &&
+        Number(surahNo) > 0 &&
+        // Tadarus Anak: the reciter the admin set (else Al-Minshawi with children), never the child's pick
+        (kids ? <RecitationPanel surah={Number(surahNo)} reciter={knownReciter(section.reciter) || ANAK_RECITER} /> : <RecitationPanel surah={Number(surahNo)} itemReciter={section.reciter} />)}
 
       {section.pdf?.url ? <PdfView pdf={section.pdf} onProgress={onProgress} /> : hasText && <Reading blocks={section.reading} onEnd={() => setReadToEnd(true)} />}
 

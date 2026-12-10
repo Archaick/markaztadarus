@@ -90,6 +90,7 @@ export default function AnakSection() {
             surahNo={surah.lesson.surah}
             mine={mine}
             back={back}
+            kids
             onStart={() => setPlaying(true)}
             onRead={() => (tz ? save({ pending: true }).then(() => setTzNow(true)) : save({}).then(() => navigate(backTo)))}
             onWritten={(answers) => save({ answers, pending: tz }).then(() => (tz ? setTzNow(true) : navigate(backTo)))}
