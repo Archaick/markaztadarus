@@ -85,17 +85,18 @@ function FormsList() {
     };
   }, [formIds]);
 
+  const folderIds = useMemo(() => new Set((folders || []).map((f) => f.id)), [folders]);
   const shown = useMemo(() => {
     const term = search.trim().toLowerCase();
     const rows = list
       .filter((f) => !status || statusOf(f) === status)
-      .filter((f) => !folder || f.folderId === folder)
+      .filter((f) => (folder ? f.folderId === folder : status || term || !(f.folderId && folderIds.has(f.folderId))))
       .filter((f) => !term || [f.title, f.id].some((v) => (v || "").toLowerCase().includes(term)));
     if (sort === "responses") rows.sort((a, b) => (counts[b.id] || 0) - (counts[a.id] || 0));
     else if (sort === "name") rows.sort((a, b) => (a.title || "").localeCompare(b.title || ""));
     else rows.sort((a, b) => millis(b.updatedAt) - millis(a.updatedAt));
     return rows;
-  }, [list, status, folder, search, sort, counts]);
+  }, [list, status, folder, folderIds, search, sort, counts]);
   const openFolder = (id) => {
     const next = new URLSearchParams(params);
     next.delete("status");
@@ -103,7 +104,6 @@ function FormsList() {
     else next.delete("folder");
     setParams(next);
   };
-  const folderName = (folders || []).find((f) => f.id === folder)?.name;
 
   const closeCreate = () => {
     const next = new URLSearchParams(params);
@@ -117,7 +117,7 @@ function FormsList() {
     <div className={app.page}>
       <header className={app.head}>
         <div>
-          <h1 className={app.title}>{folderName || (status ? t(`list.titles.${status}`) : t("title"))}</h1>
+          <h1 className={app.title}>{status ? t(`list.titles.${status}`) : t("title")}</h1>
           <p className={app.sub}>{t("intro")}</p>
         </div>
         {/* on a phone the menu is folded away, so "New form" is here too */}
@@ -172,10 +172,11 @@ function FormsList() {
 
       {Array.isArray(forms) && list.length > 0 && shown.length === 0 && (
         <Text c="dimmed" ta="center" py="xl">
-          {t("list.none")}
+          {folder && !search.trim() ? t("folders.emptyFolder") : t("list.none")}
         </Text>
       )}
 
+      {Array.isArray(forms) && !status && !folder && (folders || []).length > 0 && shown.length > 0 && <h2 className={app.listHead}>{t("folders.formsHead")}</h2>}
       {shown.length > 0 && (
         <div className={app.table} role="list">
           <div className={app.tableHead} aria-hidden="true">

@@ -491,6 +491,12 @@
     "deleteText": "The folder \"{{name}}\" will be deleted. Its {{count}} forms stay; they just leave the folder.",
     "hint": "Drag a form onto a folder to move it.",
     "move": "Move to folder",
-    "out": "Take out of the folder"
+    "out": "Take out of the folder",
+    "root": "Forms",
+    "formsHead": "Forms",
+    "count_one": "{{count}} form",
+    "count_other": "{{count}} forms",
+    "emptyHint": "No folders yet. Make one to group forms, e.g. Questions or Reports.",
+    "emptyFolder": "This folder is empty. Go back to Forms and drag forms onto it."
   }
 }

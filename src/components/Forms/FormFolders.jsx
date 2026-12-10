@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ActionIcon, Button, Group, Menu, Modal, Text, TextInput } from "@mantine/core";
-import { IconDots, IconFolder, IconFolderOpen, IconFolderPlus, IconFolderSymlink, IconLayoutGrid, IconPencil, IconTrash } from "@tabler/icons-react";
+import { IconChevronDown, IconChevronRight, IconDotsVertical, IconFolder, IconFolderFilled, IconFolderOpen, IconFolderPlus, IconFolderSymlink, IconLayoutGrid, IconPencil, IconTrash } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { collection, doc } from "firebase/firestore";
 import { db } from "../../../firebaseConfig";
@@ -90,42 +90,87 @@ export function FolderBar({ folders, forms, current, onOpen }) {
 
   return (
     <>
-      <div className={app.folders} role="list" aria-label={t("folders.nav")}>
-        <button type="button" role="listitem" className={`${app.folder} ${!current ? app.folderOn : ""} ${over === "" ? app.folderOver : ""}`} onClick={() => onOpen(null)} {...dropOn("", "")}>
-          <IconLayoutGrid size={20} />
-          <span className={app.folderName}>{t("folders.all")}</span>
-          <span className={app.folderCount}>{forms.length}</span>
-        </button>
-        {(folders || []).map((f) => (
-          <div key={f.id} role="listitem" className={`${app.folder} ${current === f.id ? app.folderOn : ""} ${over === f.id ? app.folderOver : ""}`} onClick={() => onOpen(f.id)} {...dropOn(f.id, f.name)}>
-            {current === f.id || over === f.id ? <IconFolderOpen size={20} /> : <IconFolder size={20} />}
-            <span className={app.folderName} dir="auto">
-              {f.name}
-            </span>
-            <span className={app.folderCount}>{countOf(f.id)}</span>
-            <Menu position="bottom-end" withinPortal>
-              <Menu.Target>
-                <ActionIcon size="sm" variant="subtle" color="gray" onClick={(e) => e.stopPropagation()} aria-label={t("folders.menu")}>
-                  <IconDots size={15} />
-                </ActionIcon>
-              </Menu.Target>
-              <Menu.Dropdown onClick={(e) => e.stopPropagation()}>
-                <Menu.Item leftSection={<IconPencil size={15} />} onClick={() => setEditing({ id: f.id, name: f.name })}>
-                  {t("folders.rename")}
-                </Menu.Item>
-                <Menu.Item color="red" leftSection={<IconTrash size={15} />} onClick={() => setRemoving(f)}>
-                  {t("folders.delete")}
-                </Menu.Item>
-              </Menu.Dropdown>
-            </Menu>
+      {current ? (
+        // inside a folder: the path back, like a drive ("Forms › Reports"); dropping a form
+        // on "Forms" takes it out of the folder
+        <nav className={app.crumbs} aria-label={t("folders.nav")}>
+          <button type="button" className={`${app.crumb} ${over === "" ? app.crumbOver : ""}`} onClick={() => onOpen(null)} {...dropOn("", "")}>
+            {t("folders.root")}
+          </button>
+          <IconChevronRight size={18} className={app.crumbSep} />
+          {(() => {
+            const f = (folders || []).find((x) => x.id === current);
+            if (!f) return null;
+            return (
+              <Menu position="bottom-start" withinPortal>
+                <Menu.Target>
+                  <button type="button" className={`${app.crumb} ${app.crumbHere}`}>
+                    <IconFolderOpen size={20} /> <span dir="auto">{f.name}</span> <IconChevronDown size={16} />
+                  </button>
+                </Menu.Target>
+                <Menu.Dropdown>
+                  <Menu.Item leftSection={<IconPencil size={15} />} onClick={() => setEditing({ id: f.id, name: f.name })}>
+                    {t("folders.rename")}
+                  </Menu.Item>
+                  <Menu.Item color="red" leftSection={<IconTrash size={15} />} onClick={() => setRemoving(f)}>
+                    {t("folders.delete")}
+                  </Menu.Item>
+                </Menu.Dropdown>
+              </Menu>
+            );
+          })()}
+        </nav>
+      ) : (
+        <>
+          <div className={app.sectionHead}>
+            <h2>{t("folders.nav")}</h2>
+            <Button variant="default" radius="xl" leftSection={<IconFolderPlus size={18} />} onClick={() => setEditing({ name: "" })}>
+              {t("folders.new")}
+            </Button>
           </div>
-        ))}
-        <button type="button" className={`${app.folder} ${app.folderNew}`} onClick={() => setEditing({ name: "" })}>
-          <IconFolderPlus size={20} />
-          <span className={app.folderName}>{t("folders.new")}</span>
-        </button>
-      </div>
-      <p className={app.folderHint}>{t("folders.hint")}</p>
+          {(folders || []).length > 0 ? (
+            <div className={app.folders} role="list">
+              {folders.map((f) => (
+                <div
+                  key={f.id}
+                  role="listitem"
+                  tabIndex={0}
+                  className={`${app.folder} ${over === f.id ? app.folderOver : ""}`}
+                  onClick={() => onOpen(f.id)}
+                  onKeyDown={(e) => e.key === "Enter" && e.target === e.currentTarget && onOpen(f.id)}
+                  {...dropOn(f.id, f.name)}
+                >
+                  {over === f.id ? <IconFolderOpen size={24} className={app.folderIcon} /> : <IconFolderFilled size={24} className={app.folderIcon} />}
+                  <span className={app.folderText}>
+                    <b dir="auto">{f.name}</b>
+                    <span>{t("folders.count", { count: countOf(f.id) })}</span>
+                  </span>
+                  <Menu position="bottom-end" withinPortal>
+                    <Menu.Target>
+                      <ActionIcon variant="subtle" color="gray" radius="xl" onClick={(e) => e.stopPropagation()} aria-label={t("folders.menu")}>
+                        <IconDotsVertical size={17} />
+                      </ActionIcon>
+                    </Menu.Target>
+                    <Menu.Dropdown onClick={(e) => e.stopPropagation()}>
+                      <Menu.Item leftSection={<IconPencil size={15} />} onClick={() => setEditing({ id: f.id, name: f.name })}>
+                        {t("folders.rename")}
+                      </Menu.Item>
+                      <Menu.Item color="red" leftSection={<IconTrash size={15} />} onClick={() => setRemoving(f)}>
+                        {t("folders.delete")}
+                      </Menu.Item>
+                    </Menu.Dropdown>
+                  </Menu>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <button type="button" className={app.folderEmpty} onClick={() => setEditing({ name: "" })}>
+              <IconFolderPlus size={22} /> {t("folders.emptyHint")}
+            </button>
+          )}
+        </>
+      )}
+      {!current && (folders || []).length > 0 && <p className={app.folderHint}>{t("folders.hint")}</p>}
 
       <Modal opened={!!editing} onClose={() => setEditing(null)} title={<b>{editing?.id ? t("folders.rename") : t("folders.new")}</b>} centered>
         {editing && (

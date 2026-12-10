@@ -489,6 +489,11 @@
     "deleteText": "Folder \"{{name}}\" akan dihapus. {{count}} formulir di dalamnya tetap ada, hanya keluar dari folder.",
     "hint": "Seret formulir ke folder untuk memindahkannya.",
     "move": "Pindahkan ke folder",
-    "out": "Keluarkan dari folder"
+    "out": "Keluarkan dari folder",
+    "root": "Formulir",
+    "formsHead": "Formulir",
+    "emptyHint": "Belum ada folder. Buat folder untuk mengelompokkan formulir, mis. Soal-soal atau Laporan.",
+    "emptyFolder": "Folder ini masih kosong. Kembali ke Formulir dan seret formulir ke folder ini.",
+    "count": "{{count}} formulir"
   }
 }
