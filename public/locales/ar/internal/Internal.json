@@ -181,7 +181,8 @@
         "cover_position": "حرّك غلاف نموذج",
         "delete": "حذف نموذجاً",
         "quiz": "عدّل إعدادات الاختبار",
-        "link": "غيّر رابط نموذج"
+        "link": "غيّر رابط نموذج",
+        "move": "نقل نماذج إلى مجلد"
       },
       "response": {
         "delete": "حذف إجابة نموذج"
@@ -312,6 +313,11 @@
           "create": "رفع صورة للأطفال",
           "delete": "حذف صورة للأطفال"
         }
+      },
+      "folder": {
+        "create": "إنشاء مجلد نماذج",
+        "rename": "إعادة تسمية مجلد نماذج",
+        "delete": "حذف مجلد نماذج"
       }
     },
     "fields": {
@@ -500,7 +506,8 @@
       "belajar_invites": "{{count}} دعوة",
       "belajar_learners": "{{count}} متعلّم",
       "belajar_progress": "{{count}} سجل تقدّم",
-      "school_map": "{{count}} موقع مدرسة في تدارس العالمي"
+      "school_map": "{{count}} موقع مدرسة في تدارس العالمي",
+      "form_folders": "{{count}} مجلد"
     }
   },
   "backup": {

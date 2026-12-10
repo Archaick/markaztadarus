@@ -181,7 +181,8 @@
         "cover_position": "Menggeser sampul formulir",
         "delete": "Menghapus formulir",
         "quiz": "Mengubah pengaturan kuis",
-        "link": "Mengubah tautan formulir"
+        "link": "Mengubah tautan formulir",
+        "move": "Memindahkan formulir ke folder"
       },
       "response": {
         "delete": "Menghapus jawaban formulir"
@@ -312,6 +313,11 @@
           "create": "Mengunggah gambar anak",
           "delete": "Menghapus gambar anak"
         }
+      },
+      "folder": {
+        "create": "Membuat folder formulir",
+        "rename": "Mengganti nama folder formulir",
+        "delete": "Menghapus folder formulir"
       }
     },
     "fields": {
@@ -500,7 +506,10 @@
       "belajar_invites": "{{count}} undangan",
       "belajar_learners": "{{count}} peserta",
       "belajar_progress": "{{count}} catatan kemajuan",
-      "school_map": "{{count}} lokasi sekolah di Tadarus Global"
+      "school_map": "{{count}} lokasi sekolah di Tadarus Global",
+      "form_folders_one": "{{count}} folder",
+      "form_folders_other": "{{count}} folder",
+      "form_folders": "{{count}} folder"
     }
   },
   "backup": {

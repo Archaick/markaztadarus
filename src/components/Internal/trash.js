@@ -107,7 +107,7 @@ async function galleryUpdates(items) {
 const AREA_COLLECTIONS = {
   belajar: ["belajar_lessons", "belajar_sections", "belajar_classes", "belajar_codes", "belajar_invites", "belajar_learners", "belajar_progress", "school_map"],
   supervisi: ["supervisi_schools", "supervisi_teachers", "supervisi_instruments", "supervisi_sessions"],
-  forms: ["forms"],
+  forms: ["forms", "form_folders"],
   certificates: ["certificates", "certificate_public", "certificate_meta", "certificate_designs", "certificate_design_public", "certificate_signers"],
   redirects: ["redirect_manager_links"],
   site: ["posts"],

@@ -27,6 +27,7 @@ export const TREE = [
   ["supervisi_instruments"],
   ["supervisi_sessions", ["signatures"]],
   ["forms", ["media", "private", "responses"]],
+  ["form_folders"],
 ];
 
 // The learning platform (/belajar) is backed up apart, from its own page.
@@ -93,7 +94,7 @@ export function encode(value) {
 export const areaOfPath = (path) => {
   const top = path.split("/")[0];
   if (top.startsWith("certificate")) return "certificates";
-  if (top === "forms") return "forms";
+  if (top === "forms" || top === "form_folders") return "forms";
   if (top === "posts") return "news";
   if (top.startsWith("supervisi")) return "supervision";
   if (top.startsWith("belajar") || top === "school_map" || top.startsWith("anak_")) return "learning";

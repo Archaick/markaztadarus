@@ -533,6 +533,18 @@ service cloud.firestore {
         && audited();
     }
 
+    // Folders that group the forms by theme (owner, 10 Dec 2026): a name only; a form
+    // names its folder in `folderId`.
+    match /form_folders/{folderId} {
+      allow read: if hasFeature("forms");
+      allow create, update: if hasFeature("forms")
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 60
+        && request.resource.data.keys().hasOnly(["name", "auditId", "createdBy"])
+        && audited();
+      allow delete: if hasFeature("forms") && marked("form_folders~" + folderId);
+    }
+
     match /forms/{formId} {
       // Anyone with the link can load an open or closed form; drafts stay
       // with the admins, and only admins may list the forms.

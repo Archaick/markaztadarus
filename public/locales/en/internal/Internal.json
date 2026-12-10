@@ -181,7 +181,8 @@
         "cover_position": "Moved a form cover",
         "delete": "Deleted a form",
         "quiz": "Changed the quiz settings",
-        "link": "Changed a form's link"
+        "link": "Changed a form's link",
+        "move": "Moved forms to a folder"
       },
       "response": {
         "delete": "Deleted a form response"
@@ -312,6 +313,11 @@
           "create": "Uploaded a children's picture",
           "delete": "Deleted a children's picture"
         }
+      },
+      "folder": {
+        "create": "Created a form folder",
+        "rename": "Renamed a form folder",
+        "delete": "Deleted a form folder"
       }
     },
     "fields": {
@@ -526,7 +532,9 @@
       "belajar_progress_one": "{{count}} progress record",
       "belajar_progress_other": "{{count}} progress records",
       "school_map_one": "{{count}} school pin on Tadarus Global",
-      "school_map_other": "{{count}} school pins on Tadarus Global"
+      "school_map_other": "{{count}} school pins on Tadarus Global",
+      "form_folders_one": "{{count}} folder",
+      "form_folders_other": "{{count}} folders"
     }
   },
   "backup": {

@@ -92,7 +92,7 @@
 .tableHead,
 .row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 100px 96px 120px 112px;
+  grid-template-columns: minmax(0, 1fr) 100px 96px 120px 150px;
   align-items: center;
   gap: 12px;
   padding: 0 20px;
@@ -265,5 +265,99 @@
   .sheet {
     padding: 16px 14px 22px;
     border-radius: 16px;
+  }
+}
+
+/* ── folders (owner, 10 Dec 2026): cards above the list; drop a form on one to move it ── */
+
+.folders {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.folder {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 10px 10px 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--navy, #0f2a4a);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.folder:hover {
+  border-color: #d9c48a;
+  background: #fffdf6;
+}
+
+.folderOn {
+  border-color: #c9a227;
+  background: #fbf3dc;
+  box-shadow: inset 0 0 0 1px #c9a227;
+}
+
+/* a form held over it: it opens to take it */
+.folderOver {
+  border-color: #1d8a6b;
+  background: #e8f6f1;
+  box-shadow: 0 0 0 3px rgba(29, 138, 107, 0.18);
+  transform: scale(1.03);
+}
+
+.folderNew {
+  border-style: dashed;
+  color: var(--muted);
+}
+
+.folderName {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+  font-size: 0.92rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.folderCount {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--muted);
+  background: var(--navy-50);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+
+.folderHint {
+  margin: 0 0 16px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.row[draggable="true"] {
+  cursor: grab;
+}
+
+.rowDragging {
+  opacity: 0.45;
+}
+
+@media (pointer: coarse) {
+  .folderHint {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .folderOver {
+    transform: none;
   }
 }

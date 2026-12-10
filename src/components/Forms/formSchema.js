@@ -4,6 +4,7 @@ import { KARTU, cleanKartu, isKartuValue, kartuEmpty, kartuText } from "./kartu"
 import { plainText } from "./richText";
 
 export const FORMS_COLLECTION = "forms";
+export const FOLDERS_COLLECTION = "form_folders"; // folders to group forms by theme (owner, 10 Dec 2026)
 export const RESPONSES = "responses";
 
 // --- the form's address ----------------------------------------------------------

@@ -476,5 +476,21 @@
     "doneTitle": "Your Tadarus card is ready",
     "doneHint": "Download or share it, for example to your WhatsApp status.",
     "ayatChoose": "Choose a surah and ayat"
+  },
+  "folders": {
+    "nav": "Folders",
+    "all": "All forms",
+    "new": "New folder",
+    "rename": "Rename folder",
+    "delete": "Delete folder",
+    "menu": "Folder options",
+    "name": "Folder name",
+    "namePlaceholder": "E.g. Questions, Reports",
+    "save": "Save",
+    "cancel": "Cancel",
+    "deleteText": "The folder \"{{name}}\" will be deleted. Its {{count}} forms stay; they just leave the folder.",
+    "hint": "Drag a form onto a folder to move it.",
+    "move": "Move to folder",
+    "out": "Take out of the folder"
   }
 }

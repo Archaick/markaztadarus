@@ -8,7 +8,8 @@ import { db } from "../../../firebaseConfig";
 import { useAccess } from "../Internal/accessContext";
 import { auditedWrite } from "../Internal/audit";
 import { timeAgo } from "../Internal/timeAgo";
-import FormsShell, { FORMS_BASE, useFormsList } from "./FormsShell";
+import FormsShell, { FORMS_BASE, useFolders, useFormsList } from "./FormsShell";
+import { DRAG_TYPE, FolderBar, MoveMenu } from "./FormFolders";
 import DeleteFormModal from "./DeleteFormModal";
 import styles from "./Forms.module.css";
 import app from "./FormsApp.module.css";
@@ -55,6 +56,10 @@ function FormsList() {
   const forms = useFormsList();
   const [params, setParams] = useSearchParams();
   const status = params.get("status");
+  const folders = useFolders();
+  // a folder that is gone (deleted elsewhere) shows every form
+  const folder = (folders || []).some((f) => f.id === params.get("folder")) ? params.get("folder") : null;
+  const [dragging, setDragging] = useState(null);
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState("recent");
   const [counts, setCounts] = useState({});
@@ -84,12 +89,21 @@ function FormsList() {
     const term = search.trim().toLowerCase();
     const rows = list
       .filter((f) => !status || statusOf(f) === status)
+      .filter((f) => !folder || f.folderId === folder)
       .filter((f) => !term || [f.title, f.id].some((v) => (v || "").toLowerCase().includes(term)));
     if (sort === "responses") rows.sort((a, b) => (counts[b.id] || 0) - (counts[a.id] || 0));
     else if (sort === "name") rows.sort((a, b) => (a.title || "").localeCompare(b.title || ""));
     else rows.sort((a, b) => millis(b.updatedAt) - millis(a.updatedAt));
     return rows;
-  }, [list, status, search, sort, counts]);
+  }, [list, status, folder, search, sort, counts]);
+  const openFolder = (id) => {
+    const next = new URLSearchParams(params);
+    next.delete("status");
+    if (id) next.set("folder", id);
+    else next.delete("folder");
+    setParams(next);
+  };
+  const folderName = (folders || []).find((f) => f.id === folder)?.name;
 
   const closeCreate = () => {
     const next = new URLSearchParams(params);
@@ -103,7 +117,7 @@ function FormsList() {
     <div className={app.page}>
       <header className={app.head}>
         <div>
-          <h1 className={app.title}>{status ? t(`list.titles.${status}`) : t("title")}</h1>
+          <h1 className={app.title}>{folderName || (status ? t(`list.titles.${status}`) : t("title"))}</h1>
           <p className={app.sub}>{t("intro")}</p>
         </div>
         {/* on a phone the menu is folded away, so "New form" is here too */}
@@ -133,6 +147,8 @@ function FormsList() {
           comboboxProps={{ withinPortal: true }}
         />
       </div>
+
+      {Array.isArray(forms) && !status && <FolderBar folders={folders} forms={list} current={folder} onOpen={openFolder} />}
 
       {forms === "error" && <Alert color="red">{t("loadFailed")}</Alert>}
       {forms === null && (
@@ -174,9 +190,17 @@ function FormsList() {
             return (
               <div
                 key={form.id}
-                className={app.row}
+                className={`${app.row} ${dragging === form.id ? app.rowDragging : ""}`}
                 role="listitem"
                 tabIndex={0}
+                // dragged onto a folder above, it moves there
+                draggable
+                onDragStart={(e) => {
+                  e.dataTransfer.setData(DRAG_TYPE, form.id);
+                  e.dataTransfer.effectAllowed = "move";
+                  setDragging(form.id);
+                }}
+                onDragEnd={() => setDragging(null)}
                 onClick={() => open(form.id)}
                 onKeyDown={(e) => e.key === "Enter" && e.target === e.currentTarget && open(form.id)}
               >
@@ -200,6 +224,7 @@ function FormsList() {
                 </div>
                 <div className={app.timeCell}>{timeAgo(form.updatedAt)}</div>
                 <div className={app.actions} onClick={(e) => e.stopPropagation()}>
+                  <MoveMenu form={form} folders={folders} />
                   <CopyButton value={formLink(linkOf(form))}>
                     {({ copied, copy }) => (
                       <Tooltip label={copied ? t("card.copied") : t("card.copyLink")}>
