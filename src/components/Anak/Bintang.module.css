@@ -171,3 +171,47 @@
   scale: 0.78;
   transform-origin: 50% 100%;
 }
+
+/* ---------- pushed with a finger (owner, 11 Dec 2026) ---------- */
+.grab {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.held {
+  transition: none;
+}
+.held .grab {
+  cursor: grabbing;
+}
+.held .guideStar {
+  scale: 1.12 0.9;
+  rotate: -8deg;
+}
+.mood_pushed .body {
+  animation: squish 0.3s ease both;
+}
+@keyframes squish {
+  50% {
+    transform: scale(1.12, 0.86);
+  }
+}
+/* resting at the top middle: a little smaller, and its word fades after a moment so
+   it does not stay over the top bar */
+.atHome .guideStar {
+  scale: 0.86;
+}
+.atHome .bubble {
+  animation: bubbleIn 0.3s ease 0.35s both, bubbleOut 0.4s ease 3.2s forwards;
+}
+@keyframes bubbleOut {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}

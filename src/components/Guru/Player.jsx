@@ -52,6 +52,7 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
   const kids = skin === "anak";
   const [anchor, setAnchor] = useState(null); // Tadarus Anak: the answer Bintang sits on
   const [stemEl, setStemEl] = useState(null);
+  const [topEl, setTopEl] = useState(null); // Tadarus Anak: the top bar, Bintang's resting place
   const [traced, setTraced] = useState(false); // tracing: far enough along the letters
   const [pen, setPen] = useState(null); // Tadarus Anak: the finger while tracing, for Bintang
   const { t } = useTranslation(NS);
@@ -337,8 +338,8 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
   return (
     <div className={`${styles.player} ${kids ? styles.skinAnak : styles.skyOn}`}>
       {sky}
-      {kids && <StarGuide target={anchor || stemEl} at={!verdict ? pen : null} mood={verdict ? (verdict.ok ? "happy" : "oops") : pen ? "trace" : anchor ? "pick" : "idle"} sayKey={pos * 3 + (anchor ? 1 : 0) + Object.keys(first).length} />}
-      <div className={styles.playerTop}>
+      {kids && <StarGuide home={topEl} target={anchor || stemEl} at={!verdict ? pen : null} mood={verdict ? (verdict.ok ? "happy" : "oops") : pen ? "trace" : anchor ? "pick" : "idle"} sayKey={pos * 3 + (anchor ? 1 : 0) + Object.keys(first).length} />}
+      <div className={styles.playerTop} ref={kids ? setTopEl : undefined}>
         <button type="button" className={styles.close} onClick={onExit} aria-label={t("player.exit")}>
           <IconX size={22} />
         </button>
