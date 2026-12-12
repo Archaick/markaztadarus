@@ -179,7 +179,9 @@
       "hintHint": "Leave empty to use the usual words.",
       "preview": "Show the card preview while filling in",
       "previewHint": "When off, people only see the Tadabbur and Tazkiyah boxes; their card still appears after sending."
-    }
+    },
+    "saveTooBig": "The form is too big to save (over 1 MB). Shorten long texts or split it into several forms.",
+    "saveDenied": "Could not save: the form is over the limit (500 questions and sections) or your account has no permission."
   },
   "types": {
     "short": "Short answer",

@@ -553,7 +553,7 @@ service cloud.firestore {
       allow create, update: if hasFeature("forms")
         && request.resource.data.status in ["draft", "open", "closed"]
         && request.resource.data.fields is list
-        && request.resource.data.fields.size() <= 100
+        && request.resource.data.fields.size() <= 500
         && audited();
       allow delete: if hasFeature("forms") && marked("forms~" + formId);
 
@@ -580,7 +580,7 @@ service cloud.firestore {
         allow create, update: if hasFeature("forms")
           && docId == "key"
           && request.resource.data.key is map
-          && request.resource.data.key.size() <= 100
+          && request.resource.data.key.size() <= 500
           && audited();
         allow delete: if hasFeature("forms") && marked("forms~" + formId + "~private~" + docId);
       }
@@ -590,7 +590,7 @@ service cloud.firestore {
         allow create: if get(/databases/$(database)/documents/forms/$(formId)).data.status == "open"
           && request.resource.data.keys().hasOnly(["answers", "submittedAt"])
           && request.resource.data.answers is map
-          && request.resource.data.answers.size() <= 100
+          && request.resource.data.answers.size() <= 500
           && request.resource.data.submittedAt == request.time;
         // ...and an admin may put one back from the recycle bin as it was
         allow create: if hasFeature("forms")
@@ -601,7 +601,7 @@ service cloud.firestore {
         allow update: if hasFeature("forms")
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["grades", "auditId"])
           && request.resource.data.grades is map
-          && request.resource.data.grades.size() <= 100
+          && request.resource.data.grades.size() <= 500
           && audited();
         allow delete: if hasFeature("forms") && marked("forms~" + formId + "~responses~" + responseId);
       }

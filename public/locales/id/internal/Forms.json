@@ -177,7 +177,9 @@
       "hintHint": "Kosongkan untuk memakai kalimat bawaan.",
       "preview": "Tampilkan pratinjau kartu saat mengisi",
       "previewHint": "Jika dimatikan, peserta hanya melihat kotak Tadabbur dan Tazkiyah; kartunya tetap muncul setelah mengirim."
-    }
+    },
+    "saveTooBig": "Formulir terlalu besar untuk disimpan (isinya melebihi 1 MB). Pendekkan teks yang panjang atau bagi menjadi beberapa formulir.",
+    "saveDenied": "Tidak dapat menyimpan: formulir melebihi batas (500 pertanyaan dan bagian) atau akun Anda tidak punya izin."
   },
   "types": {
     "short": "Jawaban singkat",

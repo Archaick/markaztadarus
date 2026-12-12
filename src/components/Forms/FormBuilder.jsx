@@ -424,7 +424,10 @@ export default function FormBuilder({ form, editorEmail, quizKey }) {
       setMessage({ color: "teal", text: t("builder.saved") });
     } catch (err) {
       console.error("Could not save form:", err);
-      setMessage({ color: "red", text: t("builder.saveFailed") });
+      // say what really went wrong: a form too big for one save is not a connection problem
+      const tooBig = err?.code === "invalid-argument" || /too large|exceeds the maximum/i.test(err?.message || "");
+      const denied = err?.code === "permission-denied";
+      setMessage({ color: "red", text: t(tooBig ? "builder.saveTooBig" : denied ? "builder.saveDenied" : "builder.saveFailed") });
     } finally {
       setSaving(false);
     }
