@@ -1,5 +1,6 @@
+import { Component, Suspense, lazy, useState } from "react";
 import { Link } from "react-router-dom";
-import { IconArrowRight } from "@tabler/icons-react";
+import { IconArrowRight, IconCube, IconRoute } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { ANAK_BOOKS, anakOrder, bookOf, questionsOf, sectionTitle } from "../Belajar/belajarSchema";
 import { useLearner } from "../Guru/guruData";
@@ -7,7 +8,12 @@ import { ANAK, NS, TopBar } from "./AnakApp";
 import { Bintang } from "./Bintang";
 import { Picture } from "./pictures";
 import Trail from "./Trail";
+import { useMapChoice } from "./map3dChoice";
+import m from "./Map3D.module.css";
 import a from "./Anak.module.css";
+
+// the 3D map downloads only when it is shown (owner, 13 Dec 2026)
+const Map3D = lazy(() => import("./Map3D"));
 
 // one cheerful colour per book (the "Segar" look)
 export const BOOK_COLORS = ["#6c5ce7", "#00b894", "#ff9f43", "#ff6b8b", "#3ea6ff", "#a66cff"];
@@ -23,6 +29,23 @@ export default function AnakHome() {
   // the surah the child is on: the first one not finished, in the books' order
   const current = sorted.find((x) => x.percent < 100) || null;
   const books = ANAK_BOOKS.map((b) => ({ ...b, list: sorted.filter((s) => bookOf(s.lesson) === b.no) })).filter((b) => b.list.length);
+  const nodesOf = (b) =>
+    b.list.map((x) => ({
+      key: x.lesson.id,
+      to: `${ANAK}/surat/${x.lesson.id}`,
+      state: x.percent === 100 ? "done" : x === current ? "open" : "todo",
+      text: String(x.lesson.surah || ""),
+      percent: x.percent,
+      label: x.lesson.title,
+      sub: x.percent === 100 ? t("home.finished") : t("home.items", { done: x.done, total: x.total }),
+    }));
+  // the home map: 3D where the device runs it well, else the flat path; either can be chosen
+  const [mapChoice, setMapChoice] = useMapChoice();
+  const [failed, setFailed] = useState(false);
+  const show3D = mapChoice === "3d" && !failed;
+  const currentBook = books.find((b) => b.list.includes(current))?.no || books[0]?.no;
+  const [bookNo, setBookNo] = useState(null);
+  const book = books.find((b) => b.no === bookNo) || books.find((b) => b.no === currentBook);
 
   return (
     <>
@@ -58,31 +81,75 @@ export default function AnakHome() {
           </Link>
         )}
 
-        {books.map((b) => (
-          <section key={b.no} className={a.book} style={{ "--book": BOOK_COLORS[b.no - 1] }}>
-            <header className={a.bookBanner}>
-              <small>{t("home.book", { n: b.no })}</small>
-              <b>{t("home.bookSurahs", { count: b.list.length })}</b>
-              <span className={a.bookBannerCount}>
-                {b.list.filter((x) => x.percent === 100).length}/{b.list.length}
-              </span>
-            </header>
-            <Trail
-              color={BOOK_COLORS[b.no - 1]}
-              say={current?.done ? t("home.sayNext") : t("home.sayStart")}
-              nodes={b.list.map((x) => ({
-                key: x.lesson.id,
-                to: `${ANAK}/surat/${x.lesson.id}`,
-                state: x.percent === 100 ? "done" : x === current ? "open" : "todo",
-                text: String(x.lesson.surah || ""),
-                percent: x.percent,
-                label: x.lesson.title,
-                sub: x.percent === 100 ? t("home.finished") : t("home.items", { done: x.done, total: x.total }),
-              }))}
-            />
+        {!!books.length && (
+          <div className={m.mapHead}>
+            <h2>{t("map.title")}</h2>
+            <button type="button" className={m.switch} onClick={() => (setFailed(false), setMapChoice(show3D ? "flat" : "3d"))}>
+              {show3D ? <IconRoute size={16} stroke={2.4} /> : <IconCube size={16} stroke={2.4} />}
+              {show3D ? t("map.toFlat") : t("map.to3d")}
+            </button>
+          </div>
+        )}
+
+        {show3D && book ? (
+          <section style={{ "--book": BOOK_COLORS[book.no - 1] }}>
+            {books.length > 1 && (
+              <div className={m.books}>
+                {books.map((b) => (
+                  <button
+                    key={b.no}
+                    type="button"
+                    className={`${m.chip} ${b.no === book.no ? m.chipOn : ""}`}
+                    style={{ "--book": BOOK_COLORS[b.no - 1] }}
+                    onClick={() => setBookNo(b.no)}
+                    aria-pressed={b.no === book.no}
+                  >
+                    {t("home.book", { n: b.no })}
+                    <small>
+                      {b.list.filter((x) => x.percent === 100).length}/{b.list.length}
+                    </small>
+                  </button>
+                ))}
+              </div>
+            )}
+            <MapGuard onFail={() => setFailed(true)}>
+              <Suspense fallback={<div className={m.loading} />}>
+                <Map3D key={book.no} nodes={nodesOf(book)} onFail={() => setFailed(true)} />
+              </Suspense>
+            </MapGuard>
           </section>
-        ))}
+        ) : (
+          books.map((b) => (
+            <section key={b.no} className={a.book} style={{ "--book": BOOK_COLORS[b.no - 1] }}>
+              <header className={a.bookBanner}>
+                <small>{t("home.book", { n: b.no })}</small>
+                <b>{t("home.bookSurahs", { count: b.list.length })}</b>
+                <span className={a.bookBannerCount}>
+                  {b.list.filter((x) => x.percent === 100).length}/{b.list.length}
+                </span>
+              </header>
+              <Trail color={BOOK_COLORS[b.no - 1]} say={current?.done ? t("home.sayNext") : t("home.sayStart")} nodes={nodesOf(b)} />
+            </section>
+          ))
+        )}
       </main>
     </>
   );
+}
+
+/** If the 3D map breaks while running, the flat map takes its place. */
+class MapGuard extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { broken: false };
+  }
+  static getDerivedStateFromError() {
+    return { broken: true };
+  }
+  componentDidCatch() {
+    this.props.onFail?.();
+  }
+  render() {
+    return this.state.broken ? null : this.props.children;
+  }
 }

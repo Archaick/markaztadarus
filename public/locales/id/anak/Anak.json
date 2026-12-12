@@ -175,5 +175,17 @@
       "Hehe!",
       "Aduh, hihi!"
     ]
+  },
+  "map": {
+    "title": "Peta surat",
+    "toFlat": "Peta biasa",
+    "to3d": "Peta 3D",
+    "label": "Peta surat 3D",
+    "hint": "Geser untuk pindah · ketuk pintu untuk masuk",
+    "prev": "Surat sebelumnya",
+    "next": "Surat berikutnya",
+    "again": "Ulangi",
+    "lockedButton": "Terkunci",
+    "locked": "Selesaikan surat sebelumnya dulu, ya!"
   }
 }

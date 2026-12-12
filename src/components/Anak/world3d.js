@@ -1,0 +1,723 @@
+import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+
+/*
+ * The children's home map in 3D (owner, 13 Dec 2026): each surah of a book is a small,
+ * round mosque on its own floating island above a sea of soft clouds, and Bintang the
+ * star flies from door to door along a path of stepping stones. Tap the door (or the
+ * button) and it swings open onto warm light, the camera goes through, and the surah opens.
+ * Cartoon shading in soft steps with a thin violet outline, a pink rim light, and a slow
+ * warm glow at the surah the child is on. Bintang blinks, looks around, leans into its
+ * flight with a soft golden trail, giggles and twirls when tapped. Nothing flashes; for a
+ * device that asks for less motion, it glides low and nothing bobs.
+ * Only the home map: the surah and its items stay as they are. Plain three.js, no React.
+ *
+ * createWorld(canvas, { lessons: [{ name, state: "done"|"open"|"todo"|"locked", text }],
+ *   at, labels: element for the names, font, calm, onMove(at), onEnter(i), onLocked(i) })
+ *   → { go(i), enter(), setActive(on), resize(), dispose() }
+ * Throws if WebGL cannot start: the caller shows the flat map instead.
+ */
+
+const GAP = 13;
+const STAND = 3.6;
+const LINE = "#4a3a9a";
+const SIDE = new THREE.Vector3(-1.7, 0, 0.4); // Bintang stands beside the door, never in front of it
+const PALETTE = {
+  done: { wall: "#fff3e2", dome: "#4fd1a0", door: "#7b6cf0", trim: "#ffd36b", badge: "#18a37a" },
+  open: { wall: "#fffaf2", dome: "#7a68f5", door: "#6c5ce7", trim: "#ffc531", badge: "#6c5ce7" },
+  todo: { wall: "#fbf8ff", dome: "#b4a8f4", door: "#9a8ef0", trim: "#ece6ff", badge: "#9a8ef0" },
+  locked: { wall: "#eeebf8", dome: "#cbc5e8", door: "#aaa4cc", trim: "#dcd7ef", badge: "#b9b4d6" },
+};
+const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+const spotOf = (i) => new THREE.Vector3((i % 2 ? 1 : -1) * 6, 0, -i * GAP);
+const standAt = (i) => spotOf(i).add(new THREE.Vector3(0, 0, STAND));
+
+export function createWorld(canvas, opts) {
+  const { lessons, labels: labelBox, font = "system-ui", calm = false, onMove, onEnter, onLocked } = opts;
+  const count = lessons.length;
+  let at = Math.min(Math.max(0, opts.at || 0), count - 1);
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "low-power" });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.Fog("#f3e4f4", 38, 100);
+  const camera = new THREE.PerspectiveCamera(56, 1, 0.1, 220);
+  const disposables = [];
+  const keep = (x) => (disposables.push(x), x);
+
+  scene.add(new THREE.HemisphereLight("#f7f2ff", "#9d88ee", 1.05));
+  const sun = new THREE.DirectionalLight("#fff1da", 2.6);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16 });
+  sun.shadow.bias = -0.0015;
+  scene.add(sun, sun.target);
+  const rim = new THREE.DirectionalLight("#ffb3e0", 1.6); // a soft pink edge on every round shape
+  scene.add(rim, rim.target);
+
+  // cartoon shading: four soft steps instead of a smooth plastic gradient
+  const steps = keep(new THREE.DataTexture(new Uint8Array([70, 140, 205, 255]), 4, 1, THREE.RedFormat));
+  steps.minFilter = steps.magFilter = THREE.NearestFilter;
+  steps.needsUpdate = true;
+  const mat = (color, extra = {}) => keep(new THREE.MeshToonMaterial({ color, gradientMap: steps, ...extra }));
+  // the thin outline: the shape again, a little fatter, seen from inside
+  const lineMats = new Map();
+  const lineMat = (color) => {
+    if (!lineMats.has(color)) {
+      const m = keep(new THREE.MeshBasicMaterial({ color, side: THREE.BackSide }));
+      m.onBeforeCompile = (sh) => {
+        sh.vertexShader = sh.vertexShader.replace("#include <begin_vertex>", "vec3 transformed = position + normal * 0.045;");
+      };
+      lineMats.set(color, m);
+    }
+    return lineMats.get(color);
+  };
+  const solid = (geo, color, { outline = LINE, cast = true } = {}) => {
+    keep(geo);
+    const m = new THREE.Mesh(geo, mat(color));
+    m.castShadow = cast;
+    m.receiveShadow = true;
+    if (outline) m.add(new THREE.Mesh(geo, lineMat(outline)));
+    return m;
+  };
+  const drawn = (w, h, paint) => {
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    paint(c.getContext("2d"), w, h);
+    const tex = keep(new THREE.CanvasTexture(c));
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    return tex;
+  };
+  const softDot = (inner, outer) =>
+    drawn(128, 128, (x) => {
+      const g = x.createRadialGradient(64, 64, 2, 64, 64, 64);
+      g.addColorStop(0, inner);
+      g.addColorStop(1, outer);
+      x.fillStyle = g;
+      x.fillRect(0, 0, 128, 128);
+    });
+
+  // ── an island ─────────────────────────────────────────────
+  function island(where) {
+    const g = new THREE.Group();
+    const top = solid(new THREE.CylinderGeometry(4.6, 4.4, 0.7, 48), "#9fe5b6");
+    top.position.y = -0.35;
+    const soil = solid(new THREE.CylinderGeometry(4.4, 4.1, 0.55, 48), "#f3cfa8", { cast: false });
+    soil.position.y = -0.95;
+    const rock = solid(new THREE.ConeGeometry(4.1, 4.4, 9, 1), "#a596e0", { cast: false });
+    rock.rotation.x = Math.PI;
+    rock.position.y = -3.4;
+    g.add(top, soil, rock);
+    [
+      [-3.0, -1.6, "#ffb3cf", 1.0],
+      [3.1, -1.9, "#ffc98f", 0.85],
+      [-3.5, 1.2, "#cdb4ff", 0.6],
+    ].forEach(([x, z, c, s]) => {
+      const trunk = solid(new THREE.CylinderGeometry(0.12 * s, 0.17 * s, 1.1 * s, 10), "#c39a7c");
+      trunk.position.set(x, 0.55 * s, z);
+      const crown = solid(new THREE.SphereGeometry(0.85 * s, 24, 18), c);
+      crown.position.set(x, 1.45 * s, z);
+      crown.scale.y = 0.92;
+      g.add(trunk, crown);
+    });
+    g.position.copy(where);
+    return g;
+  }
+
+  // ── a surah's mosque ──────────────────────────────────────
+  const archShape = (w, h) => {
+    const r = w / 2;
+    const s = new THREE.Shape();
+    s.moveTo(-r, 0);
+    s.lineTo(-r, h - r);
+    s.absarc(0, h - r, r, Math.PI, 0, true);
+    s.lineTo(r, 0);
+    s.lineTo(-r, 0);
+    return s;
+  };
+  function mosque(lesson, i) {
+    const p = PALETTE[lesson.state] || PALETTE.todo;
+    const g = new THREE.Group();
+    const wall = solid(new RoundedBoxGeometry(3.4, 2.5, 2.8, 5, 0.42), p.wall);
+    wall.position.y = 1.25;
+    g.add(wall);
+    const front = 1.4;
+
+    const frame = solid(
+      new THREE.ExtrudeGeometry(archShape(1.6, 2.0), { depth: 0.14, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 3 }),
+      p.trim,
+      { outline: false },
+    );
+    frame.position.set(0, 0.02, front - 0.08);
+    const glow = new THREE.Mesh(keep(new THREE.ShapeGeometry(archShape(1.28, 1.8))), keep(new THREE.MeshBasicMaterial({ color: "#ffe9a8", fog: false })));
+    glow.position.set(0, 0.06, front + 0.07);
+    const hinge = new THREE.Group();
+    hinge.position.set(-0.63, 0.06, front + 0.1);
+    const leaf = solid(new THREE.ExtrudeGeometry(archShape(1.26, 1.78), { depth: 0.08, bevelEnabled: false }), p.door, { outline: false });
+    leaf.position.x = 0.63;
+    const knob = new THREE.Mesh(keep(new THREE.SphereGeometry(0.08, 14, 10)), mat("#ffd36b"));
+    knob.position.set(1.02, 0.86, 0.1);
+    hinge.add(leaf, knob);
+    g.add(frame, glow, hinge);
+
+    const text = String(lesson.text ?? i + 1);
+    const badge = new THREE.Mesh(
+      keep(new THREE.CircleGeometry(0.34, 40)),
+      keep(
+        new THREE.MeshBasicMaterial({
+          transparent: true,
+          map: drawn(128, 128, (x) => {
+            x.fillStyle = p.badge;
+            x.beginPath();
+            x.arc(64, 64, 62, 0, Math.PI * 2);
+            x.fill();
+            x.fillStyle = "#fff";
+            x.font = `800 ${text.length > 2 ? 50 : 70}px ${font}`;
+            x.textAlign = "center";
+            x.textBaseline = "middle";
+            x.fillText(text, 64, 70);
+          }),
+        }),
+      ),
+    );
+    badge.position.set(0, 2.22, front + 0.03);
+    g.add(badge);
+
+    const drum = solid(new THREE.CylinderGeometry(1.05, 1.12, 0.4, 40), p.wall);
+    drum.position.y = 2.7;
+    const dome = solid(new THREE.SphereGeometry(1.08, 40, 24, 0, Math.PI * 2, 0, Math.PI / 2), p.dome);
+    dome.position.y = 2.88;
+    dome.scale.y = 1.18;
+    const tip = solid(new THREE.SphereGeometry(0.15, 18, 14), p.trim);
+    tip.position.y = 4.35;
+    const stem = new THREE.Mesh(keep(new THREE.CylinderGeometry(0.045, 0.045, 0.35, 8)), mat(p.trim));
+    stem.position.y = 4.12;
+    g.add(drum, dome, stem, tip);
+
+    const side = i % 2 ? -1 : 1;
+    const tower = solid(new THREE.CylinderGeometry(0.3, 0.36, 3.8, 24), p.wall);
+    tower.position.set(side * 2.05, 1.9, -0.7);
+    const ring = solid(new THREE.CylinderGeometry(0.48, 0.48, 0.16, 24), p.trim);
+    ring.position.set(side * 2.05, 3.0, -0.7);
+    const cap = solid(new THREE.SphereGeometry(0.36, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2), p.dome);
+    cap.position.set(side * 2.05, 3.8, -0.7);
+    cap.scale.y = 1.45;
+    g.add(tower, ring, cap);
+
+    if (lesson.state === "locked") {
+      const lock = new THREE.Group();
+      lock.add(solid(new RoundedBoxGeometry(0.44, 0.38, 0.16, 3, 0.08), "#8b84b8", { outline: false }));
+      const shackle = new THREE.Mesh(keep(new THREE.TorusGeometry(0.13, 0.04, 10, 22, Math.PI)), mat("#8b84b8"));
+      shackle.position.y = 0.19;
+      lock.add(shackle);
+      lock.position.set(0.63, 0.82, 0.17);
+      hinge.add(lock);
+    }
+
+    // the surah the child is on: its door glows warmly, breathing slowly
+    let halo = null;
+    if (lesson.state === "open") {
+      halo = new THREE.Sprite(keep(new THREE.SpriteMaterial({ map: softDot("rgba(255,222,120,.85)", "rgba(255,222,120,0)"), depthWrite: false, transparent: true })));
+      halo.scale.set(3.6, 3.6, 1);
+      halo.position.set(0, 1.0, front + 0.35);
+      g.add(halo);
+    }
+    g.position.copy(spotOf(i));
+    g.traverse((o) => (o.userData.lesson = i));
+    return { group: g, hinge, halo, shake: 0 };
+  }
+
+  const world = new THREE.Group();
+  scene.add(world);
+  const doors = lessons.map((lesson, i) => {
+    world.add(island(spotOf(i)));
+    const m = mosque(lesson, i);
+    world.add(m.group);
+    return m;
+  });
+
+  // ── stepping stones and the flight paths ──────────────────
+  const stones = [];
+  const paths = [];
+  const stoneGeo = new THREE.CylinderGeometry(0.66, 0.5, 0.3, 24);
+  for (let i = 0; i < count - 1; i += 1) {
+    const a = standAt(i);
+    const b = standAt(i + 1);
+    const mid = a.clone().lerp(b, 0.5).add(new THREE.Vector3((i % 2 ? -1 : 1) * 2.5, -0.2, 0));
+    const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
+    for (let k = 1; k < 7; k += 1) {
+      const pt = curve.getPoint(k / 7);
+      if ([i, i + 1].some((j) => pt.distanceTo(spotOf(j)) < 4.3)) continue;
+      const stone = solid(stoneGeo, lessons[i + 1].state === "locked" ? "#ddd7f2" : "#f5ebff", { cast: false });
+      stone.position.copy(pt).add(new THREE.Vector3(0, -0.2, 0));
+      stone.userData.base = stone.position.y;
+      stone.userData.phase = k + i * 3;
+      world.add(stone);
+      stones.push(stone);
+    }
+    paths.push(curve);
+  }
+
+  // ── a sea of soft clouds below the islands ────────────────
+  const cloudMat = mat("#ffffff");
+  const cloudLine = lineMat("#d9cdf5");
+  const clouds = [];
+  const puffGeos = [1.6, 1.15, 1.2, 1.0].map((r) => keep(new THREE.SphereGeometry(r, 18, 14)));
+  const cloudCount = Math.max(10, count * 4 + 4);
+  for (let c = 0; c < cloudCount; c += 1) {
+    const cloud = new THREE.Group();
+    [
+      [0, 0],
+      [1.5, -0.25],
+      [-1.5, -0.3],
+      [0.6, 0.55],
+    ].forEach(([x, y], k) => {
+      const puff = new THREE.Mesh(puffGeos[k], cloudMat);
+      puff.add(new THREE.Mesh(puffGeos[k], cloudLine));
+      puff.position.set(x, y, 0);
+      cloud.add(puff);
+    });
+    const lane = c % 2 ? 1 : -1;
+    cloud.position.set(lane * (6 + ((c * 7) % 13)), -9 - (c % 3) * 1.5, 14 - c * 3.6);
+    cloud.scale.setScalar(1.3 + (c % 4) * 0.35);
+    cloud.userData.drift = c;
+    world.add(cloud);
+    clouds.push(cloud);
+  }
+
+  // ── Bintang ───────────────────────────────────────────────
+  const face = (mode) =>
+    drawn(256, 256, (x) => {
+      const ink = "#2b2560";
+      x.lineCap = "round";
+      x.lineJoin = "round";
+      x.fillStyle = "rgba(255,120,165,.6)";
+      [58, 198].forEach((cx) => {
+        x.beginPath();
+        x.ellipse(cx, 156, 22, 13, 0, 0, Math.PI * 2);
+        x.fill();
+      });
+      x.fillStyle = ink;
+      x.strokeStyle = ink;
+      if (mode === "idle") {
+        [88, 168].forEach((cx) => {
+          x.fillStyle = ink;
+          x.beginPath();
+          x.ellipse(cx, 124, 19, 24, 0, 0, Math.PI * 2);
+          x.fill();
+          x.fillStyle = "#fff";
+          x.beginPath();
+          x.arc(cx - 6, 114, 8, 0, Math.PI * 2);
+          x.fill();
+          x.beginPath();
+          x.arc(cx + 7, 134, 4, 0, Math.PI * 2);
+          x.fill();
+        });
+      } else if (mode === "blink" || mode === "happy") {
+        x.lineWidth = 10;
+        [88, 168].forEach((cx) => {
+          x.beginPath();
+          if (mode === "blink") {
+            x.moveTo(cx - 17, 126);
+            x.quadraticCurveTo(cx, 136, cx + 17, 126);
+          } else {
+            x.moveTo(cx - 17, 132);
+            x.quadraticCurveTo(cx, 110, cx + 17, 132);
+          }
+          x.stroke();
+        });
+      } else if (mode === "oops") {
+        x.lineWidth = 10;
+        [88, 168].forEach((cx, k) => {
+          const d = k ? -1 : 1;
+          x.beginPath();
+          x.moveTo(cx - 14 * d, 112);
+          x.lineTo(cx + 12 * d, 126);
+          x.lineTo(cx - 14 * d, 140);
+          x.stroke();
+        });
+      }
+      x.fillStyle = ink;
+      if (mode === "happy") {
+        x.beginPath();
+        x.moveTo(104, 158);
+        x.quadraticCurveTo(128, 196, 152, 158);
+        x.closePath();
+        x.fill();
+        x.fillStyle = "#ff7d96";
+        x.beginPath();
+        x.ellipse(128, 176, 11, 6, 0, 0, Math.PI * 2);
+        x.fill();
+      } else if (mode === "oops") {
+        x.beginPath();
+        x.ellipse(128, 168, 10, 12, 0, 0, Math.PI * 2);
+        x.fill();
+      } else {
+        x.lineWidth = 9;
+        x.beginPath();
+        x.moveTo(112, 160);
+        x.quadraticCurveTo(128, 176, 144, 160);
+        x.stroke();
+      }
+    });
+  const FACE = { idle: face("idle"), blink: face("blink"), happy: face("happy"), oops: face("oops") };
+
+  const B = (() => {
+    const holder = new THREE.Group(); // moves
+    const squash = new THREE.Group(); // squashes and stretches from its feet
+    const spin = new THREE.Group(); // turns, leans and twirls
+    holder.add(squash);
+    squash.add(spin);
+    const shape = new THREE.Shape();
+    const pts = Array.from({ length: 10 }, (_, k) => {
+      const r = k % 2 ? 0.6 : 1.0;
+      const a = (Math.PI / 5) * k + Math.PI / 2;
+      return new THREE.Vector2(r * Math.cos(a), r * Math.sin(a));
+    });
+    pts.forEach((pt, k) => {
+      const from = pt.clone().lerp(pts[(k + 9) % 10], 0.32);
+      const to = pt.clone().lerp(pts[(k + 1) % 10], 0.32);
+      if (k === 0) shape.moveTo(from.x, from.y);
+      else shape.lineTo(from.x, from.y);
+      shape.quadraticCurveTo(pt.x, pt.y, to.x, to.y);
+    });
+    const geo = keep(new THREE.ExtrudeGeometry(shape, { depth: 0.36, bevelEnabled: true, bevelThickness: 0.24, bevelSize: 0.16, bevelSegments: 8, curveSegments: 14 }));
+    geo.center();
+    geo.computeVertexNormals();
+    const body = new THREE.Mesh(geo, mat("#ffd84a", { emissive: "#ffae00", emissiveIntensity: 0.25 }));
+    body.castShadow = true;
+    body.add(new THREE.Mesh(geo, lineMat("#c97a00")));
+    body.position.y = 1.0;
+    spin.add(body);
+    const faceMesh = new THREE.Mesh(keep(new THREE.PlaneGeometry(1.05, 1.05)), keep(new THREE.MeshBasicMaterial({ transparent: true, map: FACE.idle })));
+    faceMesh.position.set(0, 0.95, 0.43);
+    spin.add(faceMesh);
+    const halo = new THREE.Sprite(keep(new THREE.SpriteMaterial({ map: softDot("rgba(255,240,160,.8)", "rgba(255,214,80,0)"), depthWrite: false, transparent: true })));
+    halo.scale.setScalar(3.4);
+    halo.position.set(0, 1.0, -0.3);
+    spin.add(halo);
+    const shadow = new THREE.Mesh(keep(new THREE.CircleGeometry(0.55, 28)), keep(new THREE.MeshBasicMaterial({ color: "#5b4bb0", transparent: true, opacity: 0.2, depthWrite: false })));
+    shadow.rotation.x = -Math.PI / 2;
+    return { holder, squash, spin, faceMesh, halo, shadow };
+  })();
+  B.holder.scale.setScalar(0.78);
+  scene.add(B.holder, B.shadow);
+
+  // a golden trail in flight, puffs where it lands, hearts when tapped
+  const trailTex = softDot("rgba(255,236,150,.9)", "rgba(255,214,80,0)");
+  const puffTex = softDot("rgba(255,255,255,.95)", "rgba(255,255,255,0)");
+  const heartTex = drawn(128, 128, (x) => {
+    x.fillStyle = "#ff7aa8";
+    x.beginPath();
+    x.moveTo(64, 108);
+    x.bezierCurveTo(10, 70, 18, 22, 64, 42);
+    x.bezierCurveTo(110, 22, 118, 70, 64, 108);
+    x.fill();
+  });
+  const bits = [];
+  function spawn(tex, where, { count: n = 4, rise = 0.6, spread = 0.7, life = 0.8, size = 0.5 } = {}) {
+    for (let k = 0; k < n; k += 1) {
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+      const a = (k / n) * Math.PI * 2 + Math.random();
+      s.position.copy(where);
+      s.scale.setScalar(size * 0.4);
+      s.userData = { v: new THREE.Vector3(Math.cos(a) * spread, rise * (0.7 + Math.random() * 0.6), Math.sin(a) * spread * 0.5), age: 0, life, size };
+      scene.add(s);
+      bits.push(s);
+    }
+  }
+
+  // ── names above the domes ─────────────────────────────────
+  const labelEls = lessons.map((l) => {
+    const el = document.createElement("span");
+    el.dataset.state = l.state;
+    el.textContent = l.name;
+    labelBox?.appendChild(el);
+    return el;
+  });
+
+  // ── state ─────────────────────────────────────────────────
+  const clock = new THREE.Clock();
+  let moving = null;
+  let entering = null;
+  let mood = { face: "idle", until: 0 };
+  let twirl = 0;
+  let headShake = 0;
+  let nextBlink = 2;
+  let lookAround = 0;
+  let w = 1;
+  let h = 1;
+  const starPos = standAt(at);
+  const camPos = new THREE.Vector3();
+  const camLook = new THREE.Vector3();
+  const feel = (name, seconds) => (mood = { face: name, until: clock.elapsedTime + seconds });
+
+  function camGoal(pos, i) {
+    const portrait = h > w * 0.9;
+    const door = spotOf(i);
+    const nextSide = i < count - 1 ? Math.sign(spotOf(i + 1).x - door.x) : 0;
+    const goalPos = pos.clone().add(new THREE.Vector3(-nextSide * 1.5, portrait ? 7.5 : 5.2, portrait ? 15 : 11));
+    const goalLook = door
+      .clone()
+      .add(new THREE.Vector3(nextSide * 1.2, portrait ? 0.6 : 1.4, -2))
+      .lerp(pos, 0.2);
+    return { goalPos, goalLook };
+  }
+
+  function go(to) {
+    if (moving || entering || to < 0 || to >= count || to === at) return;
+    const next = at + (to > at ? 1 : -1);
+    moving = { to: next, curve: paths[Math.min(at, next)], reverse: next < at, t: 0, then: to, trail: 0 };
+    onMove?.(at, true);
+  }
+  function enter() {
+    if (moving || entering) return;
+    if (lessons[at].state === "locked") {
+      doors[at].shake = 1;
+      headShake = 1;
+      feel("oops", 1.4);
+      onLocked?.(at);
+      return;
+    }
+    feel("happy", 1.5);
+    entering = { t: 0, done: false };
+  }
+  function tapStar() {
+    if (moving || entering || twirl > 0) return;
+    twirl = 1;
+    feel("happy", 1.4);
+    spawn(heartTex, B.holder.position.clone().add(new THREE.Vector3(0, 1.4, 0)), { count: 3, rise: 1.4, spread: 0.6, life: 1.4, size: 0.7 });
+  }
+
+  // swipes sideways move between surahs (up and down still scroll the page); a tap
+  // on Bintang makes it giggle, on a mosque flies there or, if it is here, opens it
+  const ray = new THREE.Raycaster();
+  let down = null;
+  const onDown = (e) => (down = { x: e.clientX, y: e.clientY });
+  const onUp = (e) => {
+    if (!down) return;
+    const dx = e.clientX - down.x;
+    const dy = e.clientY - down.y;
+    down = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+      const rtl = getComputedStyle(canvas).direction === "rtl";
+      go(at + ((dx < 0) !== rtl ? 1 : -1));
+      return;
+    }
+    if (Math.abs(dx) > 12 || Math.abs(dy) > 12) return;
+    const r = canvas.getBoundingClientRect();
+    ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
+    if (ray.intersectObject(B.spin, true).length) return tapStar();
+    const hit = ray.intersectObjects(world.children, true).find((x) => x.object.userData.lesson !== undefined);
+    if (!hit) return;
+    const i = hit.object.userData.lesson;
+    if (i === at) enter();
+    else go(i);
+  };
+  const onCancel = () => (down = null);
+  canvas.addEventListener("pointerdown", onDown);
+  canvas.addEventListener("pointerup", onUp);
+  canvas.addEventListener("pointercancel", onCancel);
+
+  function resize() {
+    w = canvas.clientWidth || 1;
+    h = canvas.clientHeight || 1;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.fov = h > w * 0.9 ? 56 : 45;
+    camera.updateProjectionMatrix();
+  }
+  resize();
+  {
+    const { goalPos, goalLook } = camGoal(starPos, at);
+    camPos.copy(goalPos);
+    camLook.copy(goalLook);
+  }
+
+  const tmp = new THREE.Vector3();
+  const lift3 = new THREE.Vector3(0, 4.9, 0);
+  function placeLabels() {
+    labelEls.forEach((el, i) => {
+      tmp.copy(spotOf(i)).add(lift3);
+      const far = tmp.distanceTo(camera.position);
+      tmp.project(camera);
+      const show = tmp.z < 1 && far < 48 && !entering && !moving && Math.abs(i - at) <= 1;
+      el.style.opacity = show ? String(Math.min(1, (48 - far) / 14)) : "0";
+      el.style.transform = `translate(${(tmp.x * 0.5 + 0.5) * w}px, ${(-tmp.y * 0.5 + 0.5) * h}px) translate(-50%, -100%)`;
+    });
+  }
+
+  // ── every frame ───────────────────────────────────────────
+  let raf = 0;
+  let active = false;
+  function frame() {
+    raf = 0;
+    if (!active) return;
+    const dt = Math.min(clock.getDelta(), 0.25);
+    const time = clock.elapsedTime;
+
+    // flying to the next door: a little crouch, up and away along the curve,
+    // leaning into the turn with a soft trail behind, and a gentle landing
+    let lift = 0;
+    let stretch = 1;
+    let bank = 0;
+    let pitch = 0;
+    if (moving) {
+      moving.t = Math.min(1, moving.t + dt / (calm ? 0.8 : 2.1));
+      const t = moving.t;
+      const crouch = 0.12;
+      const u = t < crouch ? 0 : (t - crouch) / (1 - crouch);
+      const e = calm ? ease(t) : ease(u);
+      const along = moving.reverse ? 1 - e : e;
+      starPos.copy(moving.curve.getPoint(along));
+      if (!calm) {
+        lift = Math.sin(Math.PI * u) * 3.2 + Math.sin(u * Math.PI * 3) * 0.25 * Math.sin(Math.PI * u);
+        stretch =
+          t < crouch ? 1 - Math.sin((t / crouch) * Math.PI) * 0.22 : u > 0.9 ? 1 - Math.sin(((u - 0.9) / 0.1) * Math.PI) * 0.18 : 1 + Math.sin(Math.PI * u) * 0.08;
+        const tan = moving.curve.getTangent(Math.min(0.999, Math.max(0.001, along))).multiplyScalar(moving.reverse ? -1 : 1);
+        bank = -tan.x * 0.9 * Math.sin(Math.PI * u);
+        pitch = -0.25 * Math.sin(Math.PI * u);
+        moving.trail -= dt;
+        if (u > 0.05 && u < 0.95 && moving.trail <= 0) {
+          moving.trail = 0.05;
+          spawn(trailTex, B.holder.position.clone().add(new THREE.Vector3(0, 0.75, -0.2)), { count: 1, rise: -0.15, spread: 0.12, life: 1.2, size: 0.85 });
+        }
+      }
+      if (moving.t >= 1) {
+        if (!calm) spawn(puffTex, starPos.clone().add(new THREE.Vector3(SIDE.x, 0.15, SIDE.z)), { count: 5, rise: 0.25, spread: 1.0, life: 0.7, size: 0.6 });
+        at = moving.to;
+        const then = moving.then;
+        moving = null;
+        if (then !== at) go(then);
+        else {
+          feel(lessons[at].state === "locked" ? "idle" : "happy", 1.0);
+          onMove?.(at, false);
+        }
+      }
+    }
+
+    // idle life: breathing, blinking, looking around now and then
+    const bob = calm || moving ? 0 : Math.sin(time * 2.2) * 0.1;
+    if (time > nextBlink) {
+      if (time > mood.until) feel("blink", 0.13);
+      nextBlink = time + 2.5 + Math.random() * 3;
+    }
+    if (!moving && time > lookAround) lookAround = time + 4 + Math.random() * 4;
+    const glance = calm ? 0 : Math.sin(time * 0.9) * 0.18 + (lookAround - time < 1.2 ? Math.sin((lookAround - time) * Math.PI) * 0.45 : 0);
+    B.faceMesh.material.map = moving && !calm ? FACE.happy : time < mood.until ? FACE[mood.face] : FACE.idle;
+
+    let jump = 0;
+    let twirlTurn = 0;
+    if (twirl > 0) {
+      twirl = Math.max(0, twirl - dt / 0.9);
+      const p = 1 - twirl;
+      jump = calm ? 0 : Math.sin(Math.PI * p) * 1.2;
+      twirlTurn = calm ? 0 : ease(p) * Math.PI * 2;
+      if (!calm) stretch = 1 + Math.sin(Math.PI * p) * 0.15;
+    }
+    let shakeTurn = 0;
+    if (headShake > 0) {
+      headShake = Math.max(0, headShake - dt / 1.1);
+      shakeTurn = calm ? 0 : Math.sin(headShake * 22) * 0.35 * headShake;
+    }
+
+    B.holder.position.copy(starPos).add(SIDE);
+    B.holder.position.y += 0.15 + lift + jump + bob;
+    B.squash.scale.set(1 / Math.sqrt(stretch), stretch, 1 / Math.sqrt(stretch));
+    B.spin.rotation.y = glance + twirlTurn + shakeTurn;
+    B.spin.rotation.z = (calm ? 0 : Math.sin(time * 1.4) * 0.07) + bank;
+    B.spin.rotation.x = pitch;
+    B.halo.material.opacity = calm ? 0.8 : 0.72 + Math.sin(time * 1.5) * 0.12;
+    B.shadow.position.set(starPos.x + SIDE.x, starPos.y + 0.03, starPos.z + SIDE.z);
+    B.shadow.scale.setScalar(0.78 * (1 - Math.min(0.5, (lift + jump) * 0.3)));
+
+    for (let k = bits.length - 1; k >= 0; k -= 1) {
+      const s = bits[k];
+      const d = s.userData;
+      d.age += dt;
+      const p = d.age / d.life;
+      s.position.addScaledVector(d.v, dt);
+      s.scale.setScalar(d.size * (0.4 + p * 0.8));
+      s.material.opacity = 1 - p;
+      if (p >= 1) {
+        scene.remove(s);
+        s.material.dispose();
+        bits.splice(k, 1);
+      }
+    }
+
+    // the door opening and the camera going through it; the surah opens on the way in
+    if (entering) {
+      entering.t = Math.min(1, entering.t + dt / (calm ? 0.5 : 1.3));
+      doors[at].hinge.rotation.y = -ease(Math.min(1, entering.t * 1.6)) * 1.9;
+      if (!entering.done && entering.t >= 0.75) {
+        entering.done = true;
+        onEnter?.(at);
+      }
+    }
+    doors.forEach((door) => {
+      if (door.halo) door.halo.material.opacity = calm ? 0.7 : 0.55 + Math.sin(time * 1.3) * 0.2;
+      if (!door.shake) return;
+      door.shake = Math.max(0, door.shake - dt * 1.6);
+      door.hinge.rotation.y = Math.sin(door.shake * 30) * 0.08 * door.shake;
+    });
+
+    let { goalPos, goalLook } = camGoal(starPos, at);
+    if (entering) {
+      const k = ease(entering.t);
+      const doorFront = spotOf(at).add(new THREE.Vector3(0, 1.0, 1.4));
+      goalPos = goalPos.clone().lerp(doorFront.clone().add(new THREE.Vector3(0, 0.1, 0.9)), k);
+      goalLook = goalLook.clone().lerp(doorFront.clone().add(new THREE.Vector3(0, 0, -3)), k);
+    }
+    const follow = 1 - Math.pow(0.03, dt);
+    camPos.lerp(goalPos, entering ? 1 : follow);
+    camLook.lerp(goalLook, entering ? 1 : follow);
+    camera.position.copy(camPos);
+    camera.lookAt(camLook);
+    sun.position.copy(starPos).add(new THREE.Vector3(12, 22, 10));
+    sun.target.position.copy(starPos);
+    rim.position.copy(starPos).add(new THREE.Vector3(-8, 10, -18));
+    rim.target.position.copy(starPos);
+
+    if (!calm) {
+      stones.forEach((o) => (o.position.y = o.userData.base + Math.sin(time * 0.9 + o.userData.phase) * 0.07));
+      clouds.forEach((o) => (o.position.x += Math.sin(time * 0.12 + o.userData.drift) * 0.004));
+    }
+    renderer.render(scene, camera);
+    placeLabels();
+    raf = requestAnimationFrame(frame);
+  }
+
+  // runs only while the map is on screen and the app is in front (battery)
+  function setActive(on) {
+    if (on === active) return;
+    active = on;
+    if (on) {
+      clock.getDelta();
+      if (!raf) raf = requestAnimationFrame(frame);
+    } else if (raf) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    }
+  }
+  setActive(true);
+
+  function dispose() {
+    setActive(false);
+    canvas.removeEventListener("pointerdown", onDown);
+    canvas.removeEventListener("pointerup", onUp);
+    canvas.removeEventListener("pointercancel", onCancel);
+    labelEls.forEach((el) => el.remove());
+    bits.forEach((s) => s.material.dispose());
+    disposables.forEach((x) => x.dispose?.());
+    renderer.dispose();
+  }
+
+  return { go: (i) => go(i), enter, tapStar, setActive, resize, dispose, get at() { return at; } };
+}
+

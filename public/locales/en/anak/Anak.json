@@ -176,5 +176,17 @@
       "Hehe!",
       "Boing!"
     ]
+  },
+  "map": {
+    "title": "Surah map",
+    "toFlat": "Simple map",
+    "to3d": "3D map",
+    "label": "3D surah map",
+    "hint": "Swipe to move · tap the door to go in",
+    "prev": "Previous surah",
+    "next": "Next surah",
+    "again": "Again",
+    "lockedButton": "Locked",
+    "locked": "Finish the surah before this one first!"
   }
 }
