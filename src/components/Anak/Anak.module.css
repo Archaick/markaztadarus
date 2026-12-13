@@ -639,6 +639,27 @@
   color: var(--mint);
   background: #f1efff;
 }
+/* the tabs' own pictures: soft when not chosen, full colour and a little hop when chosen */
+.navIcon {
+  filter: saturate(0.25) opacity(0.75);
+  transition: filter 0.2s, transform 0.2s;
+}
+.navOn .navIcon {
+  filter: none;
+  transform: translateY(-2px) scale(1.08);
+}
+@media (prefers-reduced-motion: reduce) {
+  .navOn .navIcon {
+    transform: none;
+  }
+}
+/* over the 3D world the top bar is see-through */
+.topBarClear {
+  background: transparent;
+  border-bottom-color: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
 .page {
   padding-bottom: 110px;
 }
@@ -739,4 +760,114 @@
   height: 100%;
   border-radius: inherit;
   background: #ffd84d;
+}
+
+/* ---------- the account menu (owner, 13 Dec 2026): a soft card with picture tiles ---------- */
+.menu {
+  /* the menu opens outside the app's box, so it carries the app's colours itself */
+  --mint: #6c5ce7;
+  --ink: #24224a;
+  --muted: #6d6a94;
+  padding: 8px;
+  border: 0;
+  background: #fbfaff;
+  box-shadow: 0 8px 0 #ddd7ff, 0 24px 50px -12px rgba(60, 40, 140, 0.35);
+  font-family: "Baloo 2", "Baloo Bhaijaan 2", system-ui, sans-serif;
+}
+.menuHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+  padding: 12px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #8c7cf7, #6c5ce7);
+  color: #fff;
+}
+.menuAvatar {
+  flex: none;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.6);
+}
+.menuWho {
+  display: grid;
+  min-width: 0;
+  line-height: 1.15;
+}
+.menuWho b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+.menuWho small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.78rem;
+  font-weight: 600;
+  opacity: 0.85;
+}
+.menuItem {
+  padding: 6px 8px;
+  border-radius: 16px;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.menuItem[data-hovered] {
+  background: #efecff;
+}
+.menuTile {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--tile, #efecff);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.06);
+}
+.menuLang {
+  display: grid;
+  gap: 8px;
+  padding: 6px 8px 8px;
+}
+.menuLangHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font-weight: 700;
+}
+.menuLangPills {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.menuPill {
+  padding: 5px 4px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 800;
+  box-shadow: 0 3px 0 #e4e0fb;
+  cursor: pointer;
+}
+.menuPillOn {
+  background: var(--mint);
+  color: #fff;
+  box-shadow: 0 3px 0 #4b3cc4;
+}
+.menuDivider {
+  margin: 4px 8px;
+  border-color: #ece9fb;
+}
+.menuItem.menuOut {
+  color: #c9363c;
+}
+.menuItem.menuOut[data-hovered] {
+  background: #fff0f0;
 }

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { Menu } from "@mantine/core";
-import { IconBrandGoogle, IconDeviceMobileDown, IconEye, IconHomeFilled, IconSchool, IconLanguage, IconLogout, IconPlus, IconUserCircle } from "@tabler/icons-react";
+import { IconBrandGoogle, IconEye } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { useAccess } from "../Internal/accessContext";
 import { changeLanguage } from "../Internal/language";
@@ -13,6 +13,7 @@ import { PROVINCES, countryOptions } from "../Guru/places";
 import AnakHome from "./AnakHome";
 import AnakSurah from "./AnakSurah";
 import AnakSection from "./AnakSection";
+import { BagIcon, DoorIcon, JoinIcon, MosqueIcon, PhoneIcon, StarFaceIcon, TalkIcon } from "./AnakIcons";
 import g from "../Guru/Guru.module.css";
 import a from "./Anak.module.css";
 
@@ -92,19 +93,19 @@ function Inside() {
 }
 
 /** The menu at the bottom, as in a phone app: home, school, me. */
-function BottomNav() {
+export function BottomNav() {
   const { t } = useTranslation(NS);
   const { pathname } = useLocation();
   const items = [
-    { to: ANAK, icon: IconHomeFilled, label: "nav.home", on: !/\/(gabung|profil)/.test(pathname) },
-    { to: `${ANAK}/gabung`, icon: IconSchool, label: "nav.join", on: pathname.endsWith("/gabung") },
-    { to: `${ANAK}/profil`, icon: IconUserCircle, label: "nav.me", on: pathname.endsWith("/profil") },
+    { to: ANAK, icon: MosqueIcon, label: "nav.home", on: !/\/(gabung|profil)/.test(pathname) },
+    { to: `${ANAK}/gabung`, icon: BagIcon, label: "nav.join", on: pathname.endsWith("/gabung") },
+    { to: `${ANAK}/profil`, icon: StarFaceIcon, label: "nav.me", on: pathname.endsWith("/profil") },
   ];
   return (
     <nav className={a.bottomNav}>
       {items.map(({ to, icon: Icon, label, on }) => (
         <Link key={to} to={to} className={`${a.navItem} ${on ? a.navOn : ""}`}>
-          <Icon size={24} />
+          <Icon size={30} className={a.navIcon} />
           {t(label)}
         </Link>
       ))}
@@ -140,10 +141,12 @@ function Splash() {
   );
 }
 
-export function TopBar() {
-  const { t } = useTranslation(NS);
+export function TopBar({ clear = false }) {
+  const { t, i18n } = useTranslation(NS);
   const { user, signOutUser } = useAccess();
   const offline = useLearner()?.offline;
+  const learnerName = useLearner()?.learner?.name;
+  const photo = user?.photoURL ? <img src={user.photoURL} alt="" referrerPolicy="no-referrer" /> : (user?.displayName || user?.email || "?").charAt(0).toUpperCase();
   const signOut = async () => {
     await offline?.(true);
     signOutUser();
@@ -151,7 +154,7 @@ export function TopBar() {
   const { canInstall, ios, install } = useInstall();
   const [steps, setSteps] = useState(false);
   return (
-    <header className={`${g.topBar} ${a.topBar}`}>
+    <header className={`${g.topBar} ${a.topBar} ${clear ? a.topBarClear : ""}`}>
       <IosSteps opened={steps} onClose={() => setSteps(false)} />
       <Link to={ANAK} className={a.brand}>
         <img src="/anak-app/icon-192.png" alt="" />
@@ -159,39 +162,61 @@ export function TopBar() {
           Tadarus <b>Anak</b>
         </span>
       </Link>
-      <Menu position="bottom-end" radius="lg" shadow="lg" width={230}>
+      <Menu position="bottom-end" radius={24} shadow="xl" width={270} classNames={{ dropdown: a.menu, item: a.menuItem, divider: a.menuDivider }}>
         <Menu.Target>
           <button type="button" className={g.avatar} aria-label={t("menu.account")}>
-            {user?.photoURL ? <img src={user.photoURL} alt="" referrerPolicy="no-referrer" /> : (user?.displayName || user?.email || "?").charAt(0).toUpperCase()}
+            {photo}
           </button>
         </Menu.Target>
         <Menu.Dropdown>
-          <Menu.Label>{user?.email}</Menu.Label>
-          <Menu.Item component={Link} to={`${ANAK}/profil`} leftSection={<IconUserCircle size={16} />}>
+          <div className={a.menuHead}>
+            <span className={`${g.avatar} ${a.menuAvatar}`}>{photo}</span>
+            <span className={a.menuWho}>
+              <b>{learnerName || user?.displayName || t("menu.account")}</b>
+              <small>{user?.email}</small>
+            </span>
+          </div>
+          <Menu.Item component={Link} to={`${ANAK}/profil`} leftSection={<span className={a.menuTile} style={{ "--tile": "#fff3c4" }}><StarFaceIcon size={24} /></span>}>
             {t("menu.profile")}
           </Menu.Item>
-          <Menu.Item component={Link} to={`${ANAK}/gabung`} leftSection={<IconPlus size={16} />}>
+          <Menu.Item component={Link} to={`${ANAK}/gabung`} leftSection={<span className={a.menuTile} style={{ "--tile": "#d6f8ec" }}><JoinIcon size={24} /></span>}>
             {t("menu.join")}
           </Menu.Item>
           {(canInstall || ios) && (
-            <Menu.Item leftSection={<IconDeviceMobileDown size={16} />} onClick={() => (canInstall ? install() : setSteps(true))}>
+            <Menu.Item
+              leftSection={<span className={a.menuTile} style={{ "--tile": "#ebe7ff" }}><PhoneIcon size={24} /></span>}
+              onClick={() => (canInstall ? install() : setSteps(true))}
+            >
               {t("menu.install")}
             </Menu.Item>
           )}
-          <Menu.Label>
-            <IconLanguage size={12} /> {t("menu.language")}
-          </Menu.Label>
-          {[
-            ["id", "Bahasa Indonesia"],
-            ["en", "English"],
-            ["ar", "العربية"],
-          ].map(([code, label]) => (
-            <Menu.Item key={code} onClick={() => changeLanguage(code)}>
-              {label}
-            </Menu.Item>
-          ))}
+          <div className={a.menuLang}>
+            <span className={a.menuLangHead}>
+              <span className={a.menuTile} style={{ "--tile": "#ffe6ef" }}>
+                <TalkIcon size={24} />
+              </span>
+              {t("menu.language")}
+            </span>
+            <div className={a.menuLangPills} role="group" aria-label={t("menu.language")}>
+              {[
+                ["id", "Indonesia"],
+                ["en", "English"],
+                ["ar", "العربية"],
+              ].map(([code, label]) => (
+                <button
+                  key={code}
+                  type="button"
+                  className={`${a.menuPill} ${i18n.language.startsWith(code) ? a.menuPillOn : ""}`}
+                  aria-pressed={i18n.language.startsWith(code)}
+                  onClick={() => changeLanguage(code)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
           <Menu.Divider />
-          <Menu.Item color="red" leftSection={<IconLogout size={16} />} onClick={signOut}>
+          <Menu.Item className={a.menuOut} leftSection={<span className={a.menuTile} style={{ "--tile": "#ffe3e4" }}><DoorIcon size={24} /></span>} onClick={signOut}>
             {t("menu.signOut")}
           </Menu.Item>
         </Menu.Dropdown>

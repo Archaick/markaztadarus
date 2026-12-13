@@ -186,6 +186,9 @@
     "next": "Surat berikutnya",
     "again": "Ulangi",
     "lockedButton": "Terkunci",
-    "locked": "Selesaikan surat sebelumnya dulu, ya!"
+    "locked": "Selesaikan surat sebelumnya dulu, ya!",
+    "list": "Daftar surat",
+    "close": "Tutup",
+    "alwaysFlat": "Selalu pakai peta biasa"
   }
 }

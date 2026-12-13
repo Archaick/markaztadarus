@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { IconCheck, IconLock, IconStarFilled } from "@tabler/icons-react";
 import { Bintang } from "./Bintang";
+import { DoneIcon, LockIcon } from "./AnakIcons";
 import s from "./Trail.module.css";
 
 /*
@@ -64,6 +65,8 @@ export default function Trail({ nodes, color = "#6c5ce7", say, rtl = false }) {
             <>
               <span className={`${s.button} ${s[n.state]}`} style={{ "--c": c, "--p": n.percent ?? 0 }}>
                 {n.percent > 0 && n.percent < 100 && <span className={s.ring} aria-hidden="true" />}
+                {n.state === "done" && <DoneIcon size={30} className={s.mark} />}
+                {n.state === "locked" && <LockIcon size={30} className={s.mark} />}
                 <span className={s.face}>{n.text ? <b className={s.text}>{n.text}</b> : Icon ? <Icon size={n.state === "open" ? 38 : 32} stroke={2.2} /> : null}</span>
               </span>
               <span className={s.label}>

@@ -33,7 +33,9 @@ const spotOf = (i) => new THREE.Vector3((i % 2 ? 1 : -1) * 6, 0, -i * GAP);
 const standAt = (i) => spotOf(i).add(new THREE.Vector3(0, 0, STAND));
 
 export function createWorld(canvas, opts) {
-  const { lessons, labels: labelBox, font = "system-ui", calm = false, onMove, onEnter, onLocked } = opts;
+  const { lessons, labels: labelBox, font = "system-ui", calm = false, full = false, onMove, onEnter, onLight, onOpen, onLocked } = opts;
+  let insetTop = 0;
+  let insetBottom = 0;
   const count = lessons.length;
   let at = Math.min(Math.max(0, opts.at || 0), count - 1);
 
@@ -166,26 +168,57 @@ export function createWorld(canvas, opts) {
     g.add(frame, glow, hinge);
 
     const text = String(lesson.text ?? i + 1);
+    // the surah's number on a coin with a gold rim; a done surah gets a green medal with a check
     const badge = new THREE.Mesh(
-      keep(new THREE.CircleGeometry(0.34, 40)),
+      keep(new THREE.PlaneGeometry(0.98, 0.98)),
       keep(
         new THREE.MeshBasicMaterial({
           transparent: true,
-          map: drawn(128, 128, (x) => {
-            x.fillStyle = p.badge;
+          map: drawn(256, 256, (x) => {
+            const ring = (r, fill) => {
+              x.beginPath();
+              x.arc(118, 128, r, 0, Math.PI * 2);
+              x.fillStyle = fill;
+              x.fill();
+            };
+            ring(84, LINE);
+            ring(77, lesson.state === "locked" ? "#dcd7ef" : "#ffc531");
+            ring(64, p.badge);
+            x.fillStyle = "rgba(255,255,255,.28)";
             x.beginPath();
-            x.arc(64, 64, 62, 0, Math.PI * 2);
+            x.ellipse(104, 96, 34, 18, -0.5, 0, Math.PI * 2);
             x.fill();
             x.fillStyle = "#fff";
-            x.font = `800 ${text.length > 2 ? 50 : 70}px ${font}`;
+            x.font = `800 ${text.length > 2 ? 62 : 84}px ${font}`;
             x.textAlign = "center";
             x.textBaseline = "middle";
-            x.fillText(text, 64, 70);
+            x.fillText(text, 118, 138);
+            if (lesson.state === "done") {
+              x.beginPath();
+              x.arc(198, 196, 42, 0, Math.PI * 2);
+              x.fillStyle = "#0e7a5a";
+              x.fill();
+              x.beginPath();
+              x.arc(198, 196, 35, 0, Math.PI * 2);
+              x.fillStyle = "#22c08f";
+              x.fill();
+              x.strokeStyle = "#fff";
+              x.lineWidth = 12;
+              x.lineCap = "round";
+              x.lineJoin = "round";
+              x.beginPath();
+              x.moveTo(180, 197);
+              x.lineTo(193, 210);
+              x.lineTo(216, 184);
+              x.stroke();
+            }
           }),
         }),
       ),
     );
-    badge.position.set(0, 2.22, front + 0.03);
+    // it sits on top of the door's arch, a little in front of the wall, so no edge covers it
+    badge.position.set(0.05, 2.1, front + 0.3);
+    badge.renderOrder = 2;
     g.add(badge);
 
     const drum = solid(new THREE.CylinderGeometry(1.05, 1.12, 0.4, 40), p.wall);
@@ -229,7 +262,7 @@ export function createWorld(canvas, opts) {
     }
     g.position.copy(spotOf(i));
     g.traverse((o) => (o.userData.lesson = i));
-    return { group: g, hinge, halo, shake: 0 };
+    return { group: g, hinge, halo, glow, badge, shake: 0 };
   }
 
   const world = new THREE.Group();
@@ -420,6 +453,43 @@ export function createWorld(canvas, opts) {
     x.fill();
   });
   const bits = [];
+  // going in: a warm light that spills from the open doorway, a soft burst and sparkles
+  const doorLamp = new THREE.PointLight("#ffe2a0", 0, 9, 1.6);
+  scene.add(doorLamp);
+  const burst = new THREE.Sprite(keep(new THREE.SpriteMaterial({ map: softDot("rgba(255,253,240,1)", "rgba(255,226,140,0)"), depthWrite: false, transparent: true, opacity: 0, fog: false })));
+  burst.visible = false;
+  scene.add(burst);
+  const glowFrom = new THREE.Color("#ffe9a8");
+  const glowTo = new THREE.Color("#fffdf4");
+  // a small golden twinkle: four soft points and a white heart
+  const sparkleTex = drawn(64, 64, (x) => {
+    x.translate(32, 32);
+    x.fillStyle = "#ffc531";
+    x.beginPath();
+    for (let k = 0; k < 8; k += 1) {
+      const r = k % 2 ? 6 : 28;
+      const a = (Math.PI / 4) * k - Math.PI / 2;
+      const px = r * Math.cos(a);
+      const py = r * Math.sin(a);
+      if (k) x.lineTo(px, py);
+      else x.moveTo(px, py);
+    }
+    x.closePath();
+    x.fill();
+    x.fillStyle = "#fffbe8";
+    x.beginPath();
+    x.arc(0, 0, 6, 0, Math.PI * 2);
+    x.fill();
+  });
+  function sparkle(from) {
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: sparkleTex, transparent: true, depthWrite: false, fog: false }));
+    sp.position.copy(from).add(new THREE.Vector3((Math.random() - 0.5) * 1.0, Math.random() * 1.5, 0.2));
+    sp.scale.setScalar(0.1);
+    sp.userData = { v: new THREE.Vector3((Math.random() - 0.5) * 1.6, 0.3 + Math.random() * 0.8, 0.8 + Math.random() * 1.0), age: 0, life: 1.0 + Math.random() * 0.5, size: 0.18 + Math.random() * 0.14 };
+    sp.material.rotation = Math.random() * Math.PI;
+    scene.add(sp);
+    bits.push(sp);
+  }
   function spawn(tex, where, { count: n = 4, rise = 0.6, spread = 0.7, life = 0.8, size = 0.5 } = {}) {
     for (let k = 0; k < n; k += 1) {
       const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
@@ -461,7 +531,7 @@ export function createWorld(canvas, opts) {
     const portrait = h > w * 0.9;
     const door = spotOf(i);
     const nextSide = i < count - 1 ? Math.sign(spotOf(i + 1).x - door.x) : 0;
-    const goalPos = pos.clone().add(new THREE.Vector3(-nextSide * 1.5, portrait ? 7.5 : 5.2, portrait ? 15 : 11));
+    const goalPos = pos.clone().add(new THREE.Vector3(-nextSide * 1.5, portrait ? (full ? 8.6 : 7.5) : full ? 8 : 5.2, portrait ? (full ? 17.5 : 15) : full ? 19 : 11));
     const goalLook = door
       .clone()
       .add(new THREE.Vector3(nextSide * 1.2, portrait ? 0.6 : 1.4, -2))
@@ -484,8 +554,9 @@ export function createWorld(canvas, opts) {
       onLocked?.(at);
       return;
     }
-    feel("happy", 1.5);
-    entering = { t: 0, done: false };
+    feel("happy", 1.8);
+    entering = { t: 0, done: false, lit: false, spark: 0 };
+    onOpen?.(at);
   }
   function tapStar() {
     if (moving || entering || twirl > 0) return;
@@ -509,6 +580,11 @@ export function createWorld(canvas, opts) {
       go(at + ((dx < 0) !== rtl ? 1 : -1));
       return;
     }
+    // full screen: a swipe up goes on to the next island, down comes back
+    if (full && Math.abs(dy) > 40) {
+      go(at + (dy < 0 ? 1 : -1));
+      return;
+    }
     if (Math.abs(dx) > 12 || Math.abs(dy) > 12) return;
     const r = canvas.getBoundingClientRect();
     ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
@@ -530,7 +606,16 @@ export function createWorld(canvas, opts) {
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.fov = h > w * 0.9 ? 56 : 45;
+    // the island sits in the middle of the space the floating cards leave free
+    const shift = Math.round((insetBottom - insetTop) / 2);
+    if (shift) camera.setViewOffset(w, h, 0, shift, w, h);
+    else camera.clearViewOffset();
     camera.updateProjectionMatrix();
+  }
+  function setInsets(top, bottom) {
+    insetTop = top || 0;
+    insetBottom = bottom || 0;
+    resize();
   }
   resize();
   {
@@ -652,10 +737,36 @@ export function createWorld(canvas, opts) {
     }
 
     // the door opening and the camera going through it; the surah opens on the way in
+    // the door swings open, the doorway brightens and lights the grass, sparkles drift
+    // out, the camera glides in, and the light grows over the screen as the surah opens
     if (entering) {
-      entering.t = Math.min(1, entering.t + dt / (calm ? 0.5 : 1.3));
-      doors[at].hinge.rotation.y = -ease(Math.min(1, entering.t * 1.6)) * 1.9;
-      if (!entering.done && entering.t >= 0.75) {
+      const t = (entering.t = Math.min(1, entering.t + dt / (calm ? 0.7 : 2.0)));
+      const d = doors[at];
+      const doorway = spotOf(at).add(new THREE.Vector3(0, 0.95, 1.55));
+      d.hinge.rotation.y = -ease(Math.min(1, t * 2.2)) * 1.9;
+      const shine = Math.min(1, Math.max(0, (t - 0.08) / 0.42));
+      d.glow.material.color.copy(glowFrom).lerp(glowTo, shine);
+      d.badge.material.opacity = Math.max(0, 1 - shine * 2.5); // the coin steps aside as the camera comes in
+      doorLamp.position.copy(doorway).add(new THREE.Vector3(0, 0.1, 0.9));
+      doorLamp.intensity = ease(shine) * 14;
+      burst.visible = true;
+      burst.position.copy(doorway).add(new THREE.Vector3(0, 0, 0.3));
+      burst.scale.setScalar(1.5 + ease(shine) * 3.5);
+      burst.material.opacity = ease(shine) * 0.9;
+      if (!calm && t > 0.12 && t < 0.85) {
+        entering.spark -= dt;
+        if (entering.spark <= 0) {
+          entering.spark = 0.06;
+          sparkle(doorway.clone().add(new THREE.Vector3(0, -0.7, 0)));
+        }
+      }
+      if (!entering.lit && t >= 0.55) {
+        entering.lit = true;
+        const p = doorway.clone().project(camera);
+        const r = canvas.getBoundingClientRect();
+        onLight?.(r.left + (p.x * 0.5 + 0.5) * r.width, r.top + (-p.y * 0.5 + 0.5) * r.height);
+      }
+      if (!entering.done && t >= 0.95) {
         entering.done = true;
         onEnter?.(at);
       }
@@ -669,9 +780,9 @@ export function createWorld(canvas, opts) {
 
     let { goalPos, goalLook } = camGoal(starPos, at);
     if (entering) {
-      const k = ease(entering.t);
+      const k = ease(Math.min(1, Math.max(0, (entering.t - 0.12) / 0.88)));
       const doorFront = spotOf(at).add(new THREE.Vector3(0, 1.0, 1.4));
-      goalPos = goalPos.clone().lerp(doorFront.clone().add(new THREE.Vector3(0, 0.1, 0.9)), k);
+      goalPos = goalPos.clone().lerp(doorFront.clone().add(new THREE.Vector3(0, 0.05, 0.45)), k);
       goalLook = goalLook.clone().lerp(doorFront.clone().add(new THREE.Vector3(0, 0, -3)), k);
     }
     const follow = 1 - Math.pow(0.03, dt);
@@ -718,6 +829,6 @@ export function createWorld(canvas, opts) {
     renderer.dispose();
   }
 
-  return { go: (i) => go(i), enter, tapStar, setActive, resize, dispose, get at() { return at; } };
+  return { go: (i) => go(i), enter, tapStar, setActive, resize, setInsets, dispose, get at() { return at; } };
 }
 

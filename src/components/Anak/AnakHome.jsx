@@ -1,6 +1,6 @@
 import { Component, Suspense, lazy, useState } from "react";
 import { Link } from "react-router-dom";
-import { IconArrowRight, IconCube, IconRoute } from "@tabler/icons-react";
+import { IconArrowRight } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { ANAK_BOOKS, anakOrder, bookOf, questionsOf, sectionTitle } from "../Belajar/belajarSchema";
 import { useLearner } from "../Guru/guruData";
@@ -8,7 +8,8 @@ import { ANAK, NS, TopBar } from "./AnakApp";
 import { Bintang } from "./Bintang";
 import { Picture } from "./pictures";
 import Trail from "./Trail";
-import { useMapChoice } from "./map3dChoice";
+import { can3D, useMapChoice } from "./map3dChoice";
+import { BookIcon, IslandIcon, ListMapIcon, PlayIcon } from "./AnakIcons";
 import m from "./Map3D.module.css";
 import a from "./Anak.module.css";
 
@@ -42,10 +43,111 @@ export default function AnakHome() {
   // the home map: 3D where the device runs it well, else the flat path; either can be chosen
   const [mapChoice, setMapChoice] = useMapChoice();
   const [failed, setFailed] = useState(false);
+  const [able3D] = useState(can3D);
   const show3D = mapChoice === "3d" && !failed;
   const currentBook = books.find((b) => b.list.includes(current))?.no || books[0]?.no;
   const [bookNo, setBookNo] = useState(null);
   const book = books.find((b) => b.no === bookNo) || books.find((b) => b.no === currentBook);
+
+  const trails = (list) =>
+    list.map((b) => (
+      <section key={b.no} className={a.book} style={{ "--book": BOOK_COLORS[b.no - 1] }}>
+        <header className={a.bookBanner}>
+          <small>{t("home.book", { n: b.no })}</small>
+          <b>{t("home.bookSurahs", { count: b.list.length })}</b>
+          <span className={a.bookBannerCount}>
+            {b.list.filter((x) => x.percent === 100).length}/{b.list.length}
+          </span>
+        </header>
+        <Trail color={BOOK_COLORS[b.no - 1]} say={current?.done ? t("home.sayNext") : t("home.sayStart")} nodes={nodesOf(b)} />
+      </section>
+    ));
+  const [sheet, setSheet] = useState(false);
+  const nextTo = next ? `${ANAK}/bagian/${next.step.section.id}` : null;
+
+  // the 3D world fills the screen; the greeting, the next step and the books float on top
+  if (show3D && book) {
+    return (
+      <>
+        <TopBar clear />
+        <main>
+          <MapGuard onFail={() => setFailed(true)}>
+            <Suspense fallback={<div className={m.loading} />}>
+              <Map3D
+                key={book.no}
+                nodes={nodesOf(book)}
+                onFail={() => setFailed(true)}
+                top={
+                  <>
+                    <section className={m.helloCard}>
+                      <div className={m.helloWords}>
+                        <b>{t("home.hello", { name })}</b>
+                        <small>{overall.total ? t("home.progress", { done: overall.done, total: overall.total }) : t("home.empty")}</small>
+                      </div>
+                      <div className={`${a.ring} ${m.ring}`} style={{ "--p": overall.percent }} aria-label={`${overall.percent}%`}>
+                        <b>{overall.percent}%</b>
+                      </div>
+                      {nextTo && (
+                        <Link to={nextTo} className={m.nextPill}>
+                          <span>
+                            <small>{t("home.next")}</small>
+                            <b>{sectionTitle(next.step.section, t)}</b>
+                          </span>
+                          <PlayIcon size={18} className={m.nextPlay} />
+                        </Link>
+                      )}
+                    </section>
+                    <div className={m.books}>
+                      {books.map((b) => (
+                        <button
+                          key={b.no}
+                          type="button"
+                          className={`${m.chip} ${b.no === book.no ? m.chipOn : ""}`}
+                          style={{ "--book": BOOK_COLORS[b.no - 1] }}
+                          onClick={() => setBookNo(b.no)}
+                          aria-pressed={b.no === book.no}
+                          aria-label={t("home.book", { n: b.no })}
+                        >
+                          <BookIcon size={26} color={BOOK_COLORS[b.no - 1]} n={b.no} />
+                          <span className={m.chipName}>{t("home.book", { n: b.no })}</span>
+                          <small>
+                            {b.list.filter((x) => x.percent === 100).length}/{b.list.length}
+                          </small>
+                        </button>
+                      ))}
+                      <button type="button" className={`${m.chip} ${m.listChip}`} onClick={() => setSheet(true)}>
+                        <ListMapIcon size={22} />
+                        {t("map.list")}
+                      </button>
+                    </div>
+                  </>
+                }
+              />
+            </Suspense>
+          </MapGuard>
+        </main>
+        {sheet && (
+          <div className={m.sheetBack} onClick={() => setSheet(false)} role="presentation">
+            <div className={m.sheet} role="dialog" aria-modal="true" aria-label={t("map.list")} onClick={(e) => e.stopPropagation()}>
+              <div className={m.sheetHead}>
+                <b>{t("map.list")}</b>
+                <button type="button" className={m.sheetClose} onClick={() => setSheet(false)} aria-label={t("map.close")}>
+                  ×
+                </button>
+              </div>
+              <div className={m.sheetBody}>
+                {trails(books)}
+                <button type="button" className={m.switch} onClick={() => setMapChoice("flat")}>
+                  <ListMapIcon size={18} />
+                  {t("map.alwaysFlat")}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </>
+    );
+  }
 
   return (
     <>
@@ -64,7 +166,7 @@ export default function AnakHome() {
         </section>
 
         {next && (
-          <Link to={`${ANAK}/bagian/${next.step.section.id}`} className={a.nextCard}>
+          <Link to={nextTo} className={a.nextCard}>
             <Picture
               value={questionsOf(next.step.section).find((q) => q.image)?.image || BOOK_PICTURE[(bookOf(next.lesson) || 1) - 1]}
               className={a.nextPic}
@@ -84,54 +186,15 @@ export default function AnakHome() {
         {!!books.length && (
           <div className={m.mapHead}>
             <h2>{t("map.title")}</h2>
-            <button type="button" className={m.switch} onClick={() => (setFailed(false), setMapChoice(show3D ? "flat" : "3d"))}>
-              {show3D ? <IconRoute size={16} stroke={2.4} /> : <IconCube size={16} stroke={2.4} />}
-              {show3D ? t("map.toFlat") : t("map.to3d")}
-            </button>
+            {able3D && (
+              <button type="button" className={m.switch} onClick={() => (setFailed(false), setMapChoice("3d"))}>
+                <IslandIcon size={18} />
+                {t("map.to3d")}
+              </button>
+            )}
           </div>
         )}
-
-        {show3D && book ? (
-          <section style={{ "--book": BOOK_COLORS[book.no - 1] }}>
-            {books.length > 1 && (
-              <div className={m.books}>
-                {books.map((b) => (
-                  <button
-                    key={b.no}
-                    type="button"
-                    className={`${m.chip} ${b.no === book.no ? m.chipOn : ""}`}
-                    style={{ "--book": BOOK_COLORS[b.no - 1] }}
-                    onClick={() => setBookNo(b.no)}
-                    aria-pressed={b.no === book.no}
-                  >
-                    {t("home.book", { n: b.no })}
-                    <small>
-                      {b.list.filter((x) => x.percent === 100).length}/{b.list.length}
-                    </small>
-                  </button>
-                ))}
-              </div>
-            )}
-            <MapGuard onFail={() => setFailed(true)}>
-              <Suspense fallback={<div className={m.loading} />}>
-                <Map3D key={book.no} nodes={nodesOf(book)} onFail={() => setFailed(true)} />
-              </Suspense>
-            </MapGuard>
-          </section>
-        ) : (
-          books.map((b) => (
-            <section key={b.no} className={a.book} style={{ "--book": BOOK_COLORS[b.no - 1] }}>
-              <header className={a.bookBanner}>
-                <small>{t("home.book", { n: b.no })}</small>
-                <b>{t("home.bookSurahs", { count: b.list.length })}</b>
-                <span className={a.bookBannerCount}>
-                  {b.list.filter((x) => x.percent === 100).length}/{b.list.length}
-                </span>
-              </header>
-              <Trail color={BOOK_COLORS[b.no - 1]} say={current?.done ? t("home.sayNext") : t("home.sayStart")} nodes={nodesOf(b)} />
-            </section>
-          ))
-        )}
+        {trails(books)}
       </main>
     </>
   );

@@ -187,6 +187,9 @@
     "next": "Next surah",
     "again": "Again",
     "lockedButton": "Locked",
-    "locked": "Finish the surah before this one first!"
+    "locked": "Finish the surah before this one first!",
+    "list": "Surah list",
+    "close": "Close",
+    "alwaysFlat": "Always use the simple map"
   }
 }
