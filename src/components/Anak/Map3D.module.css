@@ -67,11 +67,19 @@
   transition: opacity 0.3s;
   will-change: transform;
 }
+.labels span[data-state="done"] {
+  background: #18a37a;
+  color: #fff;
+}
 .labels span[data-state="done"]::after {
   content: " ✓";
-  color: #18a37a;
+}
+.labels span[data-state="open"] {
+  background: #6c5ce7;
+  color: #fff;
 }
 .labels span[data-state="locked"] {
+  background: rgba(236, 234, 242, 0.95);
   color: var(--muted);
 }
 

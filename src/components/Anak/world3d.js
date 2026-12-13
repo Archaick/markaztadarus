@@ -23,10 +23,18 @@ const STAND = 3.6;
 const LINE = "#4a3a9a";
 const SIDE = new THREE.Vector3(-1.7, 0, 0.4); // Bintang stands beside the door, never in front of it
 const PALETTE = {
-  done: { wall: "#fff3e2", dome: "#4fd1a0", door: "#7b6cf0", trim: "#ffd36b", badge: "#18a37a" },
+  done: { wall: "#fff4dc", dome: "#ffc93d", door: "#7b6cf0", trim: "#ffb21f", badge: "#18a37a" },
   open: { wall: "#fffaf2", dome: "#7a68f5", door: "#6c5ce7", trim: "#ffc531", badge: "#6c5ce7" },
   todo: { wall: "#fbf8ff", dome: "#b4a8f4", door: "#9a8ef0", trim: "#ece6ff", badge: "#9a8ef0" },
-  locked: { wall: "#eeebf8", dome: "#cbc5e8", door: "#aaa4cc", trim: "#dcd7ef", badge: "#b9b4d6" },
+  locked: { wall: "#ebe9f0", dome: "#c9c6d6", door: "#aba7bd", trim: "#d8d5e2", badge: "#b9b4d6" },
+};
+// the island under a surah shows how far the child is: gold-green when done, its usual green
+// while on it or next, grey-lilac while locked
+const GROUND = {
+  done: { top: "#c5e98a", soil: "#f6cf8e", rock: "#b49be6", trees: ["#ffc93d", "#ffb3cf", "#ffdf8a"] },
+  open: { top: "#9fe5b6", soil: "#f3cfa8", rock: "#a596e0", trees: ["#ffb3cf", "#ffc98f", "#cdb4ff"] },
+  todo: { top: "#b8e8c6", soil: "#f3d6b8", rock: "#b0a5df", trees: ["#ffc6da", "#ffd4a6", "#d8c6ff"] },
+  locked: { top: "#d9d6e3", soil: "#e4dfe8", rock: "#b9b4cc", trees: ["#d6d2e2", "#dcd8e6", "#cfcadf"] },
 };
 const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 const spotOf = (i) => new THREE.Vector3((i % 2 ? 1 : -1) * 6, 0, -i * GAP);
@@ -105,20 +113,21 @@ export function createWorld(canvas, opts) {
     });
 
   // ── an island ─────────────────────────────────────────────
-  function island(where) {
+  function island(where, state) {
+    const c = GROUND[state] || GROUND.todo;
     const g = new THREE.Group();
-    const top = solid(new THREE.CylinderGeometry(4.6, 4.4, 0.7, 48), "#9fe5b6");
+    const top = solid(new THREE.CylinderGeometry(4.6, 4.4, 0.7, 48), c.top);
     top.position.y = -0.35;
-    const soil = solid(new THREE.CylinderGeometry(4.4, 4.1, 0.55, 48), "#f3cfa8", { cast: false });
+    const soil = solid(new THREE.CylinderGeometry(4.4, 4.1, 0.55, 48), c.soil, { cast: false });
     soil.position.y = -0.95;
-    const rock = solid(new THREE.ConeGeometry(4.1, 4.4, 9, 1), "#a596e0", { cast: false });
+    const rock = solid(new THREE.ConeGeometry(4.1, 4.4, 9, 1), c.rock, { cast: false });
     rock.rotation.x = Math.PI;
     rock.position.y = -3.4;
     g.add(top, soil, rock);
     [
-      [-3.0, -1.6, "#ffb3cf", 1.0],
-      [3.1, -1.9, "#ffc98f", 0.85],
-      [-3.5, 1.2, "#cdb4ff", 0.6],
+      [-3.0, -1.6, c.trees[0], 1.0],
+      [3.1, -1.9, c.trees[1], 0.85],
+      [-3.5, 1.2, c.trees[2], 0.6],
     ].forEach(([x, z, c, s]) => {
       const trunk = solid(new THREE.CylinderGeometry(0.12 * s, 0.17 * s, 1.1 * s, 10), "#c39a7c");
       trunk.position.set(x, 0.55 * s, z);
@@ -127,8 +136,83 @@ export function createWorld(canvas, opts) {
       crown.scale.y = 0.92;
       g.add(trunk, crown);
     });
+    // the surah the child is on: a soft purple ring around the island's edge
+    if (state === "open") {
+      const ring = new THREE.Mesh(keep(new THREE.TorusGeometry(4.75, 0.13, 12, 72)), mat("#8f7cff"));
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = 0.02;
+      g.add(ring);
+    }
     g.position.copy(where);
     return g;
+  }
+
+  // a big pin floating over the dome, readable from afar: a green check when done,
+  // the number on purple for the surah the child is on (and lilac for the next ones), a lock when locked
+  function pinOf(lesson, i) {
+    const text = String(lesson.text ?? i + 1);
+    const fill = { done: ["#0e7a5a", "#22c08f"], open: ["#4b3bc4", "#7a68f5"], todo: ["#8a80d6", "#b4a8f4"], locked: ["#8d89a3", "#c4c0d4"] }[lesson.state] || ["#8a80d6", "#b4a8f4"];
+    const sprite = new THREE.Sprite(
+      keep(
+        new THREE.SpriteMaterial({
+          depthWrite: false,
+          transparent: true,
+          map: drawn(256, 320, (x) => {
+            const drop = (r, color) => {
+              x.beginPath();
+              x.arc(128, 120, r, Math.PI * 0.8, Math.PI * 0.2);
+              x.lineTo(128, 120 + r * 1.75);
+              x.closePath();
+              x.fillStyle = color;
+              x.fill();
+            };
+            drop(104, "#ffffff");
+            drop(92, fill[0]);
+            x.beginPath();
+            x.arc(128, 120, 80, 0, Math.PI * 2);
+            x.fillStyle = fill[1];
+            x.fill();
+            x.fillStyle = "rgba(255,255,255,.3)";
+            x.beginPath();
+            x.ellipse(100, 86, 34, 18, -0.5, 0, Math.PI * 2);
+            x.fill();
+            x.strokeStyle = "#fff";
+            x.fillStyle = "#fff";
+            x.lineCap = "round";
+            x.lineJoin = "round";
+            if (lesson.state === "done") {
+              x.lineWidth = 22;
+              x.beginPath();
+              x.moveTo(90, 124);
+              x.lineTo(118, 152);
+              x.lineTo(168, 96);
+              x.stroke();
+            } else if (lesson.state === "locked") {
+              x.lineWidth = 14;
+              x.beginPath();
+              x.moveTo(104, 116);
+              x.lineTo(104, 96);
+              x.arc(128, 96, 24, Math.PI, 0);
+              x.lineTo(152, 116);
+              x.stroke();
+              x.beginPath();
+              x.roundRect(88, 112, 80, 60, 12);
+              x.fill();
+            } else {
+              x.font = `800 ${text.length > 2 ? 78 : 104}px ${font}`;
+              x.textAlign = "center";
+              x.textBaseline = "middle";
+              x.fillText(text, 128, 130);
+            }
+          }),
+        }),
+      ),
+    );
+    const size = lesson.state === "open" ? 2.3 : 1.95;
+    sprite.scale.set(size, size * 1.25, 1);
+    sprite.center.set(0.5, 0);
+    sprite.renderOrder = 3;
+    return sprite;
   }
 
   // ── a surah's mosque ──────────────────────────────────────
@@ -260,15 +344,20 @@ export function createWorld(canvas, opts) {
       halo.position.set(0, 1.0, front + 0.35);
       g.add(halo);
     }
+    const pin = pinOf(lesson, i);
+    pin.position.set(0, 4.6, 0.3);
+    pin.userData.base = 4.6;
+    g.add(pin);
+
     g.position.copy(spotOf(i));
     g.traverse((o) => (o.userData.lesson = i));
-    return { group: g, hinge, halo, glow, badge, shake: 0 };
+    return { group: g, hinge, halo, glow, badge, pin, shake: 0 };
   }
 
   const world = new THREE.Group();
   scene.add(world);
   const doors = lessons.map((lesson, i) => {
-    world.add(island(spotOf(i)));
+    world.add(island(spotOf(i), lesson.state));
     const m = mosque(lesson, i);
     world.add(m.group);
     return m;
@@ -625,7 +714,7 @@ export function createWorld(canvas, opts) {
   }
 
   const tmp = new THREE.Vector3();
-  const lift3 = new THREE.Vector3(0, 4.9, 0);
+  const lift3 = new THREE.Vector3(0, 7.7, 0); // above the floating pin
   function placeLabels() {
     labelEls.forEach((el, i) => {
       tmp.copy(spotOf(i)).add(lift3);
@@ -747,6 +836,7 @@ export function createWorld(canvas, opts) {
       const shine = Math.min(1, Math.max(0, (t - 0.08) / 0.42));
       d.glow.material.color.copy(glowFrom).lerp(glowTo, shine);
       d.badge.material.opacity = Math.max(0, 1 - shine * 2.5); // the coin steps aside as the camera comes in
+      d.pin.material.opacity = Math.max(0, 1 - shine * 2.5);
       doorLamp.position.copy(doorway).add(new THREE.Vector3(0, 0.1, 0.9));
       doorLamp.intensity = ease(shine) * 14;
       burst.visible = true;
@@ -773,6 +863,7 @@ export function createWorld(canvas, opts) {
     }
     doors.forEach((door) => {
       if (door.halo) door.halo.material.opacity = calm ? 0.7 : 0.55 + Math.sin(time * 1.3) * 0.2;
+      if (!calm) door.pin.position.y = door.pin.userData.base + Math.sin(time * 1.4 + door.group.position.z) * 0.12;
       if (!door.shake) return;
       door.shake = Math.max(0, door.shake - dt * 1.6);
       door.hinge.rotation.y = Math.sin(door.shake * 30) * 0.08 * door.shake;
