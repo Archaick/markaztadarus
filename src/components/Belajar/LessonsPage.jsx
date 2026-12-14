@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useAccess } from "../Internal/accessContext";
 import { useBelajar } from "./BelajarData";
 import { createLessonWithSections, saveLesson } from "./actions";
-import { ANAK_BOOKS, BASE, NS, blankAyah, bookOf, bookOfSurah, hasContent, issuesOfSection } from "./belajarSchema";
+import { ANAK_BOOKS, BASE, NS, blankAyah, bookColor, bookOf, bookOfSurah, hasContent, issuesOfSection } from "./belajarSchema";
 import { SURAHS, surahByNo } from "./surahs";
 import styles from "./Belajar.module.css";
 
@@ -44,7 +44,7 @@ export default function LessonsPage() {
         </div>
       ) : (
         groups.map((g) => (
-        <section key={g.book ?? "all"} className={styles.bookGroup}>
+        <section key={g.book ?? "all"} className={styles.bookGroup} style={g.book ? { "--book": bookColor(g.book) } : undefined}>
         {g.book && <h2 className={styles.bookTitle}>{t("anak.book", { n: g.book })}</h2>}
         <div className={styles.grid}>
           {g.list.map((lesson) => {

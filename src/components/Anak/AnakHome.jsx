@@ -2,7 +2,7 @@ import { Component, Suspense, lazy, useState } from "react";
 import { Link } from "react-router-dom";
 import { IconArrowRight } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
-import { ANAK_BOOKS, anakOrder, bookOf, questionsOf, sectionTitle } from "../Belajar/belajarSchema";
+import { ANAK_BOOKS, ANAK_BOOK_COLORS, anakOrder, bookOf, questionsOf, sectionTitle } from "../Belajar/belajarSchema";
 import { useLearner } from "../Guru/guruData";
 import { ANAK, NS, TopBar } from "./AnakApp";
 import { Bintang } from "./Bintang";
@@ -16,8 +16,8 @@ import a from "./Anak.module.css";
 // the 3D map downloads only when it is shown (owner, 13 Dec 2026)
 const Map3D = lazy(() => import("./Map3D"));
 
-// one cheerful colour per book (the "Segar" look)
-export const BOOK_COLORS = ["#6c5ce7", "#00b894", "#ff9f43", "#ff6b8b", "#3ea6ff", "#a66cff"];
+// each book's colour, as on its printed cover (owner, 14 Dec 2026)
+export const BOOK_COLORS = ANAK_BOOK_COLORS;
 // the picture on the "continue" card when the item has none of its own
 const BOOK_PICTURE = ["art:bacaQuran", "art:belajarGuru", "art:salatJamaah", "art:keMasjid", "art:duha", "art:jalanLurus"];
 
@@ -70,12 +70,13 @@ export default function AnakHome() {
     return (
       <>
         <TopBar clear />
-        <main>
+        <main style={{ "--book": BOOK_COLORS[book.no - 1] }}>
           <MapGuard onFail={() => setFailed(true)}>
             <Suspense fallback={<div className={m.loading} />}>
               <Map3D
                 key={book.no}
                 nodes={nodesOf(book)}
+                color={BOOK_COLORS[book.no - 1]}
                 onFail={() => setFailed(true)}
                 top={
                   <>

@@ -132,6 +132,21 @@ export const ANAK_BOOKS = [
   { no: 5, surahs: [99, 98, 97] },
   { no: 6, surahs: [96, 95, 94, 93] },
 ];
+/**
+ * Each book's colour, from the ribbon on its printed cover (owner, 14 Dec 2026): green,
+ * blue, orange-red, rose, magenta, purple. 3–5 are pulled a little apart so they stay
+ * easy to tell apart on a phone. Used on the children's map and in the admin.
+ */
+export const ANAK_BOOK_COLORS = ["#2e9a4b", "#1f7fd1", "#ea5a2e", "#e2456f", "#c2338f", "#7b3fa8"];
+/** A book's colour (1–6). */
+export const bookColor = (no) => ANAK_BOOK_COLORS[(Number(no) || 1) - 1] || ANAK_BOOK_COLORS[0];
+/** The book most of these surah lessons come from (a class's book), or null. */
+export const mainBook = (lessons) => {
+  const n = {};
+  (lessons || []).forEach((l) => (n[bookOf(l)] = (n[bookOf(l)] || 0) + 1));
+  const best = Object.entries(n).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0];
+  return best ? Number(best[0]) : null;
+};
 /** The book a surah belongs to (1–6), or null. */
 export const bookOfSurah = (no) => ANAK_BOOKS.find((b) => b.surahs.includes(Number(no)))?.no || null;
 /** A children's surah's book number, from its tag ("Jilid 3" or 3) or else its surah. */

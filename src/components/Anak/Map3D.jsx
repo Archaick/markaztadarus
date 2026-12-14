@@ -14,7 +14,7 @@ import s from "./Map3D.module.css";
  * open is decided in one place. If WebGL fails while starting, onFail() and the home
  * shows the flat map.
  */
-export default function Map3D({ nodes, onFail, top }) {
+export default function Map3D({ nodes, color, onFail, top }) {
   const { t, i18n } = useTranslation("anak/Anak");
   const navigate = useNavigate();
   const canvas = useRef(null);
@@ -38,6 +38,7 @@ export default function Map3D({ nodes, onFail, top }) {
     try {
       w = createWorld(el, {
         lessons: nodes.map((n) => ({ name: n.label, state: n.state, text: n.text })),
+        color,
         at: start,
         full: true,
         labels: labels.current,
@@ -123,7 +124,7 @@ export default function Map3D({ nodes, onFail, top }) {
 
   return (
     <>
-      <div className={s.stage}>
+      <div className={s.stage} style={color ? { "--book": color } : undefined}>
         <canvas ref={canvas} className={s.canvas} aria-label={t("map.label")} />
         <div ref={labels} className={s.labels} aria-hidden="true" />
       </div>

@@ -66,7 +66,7 @@
   width: 44px;
   height: 44px;
   border-radius: 14px;
-  background: linear-gradient(135deg, #1a4970, #003366);
+  background: var(--book, linear-gradient(135deg, #1a4970, #003366));
   box-shadow: 0 10px 20px -10px rgba(0, 51, 102, 0.7);
   color: #fff;
   font-weight: 800;
@@ -2143,4 +2143,70 @@ a.row:hover {
 }
 .pointInput {
   flex: 1;
+}
+
+/* ---------- the children's books in their cover colours (owner, 14 Dec 2026) ---------- */
+.bookGroup[style] .bookTitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 16px;
+  border-radius: 14px;
+  border-inline-start: 6px solid var(--book);
+  background: color-mix(in srgb, var(--book) 11%, #ffffff);
+  color: color-mix(in srgb, var(--book) 80%, #0f2a4a);
+}
+.bookGroup[style] .lessonCard {
+  border-top: 5px solid var(--book);
+}
+/* a small chip with a book's colour and name (classes, progress) */
+.bookChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--book) 13%, #ffffff);
+  color: color-mix(in srgb, var(--book) 82%, #0f2a4a);
+  font-size: 0.8rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.bookChip::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--book);
+}
+/* the surahs of a class, under their book */
+.surahBook + .surahBook {
+  margin-top: 18px;
+}
+.surahBookHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  border-inline-start: 6px solid var(--book);
+  background: color-mix(in srgb, var(--book) 11%, #ffffff);
+}
+.surahBookHead b {
+  color: color-mix(in srgb, var(--book) 80%, #0f2a4a);
+  font-weight: 800;
+}
+.surahBook .surahNo {
+  background: var(--book);
+}
+.surahBook .surahSwitchOn {
+  border-color: color-mix(in srgb, var(--book) 45%, #ffffff);
+  background: color-mix(in srgb, var(--book) 7%, #ffffff);
+}
+/* a children's class card: a band in its book's colour along the top */
+.bookCard {
+  border-top: 5px solid var(--book);
 }

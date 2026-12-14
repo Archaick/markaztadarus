@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useAccess } from "../Internal/accessContext";
 import { useBelajar } from "./BelajarData";
 import { createClass } from "./actions";
-import { BASE, NS } from "./belajarSchema";
+import { ANAK_BOOKS, BASE, NS, bookColor, bookOf, mainBook } from "./belajarSchema";
 import SchoolScene from "../Supervisi/SchoolScene";
 import styles from "./Belajar.module.css";
 
@@ -27,7 +27,9 @@ const placeOf = (loc, lang) => {
 /** The classes (Kelas): who learns which surahs. */
 export default function ClassesPage() {
   const { t, i18n } = useTranslation(NS);
-  const { classes, lessons, loading, learners, learnersOf, pendingOf } = useBelajar();
+  const { classes, lessons, loading, learners, learnersOf, pendingOf, program } = useBelajar();
+  // a children's class shows its book (the one most of its surahs come from), in the cover's colour
+  const bookOfClass = (c) => (program === "anak" ? mainBook(lessons.filter((l) => (c.lessonIds || []).includes(l.id))) : null);
   const [creating, setCreating] = useState(false);
 
   if (loading || !classes) return <Loader />;
@@ -67,8 +69,9 @@ export default function ClassesPage() {
         <div className={styles.grid}>
           {classes.map((c) => {
             const waiting = pendingOf(c.id);
+            const book = bookOfClass(c);
             return (
-            <Link key={c.id} to={`${BASE}/kelas/${c.id}`} className={`${styles.lessonCard} ${styles.classCard} ${styles.schoolCard} ${waiting.length ? styles.schoolCardWaiting : ""}`}>
+            <Link key={c.id} to={`${BASE}/kelas/${c.id}`} className={`${styles.lessonCard} ${styles.classCard} ${styles.schoolCard} ${waiting.length ? styles.schoolCardWaiting : ""} ${book ? styles.bookCard : ""}`} style={book ? { "--book": bookColor(book) } : undefined}>
               <span className={styles.schoolCover} aria-hidden="true">
                 <SchoolScene id={c.id} scene={c.scene} />
               </span>
@@ -79,6 +82,7 @@ export default function ClassesPage() {
               <h2 className={styles.lessonTitle}>{c.name}</h2>
               {c.location && <span className={styles.cardPlace}><IconMapPin size={15} />{placeOf(c.location, i18n.language)}</span>}
               <div className={styles.stats}>
+                {book && <span className={styles.bookChip}>{t("anak.book", { n: book })}</span>}
                 <Badge variant="light" color="#003366">
                   {t("classes.learners", { count: learnersOf(c.id).length })}
                 </Badge>
@@ -116,28 +120,57 @@ export default function ClassesPage() {
   );
 }
 
-/** Pick surahs, in the book's order. */
+/** Pick surahs, in the book's order; the children's under their book, a whole book in one tap. */
 export function SurahPicker({ value, onChange }) {
-  const { lessons } = useBelajar();
+  const { t } = useTranslation(NS);
+  const { lessons, program } = useBelajar();
   const set = new Set(value);
+  const pick = (ids) => onChange(lessons.filter((x) => ids.has(x.id)).map((x) => x.id));
+  const toggle = (l) => {
+    const ids = new Set(set);
+    if (ids.has(l.id)) ids.delete(l.id);
+    else ids.add(l.id);
+    pick(ids);
+  };
+  const item = (l) => (
+    <label key={l.id} className={`${styles.pickItem} ${set.has(l.id) ? styles.pickOn : ""}`}>
+      <Checkbox color="#003366" checked={set.has(l.id)} onChange={() => toggle(l)} />
+      <span className={styles.pickName}>{l.title}</span>
+      {l.titleAr && <span className={styles.pickAr}>{l.titleAr}</span>}
+      {!l.published && (
+        <Text size="xs" c="orange">
+          •
+        </Text>
+      )}
+    </label>
+  );
+  if (program !== "anak") return <div className={styles.pickList}>{lessons.map(item)}</div>;
+  const groups = ANAK_BOOKS.map((b) => ({ book: b.no, list: lessons.filter((l) => bookOf(l) === b.no) })).filter((g) => g.list.length);
   return (
-    <div className={styles.pickList}>
-      {lessons.map((l) => (
-        <label key={l.id} className={`${styles.pickItem} ${set.has(l.id) ? styles.pickOn : ""}`}>
-          <Checkbox
-            color="#003366"
-            checked={set.has(l.id)}
-            onChange={() => onChange(set.has(l.id) ? value.filter((x) => x !== l.id) : lessons.filter((x) => set.has(x.id) || x.id === l.id).map((x) => x.id))}
-          />
-          <span className={styles.pickName}>{l.title}</span>
-          {l.titleAr && <span className={styles.pickAr}>{l.titleAr}</span>}
-          {!l.published && (
-            <Text size="xs" c="orange">
-              •
-            </Text>
-          )}
-        </label>
-      ))}
+    <div>
+      {groups.map((g) => {
+        const all = g.list.every((l) => set.has(l.id));
+        return (
+          <section key={g.book} className={styles.surahBook} style={{ "--book": bookColor(g.book) }}>
+            <div className={styles.surahBookHead}>
+              <b>{t("anak.book", { n: g.book })}</b>
+              <Button
+                size="compact-sm"
+                variant={all ? "filled" : "light"}
+                color={bookColor(g.book)}
+                onClick={() => {
+                  const ids = new Set(set);
+                  g.list.forEach((l) => (all ? ids.delete(l.id) : ids.add(l.id)));
+                  pick(ids);
+                }}
+              >
+                {t(all ? "classes.bookAllOff" : "classes.bookAll")}
+              </Button>
+            </div>
+            <div className={styles.pickList}>{g.list.map(item)}</div>
+          </section>
+        );
+      })}
     </div>
   );
 }

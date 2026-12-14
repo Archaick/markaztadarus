@@ -4,7 +4,14 @@
   position: fixed;
   inset: 0;
   z-index: 0;
-  background: linear-gradient(180deg, #a99cff 0%, #c9bbff 30%, #ffd6ea 68%, #fff0db 100%);
+  /* the sky leans to the book's colour (owner, 14 Dec 2026) */
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--book, #6c5ce7) 55%, #ffffff) 0%,
+    color-mix(in srgb, var(--book, #6c5ce7) 30%, #ffffff) 30%,
+    color-mix(in srgb, var(--book, #6c5ce7) 12%, #ffe4ee) 68%,
+    #fff0db 100%
+  );
 }
 
 .canvas {
@@ -75,7 +82,7 @@
   content: " ✓";
 }
 .labels span[data-state="open"] {
-  background: #6c5ce7;
+  background: var(--book, #6c5ce7);
   color: #fff;
 }
 .labels span[data-state="locked"] {
@@ -130,7 +137,7 @@
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: #9a8ef0;
+  background: color-mix(in srgb, var(--book, #6c5ce7) 70%, #ffffff);
   color: #fff;
   font-size: 20px;
   font-weight: 800;

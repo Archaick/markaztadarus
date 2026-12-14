@@ -316,7 +316,11 @@
     "noSchool_one": "{{count}} in no school",
     "noSchool_other": "{{count}} in no school",
     "waitingCard_one": "{{count}} teacher waiting for approval",
-    "waitingCard_other": "{{count}} teachers waiting for approval"
+    "waitingCard_other": "{{count}} teachers waiting for approval",
+    "bookOn": "{{on}} of {{count}} on",
+    "wholeBook": "Whole book",
+    "bookAll": "Pick the whole book",
+    "bookAllOff": "Unpick the book"
   },
   "schoolLocation": {
     "title": "School location",

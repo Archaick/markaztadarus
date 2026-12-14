@@ -6,7 +6,7 @@ import { collection, onSnapshot } from "firebase/firestore";
 import { db } from "../../../firebaseConfig";
 import { timeAgo } from "../Internal/timeAgo";
 import { useBelajar } from "./BelajarData";
-import { BASE, NS, PROGRESS, questionsOf, sectionTitle, surahState } from "./belajarSchema";
+import { BASE, NS, PROGRESS, bookColor, mainBook, questionsOf, sectionTitle, surahState } from "./belajarSchema";
 import styles from "./Belajar.module.css";
 
 const DAY = 24 * 3600 * 1000;
@@ -68,7 +68,16 @@ export default function ProgressPage() {
  */
 export function ProgressReport({ classId, onOpen }) {
   const { t } = useTranslation(NS);
-  const { loading, learners, classById, lessonById, sections } = useBelajar();
+  const { loading, learners, classById, lessonById, sections, program } = useBelajar();
+  // a children's class's book, in its cover colour, beside each learner (owner, 14 Dec 2026)
+  const bookChips = (classes) =>
+    program === "anak"
+      ? [...new Set(classes.map((c) => mainBook((c.lessonIds || []).map((id) => lessonById.get(id)).filter(Boolean))).filter(Boolean))].map((b) => (
+          <span key={b} className={styles.bookChip} style={{ "--book": bookColor(b), marginInlineEnd: 6 }}>
+            {t("anak.book", { n: b })}
+          </span>
+        ))
+      : null;
   const rows = useAllProgress();
   const [sort, setSort] = useState("behind");
 
@@ -216,6 +225,7 @@ export function ProgressReport({ classId, onOpen }) {
                   <div className={styles.rowMain}>
                     <div className={styles.rowTitle}>{r.learner.name || r.learner.email}</div>
                     <div className={styles.rowSub}>
+                      {bookChips(r.classes)}
                       {r.classes.map((c) => c.name).join(", ")} · {r.seen ? t("classes.seen", { time: timeAgo(r.seen) }) : t("progressPage.neverSeen")}
                     </div>
                   </div>

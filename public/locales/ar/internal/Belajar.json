@@ -300,7 +300,11 @@
     "close": "إغلاق",
     "allTeachers": "كل المعلمين ({{count}})",
     "noSchool": "بلا مدرسة: {{count}}",
-    "waitingCard": "معلمون بانتظار القبول: {{count}}"
+    "waitingCard": "معلمون بانتظار القبول: {{count}}",
+    "bookOn": "{{on}} من {{count}} مفعّلة",
+    "wholeBook": "الكتاب كاملًا",
+    "bookAll": "اختر الكتاب كاملًا",
+    "bookAllOff": "ألغِ اختيار الكتاب"
   },
   "schoolLocation": {
     "title": "موقع المدرسة",

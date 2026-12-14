@@ -13,7 +13,7 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
  * Only the home map: the surah and its items stay as they are. Plain three.js, no React.
  *
  * createWorld(canvas, { lessons: [{ name, state: "done"|"open"|"todo"|"locked", text }],
- *   at, labels: element for the names, font, calm, onMove(at), onEnter(i), onLocked(i) })
+ *   color: the book's colour (its cover ribbon), at, labels: element for the names, font, calm, onMove(at), onEnter(i), onLocked(i) })
  *   → { go(i), enter(), setActive(on), resize(), dispose() }
  * Throws if WebGL cannot start: the caller shows the flat map instead.
  */
@@ -22,7 +22,7 @@ const GAP = 13;
 const STAND = 3.6;
 const LINE = "#4a3a9a";
 const SIDE = new THREE.Vector3(-1.7, 0, 0.4); // Bintang stands beside the door, never in front of it
-const PALETTE = {
+const PALETTE_BASE = {
   done: { wall: "#fff4dc", dome: "#ffc93d", door: "#7b6cf0", trim: "#ffb21f", badge: "#18a37a" },
   open: { wall: "#fffaf2", dome: "#7a68f5", door: "#6c5ce7", trim: "#ffc531", badge: "#6c5ce7" },
   todo: { wall: "#fbf8ff", dome: "#b4a8f4", door: "#9a8ef0", trim: "#ece6ff", badge: "#9a8ef0" },
@@ -41,7 +41,7 @@ const spotOf = (i) => new THREE.Vector3((i % 2 ? 1 : -1) * 6, 0, -i * GAP);
 const standAt = (i) => spotOf(i).add(new THREE.Vector3(0, 0, STAND));
 
 export function createWorld(canvas, opts) {
-  const { lessons, labels: labelBox, font = "system-ui", calm = false, full = false, onMove, onEnter, onLight, onOpen, onLocked } = opts;
+  const { lessons, color: book = "#6c5ce7", labels: labelBox, font = "system-ui", calm = false, full = false, onMove, onEnter, onLight, onOpen, onLocked } = opts;
   let insetTop = 0;
   let insetBottom = 0;
   const count = lessons.length;
@@ -53,12 +53,22 @@ export function createWorld(canvas, opts) {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog("#f3e4f4", 38, 100);
+  // each book in its own colour, as on its printed cover (owner, 14 Dec 2026): the surah the
+  // child is on in the full colour, the next ones paler; done stays gold, locked grey
+  const mix = (a, b, t) => `#${new THREE.Color(a).lerp(new THREE.Color(b), t).getHexString()}`;
+  const PALETTE = {
+    done: PALETTE_BASE.done,
+    open: { wall: "#fffaf2", dome: mix(book, "#ffffff", 0.12), door: book, trim: "#ffc531", badge: book },
+    todo: { wall: mix(book, "#ffffff", 0.96), dome: mix(book, "#ffffff", 0.45), door: mix(book, "#ffffff", 0.3), trim: mix(book, "#ffffff", 0.82), badge: mix(book, "#ffffff", 0.3) },
+    locked: PALETTE_BASE.locked,
+  };
+  const PIN = { done: ["#0e7a5a", "#22c08f"], open: [mix(book, "#1a1030", 0.3), mix(book, "#ffffff", 0.12)], todo: [mix(book, "#ffffff", 0.2), mix(book, "#ffffff", 0.45)], locked: ["#8d89a3", "#c4c0d4"] };
+  scene.fog = new THREE.Fog(mix(book, "#fbeff4", 0.86), 38, 100);
   const camera = new THREE.PerspectiveCamera(56, 1, 0.1, 220);
   const disposables = [];
   const keep = (x) => (disposables.push(x), x);
 
-  scene.add(new THREE.HemisphereLight("#f7f2ff", "#9d88ee", 1.05));
+  scene.add(new THREE.HemisphereLight("#f7f2ff", mix(book, "#ffffff", 0.35), 1.05));
   const sun = new THREE.DirectionalLight("#fff1da", 2.6);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
@@ -120,7 +130,7 @@ export function createWorld(canvas, opts) {
     top.position.y = -0.35;
     const soil = solid(new THREE.CylinderGeometry(4.4, 4.1, 0.55, 48), c.soil, { cast: false });
     soil.position.y = -0.95;
-    const rock = solid(new THREE.ConeGeometry(4.1, 4.4, 9, 1), c.rock, { cast: false });
+    const rock = solid(new THREE.ConeGeometry(4.1, 4.4, 9, 1), state === "locked" ? c.rock : mix(book, "#ffffff", 0.42), { cast: false });
     rock.rotation.x = Math.PI;
     rock.position.y = -3.4;
     g.add(top, soil, rock);
@@ -138,7 +148,7 @@ export function createWorld(canvas, opts) {
     });
     // the surah the child is on: a soft purple ring around the island's edge
     if (state === "open") {
-      const ring = new THREE.Mesh(keep(new THREE.TorusGeometry(4.75, 0.13, 12, 72)), mat("#8f7cff"));
+      const ring = new THREE.Mesh(keep(new THREE.TorusGeometry(4.75, 0.13, 12, 72)), mat(mix(book, "#ffffff", 0.2)));
       ring.rotation.x = Math.PI / 2;
       ring.position.y = 0.02;
       g.add(ring);
@@ -151,7 +161,7 @@ export function createWorld(canvas, opts) {
   // the number on purple for the surah the child is on (and lilac for the next ones), a lock when locked
   function pinOf(lesson, i) {
     const text = String(lesson.text ?? i + 1);
-    const fill = { done: ["#0e7a5a", "#22c08f"], open: ["#4b3bc4", "#7a68f5"], todo: ["#8a80d6", "#b4a8f4"], locked: ["#8d89a3", "#c4c0d4"] }[lesson.state] || ["#8a80d6", "#b4a8f4"];
+    const fill = PIN[lesson.state] || PIN.todo;
     const sprite = new THREE.Sprite(
       keep(
         new THREE.SpriteMaterial({
@@ -375,7 +385,7 @@ export function createWorld(canvas, opts) {
     for (let k = 1; k < 7; k += 1) {
       const pt = curve.getPoint(k / 7);
       if ([i, i + 1].some((j) => pt.distanceTo(spotOf(j)) < 4.3)) continue;
-      const stone = solid(stoneGeo, lessons[i + 1].state === "locked" ? "#ddd7f2" : "#f5ebff", { cast: false });
+      const stone = solid(stoneGeo, lessons[i + 1].state === "locked" ? "#ddd7f2" : mix(book, "#ffffff", 0.88), { cast: false });
       stone.position.copy(pt).add(new THREE.Vector3(0, -0.2, 0));
       stone.userData.base = stone.position.y;
       stone.userData.phase = k + i * 3;

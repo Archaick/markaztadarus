@@ -10,7 +10,7 @@ import { isValidEmail, normalizeEmail } from "../Internal/access";
 import { timeAgo } from "../Internal/timeAgo";
 import { useBelajar } from "./BelajarData";
 import { answerRequest, deleteClass, inviteEmails, removeLearner, renewCode, saveNote, updateClass } from "./actions";
-import { BASE, NS, PROGRESS, answerTasks, sectionTitle, surahState } from "./belajarSchema";
+import { ANAK_BOOKS, BASE, NS, PROGRESS, answerTasks, bookColor, bookOf, sectionTitle, surahState } from "./belajarSchema";
 
 import { DeleteTeacher } from "./TeachersPage";
 import SchoolScene, { SCENES } from "../Supervisi/SchoolScene";
@@ -398,37 +398,76 @@ function RenameModal({ opened, klass, onClose }) {
 function SurahsEditor({ klass }) {
   const { t } = useTranslation(NS);
   const { user } = useAccess();
-  const { lessons } = useBelajar();
+  const { lessons, program } = useBelajar();
   const [busy, setBusy] = useState(null);
   const open = new Set(klass.lessonIds || []);
-  // a surah switched on is open to this school's teachers (once it is published); saved at once
-  const flip = async (lesson) => {
-    setBusy(lesson.id);
+  const save = async (key, ids, details) => {
+    setBusy(key);
     try {
-      const next = open.has(lesson.id) ? lessons.filter((l) => open.has(l.id) && l.id !== lesson.id) : lessons.filter((l) => open.has(l.id) || l.id === lesson.id);
-      await updateClass(user, klass, { lessonIds: next.map((l) => l.id) }, { lessons: next.length, surah: lesson.title, open: !open.has(lesson.id) });
+      const next = lessons.filter((l) => ids.has(l.id));
+      await updateClass(user, klass, { lessonIds: next.map((l) => l.id) }, { lessons: next.length, ...details });
     } finally {
       setBusy(null);
     }
   };
+  // a surah switched on is open to this school's teachers (once it is published); saved at once
+  const flip = (lesson) => {
+    const ids = new Set(open);
+    if (ids.has(lesson.id)) ids.delete(lesson.id);
+    else ids.add(lesson.id);
+    return save(lesson.id, ids, { surah: lesson.title, open: !open.has(lesson.id) });
+  };
+  // a whole book at once (owner, 14 Dec 2026): a class is usually one grade on one book
+  const flipBook = (book, list) => {
+    const all = list.every((l) => open.has(l.id));
+    const ids = new Set(open);
+    list.forEach((l) => (all ? ids.delete(l.id) : ids.add(l.id)));
+    return save(`book${book}`, ids, { surah: `Jilid ${book}`, open: !all });
+  };
+  const row = (l, i) => (
+    <label key={l.id} className={`${styles.surahSwitch} ${open.has(l.id) ? styles.surahSwitchOn : ""}`}>
+      <span className={styles.surahNo}>{l.number || i + 1}</span>
+      <span className={styles.surahText}>
+        <b>{l.title}</b>
+        {l.titleAr && <span className={styles.pickAr}>{l.titleAr}</span>}
+        {!l.published && <small className={styles.surahDraft}>{t("classes.notPublished")}</small>}
+      </span>
+      <Switch color="teal" size="md" checked={open.has(l.id)} disabled={!!busy} onChange={() => flip(l)} aria-label={l.title} />
+    </label>
+  );
+  // the children's surahs under their book, in its cover colour; Buku Guru's as one list
+  const groups = program === "anak" ? ANAK_BOOKS.map((b) => ({ book: b.no, list: lessons.filter((l) => bookOf(l) === b.no) })).filter((g) => g.list.length) : null;
   return (
     <div className={styles.panel}>
       <Text size="sm" c="dimmed" mb="sm">
         {t("classes.surahsHint")}
       </Text>
-      <div className={styles.surahSwitches}>
-        {lessons.map((l, i) => (
-          <label key={l.id} className={`${styles.surahSwitch} ${open.has(l.id) ? styles.surahSwitchOn : ""}`}>
-            <span className={styles.surahNo}>{l.number || i + 1}</span>
-            <span className={styles.surahText}>
-              <b>{l.title}</b>
-              {l.titleAr && <span className={styles.pickAr}>{l.titleAr}</span>}
-              {!l.published && <small className={styles.surahDraft}>{t("classes.notPublished")}</small>}
-            </span>
-            <Switch color="teal" size="md" checked={open.has(l.id)} disabled={busy === l.id} onChange={() => flip(l)} aria-label={l.title} />
-          </label>
-        ))}
-      </div>
+      {groups ? (
+        groups.map((g) => {
+          const on = g.list.filter((l) => open.has(l.id)).length;
+          return (
+            <section key={g.book} className={styles.surahBook} style={{ "--book": bookColor(g.book) }}>
+              <div className={styles.surahBookHead}>
+                <b>
+                  {t("anak.book", { n: g.book })} · {t("classes.bookOn", { on, count: g.list.length })}
+                </b>
+                <Switch
+                  size="md"
+                  color={bookColor(g.book)}
+                  label={t("classes.wholeBook")}
+                  labelPosition="left"
+                  checked={on === g.list.length}
+                  disabled={!!busy}
+                  onChange={() => flipBook(g.book, g.list)}
+                />
+              </div>
+              <div className={styles.surahSwitches}>{g.list.map(row)}</div>
+            </section>
+          );
+        })
+      ) : (
+        <div className={styles.surahSwitches}>{lessons.map(row)}</div>
+      )}
     </div>
   );
 }

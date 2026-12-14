@@ -300,7 +300,11 @@
     "close": "Tutup",
     "allTeachers": "Semua guru ({{count}})",
     "noSchool": "{{count}} tanpa sekolah",
-    "waitingCard": "{{count}} guru menunggu persetujuan"
+    "waitingCard": "{{count}} guru menunggu persetujuan",
+    "bookOn": "{{on}} dari {{count}} aktif",
+    "wholeBook": "Satu jilid",
+    "bookAll": "Pilih satu jilid",
+    "bookAllOff": "Batalkan jilid ini"
   },
   "schoolLocation": {
     "title": "Lokasi sekolah",
