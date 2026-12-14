@@ -729,9 +729,9 @@
     },
     "classes": {
       "allTeachers": "All children ({{count}})",
-      "codeHint": "Children (with a parent) open {{link}} and enter this code.",
+      "codeHint": "Open {{link}} and enter this code.",
       "intro": "Create a school, choose the surahs it studies, then share its code. Children join at /anak with that code.",
-      "inviteHint": "Paste the children's (or their parents') Google emails, one per line. They join this school by themselves the first time they sign in at /anak, no code needed.",
+      "inviteHint": "Paste the Google emails, one per line. They join this school by themselves the first time they sign in at /anak, no code needed.",
       "namePlaceholder": "e.g. Baitussalam Qur'an class, mornings",
       "notPublished": "Not yet published to children",
       "note": "Note for the child",

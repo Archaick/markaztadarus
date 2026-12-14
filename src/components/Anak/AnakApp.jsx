@@ -256,7 +256,6 @@ function SignIn() {
         >
           <IconBrandGoogle size={22} /> {t("signIn.google")}
         </button>
-        <p className={a.small}>{t("signIn.parents")}</p>
         {error && <p className={g.errorText}>{t("signIn.failed")}</p>}
       </div>
     </div>

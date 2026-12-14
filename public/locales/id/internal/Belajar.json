@@ -709,9 +709,9 @@
     },
     "classes": {
       "allTeachers": "Semua anak ({{count}})",
-      "codeHint": "Anak (bersama orang tuanya) membuka {{link}} lalu memasukkan kode ini.",
+      "codeHint": "Buka {{link}} lalu masukkan kode ini.",
       "intro": "Buat sekolah, pilih surat yang dipelajari, lalu bagikan kodenya. Anak masuk di /anak dengan kode itu.",
-      "inviteHint": "Tempel email Google anak atau orang tuanya (satu per baris). Mereka otomatis masuk sekolah ini saat pertama kali masuk di /anak, tanpa kode.",
+      "inviteHint": "Tempel email Google (satu per baris). Mereka otomatis masuk sekolah ini saat pertama kali masuk di /anak, tanpa kode.",
       "namePlaceholder": "mis. TPQ Baitussalam, kelas pagi",
       "notPublished": "Belum diterbitkan untuk anak",
       "note": "Catatan untuk anak",
