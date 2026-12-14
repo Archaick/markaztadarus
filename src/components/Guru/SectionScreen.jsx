@@ -7,7 +7,7 @@ import ReadingTable from "./ReadingTable";
 import { AyahQuote, HadithQuote } from "./ReadingBlocks";
 import PdfView from "./PdfView";
 import RecitationPanel from "./Recitation";
-import { ANAK_RECITER, knownReciter } from "./quranApi";
+import { ANAK_DEFAULT, knownReciter } from "./quranApi";
 import styles from "./Guru.module.css";
 import dock from "./SectionDock.module.css";
 
@@ -48,7 +48,7 @@ export default function SectionScreen({ section, surahTitle, surahNo, back, mine
       {isTilawah(section) &&
         Number(surahNo) > 0 &&
         // Tadarus Anak: the reciter the admin set (else Al-Minshawi with children), never the child's pick
-        (kids ? <RecitationPanel surah={Number(surahNo)} reciter={knownReciter(section.reciter) || ANAK_RECITER} /> : <RecitationPanel surah={Number(surahNo)} itemReciter={section.reciter} />)}
+        (kids ? <RecitationPanel surah={Number(surahNo)} reciter={knownReciter(section.reciter) || ANAK_DEFAULT} /> : <RecitationPanel surah={Number(surahNo)} itemReciter={section.reciter} />)}
 
       {section.pdf?.url ? <PdfView pdf={section.pdf} onProgress={onProgress} /> : hasText && <Reading blocks={section.reading} onEnd={() => setReadToEnd(true)} />}
 

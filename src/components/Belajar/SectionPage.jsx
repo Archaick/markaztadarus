@@ -13,7 +13,7 @@ import { bare } from "./bareInput";
 import Player from "../Guru/Player";
 import SectionScreen from "../Guru/SectionScreen";
 import RecitationPanel from "../Guru/Recitation";
-import { ANAK_RECITER, DEFAULT_RECITER, knownReciter, recitersFor } from "../Guru/quranApi";
+import { ANAK_DEFAULT, DEFAULT_RECITER, knownReciter, recitersFor } from "../Guru/quranApi";
 import guru from "../Guru/Guru.module.css";
 import QuestionEditor from "./QuestionEditor";
 import { QuestionCard } from "./QuestionsBoard";
@@ -91,7 +91,7 @@ export default function SectionPage() {
   const questionCount = (value.parts || []).reduce((n, p) => n + (p.questions || []).length, 0);
   const tilawah = isTilawah(section);
   const surahNo = Number(lesson.surah) || 0;
-  const reciter = knownReciter(value.reciter) || (lesson.program === "anak" ? ANAK_RECITER : DEFAULT_RECITER);
+  const reciter = knownReciter(value.reciter) || (lesson.program === "anak" ? ANAK_DEFAULT : DEFAULT_RECITER);
   // the children's items 4–9 end with the child's tazkiyah, done in the way their book asks
   const tazkiyah = lesson.program === "anak" && hasTazkiyah(section);
   const tzMode = tazkiyahMode(bookOf(lesson));

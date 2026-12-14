@@ -1,7 +1,7 @@
 // firebaseConfig.js
 import { initializeApp } from "firebase/app";
 import { ReCaptchaV3Provider, initializeAppCheck } from "firebase/app-check";
-import { connectFirestoreEmulator, getFirestore } from "firebase/firestore";
+import { connectFirestoreEmulator, getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager } from "firebase/firestore";
 import { getAnalytics } from "firebase/analytics";
 import { connectAuthEmulator, getAuth } from "firebase/auth";
 import { connectStorageEmulator, getStorage } from "firebase/storage";
@@ -28,7 +28,16 @@ if (import.meta.env.PROD && import.meta.env.VITE_RECAPTCHA_SITE_KEY) {
     isTokenAutoRefreshEnabled: true,
   });
 }
-const db = getFirestore(app);
+// Tadarus Anak keeps what it read on the phone (its surahs, progress), so it still opens on a
+// weak or missing signal and a finished step is sent once back online (owner, 14 Dec 2026).
+// The rest of the site reads live, as before.
+const anakApp = typeof window !== "undefined" && window.location.pathname.startsWith("/anak");
+let db;
+try {
+  db = anakApp ? initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }) : getFirestore(app);
+} catch {
+  db = getFirestore(app); // a browser with no IndexedDB (private mode): live only
+}
 const analytics = getAnalytics(app);
 const auth = getAuth(app);
 const storage = getStorage(app);

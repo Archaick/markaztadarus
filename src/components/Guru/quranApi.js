@@ -13,7 +13,10 @@ const TEXT_EDITION = "quran-uthmani";
 // AlQuran.cloud; its audio comes from EveryAyah.com by its file pattern, its text still
 // from AlQuran.cloud (owner, 16 Nov 2026: the default).
 const EVERYAYAH = "https://everyayah.com/data";
-const FOLDERS = { "everyayah.husary-muallim": "Husary_Muallim_128kbps" };
+// Alafasy too (the same recitation as AlQuran.cloud's): EveryAyah lets a phone keep its files,
+// so Tadarus Anak plays it with no signal; AlQuran.cloud's file stays as the fallback
+const FOLDERS = { "everyayah.husary-muallim": "Husary_Muallim_128kbps", "ar.alafasy": "Alafasy_128kbps" };
+const FALLBACKS = { "ar.alafasy": (a) => `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${a.number}.mp3` };
 // Tadarus Anak's own: al-Minshawi reading each ayah and a group of children repeating it,
 // from Quran.com's audio API (one file per surah, with the time of every ayah, so it still
 // plays and lights up ayah by ayah). `anak: true` keeps it out of Tadarus Guru's lists
@@ -21,6 +24,9 @@ const FOLDERS = { "everyayah.husary-muallim": "Husary_Muallim_128kbps" };
 const QDC = "https://api.qurancdn.com/api/qdc/audio/reciters";
 const QDC_IDS = { "qdc.minshawi-kids": 168 };
 export const ANAK_RECITER = "qdc.minshawi-kids";
+// what Tadarus Anak plays when the admin set no reciter on the item: Mishary Alafasy
+// (owner, 14 Dec 2026; was the children's recitation above)
+export const ANAK_DEFAULT = "ar.alafasy";
 
 export const RECITERS = [
   { id: "everyayah.husary-muallim", key: "husaryMuallim" },
@@ -89,21 +95,28 @@ const basmalaAudio = (url) => (url ? url.replace(/\/\d+\.mp3$/, "/1.mp3") : "");
 
 const memory = new Map();
 const pending = new Map();
-const storeKey = (surah, reciter) => `quran:${surah}:${reciter}`;
+const storeKey = (surah, reciter) => `quran2:${surah}:${reciter}`; // 2: Alafasy from EveryAyah
 
+// kept on the device (not just the visit), so a surah opened once still shows its words
+// with no connection (owner, 14 Dec 2026: works on a weak signal)
 function readStore(key) {
   try {
-    const raw = sessionStorage.getItem(key);
+    const raw = localStorage.getItem(key) || sessionStorage.getItem(key);
     return raw ? JSON.parse(raw) : null;
   } catch {
     return null;
   }
 }
 function writeStore(key, value) {
+  const json = JSON.stringify(value);
   try {
-    sessionStorage.setItem(key, JSON.stringify(value));
+    localStorage.setItem(key, json);
   } catch {
-    // full or blocked: memory still holds it for this visit
+    try {
+      sessionStorage.setItem(key, json);
+    } catch {
+      // full or blocked: memory still holds it for this visit
+    }
   }
 }
 
@@ -136,7 +149,13 @@ export async function loadSurah(surah, reciter) {
     const audioEd = qdc
       ? { ayahs: (textEd?.ayahs || []).map((a) => ({ numberInSurah: a.numberInSurah, audio: clip(a.numberInSurah), audioSecondary: [] })) }
       : folder
-      ? { ayahs: (textEd?.ayahs || []).map((a) => ({ numberInSurah: a.numberInSurah, audio: `${EVERYAYAH}/${folder}/${pad(surah)}${pad(a.numberInSurah)}.mp3`, audioSecondary: [] })) }
+      ? {
+          ayahs: (textEd?.ayahs || []).map((a) => ({
+            numberInSurah: a.numberInSurah,
+            audio: `${EVERYAYAH}/${folder}/${pad(surah)}${pad(a.numberInSurah)}.mp3`,
+            audioSecondary: FALLBACKS[reciter] && a.number ? [FALLBACKS[reciter](a)] : [],
+          })),
+        }
       : list.find((e) => e?.edition?.identifier === reciter);
     if (!textEd?.ayahs?.length || !audioEd?.ayahs?.length) throw new Error("quran-api-shape");
     const audioOf = new Map(audioEd.ayahs.map((a) => [a.numberInSurah, a]));

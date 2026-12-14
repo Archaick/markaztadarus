@@ -11,7 +11,7 @@ import { CircleRows, WordBank } from "./WordQuestions";
 import { rowsRight, shuffle, wordsAnswer, wordsRight } from "./wordLogic";
 import { Picture } from "../Anak/pictures";
 import StarGuide, { Bintang } from "../Anak/Bintang";
-import { ANAK_RECITER, arabicDigits, knownReciter, useReciter, useSurah } from "./quranApi";
+import { ANAK_DEFAULT, arabicDigits, knownReciter, useReciter, useSurah } from "./quranApi";
 import { AyahPlayButton, ListenButton } from "./Recitation";
 import rec from "./Recitation.module.css";
 import styles from "./Guru.module.css";
@@ -99,8 +99,8 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
   // the surah's text and recitation, in the teacher's reciter (else the item's): for
   // "Listen & choose", "Which ayah?", and any question that plays an ayah (`q.audio`)
   const [ownReciter] = useReciter(section?.reciter);
-  // Tadarus Anak: the item's reciter, else the children's recitation (never a teacher's choice on this device)
-  const reciter = kids ? knownReciter(section?.reciter) || ANAK_RECITER : ownReciter;
+  // Tadarus Anak: the item's reciter, else Alafasy (never a teacher's choice on this device)
+  const reciter = kids ? knownReciter(section?.reciter) || ANAK_DEFAULT : ownReciter;
   const plays = audioRef(q);
   const tracesAyah = traceAyah(q);
   const heard = useSurah(AYAH_TYPES.includes(q?.type) ? q.surah : tracesAyah ? tracesAyah.surah : plays ? plays.surah : 0, reciter);

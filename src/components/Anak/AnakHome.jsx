@@ -12,6 +12,7 @@ import { can3D, useMapChoice } from "./map3dChoice";
 import { BookIcon, IslandIcon, ListMapIcon, PlayIcon } from "./AnakIcons";
 import m from "./Map3D.module.css";
 import a from "./Anak.module.css";
+import { useSaveAhead } from "./saveAhead";
 
 // the 3D map downloads only when it is shown (owner, 13 Dec 2026)
 const Map3D = lazy(() => import("./Map3D"));
@@ -24,7 +25,8 @@ const BOOK_PICTURE = ["art:bacaQuran", "art:belajarGuru", "art:salatJamaah", "ar
 /** Home: hello, the next step, and the child's surahs under their books. */
 export default function AnakHome() {
   const { t } = useTranslation(NS);
-  const { learner, surahs, overall, next } = useLearner();
+  const { learner, surahs, sections, overall, next } = useLearner();
+  useSaveAhead(surahs, sections);
   const name = (learner?.name || "").split(" ")[0];
   const sorted = [...surahs].sort((x, y) => anakOrder(x.lesson) - anakOrder(y.lesson));
   // the surah the child is on: the first one not finished, in the books' order
