@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "../../../firebaseConfig";
 import { Avatar, Card, TextInput } from "@mantine/core";
@@ -23,7 +23,6 @@ const toolsOf = (program) => [
 const PLATFORM_TOOLS = { belajar: toolsOf("guru"), anak: toolsOf("anak") };
 
 // the homepage's night Earth drifting slowly behind the banner, loaded after the portal itself
-const GlobeTour = lazy(() => import("../HomePage/Hero/GlobeTour"));
 
 // the two super-admin tools sit as small buttons in the header, not as tiles
 const ADMIN_TOOLS = [
@@ -70,7 +69,7 @@ function usePreview(isSuperAdmin) {
  * appears once there are enough to need it.
  */
 export default function InternalHub() {
-  const { t, i18n } = useTranslation("internal/Internal");
+  const { t } = useTranslation("internal/Internal");
   const access = useAccess();
   const preview = usePreview(access.isSuperAdmin);
   const previewing = !!preview?.admin;
@@ -136,12 +135,6 @@ export default function InternalHub() {
 
   return (
     <InternalLayout align="top" night>
-      {/* the homepage's night Earth across the top of the page, rising on one side */}
-      <div className={styles.nightSky} aria-hidden="true">
-        <Suspense fallback={null}>
-          <GlobeTour ambient aside lang={i18n.language} rtl={i18n.language === "ar"} />
-        </Suspense>
-      </div>
       <div className={`${styles.hubStack} ${styles.night}`}>
         {banner}
         <header className={styles.nightHead}>

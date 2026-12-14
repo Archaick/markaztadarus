@@ -81,23 +81,6 @@
   object-fit: contain;
 }
 
-.brandRow {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  margin: 0.4rem 0 0;
-  font-size: 0.74rem;
-  font-weight: 800;
-  letter-spacing: 2.2px;
-  text-transform: uppercase;
-  color: #a67d00;
-}
-
-.brandRow img {
-  object-fit: contain;
-}
-
 .brand {
   margin: 1rem 0 0;
   font-size: 0.78rem;
@@ -132,52 +115,6 @@
   font-size: 0.9rem;
   max-width: 100%;
   overflow-wrap: anywhere;
-}
-
-/* thin bar that keeps moving while the link opens */
-.bar {
-  position: relative;
-  width: 100%;
-  max-width: 220px;
-  height: 4px;
-  margin-top: 1.4rem;
-  border-radius: 99px;
-  background: #e8eef6;
-  overflow: hidden;
-}
-
-.bar span {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 40%;
-  border-radius: 99px;
-  background: linear-gradient(90deg, #f6dc8c, #b8960c);
-  animation: slide 1.2s ease-in-out infinite;
-}
-
-@keyframes slide {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(260%);
-  }
-}
-
-.fallback {
-  margin-top: 1.3rem;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: #25475e;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.fallback:hover {
-  color: #a67d00;
 }
 
 [dir="rtl"] .flip {
@@ -241,7 +178,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .logoSpin::before,
-  .bar span,
   .card {
     animation: none;
   }

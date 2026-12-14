@@ -25,11 +25,11 @@ import {
   normalizePath,
   publicId,
 } from "./redirectSchema";
-import LoaderGlobe from "../Common/LoaderGlobe";
+import EarthLoader from "../Common/EarthLoader";
 import styles from "./Redirects.module.css";
 
 const NS = "common/Redirect";
-const MIN_SHOWN_MS = 4200; // long enough for the globe to land on Indonesia, short enough not to annoy
+const MIN_SHOWN_MS = 4200; // long enough for the Earth to turn to Indonesia, short enough not to annoy
 const COUNT_WAIT_MS = 1500; // a slow network never holds the visitor back for long
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -109,49 +109,26 @@ export default function Redirects() {
   const kind = state.destination ? destinationKind(state.destination).kind : null;
   const waiting = state.phase === "loading" || state.phase === "going";
 
+  // while it opens: the Earth at night turns from Makkah to the Tadarus provinces
+  if (waiting)
+    return (
+      <EarthLoader title={t("wait.title")} text={state.phase === "going" ? t(`wait.to.${kind}`) : t("wait.finding")} pill={state.title} rtl={rtl}>
+        {state.phase === "going" && (
+          <a href={state.destination}>
+            {t("wait.manual")} <IconArrowRight size={15} className={styles.flip} />
+          </a>
+        )}
+      </EarthLoader>
+    );
+
   return (
     <main className={styles.page} dir={rtl ? "rtl" : "ltr"}>
       <div className={styles.pattern} aria-hidden="true" />
-      <section className={styles.card} aria-live="polite" aria-busy={waiting}>
-        {waiting ? (
-          // while it opens: the globe flies down to the Tadarus provinces
-          <>
-            <LoaderGlobe />
-            <p className={styles.brandRow}>
-              <img src="/MTIFavicon.png" alt="" width="22" height="22" />
-              Markaz Tadarus Indonesia
-            </p>
-          </>
-        ) : (
-          <>
-            <div className={styles.logoWrap}>
-              <img src="/MTIFavicon.png" alt="" className={styles.logo} width="88" height="88" />
-            </div>
-            <p className={styles.brand}>Markaz Tadarus Indonesia</p>
-          </>
-        )}
-
-        {waiting && (
-          <>
-            <h1 className={styles.headline}>{t("wait.title")}</h1>
-            <p className={styles.text}>
-              {state.phase === "going" ? t(`wait.to.${kind}`) : t("wait.finding")}
-            </p>
-            {state.title && (
-              <p className={styles.linkTitle} dir="auto">
-                {state.title}
-              </p>
-            )}
-            <div className={styles.bar}>
-              <span />
-            </div>
-            {state.phase === "going" && (
-              <a href={state.destination} className={styles.fallback}>
-                {t("wait.manual")} <IconArrowRight size={15} className={styles.flip} />
-              </a>
-            )}
-          </>
-        )}
+      <section className={styles.card} aria-live="polite">
+        <div className={styles.logoWrap}>
+          <img src="/MTIFavicon.png" alt="" className={styles.logo} width="88" height="88" />
+        </div>
+        <p className={styles.brand}>Markaz Tadarus Indonesia</p>
 
         {state.phase === "closed" && (
           <Notice

@@ -1,6 +1,5 @@
-import DawnScene from "../Guru/DawnScene";
-import guru from "../Guru/Guru.module.css";
-import { useState } from "react";
+import { Suspense, lazy, useState } from "react";
+import EarthLoader from "../Common/EarthLoader";
 import { Avatar, Button, Card, Loader, Text, Title } from "@mantine/core";
 import { IconAlertCircle, IconHome2, IconLogout } from "@tabler/icons-react";
 import { Trans, useTranslation } from "react-i18next";
@@ -9,6 +8,7 @@ import { LANGUAGES, changeLanguage, savedLanguage, useLanguageDirection } from "
 import styles from "./InternalPortal.module.css";
 
 const NS = "internal/Internal";
+const GlobeTour = lazy(() => import("../HomePage/Hero/GlobeTour"));
 
 // ID · EN · AR pill. `remember` stores the choice for the internal pages;
 // public forms switch for the visit only.
@@ -34,19 +34,36 @@ export function LanguageSwitcher({ language, remember = true, className = "" }) 
 }
 
 export function InternalLayout({ children, align = "center", night = false }) {
-  const { t } = useTranslation(NS);
+  const { t, i18n } = useTranslation(NS);
   const [initial] = useState(savedLanguage);
   const language = useLanguageDirection(initial);
-
-  return (
-    <div className={`${styles.container} ${align === "top" ? styles.containerTop : ""} ${night ? styles.containerNight : ""}`}>
-      {/* the same dawn sky as every sign-in: the five 5T stars over still water (the portal itself is night, with the Earth) */}
-      {!night && <DawnScene className={`${guru.skyFull} ${styles.skyBehind}`} />}
+  const corners = (
+    <>
       <a href="/" className={styles.homeButton}>
         <IconHome2 size={16} />
         <span>{t("home")}</span>
       </a>
       <LanguageSwitcher language={language} className={styles.langCorner} />
+    </>
+  );
+
+  // signing in (and waiting for the account): the same night Earth as the short-link page (14 Dec 2026)
+  if (!night)
+    return (
+      <EarthLoader bare rtl={language.startsWith("ar")} top={corners}>
+        {children}
+      </EarthLoader>
+    );
+
+  return (
+    <div className={`${styles.container} ${align === "top" ? styles.containerTop : ""} ${night ? styles.containerNight : ""}`}>
+      {/* the homepage's night Earth across the top of the portal, rising on one side */}
+      <div className={styles.nightSky} aria-hidden="true">
+        <Suspense fallback={null}>
+          <GlobeTour ambient aside lang={i18n.language} rtl={i18n.language === "ar"} />
+        </Suspense>
+      </div>
+      {corners}
       {children}
     </div>
   );
@@ -160,8 +177,8 @@ export function AccessGate({ title, subtitle }) {
 
   return (
     <>
-      <div className={guru.dawnSlot}>
-        <Card className={`${styles.card} ${styles.gateCard} ${styles.gateDawn}`}>
+      <div className={styles.gateSlot}>
+        <Card className={`${styles.card} ${styles.gateCard} ${styles.gateNight}`}>
           <img src="/MTIFavicon.png" alt="" className={styles.gateLogo} />
           <Title order={1} className={styles.title}>
             {title || t("gate.title")}

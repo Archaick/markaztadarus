@@ -103,71 +103,6 @@
   padding: 1.5rem 0 0.5rem;
 }
 
-/* loading: same look as the short-link waiting page */
-.loading {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 1.2rem 0 0.6rem;
-}
-
-
-
-
-.brandText {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0.4rem 0 0;
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 2.5px;
-  text-transform: uppercase;
-  color: #a67d00;
-}
-
-.loadingText {
-  margin: 0.8rem 0 0.2rem;
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: #102141;
-}
-
-.bar {
-  position: relative;
-  width: 100%;
-  max-width: 220px;
-  height: 4px;
-  margin-top: 1.1rem;
-  border-radius: 99px;
-  background: #eef2f7;
-  overflow: hidden;
-}
-
-.bar span {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 40%;
-  border-radius: 99px;
-  background: linear-gradient(90deg, #f6dc8c, #b8960c);
-  animation: slide 1.2s ease-in-out infinite;
-}
-
-@keyframes slide {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(260%);
-  }
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 /* the seal: green tick when genuine, red when revoked or unknown */
 .sealWrap {
   display: flex;
@@ -415,8 +350,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card,
-  .bar span {
+  .card {
     animation: none;
   }
 }

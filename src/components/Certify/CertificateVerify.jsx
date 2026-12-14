@@ -19,7 +19,7 @@ import stampImg from "../../assets/imgs/stamp.png";
 import SignatureBlock from "./SignatureBlock";
 import { fetchSignersFor, resolveCertificateSigners, signerInLang } from "./signerUtils";
 import { CERTS, PUBLIC, certDate, certLang, displayName, displayProgram, normCode, publicFields } from "./certSchema";
-import LoaderGlobe from "../Common/LoaderGlobe";
+import EarthLoader from "../Common/EarthLoader";
 import VerifiedSheet from "./VerifiedSheet";
 import { DESIGNS_PUBLIC, sheetData } from "./Template/studioData";
 import styles from "./CertificateVerify.module.css";
@@ -156,6 +156,10 @@ export default function CertificateVerify() {
     </div>
   );
 
+  // while the code is looked up: the Earth at night turns from Makkah to the Tadarus provinces
+  if (state.phase === "loading")
+    return <EarthLoader title={t("loading")} pill={rawCode ? <bdi>{normCode(rawCode)}</bdi> : null} rtl={rtl} top={langs} />;
+
   // made in Certificate Studio: the certificate itself is the page
   if (state.phase === "found" && state.sheet) {
     return (
@@ -178,25 +182,7 @@ export default function CertificateVerify() {
       {langs}
 
       <section className={`${styles.card} ${revoked ? styles.cardRevoked : ""}`} aria-live="polite">
-        {state.phase === "loading" ? (
-          // while the code is looked up: the globe flies down to the Tadarus provinces
-          <div className={styles.loading}>
-            <LoaderGlobe />
-            <p className={styles.brandText}>
-              <img src="/MTIFavicon.png" alt="" width="22" height="22" />
-              Markaz Tadarus Indonesia
-            </p>
-            <p className={styles.loadingText}>{t("loading")}</p>
-            {rawCode && (
-              <p className={styles.codeBox}>
-                <bdi>{normCode(rawCode)}</bdi>
-              </p>
-            )}
-            <div className={styles.bar}>
-              <span />
-            </div>
-          </div>
-        ) : (
+        {state.phase === "loading" ? null : (
           <header className={styles.brand}>
             <img src="/MTIFavicon.png" alt="" width="44" height="44" />
             <span>Markaz Tadarus Indonesia</span>

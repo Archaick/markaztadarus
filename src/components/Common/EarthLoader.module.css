@@ -1,0 +1,150 @@
+/* the loading page: the Earth at night in a starry sky, the words under it */
+.page {
+  --below: 62vh;
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: #03040b;
+  color: #eef2fb;
+  overflow-x: hidden;
+}
+
+.canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: min(92vw, 460px);
+  margin: 0 auto;
+  padding: var(--below) 0 1.25rem;
+  animation: rise 0.7s 0.2s ease-out both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 2.2px;
+  text-transform: uppercase;
+  color: #f0c95a;
+}
+
+.brand img {
+  object-fit: contain;
+}
+
+.headline {
+  margin: 0.7rem 0 0;
+  font-size: clamp(1.35rem, 4.6vw, 1.75rem);
+  font-weight: 800;
+  line-height: 1.25;
+  color: #ffffff;
+}
+
+.text {
+  margin: 0.45rem 0 0;
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: #b9c3d9;
+}
+
+.pill {
+  margin: 0.9rem 0 0;
+  padding: 0.4rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid rgba(240, 201, 90, 0.35);
+  background: rgba(240, 201, 90, 0.1);
+  color: #f6dc8c;
+  font-weight: 700;
+  font-size: 0.9rem;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* a thin bar that keeps moving while the page opens */
+.bar {
+  position: relative;
+  width: 100%;
+  max-width: 200px;
+  height: 3px;
+  margin-top: 1.4rem;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.bar span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #f6dc8c, #d4a912);
+  animation: slide 1.2s ease-in-out infinite;
+}
+
+@keyframes slide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+/* "click here if nothing happens" and other links under the bar */
+.after {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.after a,
+.after button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-family: inherit;
+  margin-top: 1.2rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #c9d4ea;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.after a:hover,
+.after button:hover {
+  color: #f0c95a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .content,
+  .bar span {
+    animation: none;
+  }
+}
