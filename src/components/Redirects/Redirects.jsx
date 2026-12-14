@@ -53,7 +53,9 @@ export default function Redirects() {
     const go = async (destination, countClick) => {
       if (!alive) return;
       setState({ phase: "going", destination, ...countClick?.meta });
-      await Promise.race([countClick?.write().catch(() => {}), wait(COUNT_WAIT_MS)]);
+      // opened from the Redirect Manager to try it: not a visitor, not counted
+      const trying = new URLSearchParams(window.location.search).has("test");
+      if (!trying) await Promise.race([countClick?.write().catch(() => {}), wait(COUNT_WAIT_MS)]);
       await wait(Math.max(0, MIN_SHOWN_MS - (Date.now() - started)));
       // replace: the back button returns to where the visitor came from, not here
       if (alive) window.location.replace(destination);

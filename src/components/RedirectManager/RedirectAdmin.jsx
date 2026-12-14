@@ -544,7 +544,8 @@ function LinkRow({ link, dateFormat, onEdit, onQr, onDelete }) {
             variant="subtle"
             color="gray"
             component="a"
-            href={link.destination}
+            // the short link as visitors see it (its loading page too); ?test keeps it out of the click count
+            href={`${link.source}?test`}
             target="_blank"
             rel="noreferrer"
             aria-label={t("row.open")}
