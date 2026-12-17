@@ -1,26 +1,36 @@
-/* Certificate verification: a card with the MTI logo, a seal that says at a
-   glance whether the certificate is genuine, and its details. */
+/* A document's check (redrawn 17 Dec 2026): the Earth at dawn and one panel that
+   answers at a glance, all on one screen. `langs` also sits on the loading page and
+   on a Certificate Studio sheet. */
 
 .page {
   position: relative;
-  min-height: 100svh;
+  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding: 4.5rem 1rem 2.5rem;
-  background: radial-gradient(circle at 50% 20%, #fffaf0 0%, #f4f6fa 55%, #e8eef6 100%);
+  align-items: center;
+  padding: 72px clamp(16px, 6vw, 104px) 40px;
+  background: linear-gradient(180deg, #c3d6ec 0%, #dfe9f4 38%, #f6f1e4 78%, #f9ecd0 100%);
+  color: #102141;
   font-family: "Outfit", "Inter", "Cairo", sans-serif;
   overflow: hidden;
 }
 
-.pattern {
+.brand {
   position: absolute;
-  inset: auto -90px -90px auto;
-  width: 380px;
-  height: 380px;
-  background: url("/MTIFavicon.png") center / contain no-repeat;
-  opacity: 0.05;
-  pointer-events: none;
+  top: 1rem;
+  inset-inline-start: clamp(16px, 3.4vw, 48px);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 0.98rem;
+  line-height: 1.25;
+}
+
+.brand img {
+  flex: none;
+  object-fit: contain;
 }
 
 .langs {
@@ -35,6 +45,10 @@
   border: 1px solid #e3e8ef;
   box-shadow: 0 4px 14px rgba(16, 33, 65, 0.06);
   z-index: 2;
+}
+
+.page .langs {
+  inset-inline-end: clamp(16px, 3.4vw, 48px);
 }
 
 .langs button {
@@ -54,269 +68,285 @@
   color: #ffffff;
 }
 
-.card {
+.panel {
   position: relative;
   z-index: 1;
-  width: min(560px, 100%);
-  padding: 1.6rem 1.6rem 1.8rem;
-  background: rgba(255, 255, 255, 0.95);
-  border: 1px solid rgba(171, 139, 43, 0.2);
-  border-top: 5px solid #16a34a;
-  border-radius: 24px;
-  box-shadow: 0 30px 70px rgba(16, 33, 65, 0.1);
-  text-align: center;
-  animation: rise 0.45s ease-out;
-}
-
-.cardRevoked {
-  border-top-color: #dc2626;
+  width: min(760px, 62vw);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 252px;
+  border-radius: 26px;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: 0 30px 70px -20px rgba(12, 29, 61, 0.42), 0 2px 6px rgba(12, 29, 61, 0.08);
+  animation: rise 0.8s 0.15s ease-out both;
 }
 
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(16px);
   }
 }
 
-.brand {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.6rem;
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 2.5px;
-  text-transform: uppercase;
-  color: #a67d00;
+/* revoked, not found or not checked: no signatures beside it */
+.single {
+  grid-template-columns: minmax(0, 1fr);
+  width: min(600px, 62vw);
 }
 
-.brand img {
-  object-fit: contain;
+/* two or three signers: their row goes under the details */
+.many {
+  grid-template-columns: minmax(0, 1fr);
 }
 
-.center {
+.main {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 1.5rem 0 0.5rem;
+  min-width: 0;
+  padding: 34px 38px 30px;
 }
 
-/* the seal: green tick when genuine, red when revoked or unknown */
-.sealWrap {
+.main p {
+  margin: 0;
+}
+
+.main .status {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 0.6rem;
-  margin: 1.4rem 0 1.1rem;
+  gap: 12px;
+  margin: 0;
+  font-weight: 700;
+  font-size: 1.05rem;
+  line-height: 1.4;
+  color: #1c6b45;
+}
+
+.main .statusBad {
+  color: #a3271f;
 }
 
 .seal {
-  position: relative;
-  width: 78px;
-  height: 78px;
+  flex: none;
+  width: 42px;
+  height: 42px;
   display: grid;
   place-items: center;
   border-radius: 50%;
+  background: #1f7a4f;
   color: #ffffff;
-  background: linear-gradient(145deg, #22c55e, #15803d);
-  box-shadow: 0 12px 30px rgba(22, 163, 74, 0.35);
 }
 
-.seal::after {
-  content: "";
-  position: absolute;
-  inset: -7px;
-  border-radius: 50%;
-  border: 2px dashed rgba(22, 163, 74, 0.45);
+.sealBad {
+  background: #b3352c;
 }
 
-.sealRevoked {
-  background: linear-gradient(145deg, #f87171, #b91c1c);
-  box-shadow: 0 12px 30px rgba(220, 38, 38, 0.3);
-}
-
-.sealRevoked::after {
-  border-color: rgba(220, 38, 38, 0.4);
-}
-
-.sealInvalid {
-  background: linear-gradient(145deg, #fbbf24, #d97706);
-  box-shadow: 0 12px 30px rgba(217, 119, 6, 0.3);
-}
-
-.sealInvalid::after {
-  border-color: rgba(217, 119, 6, 0.4);
-}
-
-.badge {
-  padding: 0.35rem 0.95rem;
-  border-radius: 999px;
-  background: #dcfce7;
-  color: #15803d;
-  font-size: 0.85rem;
-  font-weight: 800;
-  letter-spacing: 0.5px;
-}
-
-.badgeRevoked {
-  background: #fee2e2;
-  color: #b91c1c;
-}
-
-.revokedBox {
-  margin: 0 0 1.2rem;
-  padding: 0.8rem 1rem;
+.main .revokedBox {
+  margin-top: 18px;
+  padding: 14px 18px;
   border-radius: 14px;
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #7f1d1d;
+  background: #fdf0ee;
+  color: #7c231d;
+  line-height: 1.7;
+}
+
+.main .label {
+  margin-top: 26px;
   font-size: 0.9rem;
-  text-align: start;
-}
-
-.revokedBox p {
-  margin: 0.3rem 0 0;
-}
-
-.label {
-  margin: 0.9rem 0 0.15rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: #94a3b8;
+  color: #56657f;
 }
 
 .name {
-  margin: 0;
-  font-size: clamp(1.5rem, 5vw, 2rem);
+  margin: 2px 0 0;
+  font-size: clamp(1.55rem, 2.5vw, 2.2rem);
   font-weight: 800;
-  color: #102141;
-  line-height: 1.25;
+  line-height: 1.35;
+  color: #0f2a4a;
+  text-wrap: balance;
   overflow-wrap: anywhere;
 }
 
-.program {
-  margin: 0;
+.main .program {
+  margin-top: 10px;
   font-size: 1.1rem;
-  font-weight: 700;
-  color: #a67d00;
-}
-
-.headline {
-  margin: 0.4rem 0 0;
-  font-size: 1.35rem;
-  font-weight: 800;
-  color: #102141;
-}
-
-.muted {
-  margin: 0.4rem 0 0;
-  font-size: 0.95rem;
-  color: #64748b;
+  font-weight: 600;
   line-height: 1.6;
+  color: #7d5f10;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+/* an Arabic name on an Indonesian or English page lines up with the rest of it */
+.page[dir="ltr"] .name,
+.page[dir="ltr"] .program,
+.page[dir="ltr"] .muted {
+  text-align: left;
+}
+
+.page[dir="rtl"] .name,
+.page[dir="rtl"] .program,
+.page[dir="rtl"] .muted {
+  text-align: right;
+}
+
+.main .muted {
+  margin-top: 10px;
+  line-height: 1.7;
+  color: #43536f;
+}
+
+.status + .muted {
+  margin-top: 20px;
 }
 
 .details {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 0.6rem;
-  margin: 1.4rem 0 0;
-  padding: 0;
-}
-
-.details div {
-  padding: 0.65rem 0.75rem;
-  border-radius: 12px;
-  background: #f6f8fb;
-}
-
-/* the printed certificate number takes the whole row */
-.details .wide {
-  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 34px;
+  margin: auto 0 0;
+  padding-top: 28px;
 }
 
 .details dt {
-  font-size: 0.72rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.6px;
-  color: #94a3b8;
+  font-size: 0.84rem;
+  font-weight: 400;
+  color: #56657f;
 }
 
 .details dd {
-  margin: 0.2rem 0 0;
-  overflow-wrap: anywhere;
+  margin: 2px 0 0;
+  font-size: 1.04rem;
   font-weight: 700;
-  color: #102141;
+  line-height: 1.7rem;
+  overflow-wrap: anywhere;
 }
 
 .code {
-  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
-  letter-spacing: 1.5px;
+  font-family: ui-monospace, Consolas, monospace;
+  letter-spacing: 0.06em;
 }
 
-.codeBox {
-  margin: 0.4rem 0 0.4rem;
-  padding: 0.35rem 0.9rem;
-  border-radius: 10px;
-  background: #f6f8fb;
-  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+.main .codeLine {
+  margin-top: 14px;
   font-weight: 700;
-  letter-spacing: 1.5px;
-  color: #475569;
+  overflow-wrap: anywhere;
 }
 
-.signatures {
-  margin-top: 1.4rem;
-  padding: 1.1rem 1rem 1.3rem;
-  border-radius: 14px;
-  background: linear-gradient(135deg, #fffdf8, #fbf8f1);
-  border: 1px solid #efe6d2;
+.signs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 26px 20px;
+  background: #faf6ea;
+  border-inline-start: 1px solid #ece2c6;
 }
 
-.signaturesTitle {
-  margin: 0 0 0.75rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  color: #92742d;
+.sign {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
 }
 
-.signaturesGrid {
-  display: grid;
-  grid-template-columns: repeat(var(--sig-cols, 1), minmax(0, 1fr));
-  gap: 1.5rem 1rem;
-  justify-items: center;
+.ink {
+  --w: 200px;
+  position: relative;
+  flex: none;
+  width: var(--w);
+  height: calc(var(--w) * 0.75);
+}
+
+/* the stamp sits behind the signature, as stamped by hand */
+.inkStamp,
+.inkName {
+  position: absolute;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  user-select: none;
+}
+
+.inkStamp {
+  width: 56%;
+  height: 84%;
+  top: 4%;
+  left: 29%;
+  transform: rotate(-8deg);
+  opacity: 0.85;
+}
+
+.inkName {
+  width: 70%;
+  height: 82%;
+  left: 9%;
+  bottom: 7%;
+}
+
+.signText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+
+.signText strong {
+  font-size: 1.02rem;
+}
+
+.signText span {
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: #56657f;
+}
+
+.many .signs {
+  padding: 14px 20px 18px;
+  border-inline-start: 0;
+  border-top: 1px solid #ece2c6;
+}
+
+.many .ink {
+  --w: 140px;
+}
+
+.many .main {
+  padding-top: 26px;
+  padding-bottom: 18px;
+}
+
+.many .main .label {
+  margin-top: 16px;
+}
+
+.many .details {
+  padding-top: 18px;
 }
 
 .stamp {
-  display: block;
-  width: 120px;
-  margin: 1.3rem auto 0;
-  opacity: 0.9;
+  width: 116px;
 }
 
-.footer {
-  margin: 1.2rem 0 0;
-  font-size: 0.8rem;
-  color: #94a3b8;
-  line-height: 1.5;
+.source {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 13px 38px;
+  border-top: 1px solid #e6ebf2;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  color: #56657f;
 }
 
 .button {
-  margin-top: 0.8rem;
+  align-self: flex-start;
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  height: 44px;
-  padding: 0 1.2rem;
+  gap: 8px;
+  margin-top: 24px;
+  padding: 11px 22px;
   border: 0;
   border-radius: 999px;
-  background: #1a4970;
+  background: #102141;
   color: #ffffff;
   font: inherit;
   font-weight: 700;
@@ -324,33 +354,104 @@
   cursor: pointer;
 }
 
-[dir="rtl"] .name,
-[dir="rtl"] .program,
-[dir="rtl"] .muted,
-[dir="rtl"] .headline,
-[dir="rtl"] .badge,
-[dir="rtl"] .revokedBox {
-  font-family: "Cairo", sans-serif;
+.button:hover {
+  background: #1a4970;
+  color: #ffffff;
 }
 
-@media (max-width: 600px) {
-  .card {
-    padding: 1.3rem 1.1rem 1.5rem;
-  }
-
-  .signaturesGrid {
-    grid-template-columns: repeat(min(var(--sig-cols, 1), 2), minmax(0, 1fr));
-  }
+.button:focus-visible,
+.langs button:focus-visible {
+  outline: 2px solid #d4a912;
+  outline-offset: 2px;
 }
 
-@media (max-width: 400px) {
-  .signaturesGrid {
-    grid-template-columns: 1fr;
+@media (max-width: 900px) {
+  .page {
+    align-items: flex-start;
+    justify-content: center;
+    padding: calc(62px + min(21vh, 168px)) 14px 24px;
+  }
+
+  .brand {
+    top: 0.85rem;
+    max-width: calc(100% - 190px);
+    font-size: 0.92rem;
+  }
+
+  .panel,
+  .single {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(520px, 100%);
+    border-radius: 22px;
+  }
+
+  .main,
+  .many .main {
+    padding: 20px 20px 16px;
+  }
+
+  .seal {
+    width: 36px;
+    height: 36px;
+  }
+
+  .main .label {
+    margin-top: 14px;
+  }
+
+  .name {
+    font-size: 1.42rem;
+  }
+
+  .main .program {
+    margin-top: 6px;
+    font-size: 1rem;
+  }
+
+  .details {
+    gap: 10px 28px;
+    padding-top: 16px;
+  }
+
+  .signs,
+  .many .signs {
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 18px;
+    border-inline-start: 0;
+    border-top: 1px solid #ece2c6;
+  }
+
+  .sign {
+    flex: none;
+    width: 100%;
+    flex-direction: row;
+    gap: 10px;
+    text-align: start;
+  }
+
+  .ink,
+  .many .ink {
+    --w: 128px;
+  }
+
+  .signText {
+    margin: 0;
+    align-items: flex-start;
+  }
+
+  .stamp {
+    width: 84px;
+  }
+
+  .source {
+    padding: 10px 20px;
+    font-size: 0.78rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card {
+  .panel {
     animation: none;
   }
 }

@@ -1,29 +1,33 @@
 {
-  "loading": "Memeriksa sertifikat…",
-  "tab_found": "Sertifikat terverifikasi",
-  "tab_check": "Verifikasi sertifikat",
+  "loading": "Memeriksa dokumen…",
+  "tab_found": "Dokumen terverifikasi",
+  "tab_check": "Verifikasi dokumen",
   "authentic_badge": "Sertifikat Asli MTI",
   "revoked_badge": "Sertifikat Dicabut",
   "revoked_title": "Sertifikat ini sudah tidak berlaku.",
   "revoked_text": "Sertifikat ini pernah diterbitkan oleh Markaz Tadarus Indonesia, tetapi kemudian dicabut.",
   "revoked_reason": "Alasan",
   "issued_to": "Diberikan kepada",
-  "program": "Deskripsi",
   "event_date": "Tanggal kegiatan",
   "issued_on": "Diterbitkan",
   "document_code": "Kode dokumen",
   "signatures_title": "Tanda tangan resmi",
   "footer_text": "Data ini berasal langsung dari catatan resmi Markaz Tadarus Indonesia.",
   "footer_revoked": "Status ini berasal langsung dari catatan resmi Markaz Tadarus Indonesia.",
-  "invalid_title": "Sertifikat tidak ditemukan",
+  "invalid_title": "Dokumen tidak ditemukan",
   "invalid_subtext": "Kode ini tidak terdaftar di catatan kami. Periksa kembali kodenya, atau hubungi Markaz Tadarus Indonesia.",
   "home": "Ke beranda",
   "retry": "Coba lagi",
   "errors": {
-    "failed": "Sertifikat belum dapat diperiksa. Periksa koneksi internet Anda."
+    "failed": "Dokumen belum dapat diperiksa. Periksa koneksi internet Anda.",
+    "title": "Belum dapat diperiksa"
   },
-  "certificate_number": "Nomor sertifikat",
   "pdf_download": "Unduh PDF",
   "pdf_preparing": "Menyiapkan PDF…",
-  "rotate_hint": "Putar ponsel untuk melihat sertifikat lebih besar"
+  "rotate_hint": "Putar ponsel untuk melihat sertifikat lebih besar",
+  "brand": "Markaz Tadarus Indonesia",
+  "doc_badge": "Dokumen asli MTI",
+  "doc_revoked_badge": "Dokumen dicabut",
+  "doc_revoked_text": "Dokumen ini pernah diterbitkan Markaz Tadarus Indonesia, lalu dicabut. Sudah tidak berlaku.",
+  "document_number": "Nomor dokumen"
 }

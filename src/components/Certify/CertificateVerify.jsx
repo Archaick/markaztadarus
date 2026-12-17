@@ -13,10 +13,10 @@ import {
   updateDoc,
   where,
 } from "firebase/firestore";
-import { IconAlertTriangle, IconBan, IconCheck, IconHome2, IconRefresh } from "@tabler/icons-react";
+import { IconAlertTriangle, IconCheck, IconHome2, IconRefresh, IconX } from "@tabler/icons-react";
 import { db } from "../../../firebaseConfig";
 import stampImg from "../../assets/imgs/stamp.png";
-import SignatureBlock from "./SignatureBlock";
+import DawnEarth from "./DawnEarth";
 import { fetchSignersFor, resolveCertificateSigners, signerInLang } from "./signerUtils";
 import { CERTS, PUBLIC, certDate, certLang, displayName, displayProgram, normCode, publicFields } from "./certSchema";
 import EarthLoader from "../Common/EarthLoader";
@@ -128,7 +128,7 @@ export default function CertificateVerify() {
   useEffect(() => {
     const previous = document.title;
     const revokedNow = state.cert?.status === "revoked";
-    const label = state.phase !== "found" ? t("tab_check") : revokedNow ? t("revoked_badge") : t("tab_found");
+    const label = state.phase !== "found" ? t("tab_check") : revokedNow ? t("doc_revoked_badge") : t("tab_found");
     document.title = `${label} · Markaz Tadarus Indonesia`;
     return () => {
       document.title = previous;
@@ -175,127 +175,142 @@ export default function CertificateVerify() {
     );
   }
 
+  const signers = state.signers || [];
+  const found = state.phase === "found";
+  const seal = (Icon, bad) => (
+    <span className={`${styles.seal} ${bad ? styles.sealBad : ""}`}>
+      <Icon size={24} stroke={3} />
+    </span>
+  );
+
+  // the answer at dawn: the Earth beside the panel (above it on a phone), all on one screen
   return (
     <main className={styles.page} dir={rtl ? "rtl" : "ltr"}>
-      <div className={styles.pattern} aria-hidden="true" />
-
+      <DawnEarth rtl={rtl} />
+      <header className={styles.brand}>
+        <img src="/MTIFavicon.png" alt="" width="34" height="34" />
+        <span>{t("brand")}</span>
+      </header>
       {langs}
 
-      <section className={`${styles.card} ${revoked ? styles.cardRevoked : ""}`} aria-live="polite">
-        {state.phase === "loading" ? null : (
-          <header className={styles.brand}>
-            <img src="/MTIFavicon.png" alt="" width="44" height="44" />
-            <span>Markaz Tadarus Indonesia</span>
-          </header>
-        )}
-
-        {state.phase === "found" && (
+      <section
+        className={`${styles.panel} ${!found || revoked ? styles.single : signers.length > 1 ? styles.many : ""}`}
+        aria-live="polite"
+      >
+        {found && (
           <>
-            <div className={styles.sealWrap}>
-              <span className={`${styles.seal} ${revoked ? styles.sealRevoked : ""}`}>
-                {revoked ? <IconBan size={38} /> : <IconCheck size={40} stroke={3} />}
-              </span>
-              <span className={`${styles.badge} ${revoked ? styles.badgeRevoked : ""}`}>
-                {revoked ? t("revoked_badge") : t("authentic_badge")}
-              </span>
+            <div className={styles.main}>
+              <p className={`${styles.status} ${revoked ? styles.statusBad : ""}`}>
+                {revoked ? seal(IconX, true) : seal(IconCheck)}
+                {revoked ? t("doc_revoked_badge") : t("doc_badge")}
+              </p>
+              {revoked && (
+                <div className={styles.revokedBox}>
+                  <p>{t("doc_revoked_text")}</p>
+                  {cert.revokedReason && (
+                    <p dir="auto">
+                      {t("revoked_reason")}: {cert.revokedReason}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              <p className={styles.label}>{t("issued_to")}</p>
+              <h1 className={styles.name} dir="auto">
+                {displayName(cert, lang)}
+              </h1>
+              <p className={styles.program} dir="auto">
+                {displayProgram(cert, lang)}
+              </p>
+              {cert.description && (
+                <p className={styles.muted} dir="auto">
+                  {cert.description}
+                </p>
+              )}
+
+              <dl className={styles.details}>
+                {cert.number && (
+                  <div>
+                    <dt>{t("document_number")}</dt>
+                    <dd dir="auto">{cert.number}</dd>
+                  </div>
+                )}
+                {event && (
+                  <div>
+                    <dt>{t("event_date")}</dt>
+                    <dd>{dateFormat.format(event)}</dd>
+                  </div>
+                )}
+                {issued && (
+                  <div>
+                    <dt>{t("issued_on")}</dt>
+                    <dd>{dateFormat.format(issued)}</dd>
+                  </div>
+                )}
+                <div>
+                  <dt>{t("document_code")}</dt>
+                  <dd>
+                    <bdi className={styles.code}>{cert.code}</bdi>
+                  </dd>
+                </div>
+              </dl>
             </div>
 
-            {revoked && (
-              <div className={styles.revokedBox}>
-                <strong>{t("revoked_title")}</strong>
-                <p>{t("revoked_text")}</p>
-                {cert.revokedReason && (
-                  <p dir="auto">
-                    {t("revoked_reason")}: {cert.revokedReason}
-                  </p>
+            {!revoked && (
+              <aside className={styles.signs} aria-label={t("signatures_title")}>
+                {signers.length ? (
+                  signers
+                    .map((s) => signerInLang(s, lang))
+                    .map((s) => (
+                      <div key={s.id} className={styles.sign}>
+                        <div className={styles.ink}>
+                          {s.stampImg && <img src={s.stampImg} alt="" className={styles.inkStamp} draggable={false} />}
+                          {s.signatureImg && <img src={s.signatureImg} alt="" className={styles.inkName} draggable={false} />}
+                        </div>
+                        <div className={styles.signText}>
+                          <strong dir="auto">{s.name}</strong>
+                          <span dir="auto">{s.position}</span>
+                          {s.organization && <span dir="auto">{s.organization}</span>}
+                        </div>
+                      </div>
+                    ))
+                ) : (
+                  <img src={stampImg} alt="" className={styles.stamp} />
                 )}
-              </div>
+              </aside>
             )}
 
-            <p className={styles.label}>{t("issued_to")}</p>
-            <h1 className={styles.name} dir="auto">
-              {displayName(cert, lang)}
-            </h1>
-            <p className={styles.label}>{t("program")}</p>
-            <p className={styles.program} dir="auto">
-              {displayProgram(cert, lang)}
-            </p>
-            {cert.description && (
-              <p className={styles.muted} dir="auto">
-                {cert.description}
-              </p>
-            )}
-
-            <dl className={styles.details}>
-              {cert.number && (
-                <div className={styles.wide}>
-                  <dt>{t("certificate_number")}</dt>
-                  <dd dir="auto">{cert.number}</dd>
-                </div>
-              )}
-              {event && (
-                <div>
-                  <dt>{t("event_date")}</dt>
-                  <dd>{dateFormat.format(event)}</dd>
-                </div>
-              )}
-              {issued && (
-                <div>
-                  <dt>{t("issued_on")}</dt>
-                  <dd>{dateFormat.format(issued)}</dd>
-                </div>
-              )}
-              <div>
-                <dt>{t("document_code")}</dt>
-                <dd>
-                  <bdi className={styles.code}>{cert.code}</bdi>
-                </dd>
-              </div>
-            </dl>
-
-            {state.signers.length > 0 ? (
-              <div className={styles.signatures}>
-                <p className={styles.signaturesTitle}>{t("signatures_title")}</p>
-                <div className={styles.signaturesGrid} style={{ "--sig-cols": Math.min(state.signers.length, 3) }}>
-                  {state.signers.map((s) => (
-                    <SignatureBlock key={s.id} signer={signerInLang(s, lang)} />
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <img src={stampImg} alt="" className={styles.stamp} />
-            )}
-
-            <p className={styles.footer}>{revoked ? t("footer_revoked") : t("footer_text")}</p>
+            <p className={styles.source}>{revoked ? t("footer_revoked") : t("footer_text")}</p>
           </>
         )}
 
         {state.phase === "missing" && (
-          <div className={styles.center}>
-            <span className={`${styles.seal} ${styles.sealInvalid}`}>
-              <IconAlertTriangle size={36} />
-            </span>
-            <h1 className={styles.headline}>{t("invalid_title")}</h1>
+          <div className={styles.main}>
+            <h1 className={`${styles.status} ${styles.statusBad}`}>
+              {seal(IconX, true)}
+              {t("invalid_title")}
+            </h1>
             <p className={styles.muted}>{t("invalid_subtext")}</p>
             {rawCode && (
-              <p className={styles.codeBox}>
-                <bdi>{normCode(rawCode)}</bdi>
+              <p className={styles.codeLine}>
+                <bdi className={styles.code}>{normCode(rawCode)}</bdi>
               </p>
             )}
             <a href="/" className={styles.button}>
-              <IconHome2 size={16} /> {t("home")}
+              <IconHome2 size={17} /> {t("home")}
             </a>
           </div>
         )}
 
         {state.phase === "error" && (
-          <div className={styles.center}>
-            <span className={`${styles.seal} ${styles.sealInvalid}`}>
-              <IconRefresh size={34} />
-            </span>
-            <h1 className={styles.headline}>{t("errors.failed")}</h1>
+          <div className={styles.main}>
+            <h1 className={`${styles.status} ${styles.statusBad}`}>
+              {seal(IconAlertTriangle, true)}
+              {t("errors.title")}
+            </h1>
+            <p className={styles.muted}>{t("errors.failed")}</p>
             <button type="button" className={styles.button} onClick={() => setAttempt((n) => n + 1)}>
-              <IconRefresh size={16} /> {t("retry")}
+              <IconRefresh size={17} /> {t("retry")}
             </button>
           </div>
         )}

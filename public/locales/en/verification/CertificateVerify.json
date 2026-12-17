@@ -1,29 +1,33 @@
 {
-  "loading": "Checking the certificate…",
-  "tab_found": "Verified certificate",
-  "tab_check": "Certificate check",
+  "loading": "Checking the document…",
+  "tab_found": "Verified document",
+  "tab_check": "Document check",
   "authentic_badge": "Genuine MTI Certificate",
   "revoked_badge": "Certificate Revoked",
   "revoked_title": "This certificate is no longer valid.",
   "revoked_text": "It was issued by Markaz Tadarus Indonesia but has since been revoked.",
   "revoked_reason": "Reason",
-  "issued_to": "Awarded to",
-  "program": "Description",
+  "issued_to": "Issued to",
   "event_date": "Event date",
   "issued_on": "Issued",
   "document_code": "Document code",
   "signatures_title": "Official signatures",
   "footer_text": "These details come straight from the official records of Markaz Tadarus Indonesia.",
   "footer_revoked": "This status comes straight from the official records of Markaz Tadarus Indonesia.",
-  "invalid_title": "Certificate not found",
+  "invalid_title": "Document not found",
   "invalid_subtext": "This code is not in our records. Check the code again, or contact Markaz Tadarus Indonesia.",
   "home": "Go to home page",
   "retry": "Try again",
   "errors": {
-    "failed": "The certificate could not be checked yet. Please check your internet connection."
+    "failed": "The document could not be checked yet. Please check your internet connection.",
+    "title": "Could not check"
   },
-  "certificate_number": "Certificate number",
   "pdf_download": "Download PDF",
   "pdf_preparing": "Preparing the PDF…",
-  "rotate_hint": "Turn your phone for a bigger view"
+  "rotate_hint": "Turn your phone for a bigger view",
+  "brand": "Markaz Tadarus Indonesia",
+  "doc_badge": "Genuine MTI document",
+  "doc_revoked_badge": "Document revoked",
+  "doc_revoked_text": "Markaz Tadarus Indonesia issued this document and later revoked it. It is no longer valid.",
+  "document_number": "Document number"
 }
