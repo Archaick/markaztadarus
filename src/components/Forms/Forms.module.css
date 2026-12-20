@@ -1085,3 +1085,28 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* the screen after sending: the form's own words (21 Dec 2026) */
+.doneCard {
+  margin-top: 1rem;
+  padding: 1rem 1.1rem;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  border-top: 6px solid #10b981;
+  background: white;
+}
+
+.doneTitle {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  font-weight: 700;
+  color: #047857;
+}
+
+.doneHint {
+  margin: 0.25rem 0 0.6rem;
+  font-size: 0.82rem;
+  color: #64748b;
+}

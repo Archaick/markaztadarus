@@ -181,7 +181,10 @@
       "previewHint": "When off, people only see the Tadabbur and Tazkiyah boxes; their card still appears after sending."
     },
     "saveTooBig": "The form is too big to save (over 1 MB). Shorten long texts or split it into several forms.",
-    "saveDenied": "Could not save: the form is over the limit (500 questions and sections) or your account has no permission."
+    "saveDenied": "Could not save: the form is over the limit (500 questions and sections) or your account has no permission.",
+    "doneTitle": "After sending",
+    "doneHint": "What people see after they send the form. You can add a WhatsApp group link; links can be tapped. Leave empty for the usual message.",
+    "donePlaceholder": "Your answers have been received. Jazakumullahu khairan."
   },
   "types": {
     "short": "Short answer",

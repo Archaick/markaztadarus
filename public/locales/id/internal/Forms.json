@@ -179,7 +179,10 @@
       "previewHint": "Jika dimatikan, peserta hanya melihat kotak Tadabbur dan Tazkiyah; kartunya tetap muncul setelah mengirim."
     },
     "saveTooBig": "Formulir terlalu besar untuk disimpan (isinya melebihi 1 MB). Pendekkan teks yang panjang atau bagi menjadi beberapa formulir.",
-    "saveDenied": "Tidak dapat menyimpan: formulir melebihi batas (500 pertanyaan dan bagian) atau akun Anda tidak punya izin."
+    "saveDenied": "Tidak dapat menyimpan: formulir melebihi batas (500 pertanyaan dan bagian) atau akun Anda tidak punya izin.",
+    "doneTitle": "Setelah dikirim",
+    "doneHint": "Kalimat yang muncul setelah orang mengirim formulir. Bisa diisi link grup WhatsApp; link langsung bisa diklik. Kosongkan untuk kalimat bawaan.",
+    "donePlaceholder": "Jawaban Anda telah kami terima. Jazakumullahu khairan."
   },
   "types": {
     "short": "Jawaban singkat",

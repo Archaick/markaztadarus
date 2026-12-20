@@ -16,6 +16,7 @@ import {
   Textarea,
 } from "@mantine/core";
 import {
+  IconCircleCheck,
   IconAlignLeft,
   IconArrowDown,
   IconArrowUp,
@@ -49,6 +50,7 @@ import { dateLimits, AUTO_GRADED, MAX_TRACE_WORDS, TRACE, FIELD_TYPES, FIRST_SEC
 const editableOf = (form, key) => ({
   title: form.title || "",
   description: form.description || "",
+  doneText: form.doneText || "", // what the "thank you" screen says, links and all (owner, 21 Dec 2026)
   language: form.language || "id",
   fields: form.fields || [],
   firstNext: form.firstNext || "next",
@@ -327,6 +329,7 @@ export default function FormBuilder({ form, editorEmail, quizKey }) {
     const clean = {
       title: draft.title.trim(),
       description: draft.description.trim(),
+      doneText: draft.doneText.trim(),
       language: draft.language,
       firstNext: targets.has(draft.firstNext) ? draft.firstNext : "next",
       fields: draft.fields.map((f) => {
@@ -388,7 +391,7 @@ export default function FormBuilder({ form, editorEmail, quizKey }) {
     const keyChanged = JSON.stringify(key) !== JSON.stringify(quizKey || {});
     setSaving(true);
     try {
-      const changed = ["title", "description", "language", "fields", "firstNext"].filter(
+      const changed = ["title", "description", "doneText", "language", "fields", "firstNext"].filter(
         (k) => JSON.stringify(form[k] ?? "") !== JSON.stringify(clean[k] ?? "")
       );
       await auditedWrite(
@@ -925,6 +928,23 @@ export default function FormBuilder({ form, editorEmail, quizKey }) {
         <button type="button" className={`${styles.addQuestion} ${styles.addSection}`} onClick={addSection}>
           <IconLayoutList size={18} /> {t("builder.addSection")}
         </button>
+      </div>
+
+      {/* the screen after sending: its own words, e.g. the link to the WhatsApp group */}
+      <div className={styles.doneCard}>
+        <p className={styles.doneTitle}>
+          <IconCircleCheck size={18} /> {t("builder.doneTitle")}
+        </p>
+        <p className={styles.doneHint}>{t("builder.doneHint")}</p>
+        <RichTextarea
+          autosize
+          minRows={2}
+          dir={contentDir}
+          value={draft.doneText}
+          onValue={(doneText) => setDraft((d) => ({ ...d, doneText }))}
+          placeholder={t("builder.donePlaceholder")}
+          aria-label={t("builder.doneTitle")}
+        />
       </div>
 
       <Text size="xs" c="dimmed" ta="center" mt="xs">

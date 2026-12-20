@@ -574,7 +574,8 @@ export default function PublicForm() {
             ))}
         {form.allowDownload && sent && <OwnCopy form={form} answers={sent.answers} sectionIds={sent.sectionIds} sentAt={sent.at} />}
         {result && <QuizResult form={form} result={result} />}
-        <StateCard icon={IconCircleCheck} tone="toneGreen" title={t("public.thanksTitle")} text={t("public.thanksText")}>
+        <StateCard icon={IconCircleCheck} tone="toneGreen" title={t("public.thanksTitle")} text={form.doneText ? "" : t("public.thanksText")}>
+          {form.doneText && <RichText text={form.doneText} className={styles.doneText} />}
           <button
             type="button"
             className={styles.linkButton}

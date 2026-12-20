@@ -940,3 +940,11 @@
 .kartuDone .ownCopyText {
   margin-bottom: 1rem;
 }
+
+/* the form's own words after sending (21 Dec 2026), e.g. a WhatsApp group link */
+.doneText {
+  margin: 0.4rem 0 0.2rem;
+  color: #475569;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
