@@ -1,4 +1,5 @@
 .about {
+  scroll-margin-top: 48px; /* menu links stop with the title clear of the fixed bar */
   --navy: #1a4970;
   --navy-deep: #102141;
   --gold: #b8960c;

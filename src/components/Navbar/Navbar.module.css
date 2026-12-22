@@ -4,19 +4,13 @@
   left: 0;
   width: 100%;
   z-index: 1000;
-  background: rgba(255, 255, 255, 0.55);
-  backdrop-filter: blur(20px) saturate(170%);
-  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  background: rgba(5, 6, 10, 0.94);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   padding: 1rem 2rem;
-  border-bottom: 1px solid rgba(171, 139, 43, 0.1);
-  transition: all 0.4s ease;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  transition: background-color 0.4s ease, border-color 0.4s ease;
   font-family: "Outfit", sans-serif;
-}
-
-.navbar.scrolled {
-  background: rgba(255, 255, 255, 0.72);
-  border-bottom-color: rgba(255, 255, 255, 0.9);
-  box-shadow: 0 10px 30px -18px rgba(16, 33, 65, 0.35);
 }
 
 .container {
@@ -29,6 +23,7 @@
 
 .logoImage {
   height: 35px;
+  filter: brightness(0) invert(1);
 }
 
 .navLinks {
@@ -39,7 +34,7 @@
 
 .navLink {
   text-decoration: none;
-  color: #1a4970;
+  color: rgba(255, 255, 255, 0.9);
   font-weight: 600;
   font-size: 0.95rem;
   transition: all 0.3s ease;
@@ -47,14 +42,14 @@
 }
 
 .navLink:hover {
-  color: #ab8b2b;
+  color: #f3d27a;
 }
 
 /* Language Toggle Styles */
 .languageToggle {
-  background: rgba(26, 73, 112, 0.05);
-  border: 1px solid rgba(26, 73, 112, 0.1);
-  color: #1a4970;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
   padding: 0.5rem 1rem;
   border-radius: 100px;
   display: flex;
@@ -67,8 +62,8 @@
 }
 
 .languageToggle:hover {
-  background: #1a4970;
-  color: #ffffff;
+  background: #ffffff;
+  color: #05060a;
 }
 
 .mobileControls {
@@ -80,7 +75,7 @@
 .languageToggleMobile {
   background: transparent;
   border: none;
-  color: #1a4970;
+  color: #ffffff;
   display: flex;
   align-items: center;
   gap: 0.4rem;
@@ -118,12 +113,12 @@
 }
 
 .burger {
-  color: #1a4970 !important;
+  color: #ffffff !important;
 }
 
 /* Mobile Menu Styles */
 .mobileMenu {
-  background: #ffffff !important;
+  background: #05060a !important;
 }
 
 .mobileNav {
@@ -139,6 +134,10 @@
   justify-content: space-between;
   align-items: center;
   padding: 1rem;
+}
+.closeButton {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #ffffff !important;
 }
 /* Tadarus Global: a gently pulsing gold dot and a small arrow, to draw the eye */
 .beacon {
@@ -164,7 +163,7 @@
 .beaconArrow {
   margin-inline-start: 3px;
   vertical-align: -2px;
-  color: #ab8b2b;
+  color: #f3d27a;
   transition: transform 0.2s ease;
 }
 
@@ -199,7 +198,7 @@ a:hover > .beaconArrow {
   display: inline-flex;
   margin-inline-end: 7px;
   vertical-align: -3px;
-  color: #ab8b2b;
+  color: #f3d27a;
 }
 .liveDot {
   position: absolute;
@@ -209,7 +208,7 @@ a:hover > .beaconArrow {
   height: 7px;
   border-radius: 50%;
   background: #22c55e;
-  box-shadow: 0 0 0 1.5px #ffffff;
+  box-shadow: 0 0 0 1.5px #05060a;
 }
 .liveDot::after {
   content: "";
@@ -232,40 +231,11 @@ a:hover > .beaconArrow {
   }
 }
 
-/* ── over the home page's night sky: dark glass, white words (15 Nov 2026) ── */
+/* ── over the home page's hero: almost clear, only a little shade for the words ── */
 .navbar.night {
-  background: rgba(9, 24, 50, 0.38);
-  border-bottom-color: rgba(255, 255, 255, 0.08);
+  background: linear-gradient(180deg, rgba(3, 4, 7, 0.72) 0%, rgba(3, 4, 7, 0.3) 62%, rgba(3, 4, 7, 0) 100%);
+  border-bottom-color: transparent;
   box-shadow: none;
-}
-.night .logoImage {
-  filter: brightness(0) invert(1);
-}
-.night .navLink {
-  color: rgba(255, 255, 255, 0.9);
-}
-.night .navLink:hover {
-  color: #f3d27a;
-}
-.night .live,
-.night .beaconArrow {
-  color: #f3d27a;
-}
-.night .liveDot {
-  box-shadow: 0 0 0 1.5px #0b1f3f;
-}
-.night .languageToggle {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.22);
-  color: #ffffff;
-}
-.night .languageToggle:hover {
-  background: #ffffff;
-  color: #0b1f3f;
-}
-.night .languageToggleMobile {
-  color: #ffffff;
-}
-.night .burger {
-  color: #ffffff !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }

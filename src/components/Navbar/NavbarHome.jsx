@@ -9,8 +9,8 @@ import whiteLogo from "../../assets/imgs/MT-logo-white.svg";
 
 // Home Page (MAIN PAGE)
 
-// `night`: the home page, where the hero is the night sky; the bar is dark glass over it
-// and turns light once the page has scrolled past the hero.
+// Black glass on every page, as the space behind the Earth. `night`: the home page, where it is
+// almost clear over the hero, and turns to glass once the page has scrolled past it.
 export default function NavbarHome({ night = false }) {
   const { t, i18n } = useTranslation();
   const [opened, { toggle, close }] = useDisclosure(false);
@@ -67,8 +67,12 @@ export default function NavbarHome({ night = false }) {
   };
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > window.innerHeight - 90);
-    window.addEventListener("scroll", handleScroll);
+    const handleScroll = () => {
+      const hero = document.getElementById("home");
+      setScrolled(hero ? hero.getBoundingClientRect().bottom < 90 : window.scrollY > 40);
+    };
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
@@ -170,7 +174,7 @@ export default function NavbarHome({ night = false }) {
             onClick={toggle}
             className={styles.burger}
             hiddenFrom="md"
-            color="black"
+            color="white"
           />
         </div>
 
