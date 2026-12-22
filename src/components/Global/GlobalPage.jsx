@@ -4,6 +4,7 @@ import { IconArrowLeft, IconChevronDown, IconMap2, IconMinus, IconPlus, IconWorl
 import { useTranslation } from "react-i18next";
 import WorldGlobe from "./WorldGlobe";
 import FiveStars from "./FiveStars";
+import SpaceSky from "./SpaceSky";
 import { ORIGIN, countryName, useGlobalContent } from "./globalData";
 import Flag from "./Flag";
 import LivePanel from "./LivePanel";
@@ -124,7 +125,7 @@ export default function GlobalPage({ embedded = false }) {
 
   return (
     <div className={`${styles.page} ${embedded ? styles.embedded : ""}`} dir={rtl ? "rtl" : "ltr"}>
-      <div className={styles.stars} aria-hidden="true" />
+      <SpaceSky className={styles.stars} />
 
       <header className={styles.top}>
         {/* on the home page: a way to the full screen, in place of the way home */}

@@ -323,12 +323,6 @@
   transform-origin: center;
   animation: guruPulse 1.8s ease-out infinite;
 }
-.guruPill {
-  fill: #0b5e46;
-  stroke: #6ee7b7;
-  stroke-width: 1.2;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
-}
 .guruPillOn {
   fill: #0f9f6e;
   stroke: #fff;
@@ -370,5 +364,73 @@
   to {
     transform: scale(1.6);
     opacity: 0;
+  }
+}
+
+/* the real Earth (SpaceEarth) lies under the map: the plain countries go clear, and only what
+   means something is coloured. Close in, where the picture is no longer sharp, the land fills in */
+.space {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+  pointer-events: none;
+}
+.space canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.real .space {
+  opacity: 1;
+}
+.real .sphere {
+  opacity: 0;
+}
+.real .country {
+  fill: rgba(44, 50, 60, var(--map, 0));
+  stroke: rgba(255, 255, 255, calc(0.1 + 0.18 * var(--map, 0)));
+}
+.real .hover {
+  fill: rgba(255, 255, 255, 0.16);
+}
+.real .program {
+  fill: #e0b024;
+  stroke: #ffe9a8;
+  animation-name: glowReal;
+}
+.real .program.hover {
+  fill: #ffd24a;
+}
+.real .origin,
+.real .origin.program {
+  fill: rgba(24, 140, 96, 0.3);
+  stroke: rgba(201, 242, 223, 0.85);
+}
+.real .origin.hover {
+  fill: rgba(39, 170, 122, 0.42);
+}
+.real .selected {
+  fill: rgba(255, 255, 255, 0.24);
+}
+.real .program.selected {
+  fill: #ffd95a;
+}
+.real .origin.selected {
+  fill: rgba(47, 180, 130, 0.45);
+}
+/* its provinces are drawn over it, each with its own colour: no gold underneath */
+.real .country.split {
+  fill: rgba(44, 50, 60, var(--map, 0));
+  stroke: none;
+  animation: none;
+}
+@keyframes glowReal {
+  0%,
+  100% {
+    fill-opacity: 0.6;
+  }
+  50% {
+    fill-opacity: 0.78;
   }
 }

@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, forwardRef } from "react";
+import { Suspense, lazy, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, forwardRef } from "react";
 import { geoBounds, geoCircle, geoContains, geoDistance, geoGraticule10, geoOrthographic, geoPath, geoRotation } from "d3-geo";
 import HolyPlaces from "../Common/HolyPlaces";
-import { closeUpOf, flightAt } from "../Common/haramainFlight";
 import { provinceList, provinceTotals } from "../../data/mtiProvinceData";
 import { COUNTRIES, ORIGIN, anchorOf, countryByCode, moonNow, subsolarPoint } from "./globalData";
 import { CENTROIDS, ProvinceMarks, ProvinceShapes, SHOW_PINS, SHOW_PROVINCES, provinceAt, provinceMarks } from "./ProvinceLayer";
@@ -9,6 +8,9 @@ import LiveLayer from "./LiveLayer";
 import GuruLayer from "./GuruLayer";
 import { useLiveSessions } from "./liveSessions";
 import styles from "./WorldGlobe.module.css";
+
+// the real Earth under the dark globe's map; three.js loads with it, after the map shows
+const SpaceEarth = lazy(() => import("./SpaceEarth"));
 
 const GRATICULE = geoGraticule10();
 const SPHERE = { type: "Sphere" };
@@ -38,13 +40,11 @@ const wrapDelta = (a, b) => ((((b - a) % 360) + 540) % 360) - 180;
  * is called on every tap with where on Earth it landed (the dashboard uses it
  * to place cities). `provinces` are Indonesia's program provinces (as the
  * home page map stores them); with `onProvince(name, placeIndex)` they can be
- * picked, `onProvinceHover(name | null)` previews them on a mouse, and
+ * picked, and
  * `selectedProvince` is outlined.
  *
  * `fit` (province shapes) makes the globe open on them, fitted to its box,
- * and come back there with `home()`; `story` (0–1) plays the opening flight
- * from the Haramain, out to the Earth and down to that view (a tap calls
- * `onSkip`). `page` leaves one-finger and wheel scrolling to the page (zoom
+ * and come back there with `home()`. `page` leaves one-finger and wheel scrolling to the page (zoom
  * with two fingers or Ctrl + wheel); `theme` "day" draws it light, without
  * the night side. The parent can call `ref.current.home()`, `.world()`,
  * `.zoomBy(factor)`, `.flyTo(code)`, `.flyToPoint([lon, lat], zoom)` and
@@ -62,10 +62,7 @@ const WorldGlobe = forwardRef(function WorldGlobe(
     provinces = {},
     selectedProvince = null,
     onProvince,
-    onProvinceHover,
     fit = null,
-    story,
-    onSkip,
     page = false,
     theme = "night",
     labels,
@@ -83,6 +80,9 @@ const WorldGlobe = forwardRef(function WorldGlobe(
 ) {
   const day = theme === "day";
   const boxRef = useRef(null);
+  // the real Earth is drawn: the map above it goes clear
+  const [real, setReal] = useState(false);
+  const skyAt = useRef(null);
   const [size, setSize] = useState({ w: 600, h: 600 });
   // on a tall, narrow phone screen a little smaller, so the Sun and Moon have room beside it
   const base = sky && size.h > size.w * 1.15 ? Math.min(size.w * 0.34, size.h * 0.42) : Math.min(size.w, size.h) * 0.42;
@@ -144,34 +144,14 @@ const WorldGlobe = forwardRef(function WorldGlobe(
     return { lambda: -centre[0], phi: -centre[1], zoom: clamp(fitted.scale() / base, MIN_ZOOM, MAX_ZOOM) };
   }, [fit, size.w, size.h, base]);
 
-  // the opening story: from the Haramain out to the Earth, then down to the fitted view
-  const storyOn = story !== undefined && story < 1 && !!fitView && !reduceMotion;
-  const storyKeys = useMemo(() => {
-    if (!fitView) return null;
-    const end = { lambda: fitView.lambda, phi: fitView.phi, scale: fitView.zoom };
-    const globe = { lambda: end.lambda + 75, phi: end.phi - 18, scale: 1 };
-    return { end, globe, close: closeUpOf(globe) };
-  }, [fitView]);
-  const act = storyOn ? flightAt(clamp(story, 0, 1), storyKeys) : null;
-  if (act) view.current = { lambda: act.view.lambda, phi: act.view.phi, zoom: act.view.scale };
-  const storyRef = useRef(storyOn);
-  storyRef.current = storyOn;
-
   // until the visitor moves it, the globe stays fitted (also as its box changes size)
   useLayoutEffect(() => {
-    if (storyOn) {
-      touched.current = false;
-      motion.current.flight = null;
-      motion.current.vx = 0;
-      motion.current.vy = 0;
-      return;
-    }
     if (fitView && !touched.current) {
       motion.current.flight = null;
       view.current = { ...fitView };
       redraw();
     }
-  }, [fitView, storyOn, redraw]);
+  }, [fitView, redraw]);
 
   const flyTo = useCallback(
     (target, ms = 1300) => {
@@ -248,9 +228,7 @@ const WorldGlobe = forwardRef(function WorldGlobe(
       const m = motion.current;
       const v = view.current;
       let moved = false;
-      if (storyRef.current) {
-        // the story moves the camera
-      } else if (m.flight) {
+      if (m.flight) {
         const t = clamp((now - m.flight.start) / m.flight.ms, 0, 1);
         const e = easeInOut(t);
         const { from, to } = m.flight;
@@ -323,17 +301,10 @@ const WorldGlobe = forwardRef(function WorldGlobe(
     const h = p ? hit(p[0], p[1]) : null;
     const province = onProvince ? h?.province || null : null;
     setHover(onSelect && !province ? h?.code || null : null);
-    if (province !== hoverProvince) {
-      setHoverProvince(province);
-      onProvinceHover?.(province);
-    }
+    if (province !== hoverProvince) setHoverProvince(province);
   };
 
   const onPointerDown = (e) => {
-    if (storyRef.current) {
-      onSkip?.();
-      return;
-    }
     try {
       boxRef.current.setPointerCapture(e.pointerId);
     } catch {
@@ -358,7 +329,7 @@ const WorldGlobe = forwardRef(function WorldGlobe(
   const onPointerMove = (e) => {
     const p = local(e);
     if (!pointers.current.has(e.pointerId)) {
-      if (e.pointerType === "mouse" && !storyRef.current) hoverAt(p);
+      if (e.pointerType === "mouse") hoverAt(p);
       return;
     }
     pointers.current.set(e.pointerId, p);
@@ -416,7 +387,7 @@ const WorldGlobe = forwardRef(function WorldGlobe(
   const onWheel = useCallback(
     (e) => {
       // on the page, the wheel scrolls the page unless Ctrl (or ⌘) is held
-      if (storyRef.current || (page && !e.ctrlKey && !e.metaKey)) return;
+      if (page && !e.ctrlKey && !e.metaKey) return;
       e.preventDefault();
       motion.current.flight = null;
       motion.current.lastInput = performance.now();
@@ -443,23 +414,26 @@ const WorldGlobe = forwardRef(function WorldGlobe(
   const twilight = geoCircle().center([sun[0] + 180, -sun[1]]).radius(96)();
   const iconSize = clamp(16 + view.current.zoom * 3, 18, 34);
   // in the light theme the Haramain and the line make way for the provinces up close
-  const holy = act
-    ? { opacity: act.holyOpacity, size: 22 * act.iconScale, reveal: act.reveal }
-    : { opacity: day ? clamp((SHOW_PINS - scale) / 220, 0, 1) : 1, size: iconSize };
+  const holyOpacity = day ? clamp((SHOW_PINS - scale) / 220, 0, 1) : 1;
   const pointing = (hover && onSelect) || (hoverProvince && onProvince);
 
   return (
     <div
       ref={boxRef}
-      className={`${styles.box} ${day ? styles.day : ""} ${page ? styles.page : ""} ${className}`}
+      className={`${styles.box} ${day ? styles.day : ""} ${page ? styles.page : ""} ${real && !day ? styles.real : ""} ${className}`}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
       onPointerLeave={() => hoverAt(null)}
-      style={{ cursor: storyOn ? "pointer" : pointing ? "pointer" : "grab" }}
+      style={{ cursor: pointing ? "pointer" : "grab" }}
     >
-      <svg width={size.w} height={size.h} className={styles.svg} aria-hidden="true">
+      {!day && (
+        <Suspense fallback={null}>
+          <SpaceEarth view={view.current} size={size} scale={scale} sun={sun} skyAt={sky ? skyAt : undefined} onReady={setReal} />
+        </Suspense>
+      )}
+      <svg width={size.w} height={size.h} className={styles.svg} style={{ "--map": clamp((view.current.zoom - 3) / 5, 0, 1) }} aria-hidden="true">
         <defs>
           <radialGradient id="wg-ocean-day" cx="40%" cy="35%" r="70%">
             <stop offset="0" stopColor="#f6f9fd" />
@@ -481,10 +455,10 @@ const WorldGlobe = forwardRef(function WorldGlobe(
         </defs>
 
         {/* the real Sun and Moon, far off in the direction they truly are */}
-        {sky && !day && <Sky view={view.current} size={size} sun={sun} moon={moon} globe={base} redraw={redraw} />}
+        {sky && !day && <Sky view={view.current} size={size} sun={sun} moon={moon} globe={base} redraw={redraw} at={skyAt} real={real} />}
 
         {/* the thin glowing air around the Earth */}
-        {!day && <circle cx={size.w / 2} cy={size.h / 2} r={scale * 1.15} fill="url(#wg-air)" />}
+        {!day && !real && <circle cx={size.w / 2} cy={size.h / 2} r={scale * 1.15} fill="url(#wg-air)" />}
         <path d={path(SPHERE)} className={styles.sphere} fill={day ? "url(#wg-ocean-day)" : "url(#wg-ocean)"} />
         <path d={path(GRATICULE)} className={styles.graticule} />
 
@@ -493,18 +467,18 @@ const WorldGlobe = forwardRef(function WorldGlobe(
           if (!d) return null;
           const program = !!programs[c.code];
           const isSel = c.code === selected;
-          const cls = [styles.country, program && styles.program, c.code === ORIGIN && styles.origin, isSel && styles.selected, hover === c.code && styles.hover].filter(Boolean).join(" ");
+          const cls = [styles.country, program && styles.program, c.code === ORIGIN && styles.origin, isSel && styles.selected, hover === c.code && styles.hover, c.code === "ID" && showProvinces && styles.split].filter(Boolean).join(" ");
           return <path key={c.code + c.name} d={d} className={cls} />;
         })}
 
         {/* Indonesia's provinces, once the globe is close */}
         {showProvinces && (
-          <ProvinceShapes path={path} provinces={provinces} totals={totals} selected={selectedProvince} hovered={hoverProvince} theme={day ? "day" : "night"} />
+          <ProvinceShapes path={path} provinces={provinces} totals={totals} selected={selectedProvince} hovered={hoverProvince} theme={day ? "day" : real ? "space" : "night"} />
         )}
 
         {/* where it is night right now, with a soft edge for dusk and dawn */}
-        {!day && <path d={path(twilight)} className={styles.twilight} />}
-        {!day && <path d={path(night)} className={styles.night} />}
+        {!day && !real && <path d={path(twilight)} className={styles.twilight} />}
+        {!day && !real && <path d={path(night)} className={styles.night} />}
 
         {/* the selected country again, above the night, so it always shows */}
         {selected && countryByCode.get(selected) && <path d={path(countryByCode.get(selected).feature) || ""} className={styles.selectedRing} />}
@@ -533,9 +507,8 @@ const WorldGlobe = forwardRef(function WorldGlobe(
 
         <HolyPlaces
           projection={projection}
-          opacity={holy.opacity}
-          size={holy.size}
-          reveal={holy.reveal}
+          opacity={holyOpacity}
+          size={iconSize}
           labels={labels}
           targets={targets.length ? targets : undefined}
           // the dark globe's own marks: navy discs with gold rings, over a light on the real spot
@@ -597,11 +570,12 @@ function useGlide(target) {
  * really is from the Earth now (so the Sun is on the side of the globe that
  * is in daylight), the Moon in its true phase with its lit edge towards the
  * Sun. Small and soft, behind the globe, so they never get in the way.
+ * Over the real Earth they are drawn by SpaceEarth, told through `at` where they stand.
  */
-function Sky({ view, size, sun, moon, globe, redraw }) {
+function Sky({ view, size, sun, moon, globe, redraw, at, real }) {
   // smaller on phones; the glow scales with it
   const r = clamp(Math.min(size.w, size.h) / 55, 5, 11);
-  const margin = r * 3.2;
+  const margin = r * (real ? 6 : 3.2);
   const cx = size.w / 2;
   const cy = size.h / 2;
   // along its true direction to the edge of the view; where that edge is too
@@ -635,6 +609,15 @@ function Sky({ view, size, sun, moon, globe, redraw }) {
   const [mx, my] = place(moonDir);
   // behind the camera they are only a soft hint
   const fade = (z) => clamp(1 - Math.max(0, z) * 0.55, 0.35, 1);
+
+  const turn = Math.atan2(my - sy, sx - mx); // from the Moon towards the Sun, y up
+  const beam = Math.sin(moon.phase * RAD);
+  at.current = {
+    sun: [sx, sy, r, clamp(1 - Math.max(0, sunDir.z) * 0.6, 0.35, 1)],
+    moon: [mx, my, r * 1.25, fade(moonDir.z)],
+    light: [Math.cos(turn) * beam, Math.sin(turn) * beam, -Math.cos(moon.phase * RAD)],
+  };
+  if (real) return null;
 
   const k = Math.cos(moon.phase * RAD);
   const rx = Math.abs(k) * r;

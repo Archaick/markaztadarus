@@ -15,7 +15,7 @@ export const CENTROIDS = Object.fromEntries(ALL_PROVINCES.map((f) => [f.properti
 const LOW = [246, 220, 140];
 const HIGH = [168, 122, 0];
 const shade = (ratio) => `rgb(${LOW.map((c, i) => Math.round(c + (HIGH[i] - c) * ratio)).join(", ")})`;
-const INACTIVE = { day: ["#bccfe4", "#aac2dc"], night: ["#33609f", "#3d6bb0"] };
+const INACTIVE = { day: ["#bccfe4", "#aac2dc"], night: ["#33609f", "#3d6bb0"], space: ["rgba(226,232,240,0.2)", "rgba(226,232,240,0.36)"] };
 
 const pinRadius = (programs) => 9 + Math.min(programs, 9) * 0.5;
 

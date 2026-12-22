@@ -1,9 +1,9 @@
 import { useRef } from "react";
 import CountUp from "react-countup";
-import { useInView } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import styles from "./Stats.module.css";
 import StatIcon from "./StatIcon";
+import useSeen from "../../Common/useSeen";
 import { DEFAULT_STATS, localized } from "../../../data/defaultStats";
 import { SITE_DOCS, useSiteContent } from "../siteContent";
 
@@ -13,7 +13,7 @@ const Stats = () => {
   const { t, i18n } = useTranslation("homepage/Stats");
   const stored = useSiteContent(SITE_DOCS.stats);
   const gridRef = useRef(null);
-  const inView = useInView(gridRef, { once: true, amount: 0.2 });
+  const inView = useSeen(gridRef, 0.2);
 
   // Numbers come from the Website dashboard once an admin has saved them.
   const items = (Array.isArray(stored?.items) ? stored.items : DEFAULT_STATS).filter((s) => s.visible !== false);

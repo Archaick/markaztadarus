@@ -4,7 +4,7 @@
   position: relative;
   min-height: 100vh;
   min-height: 100dvh;
-  background: #03040b;
+  background: #030407;
   color: #eef2fb;
   overflow-x: hidden;
 }
@@ -67,7 +67,7 @@
   margin: 0.45rem 0 0;
   font-size: 0.98rem;
   line-height: 1.55;
-  color: #b9c3d9;
+  color: #c4c6cc;
 }
 
 .pill {
@@ -132,7 +132,7 @@
   gap: 0.35rem;
   font-size: 0.88rem;
   font-weight: 600;
-  color: #c9d4ea;
+  color: #d6d8dd;
   text-decoration: underline;
   text-underline-offset: 3px;
 }

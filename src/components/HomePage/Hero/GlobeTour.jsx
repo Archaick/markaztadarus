@@ -7,6 +7,7 @@ import { SITE_DOCS, useSiteContent } from "../siteContent";
 import { useSchoolMap } from "../../Global/schoolMap";
 import earthWhole from "../../../assets/imgs/homepage/tour/earth-night.webp";
 import earthTour from "../../../assets/imgs/homepage/tour/earth-night-tour.webp";
+import { airMaterial, bakeClouds, bakeGalaxy, earthMaterial, glareTexture, skyMaterial, starField } from "../../Common/spaceShaders";
 import styles from "./GlobeTour.module.css";
 
 /*
@@ -59,13 +60,6 @@ const STARS = {
   wide: [[0.5, 0.3], [0.6, 0.22], [0.7, 0.19], [0.8, 0.22], [0.9, 0.3]],
   narrow: [[0.14, 0.2], [0.32, 0.15], [0.5, 0.13], [0.68, 0.15], [0.86, 0.2]],
 };
-
-// shared by the air and the daylit edge: normals and positions in the world, and how nearly a
-// point lies in line with the Sun as the camera sees it (forward scattering: air glows brightest beside the Sun)
-const LIT_VS =
-  "varying vec3 vN; varying vec3 vWN; varying vec3 vWP; void main(){ vN = normalize(normalMatrix * normal); vWN = normalize(mat3(modelMatrix) * normal); vec4 wp = modelMatrix * vec4(position,1.0); vWP = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }";
-const LIT_HEAD =
-  "uniform vec3 uSun; uniform float uAmt; varying vec3 vN; varying vec3 vWN; varying vec3 vWP; float toSun(){ return pow(max(dot(normalize(vWP - cameraPosition), uSun), 0.0), 260.0); }\n";
 
 const smooth = (x) => x * x * (3 - 2 * x);
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -214,100 +208,33 @@ export default function GlobeTour({ lang = "id", rtl, steps = [], onFinale, ambi
       return tex;
     };
 
+    // the light: the Sun's direction from the Earth's centre, how strong it is, and a faint moon
+    const sunlit = { uSun: { value: new THREE.Vector3(1, 0, 0) }, uMoon: { value: new THREE.Vector3(0, 1, 0) }, uAmt: { value: 0 } };
+    const wide = el.clientWidth >= 900;
+    const clouds = bakeClouds(renderer, wide ? 2048 : 1024);
+
+    // black space, the Milky Way through the part of the sky the camera faces during the 5T, and the stars
+    const behind = onGlobe(2, 296).normalize();
+    const across = new THREE.Vector3(0, 1, 0).cross(behind).normalize().applyAxisAngle(behind, 0.6);
+    const pole = new THREE.Vector3().crossVectors(behind, across).normalize();
+    const galaxy = bakeGalaxy(renderer, wide ? 2048 : 1024, pole, behind);
+    const space = new THREE.Mesh(new THREE.SphereGeometry(60, 48, 32), skyMaterial(galaxy.texture));
+    space.renderOrder = -2;
+    scene.add(space);
+    const sky = starField(wide ? 18000 : 9000, pole, renderer.getPixelRatio());
+    scene.add(sky);
+
     // the Earth at night, and over it the sharper stretch from Makkah to Papua
-    const earth = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 96), new THREE.MeshBasicMaterial({ map: texture(earthWhole) }));
+    const earth = new THREE.Mesh(new THREE.SphereGeometry(1, 192, 128), earthMaterial(texture(earthWhole), clouds.texture, sunlit));
     scene.add(earth);
     const rad = THREE.MathUtils.degToRad;
     const patch = new THREE.Mesh(
       new THREE.SphereGeometry(1.0006, 256, 128, rad(PATCH.lon0 + 180), rad(PATCH.lon1 - PATCH.lon0), rad(90 - PATCH.lat0), rad(PATCH.lat0 - PATCH.lat1)),
-      new THREE.MeshBasicMaterial({ map: texture(earthTour) })
+      earthMaterial(texture(earthTour), clouds.texture, sunlit, [(PATCH.lon0 + 180) / 360, (PATCH.lat1 + 90) / 180, (PATCH.lon1 - PATCH.lon0) / 360, (PATCH.lat0 - PATCH.lat1) / 180])
     );
     scene.add(patch);
-
-    // the thin blue air around the Earth, brightest at its edge, and warm where the Sun is behind it
-    // uSun: the way to the Sun from the Earth's centre; uAmt: how much it is up (0 before it rises)
-    const sunlit = { uSun: { value: new THREE.Vector3(1, 0, 0) }, uAmt: { value: 0 } };
-    const air = new THREE.Mesh(
-      new THREE.SphereGeometry(1.07, 96, 64),
-      new THREE.ShaderMaterial({
-        side: THREE.BackSide,
-        blending: THREE.AdditiveBlending,
-        transparent: true,
-        depthWrite: false,
-        vertexShader: LIT_VS,
-        uniforms: sunlit,
-        fragmentShader: LIT_HEAD + "void main(){ float i = pow(clamp(0.78 - dot(vN, vec3(0.0,0.0,1.0)), 0.0, 1.0), 3.2); vec3 night = vec3(0.32, 0.56, 1.0) * 1.4 * (1.0 - 0.85 * uAmt); float d = dot(normalize(vWN), uSun); float lit = smoothstep(-0.9, 0.5, d); float f = toSun(); vec3 day = mix(vec3(1.0, 0.52, 0.2), vec3(1.0, 0.9, 0.74), f) * lit * (0.22 + 6.0 * f); gl_FragColor = vec4((night + day * uAmt) * i, 1.0); }",
-      })
-    );
-    scene.add(air);
-    const rim = new THREE.Mesh(
-      new THREE.SphereGeometry(1.002, 96, 64),
-      new THREE.ShaderMaterial({
-        blending: THREE.AdditiveBlending,
-        transparent: true,
-        depthWrite: false,
-        vertexShader: LIT_VS,
-        uniforms: sunlit,
-        fragmentShader: LIT_HEAD + "void main(){ float i = pow(1.0 - clamp(dot(vN, vec3(0.0,0.0,1.0)), 0.0, 1.0), 4.0); vec3 night = vec3(0.35, 0.6, 1.0) * 0.55 * (1.0 - 0.85 * uAmt); float d = dot(normalize(vWN), uSun); float ring = smoothstep(-0.95, 0.45, d); float f = toSun(); float hot = clamp(1.6 * f + 0.6 * smoothstep(0.0, 0.45, d), 0.0, 1.0); vec3 edge = mix(vec3(1.0, 0.48, 0.16), vec3(1.0, 0.95, 0.84), hot) * ring * (1.1 + 11.0 * f); gl_FragColor = vec4((night + edge * uAmt) * i, 1.0); }",
-      })
-    );
-    scene.add(rim);
-    // the thin edge of the Earth that is in daylight, beyond which the Sun lies
-    const dayside = new THREE.Mesh(
-      new THREE.SphereGeometry(1.0012, 128, 96),
-      new THREE.ShaderMaterial({
-        blending: THREE.AdditiveBlending,
-        transparent: true,
-        depthWrite: false,
-        uniforms: sunlit,
-        vertexShader: LIT_VS,
-        fragmentShader: LIT_HEAD + "void main(){ float d = dot(normalize(vWN), uSun); float day = smoothstep(-0.01, 0.08, d); float dusk = exp(-pow(d / 0.04, 2.0)); float f = toSun(); vec3 c = vec3(1.0, 0.93, 0.82) * day * (0.45 + 2.5 * f) + vec3(1.0, 0.5, 0.18) * dusk * 0.4; gl_FragColor = vec4(c * uAmt, 1.0); }",
-      })
-    );
-    scene.add(dayside);
-
-    // faint far stars: only points of light, as a camera would see them
-    const far = new Float32Array(1400 * 3);
-    for (let k = 0; k < 1400; k++) {
-      const v = new THREE.Vector3(Math.sin(k * 12.9898) * 43758.5453 % 1, Math.sin(k * 78.233) * 12543.123 % 1, Math.sin(k * 37.719) * 9631.77 % 1).normalize().multiplyScalar(40);
-      far.set([v.x, v.y, v.z], k * 3);
-    }
-    const sky = new THREE.Points(
-      new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(far, 3)),
-      new THREE.PointsMaterial({ color: 0xc8d6ff, size: 1.1, sizeAttenuation: false, transparent: true, opacity: 0.45, depthWrite: false })
-    );
-    scene.add(sky);
-
-    // the Milky Way: a faint band of fine stars and haze across the sky behind the Earth,
-    // laid through the part of the sky the camera faces during the 5T
-    const behind = onGlobe(2, 296).normalize();
-    const across = new THREE.Vector3(0, 1, 0).cross(behind).normalize().applyAxisAngle(behind, 0.6);
-    const pole = new THREE.Vector3().crossVectors(behind, across).normalize();
-    const hash = (k) => {
-      const x = Math.sin(k * 127.1 + 311.7) * 43758.5453;
-      return x - Math.floor(x);
-    };
-    const BAND = 6000;
-    const band = new Float32Array(BAND * 3);
-    for (let k = 0; k < BAND; k++) {
-      const ang = hash(k) * Math.PI * 2;
-      const off = (hash(k + 9e3) + hash(k + 2e4) + hash(k + 3e4) - 1.5) * 0.22;
-      const w = new THREE.Vector3().copy(behind).multiplyScalar(Math.cos(ang)).addScaledVector(across, Math.sin(ang)).addScaledVector(pole, off).normalize().multiplyScalar(45);
-      band.set([w.x, w.y, w.z], k * 3);
-    }
-    const milky = new THREE.Points(
-      new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(band, 3)),
-      new THREE.PointsMaterial({ color: 0xdfe3f2, size: 1.2, sizeAttenuation: false, transparent: true, opacity: 0.5, depthWrite: false })
-    );
-    scene.add(milky);
-    const hazeTex = lightTexture(0.5, 0);
-    for (let k = 0; k < 14; k++) {
-      const ang = (k / 14) * Math.PI * 2 + hash(k + 5e4) * 0.3;
-      const haze = new THREE.Sprite(new THREE.SpriteMaterial({ map: hazeTex, color: k % 3 ? 0x8e94ad : 0xa3917c, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.09 }));
-      haze.position.copy(behind).multiplyScalar(Math.cos(ang)).addScaledVector(across, Math.sin(ang)).addScaledVector(pole, (hash(k + 6e4) - 0.5) * 0.12).normalize().multiplyScalar(44);
-      haze.scale.set(16, 9, 1);
-      scene.add(haze);
-    }
+    // the thin air beyond its edge
+    scene.add(new THREE.Mesh(new THREE.SphereGeometry(1.07, 128, 96), airMaterial(sunlit)));
 
     // the line of light from Makkah to Indonesia, raised a little above the Earth
     const from = onGlobe(...MAKKAH);
@@ -335,7 +262,7 @@ export default function GlobeTour({ lang = "id", rtl, steps = [], onFinale, ambi
     // it rises from behind the Earth's edge, as it does seen from orbit. Its disc hides behind the
     // Earth, and so does its glare: no light comes through the Earth.
     const sunDisc = new THREE.Sprite(new THREE.SpriteMaterial({ map: lightTexture(0.3, 0), color: 0xffffff, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }));
-    const sunGlare = new THREE.Sprite(new THREE.SpriteMaterial({ map: lightTexture(0.012, 0.45), color: 0xffe6bd, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }));
+    const sunGlare = new THREE.Sprite(new THREE.SpriteMaterial({ map: glareTexture(), color: 0xffffff, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }));
     sunGlare.renderOrder = 1;
     // and the long thin streak a lens draws through a light that bright
     const streakCanvas = document.createElement("canvas");
@@ -348,7 +275,7 @@ export default function GlobeTour({ lang = "id", rtl, steps = [], onFinale, ambi
         const along = Math.abs(x - 255.5) / 256;
         const o = (y * 512 + x) * 4;
         simg.data[o] = simg.data[o + 1] = simg.data[o + 2] = 255;
-        simg.data[o + 3] = Math.round(255 * Math.exp(-(((y - 15.5) / 2.2) ** 2)) * (1 - along) ** 1.6);
+        simg.data[o + 3] = Math.round(255 * Math.exp(-(((y - 15.5) / 2.2) ** 2)) * (1 - along) ** 5);
       }
     }
     sg.putImageData(simg, 0, 0);
@@ -462,20 +389,24 @@ export default function GlobeTour({ lang = "id", rtl, steps = [], onFinale, ambi
       right.setFromMatrixColumn(camera.matrixWorld, 0);
       up.setFromMatrixColumn(camera.matrixWorld, 1);
       const a = edgeAngle + beyond;
-      const tilt = size.narrow ? 0.9 : 0.35;
+      // ambient: a dawn along the top of the Earth, its Sun kept out of sight
+      const tilt = ambient ? -1.2 : size.narrow ? 0.9 : 0.35;
       v.copy(right).multiplyScalar(side * Math.cos(tilt)).addScaledVector(up, -Math.sin(tilt)).multiplyScalar(Math.sin(a)).addScaledVector(fwd, Math.cos(a)).normalize();
       sunDisc.position.copy(camera.position).addScaledVector(v, SUN_AWAY);
       sunGlare.position.copy(sunDisc.position);
       const shows = smooth(clamp((beyond + 0.012) / 0.03));
-      sunDisc.scale.setScalar(SUN_AWAY * 0.02);
+      sunDisc.scale.setScalar(SUN_AWAY * 0.026);
       sunDisc.material.opacity = sunUp;
-      sunGlare.scale.setScalar(SUN_AWAY * (0.9 + 0.5 * shows));
+      sunGlare.scale.setScalar(SUN_AWAY * (0.75 + 0.4 * shows));
       sunGlare.material.opacity = sunUp * (0.3 + 0.7 * shows);
       sunStreak.position.copy(sunDisc.position);
-      sunStreak.scale.set(SUN_AWAY * 2.1, SUN_AWAY * 0.045, 1);
-      sunStreak.material.opacity = sunUp * shows * 0.32;
+      sunStreak.scale.set(SUN_AWAY * 0.9, SUN_AWAY * 0.02, 1);
+      sunStreak.material.opacity = sunUp * shows * 0.3;
       sunlit.uSun.value.copy(sunDisc.position).normalize();
-      sunlit.uAmt.value = sunUp * (0.4 + 0.6 * rise);
+      // its light is on the Earth's edge all through the film, and full once it has risen
+      sunlit.uAmt.value = ambient ? 0.8 : 0.55 + 0.45 * sunUp * rise;
+      // the moon: over the camera's shoulder, on the side away from the Sun
+      sunlit.uMoon.value.copy(right).multiplyScalar(-side * 0.75).addScaledVector(up, 0.6).addScaledVector(fwd, -0.55).normalize();
       camDir.copy(camera.position).normalize();
 
       // the line draws itself on the way, then rests; it fades as the film starts again
@@ -605,13 +536,17 @@ export default function GlobeTour({ lang = "id", rtl, steps = [], onFinale, ambi
       ro.disconnect();
       document.removeEventListener("visibilitychange", onVis);
       cards.forEach((card) => card.remove());
+      starNames.forEach((name) => name.remove());
       scene.traverse((o) => {
         o.geometry?.dispose();
         if (o.material) {
           o.material.map?.dispose();
+          o.material.uniforms?.map?.value?.dispose();
           o.material.dispose();
         }
       });
+      clouds.dispose();
+      galaxy.dispose();
       renderer.dispose();
       renderer.domElement.remove();
     };

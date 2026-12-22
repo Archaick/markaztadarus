@@ -3,10 +3,10 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: radial-gradient(ellipse 60% 70% at 70% 50%, #0c1d3d 0%, #060f24 60%, #040a19 100%);
+  background: #030407;
 }
 .tour[dir="rtl"] {
-  background: radial-gradient(ellipse 60% 70% at 30% 50%, #0c1d3d 0%, #060f24 60%, #040a19 100%);
+  background: #030407;
 }
 .stage {
   position: absolute;
@@ -27,7 +27,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(4, 10, 25, 0.75) 0%, rgba(4, 10, 25, 0.35) 32%, rgba(4, 10, 25, 0) 50%);
+  background: linear-gradient(90deg, rgba(3, 4, 8, 0.75) 0%, rgba(3, 4, 8, 0.35) 32%, rgba(3, 4, 8, 0) 50%);
   pointer-events: none;
 }
 .tour[dir="rtl"]::after {
@@ -120,12 +120,12 @@
 @media (max-width: 900px) {
   .tour,
   .tour[dir="rtl"] {
-    background: radial-gradient(ellipse 90% 50% at 50% 30%, #0c1d3d 0%, #060f24 60%, #040a19 100%);
+    background: #030407;
   }
   .tour::after,
   .tour[dir="rtl"]::after {
     transform: none;
-    background: linear-gradient(0deg, rgba(4, 10, 25, 0.85) 0%, rgba(4, 10, 25, 0.55) 40%, rgba(4, 10, 25, 0) 62%);
+    background: linear-gradient(0deg, rgba(3, 4, 8, 0.85) 0%, rgba(3, 4, 8, 0.55) 40%, rgba(3, 4, 8, 0) 62%);
   }
   .captionBox,
   .tour[dir="rtl"] .captionBox {
@@ -172,10 +172,10 @@
 /* ambient: a page banner's quiet background, the Earth rising from its bottom edge */
 .ambient,
 .ambient[dir="rtl"] {
-  background: radial-gradient(ellipse 70% 90% at 50% 100%, #0c1d3d 0%, #060f24 65%, #040a19 100%);
+  background: #030407;
 }
 .ambient::after,
 .ambient[dir="rtl"]::after {
   transform: none;
-  background: linear-gradient(180deg, rgba(4, 10, 25, 0.35) 0%, rgba(4, 10, 25, 0) 55%);
+  background: linear-gradient(180deg, rgba(3, 4, 8, 0.35) 0%, rgba(3, 4, 8, 0) 55%);
 }

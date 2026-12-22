@@ -9,35 +9,19 @@
     "top top"
     "stage panel";
   overflow: hidden;
-  /* deep space: nearly black, a faint glow near the Earth */
-  background: radial-gradient(70% 60% at 38% 52%, #08142e 0%, #030712 42%, #000 100%);
+  /* deep space, as the home page hero */
+  background: #030407;
   color: #fff;
   font-family: inherit;
 }
 
-/* two layers of tiny stars drifting slowly */
-.stars,
-.stars::after {
+/* the stars and the Milky Way (SpaceSky) */
+.stars {
   position: absolute;
-  inset: -50%;
-  pointer-events: none;
-  background-image: radial-gradient(1px 1px at 20px 30px, #fff 50%, transparent 51%), radial-gradient(1px 1px at 120px 80px, rgba(255, 255, 255, 0.7) 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 200px 160px, #fff 50%, transparent 51%), radial-gradient(1px 1px at 60px 200px, rgba(255, 255, 255, 0.6) 50%, transparent 51%),
-    radial-gradient(1px 1px at 260px 40px, rgba(255, 240, 200, 0.8) 50%, transparent 51%);
-  background-size: 300px 240px;
-  animation: drift 160s linear infinite;
-  opacity: 0.8;
-}
-.stars::after {
-  content: "";
   inset: 0;
-  background-size: 520px 380px;
-  opacity: 0.5;
-}
-@keyframes drift {
-  to {
-    transform: translate(300px, 120px);
-  }
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
 .top {
@@ -149,8 +133,17 @@
   z-index: 1;
   min-height: 0;
 }
+/* close in, the Earth fills the stage: its edges melt into the dark */
+.stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, #030407, rgba(3, 4, 7, 0) 44px), linear-gradient(90deg, #030407, rgba(3, 4, 7, 0) 36px, rgba(3, 4, 7, 0) calc(100% - 36px), #030407), linear-gradient(0deg, #030407, rgba(3, 4, 7, 0) 44px);
+}
 .controls {
   position: absolute;
+  z-index: 1;
   inset-inline-end: 18px;
   bottom: 54px;
   display: grid;
@@ -163,7 +156,7 @@
   height: 42px;
   border-radius: 14px;
   border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(10, 25, 60, 0.7);
+  background: rgba(15, 17, 23, 0.7);
   color: #fff;
   cursor: pointer;
   backdrop-filter: blur(6px);
@@ -174,6 +167,7 @@
 }
 .hint {
   position: absolute;
+  z-index: 1;
   bottom: 14px;
   inset-inline: 64px;
   margin: 0;
@@ -190,7 +184,7 @@
   margin: 0 20px 20px 0;
   padding: 22px;
   border-radius: 24px;
-  background: rgba(10, 25, 60, 0.62);
+  background: rgba(15, 17, 23, 0.62);
   border: 1px solid rgba(255, 255, 255, 0.12);
   backdrop-filter: blur(14px);
   overflow-y: auto;
@@ -275,10 +269,6 @@
   border-color: #f2c94c;
   background: rgba(242, 201, 76, 0.08);
 }
-.flag {
-  font-size: 1.5rem;
-  line-height: 1;
-}
 .listName {
   flex: 1;
   font-weight: 700;
@@ -345,10 +335,6 @@
 .countryHead .panelTitle {
   margin: 0 0 4px;
 }
-.bigFlag {
-  font-size: 3rem;
-  line-height: 1;
-}
 .badge,
 .badgeMuted {
   display: inline-block;
@@ -412,6 +398,7 @@
 @media (max-width: 900px) {
   .peek {
     position: absolute;
+    z-index: 1;
     left: 50%;
     bottom: 12px;
     transform: translateX(-50%);
@@ -422,7 +409,7 @@
     padding: 8px 14px;
     border-radius: 999px;
     border: 1px solid rgba(242, 201, 76, 0.5);
-    background: rgba(10, 25, 60, 0.85);
+    background: rgba(15, 17, 23, 0.85);
     color: #fff;
     font: inherit;
     font-size: 0.85rem;
@@ -450,7 +437,7 @@
       "top"
       "stage"
       "panel";
-    /* the drifting stars are drawn larger than the page: keep them inside it */
+    /* keep everything inside the page */
     overflow: hidden;
   }
   .top {
@@ -796,7 +783,7 @@ button.mapLink {
   padding: 9px 16px;
   border-radius: 999px;
   border: 1px solid rgba(242, 201, 76, 0.45);
-  background: rgba(10, 25, 60, 0.55);
+  background: rgba(15, 17, 23, 0.55);
   color: #f2c94c;
   font-weight: 800;
   font-size: 0.88rem;

@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { geoDistance, geoInterpolate, geoPath } from "d3-geo";
+import { GreenDomeModel, KaabaModel, ModelPaints, RockDomeModel } from "./HolyModels";
 import styles from "./HolyPlaces.module.css";
 
 const MAKKAH = [39.8262, 21.4225];
@@ -18,25 +19,25 @@ const DEFAULT_TARGETS = [JAKARTA];
 // and Madinah, three degrees apart, do not cover each other. `side` is where
 // the name goes.
 const PLACES = [
-  { key: "quds", at: QUDS, dx: -0.35, dy: -0.55, side: "left", Icon: DomeOfTheRock, rank: 0.74 },
-  { key: "madinah", at: MADINAH, dx: -0.45, dy: -0.4, side: "left", Icon: GreenDome, rank: 0.86 },
-  { key: "makkah", at: MAKKAH, dx: 0.5, dy: 0.42, side: "right", Icon: Kaaba, source: true, rank: 1 },
+  { key: "quds", at: QUDS, dx: -0.35, dy: -0.55, side: "left", Icon: DomeOfTheRock, rank: 0.92, Model: RockDomeModel, stand: [0, -0.32] },
+  { key: "madinah", at: MADINAH, dx: -0.45, dy: -0.4, side: "left", Icon: GreenDome, rank: 0.96, Model: GreenDomeModel, stand: [-0.3, -0.36] },
+  { key: "makkah", at: MAKKAH, dx: 0.5, dy: 0.42, side: "right", Icon: Kaaba, source: true, rank: 1.12, Model: KaabaModel, stand: [0.16, 0.28] },
 ];
-// `look="space"`: the marks for the dark globe, one set of navy glass
-// discs with gold rings (Makkah the largest and brightest), each held over a small
-// light on its real spot, and plain shadowed names; zoomed out, only Makkah is named.
+// `look="space"`: small sunlit models standing on the real Earth (`stand`:
+// where the model's middle is, in icon sizes from its city), Makkah the
+// largest, with plain shadowed names; zoomed out, only Makkah is named.
 const NAMES_FROM = 22; // icon size from which all three are named
+const MODEL = 1.5;
 
 /**
  * The Haramain and Al-Aqsa on the globe, and a line of light from Makkah to
  * Indonesia: where the knowledge comes from and where it is going. Drawn with
  * the globe's own projection; `opacity` lets it fade out as the view flies
  * in. `size` is the icon diameter in the svg's units, `labels` optional.
- * `reveal` (0–1) draws the line that far from Makkah; without it the line
- * draws itself once. `targets` are the [lon, lat] the lines go to (Indonesia
+ * The line draws itself once. `targets` are the [lon, lat] the lines go to (Indonesia
  * unless given: Tadarus Global passes every country with programs).
  */
-export default function HolyPlaces({ projection, opacity = 1, size = 26, labels, reveal, targets = DEFAULT_TARGETS, look }) {
+export default function HolyPlaces({ projection, opacity = 1, size = 26, labels, targets = DEFAULT_TARGETS, look }) {
   const path = useMemo(() => geoPath(projection), [projection]);
   const routes = useMemo(() => targets.map((to) => ({ to, line: routeTo(to) })), [targets]);
   if (opacity <= 0.01) return null;
@@ -44,16 +45,13 @@ export default function HolyPlaces({ projection, opacity = 1, size = 26, labels,
   const [lambda, phi] = projection.rotate();
   const centre = [-lambda, -phi];
   const visible = (point) => geoDistance(point, centre) < Math.PI / 2 - 0.08;
-  const manual = reveal !== undefined;
-  const drawn = manual ? { strokeDasharray: 100, strokeDashoffset: 100 * (1 - reveal) } : undefined;
   const lineWidth = Math.min(size, 26) * 0.09;
-  const arrived = !manual || reveal >= 0.98;
 
   return (
     <g className={styles.layer} style={{ opacity }} pointerEvents="none">
       {routes.map(({ to, line }, i) => {
         const route = path(line);
-        const end = visible(to) && arrived ? projection(to) : null;
+        const end = visible(to) ? projection(to) : null;
         return (
           <g key={i}>
             {route && (
@@ -63,15 +61,15 @@ export default function HolyPlaces({ projection, opacity = 1, size = 26, labels,
                   d={route}
                   pathLength="100"
                   className={styles.routeGlow}
-                  style={{ strokeWidth: lineWidth * 3.5, ...drawn }}
+                  style={{ strokeWidth: lineWidth * 3.5 }}
                 />
                 <path
                   d={route}
                   pathLength="100"
-                  className={manual ? styles.routeManual : styles.route}
-                  style={{ strokeWidth: lineWidth, ...drawn }}
+                  className={styles.route}
+                  style={{ strokeWidth: lineWidth }}
                 />
-                {arrived && <path d={route} pathLength="100" className={styles.flow} style={{ strokeWidth: lineWidth * 1.3 }} />}
+                <path d={route} pathLength="100" className={styles.flow} style={{ strokeWidth: lineWidth * 1.3 }} />
               </>
             )}
             {end && (
@@ -84,36 +82,30 @@ export default function HolyPlaces({ projection, opacity = 1, size = 26, labels,
         );
       })}
 
+      {look === "space" && <ModelPaints />}
       {look === "space" &&
-        PLACES.map(({ key, at, dx, dy, side, Icon, source, rank }) => {
+        PLACES.map(({ key, at, stand, side, Model, source, rank }) => {
           if (!visible(at)) return null;
           const [x, y] = projection(at);
-          const s = size * rank;
-          const ix = x + dx * size;
-          const iy = y + dy * size;
+          // larger than the flat icons, but on a small globe (a phone) not so large that they cover each other
+          const big = Math.max(19, Math.min(size * MODEL, projection.scale() * 0.1));
+          const s = big * rank;
           const label = labels?.[key];
           const named = label && (source || size >= NAMES_FROM);
           return (
-            <g key={key}>
-              {/* the real spot: a small light on the ground, and a thread up to the mark */}
-              <circle cx={x} cy={y} r={s * 0.45} className={styles.spotGlow} />
-              <line x1={x} y1={y} x2={ix} y2={iy} className={styles.thread} />
-              <circle cx={x} cy={y} r={Math.max(1.6, s * 0.08)} className={styles.spot} />
-              <g transform={`translate(${ix} ${iy})`}>
-                <circle r={s / 2} className={source ? styles.discSource : styles.disc} style={{ strokeWidth: s * (source ? 0.085 : 0.06) }} />
-                <g transform={`scale(${s / 26})`}>
-                  <Icon dark />
-                </g>
-                {named && (
-                  <text
-                    x={(side === "left" ? -1 : 1) * s * 0.7}
-                    className={`${styles.label} ${styles.labelSpace} ${source ? styles.labelSource : ""} ${side === "left" ? styles.labelLeft : styles.labelRight}`}
-                    style={{ fontSize: Math.max(11, size * 0.44) }}
-                  >
-                    {label}
-                  </text>
-                )}
+            <g key={key} transform={`translate(${x + stand[0] * big} ${y + stand[1] * big})`}>
+              <g transform={`scale(${s / 26})`} className={styles.model}>
+                <Model />
               </g>
+              {named && (
+                <text
+                  x={(side === "left" ? -1 : 1) * s * 0.62}
+                  className={`${styles.label} ${styles.labelSpace} ${source ? styles.labelSource : ""} ${side === "left" ? styles.labelLeft : styles.labelRight}`}
+                  style={{ fontSize: Math.max(11, size * 0.44) }}
+                >
+                  {label}
+                </text>
+              )}
             </g>
           );
         })}
@@ -146,9 +138,9 @@ export default function HolyPlaces({ projection, opacity = 1, size = 26, labels,
 
 // Icons drawn for a 26-unit badge centred on 0,0.
 
-function Kaaba({ dark }) {
+function Kaaba() {
   return (
-    <g stroke={dark ? "rgba(255, 240, 200, 0.55)" : undefined} strokeWidth={dark ? 0.45 : undefined} strokeLinejoin="round">
+    <g>
       {/* top face, then the black cube with its gold kiswah band */}
       <path d="M-7 -4.5 L0 -7.8 L7 -4.5 L0 -1.2 Z" fill="#3a3a3a" />
       <path d="M-7 -4.5 L0 -1.2 L0 8.2 L-7 4.9 Z" fill="#111111" />

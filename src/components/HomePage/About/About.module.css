@@ -272,3 +272,26 @@
   }
 
 }
+
+/* the photo slides in from the side and the words from below, once seen */
+.fromSide,
+.fromBelow {
+  opacity: 0;
+  transform: translateX(-30px);
+  transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+}
+.fromBelow {
+  transform: translateY(30px);
+}
+.fromSide.seen,
+.fromBelow.seen {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fromSide,
+  .fromBelow {
+    transform: none;
+    transition: none;
+  }
+}

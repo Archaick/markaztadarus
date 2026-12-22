@@ -1,24 +1,18 @@
-import { useState } from "react";
-import { motion } from "framer-motion";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import styles from "./About.module.css";
 import AboutImage from "../../../assets/imgs/homepage/about.jpg";
 import { IconPlayerPlayFilled } from "@tabler/icons-react";
 import { Modal } from "@mantine/core";
-
-const fadeInUp = {
-  hidden: { opacity: 0, y: 30 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease: "easeOut" } },
-};
-
-const fadeInSide = {
-  hidden: { opacity: 0, x: -30 },
-  visible: { opacity: 1, x: 0, transition: { duration: 0.8, ease: "easeOut" } },
-};
+import useSeen from "../../Common/useSeen";
 
 const About = () => {
   const { t, i18n } = useTranslation("homepage/About");
   const [opened, setOpened] = useState(false);
+  const photoRef = useRef(null);
+  const wordsRef = useRef(null);
+  const photoSeen = useSeen(photoRef);
+  const wordsSeen = useSeen(wordsRef);
   const isArabic = i18n.language.startsWith("ar");
 
   const paragraph1 = t("paragraph1", { returnObjects: true });
@@ -30,7 +24,7 @@ const About = () => {
       </h2>
       <div className={styles.container} dir={isArabic ? "rtl" : "ltr"}>
         {/* Photo in an arch, with a gold frame and the Markaz badge */}
-        <motion.div className={styles.imageSection} initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInSide}>
+        <div ref={photoRef} className={`${styles.imageSection} ${styles.fromSide} ${photoSeen ? styles.seen : ""}`}>
           <div className={styles.imageWrapper}>
             <div className={styles.frame} aria-hidden="true" />
             <div className={styles.arch}>
@@ -46,9 +40,9 @@ const About = () => {
               </div>
             </div>
           </div>
-        </motion.div>
+        </div>
 
-        <motion.div className={styles.content} initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeInUp}>
+        <div ref={wordsRef} className={`${styles.content} ${styles.fromBelow} ${wordsSeen ? styles.seen : ""}`}>
           <div className={styles.textContent}>
             <p className={styles.text}>
               <span className={styles.highlight}>{paragraph1.highlight}</span>
@@ -65,7 +59,7 @@ const About = () => {
               {t("modalButtonTitle")}
             </button>
           </div>
-        </motion.div>
+        </div>
       </div>
 
       {/* Video Modal */}
