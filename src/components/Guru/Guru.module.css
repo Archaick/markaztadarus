@@ -1546,6 +1546,12 @@
 .againNote svg {
   flex: none;
 }
+.player .countAgain {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #ffd479;
+}
 .player .stageAgain {
   border: 2px solid #f0b545;
 }

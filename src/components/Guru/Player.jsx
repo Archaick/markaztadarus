@@ -18,7 +18,7 @@ import rec from "./Recitation.module.css";
 import styles from "./Guru.module.css";
 
 const NS = "guru/Guru";
-const RETRY_GAP = 2; // a missed question comes back this many questions later
+const RETRY_GAP = 2; // Tadarus Anak: a missed question comes back this many questions later
 // how long the sheet stays before going on by itself (ms); an explanation adds time to read it
 const AUTO_NEXT = { right: 1600, wrong: 4500, note: 2500 };
 
@@ -44,11 +44,11 @@ const AyahNo = ({ n }) => (
 /**
  * The practice player: full screen, one question at a time, marked the
  * moment it is answered. A sheet slides up (green with praise, or red with
- * the right answer and the explanation); a missed question comes back once,
- * a little later and marked as missed before, and that second answer is final:
+ * the right answer and the explanation); the missed questions come back once,
+ * after the last one and marked as missed before, and that second answer is final:
  * right or wrong, it is the one the score counts. The end shows stars,
  * accuracy and time. `onFinish({ score, max })` saves it.
- * Tadarus Anak differs: a question returns until it is right, and first tries count.
+ * Tadarus Anak differs: a question returns a little later until it is right, and first tries count.
  * `skin="anak"`: the children's look, with Bintang the star flying to each answer.
  */
 export default function Player({ section, title, guide, onFinish, onExit, preview = false, skin, materials = [] }) {
@@ -61,7 +61,8 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
   const { t } = useTranslation(NS);
   const { t: tr } = useTranslation("guru/Reading");
   const [looking, setLooking] = useState(false); // the surah's materials, open over the questions
-  const questions = useMemo(() => questionsOf(section), [section]);
+  const latest = useMemo(() => questionsOf(section), [section]);
+  const [questions, setQuestions] = useState(latest); // the ones being played
   const [queue, setQueue] = useState(() => questions.map((_, i) => i));
   const [pos, setPos] = useState(0);
   const [first, setFirst] = useState({}); // question index → right on the first try
@@ -115,6 +116,15 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
   const traceText = q?.type !== "trace" ? "" : tracesAyah ? traceWords(heard.data?.ayahs.find((a) => a.n === tracesAyah.ayah)?.text, q) : (q.text || "").trim();
   const praises = t("player.praise", { returnObjects: true });
 
+  // the admin's newer questions arriving: taken if nothing is answered yet, else they
+  // wait for the next round, so the numbers, the order and the score stay in step
+  const untouched = pos === 0 && !verdict && !ended && !solved.size && !Object.keys(first).length;
+  useEffect(() => {
+    if (!untouched || latest === questions) return;
+    setQuestions(latest);
+    setQueue(latest.map((_, i) => i));
+  }, [latest, questions, untouched]);
+
   const reset = () => {
     setPicked([]);
     setPairs({});
@@ -135,6 +145,7 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
       if (ok || final) setSolved((s) => new Set(s).add(qi));
       if (ok) setFired(questions[qi].id);
       else if (final) setLost((s) => new Set(s).add(qi));
+      else if (!kids) setQueue((list) => [...list, qi]);
       else setQueue((list) => [...list.slice(0, pos + 1 + RETRY_GAP), qi, ...list.slice(pos + 1 + RETRY_GAP)]);
       play(ok ? "right" : "wrong");
       const words = Array.isArray(praises) ? praises : ["✓"];
@@ -355,9 +366,17 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
         <div className={styles.bar}>
           <span style={{ width: `${(solved.size / questions.length) * 100}%` }} />
         </div>
-        <span className={styles.count}>
-          {solved.size}/{questions.length}
-        </span>
+        {/* the question they are on; in the second round, which of the missed ones */}
+        {again && !kids ? (
+          <span className={`${styles.count} ${styles.countAgain}`}>
+            <IconRefresh size={15} aria-hidden="true" />
+            {pos - questions.length + 1}/{queue.length - questions.length}
+          </span>
+        ) : (
+          <span className={styles.count}>
+            {kids ? solved.size : pos + 1}/{questions.length}
+          </span>
+        )}
         {/* look back at the surah's material without leaving the questions */}
         {materials.length > 0 && (
           <button type="button" className={styles.close} aria-label={tr("materials")} title={tr("materials")} onClick={() => setLooking(true)}>
@@ -397,7 +416,7 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
           <p className={styles.againNote}>
             <IconRefresh size={18} aria-hidden="true" />
             <span>
-              <b>{tr("again")}</b> {!verdict && tr("againLast")}
+              <b>{tr("again", { n: qi + 1 })}</b> {!verdict && tr("againLast")}
             </span>
           </p>
         )}
