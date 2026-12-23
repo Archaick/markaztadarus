@@ -15,6 +15,7 @@ import LessonPage from "./LessonPage";
 import SectionPage from "./SectionPage";
 import ClassesPage from "./ClassesPage";
 import ClassPage from "./ClassPage";
+import LearnerPage from "./LearnerPage";
 import TeachersPage from "./TeachersPage";
 import ProgressPage from "./ProgressPage";
 import { BASE, NS } from "./belajarSchema";
@@ -102,6 +103,7 @@ export default function BelajarApp() {
                 <Route path="surat/:lessonId/:sectionId" element={<SectionPage />} />
                 <Route path="kelas" element={<ClassesPage />} />
                 <Route path="kelas/:classId" element={<ClassPage />} />
+                <Route path="kelas/:classId/guru/:uid" element={<LearnerPage />} />
                 <Route path="guru" element={<TeachersPage />} />
                 <Route path="kemajuan" element={<ProgressPage />} />
                 <Route path="akses" element={<SuperOnly><AccessPage /></SuperOnly>} />

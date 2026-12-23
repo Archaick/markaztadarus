@@ -5,6 +5,8 @@
 // /anak later), so everything here is kept program-neutral.
 
 export const BASE = "/belajar";
+/** One learner's page, within one of their schools. */
+export const learnerPath = (classId, uid) => `${BASE}/kelas/${classId}/guru/${uid}`;
 export const NS = "internal/Belajar";
 
 export const LESSONS = "belajar_lessons";

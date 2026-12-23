@@ -803,5 +803,28 @@
       "preview": "Pratinjau (seperti yang dilihat anak)",
       "stemHint": "Kosongkan saja: anak akan melihat \"{{fallback}}\""
     }
+  },
+  "learnerPage": {
+    "now": "Sedang di",
+    "state": "Status",
+    "score": "Rata-rata",
+    "progress": "Kemajuan",
+    "here": "Sedang dikerjakan",
+    "locked": "Belum terbuka",
+    "read": "Sudah dibaca",
+    "done": "Selesai",
+    "final": "Nilai akhir",
+    "first": "percobaan pertama {{score}}/{{max}}",
+    "oneLeft": "Tersisa 1 kesempatan",
+    "tries_one": "{{count}}× mencoba",
+    "tries_other": "{{count}}× mencoba",
+    "answers": "Lihat jawaban",
+    "needsNote": "Tulis catatan",
+    "waiting_one": "{{count}} jawaban perlu ditinjau",
+    "waiting_other": "{{count}} jawaban perlu ditinjau",
+    "waitingLong_one": "{{count}} tugas tertulis menunggu catatan Anda",
+    "waitingLong_other": "{{count}} tugas tertulis menunggu catatan Anda",
+    "missing": "Orang ini sudah tidak ada di sekolah ini.",
+    "noSurah": "Belum ada surat yang dibuka untuk sekolah ini."
   }
 }

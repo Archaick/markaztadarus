@@ -828,5 +828,28 @@
       "preview": "Preview (as the child sees it)",
       "stemHint": "Leave it empty and the child sees \"{{fallback}}\""
     }
+  },
+  "learnerPage": {
+    "now": "Now at",
+    "state": "Status",
+    "score": "Average",
+    "progress": "Progress",
+    "here": "Working on this now",
+    "locked": "Not open yet",
+    "read": "Read",
+    "done": "Done",
+    "final": "Final score",
+    "first": "first try {{score}}/{{max}}",
+    "oneLeft": "1 try left",
+    "tries_one": "{{count}} try",
+    "tries_other": "{{count}} tries",
+    "answers": "See answers",
+    "needsNote": "Write a note",
+    "waiting_one": "{{count}} answer to review",
+    "waiting_other": "{{count}} answers to review",
+    "waitingLong_one": "{{count}} written item is waiting for your note",
+    "waitingLong_other": "{{count}} written items are waiting for your note",
+    "missing": "This person is no longer in this school.",
+    "noSurah": "No surahs are open to this school yet."
   }
 }

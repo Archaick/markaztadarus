@@ -6,7 +6,7 @@ import { collection, onSnapshot } from "firebase/firestore";
 import { db } from "../../../firebaseConfig";
 import { timeAgo } from "../Internal/timeAgo";
 import { useBelajar } from "./BelajarData";
-import { BASE, NS, PROGRESS, bookColor, mainBook, questionsOf, sectionTitle, surahState } from "./belajarSchema";
+import { BASE, NS, PROGRESS, bookColor, mainBook, questionsOf, sectionTitle, surahState, learnerPath } from "./belajarSchema";
 import styles from "./Belajar.module.css";
 
 const DAY = 24 * 3600 * 1000;
@@ -63,7 +63,7 @@ export default function ProgressPage() {
 
 /**
  * The report itself, for every school ("all") or one. Inside a school's page
- * (`onOpen` given) a teacher opens in that page's drawer, and the full list is
+ * (`onOpen` given) a teacher opens as onOpen decides, and the full list is
  * left out: the school's Teachers tab already shows it.
  */
 export function ProgressReport({ classId, onOpen }) {
@@ -147,7 +147,7 @@ export function ProgressReport({ classId, onOpen }) {
   const scored = report.filter((r) => r.avg !== null);
   const average = scored.length ? Math.round(scored.reduce((n, r) => n + r.avg, 0) / scored.length) : null;
   const attention = report.filter((r) => r.status === "notStarted" || r.status === "quiet").sort((a, b) => a.seen - b.seen);
-  const openOf = (r) => `${BASE}/kelas/${r.classes[0]?.id}?guru=${r.learner.id}`;
+  const openOf = (r) => learnerPath(r.classes[0]?.id, r.learner.id);
 
   const tiles = [
     { key: "teachers", value: report.length },

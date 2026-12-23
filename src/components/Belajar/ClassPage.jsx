@@ -1,55 +1,22 @@
-import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ActionIcon, Avatar, Badge, Button, CopyButton, Drawer, Group, Loader, Modal, Progress, Switch, Tabs, Text, TextInput, Textarea, Tooltip } from "@mantine/core";
-import { IconArrowLeft, IconBook2, IconBrandWhatsapp, IconChartBar, IconCheck, IconCopy, IconEye, IconLock, IconMail, IconMapPin, IconPencil, IconRefresh, IconTrash, IconUserCheck, IconUserMinus, IconUserQuestion, IconUsers, IconX } from "@tabler/icons-react";
+import { Suspense, lazy, useEffect, useMemo, useState } from "react";
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { ActionIcon, Avatar, Badge, Button, CopyButton, Group, Loader, Modal, Switch, Tabs, Text, TextInput, Textarea, Tooltip } from "@mantine/core";
+import { IconArrowLeft, IconBook2, IconBrandWhatsapp, IconChartBar, IconCheck, IconCopy, IconMail, IconMapPin, IconPencil, IconRefresh, IconTrash, IconUserCheck, IconUserQuestion, IconUsers, IconX } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
-import { collection, onSnapshot, query, where } from "firebase/firestore";
-import { db } from "../../../firebaseConfig";
 import { useAccess } from "../Internal/accessContext";
 import { isValidEmail, normalizeEmail } from "../Internal/access";
 import { timeAgo } from "../Internal/timeAgo";
 import { useBelajar } from "./BelajarData";
-import { answerRequest, deleteClass, inviteEmails, removeLearner, renewCode, saveNote, updateClass } from "./actions";
-import { ANAK_BOOKS, BASE, NS, PROGRESS, answerTasks, byBook, bookColor, bookOf, sectionTitle, surahState } from "./belajarSchema";
-
-import { DeleteTeacher } from "./TeachersPage";
+import { answerRequest, deleteClass, inviteEmails, renewCode, updateClass } from "./actions";
+import { ANAK_BOOKS, BASE, NS, byBook, bookColor, bookOf, learnerPath } from "./belajarSchema";
+import { reportOf, useProgressOf } from "./learnerReport";
+import { LearnerCards } from "./LearnerPage";
 import SchoolScene, { SCENES } from "../Supervisi/SchoolScene";
 import styles from "./Belajar.module.css";
 import { ProgressReport } from "./ProgressPage";
 
 // the school's pin on Tadarus Global (loaded only when the form opens: the globe is heavy)
 const SchoolLocation = lazy(() => import("./SchoolLocation"));
-
-/** Every progress record of these learners, live (in groups of 30, Firestore's limit for "in"). */
-function useProgressOf(uids) {
-  const [rows, setRows] = useState(null);
-  const key = uids.join(",");
-  useEffect(() => {
-    if (!uids.length) {
-      setRows([]);
-      return undefined;
-    }
-    const parts = [];
-    for (let i = 0; i < uids.length; i += 30) parts.push(uids.slice(i, i + 30));
-    const found = parts.map(() => []);
-    const offs = parts.map((part, n) =>
-      onSnapshot(
-        query(collection(db, PROGRESS), where("uid", "in", part)),
-        (snap) => {
-          found[n] = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-          setRows(found.flat());
-        },
-        (err) => {
-          console.error("Could not load progress:", err);
-          setRows([]);
-        }
-      )
-    );
-    return () => offs.forEach((off) => off());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
-  return rows;
-}
 
 /** One class: its code to share, its learners and how far each is, its surahs and invites. */
 export default function ClassPage() {
@@ -62,13 +29,7 @@ export default function ClassPage() {
   const [tab, setTab] = useState(null); // null: requests first while any wait, else the teachers
   const [renaming, setRenaming] = useState(false);
   const [removing, setRemoving] = useState(false);
-  const [viewing, setViewing] = useState(null);
-  // ?guru=<uid> (from Kemajuan): that teacher's details open once their progress is in
-  const [search, setSearch] = useSearchParams();
-  const [openUid, setOpenUid] = useState(() => search.get("guru"));
-  useEffect(() => {
-    if (search.get("guru")) setSearch({}, { replace: true });
-  }, [search, setSearch]);
+  const [search] = useSearchParams();
   const klass = classById.get(classId);
   const learners = klass ? learnersOf(klass.id) : [];
   const progressRows = useProgressOf(learners.map((l) => l.id));
@@ -84,6 +45,8 @@ export default function ClassPage() {
   }, [progressRows]);
 
   if (loading) return <Loader />;
+  // links from before a teacher had a page of their own
+  if (search.get("guru")) return <Navigate to={learnerPath(classId, search.get("guru"))} replace />;
   if (!klass) return <Text c="dimmed">{t("classes.missing")}</Text>;
 
   const pending = pendingOf(klass.id);
@@ -100,15 +63,7 @@ export default function ClassPage() {
   };
 
   // each learner's position in every assigned surah
-  const report = learners.map((l) => {
-    const progress = byLearner.get(l.id) || new Map();
-    const per = lessonsOf.map((lesson) => ({ lesson, ...surahState(sections || [], lesson.id, progress) }));
-    const done = per.reduce((n, x) => n + x.done, 0);
-    const total = per.reduce((n, x) => n + x.total, 0);
-    const scores = [...progress.values()].filter((p) => p.max > 0);
-    const avg = scores.length ? Math.round((scores.reduce((n, p) => n + p.best / p.max, 0) / scores.length) * 100) : null;
-    return { learner: l, per, done, total, percent: total ? Math.round((done / total) * 100) : 0, avg, progress };
-  });
+  const report = learners.map((l) => reportOf(l, lessonsOf, sections || [], byLearner.get(l.id)));
   const finished = report.filter((r) => r.total && r.done === r.total).length;
   const started = report.filter((r) => r.done > 0).length;
 
@@ -257,33 +212,12 @@ export default function ClassPage() {
               <p className={styles.pageSub}>{t("classes.noLearners")}</p>
             </div>
           ) : (
-            <div className={styles.rows}>
-              {report.map((r) => (
-                <button type="button" key={r.learner.id} className={`${styles.row} ${styles.rowButton}`} onClick={() => setViewing(r)}>
-                  <Avatar src={r.learner.photoURL} radius="xl" color="#003366">
-                    {(r.learner.name || r.learner.email).charAt(0).toUpperCase()}
-                  </Avatar>
-                  <div className={styles.rowMain}>
-                    <div className={styles.rowTitle}>{r.learner.name || r.learner.email}</div>
-                    <div className={styles.rowSub}>
-                      {r.learner.lastSeenAt ? t("classes.seen", { time: timeAgo(r.learner.lastSeenAt) }) : r.learner.email}
-                    </div>
-                  </div>
-                  <div className={styles.meter}>
-                    <Progress value={r.percent} color={r.percent === 100 ? "teal" : "#cc9933"} radius="xl" size="md" />
-                    <span>{t("classes.doneOf", { done: r.done, total: r.total })}</span>
-                  </div>
-                  <Badge variant="light" color={r.avg === null ? "gray" : r.avg >= 80 ? "teal" : r.avg >= 60 ? "yellow" : "orange"} w={64}>
-                    {r.avg === null ? "–" : `${r.avg}%`}
-                  </Badge>
-                </button>
-              ))}
-            </div>
+            <LearnerCards report={report} classId={klass.id} />
           )}
         </Tabs.Panel>
 
         <Tabs.Panel value="progress">
-          <ProgressReport classId={klass.id} onOpen={(uid) => setViewing(report.find((r) => r.learner.id === uid) || null)} />
+          <ProgressReport classId={klass.id} onOpen={(uid) => navigate(learnerPath(klass.id, uid))} />
         </Tabs.Panel>
 
         <Tabs.Panel value="surahs">
@@ -294,15 +228,6 @@ export default function ClassPage() {
           <Invites klass={klass} invited={invitedTo(klass.id)} learners={learners} inviteByEmail={inviteByEmail} />
         </Tabs.Panel>
       </Tabs>
-
-      <LearnerDrawer
-        row={viewing || (openUid && progressRows !== null ? report.find((r) => r.learner.id === openUid) || null : null)}
-        klass={klass}
-        onClose={() => {
-          setViewing(null);
-          setOpenUid(null);
-        }}
-      />
 
       <RenameModal opened={renaming} klass={klass} onClose={() => setRenaming(false)} />
       <Modal opened={removing} onClose={() => setRemoving(false)} title={t("classes.delete")} centered>
@@ -529,203 +454,6 @@ function Invites({ klass, invited, learners, inviteByEmail }) {
           ))}
         </div>
       )}
-    </div>
-  );
-}
-
-/** One learner: where they are in each surah, their scores and their written answers. */
-function LearnerDrawer({ row, klass, onClose }) {
-  const { t } = useTranslation(NS);
-  const { user, isSuperAdmin } = useAccess();
-  const [confirm, setConfirm] = useState(false);
-  const [deleting, setDeleting] = useState(null);
-  const [busy, setBusy] = useState(false);
-  // the last teacher shown stays in the panel while it slides away, so it never closes empty
-  const last = useRef(null);
-  if (row) last.current = row;
-  const shown = row || last.current;
-  if (!shown) return null;
-  const l = shown.learner;
-  const scoreColor = shown.avg === null ? "" : shown.avg >= 80 ? styles.ldGood : shown.avg >= 60 ? styles.ldOk : styles.ldLow;
-  return (
-    <Drawer
-      opened={!!row}
-      onClose={onClose}
-      position="right"
-      size={520}
-      withCloseButton={false}
-      padding={0}
-      classNames={{ content: styles.ldContent, body: styles.ldBody }}
-      overlayProps={{ backgroundOpacity: 0.35, blur: 2 }}
-    >
-      <header className={styles.ldHead}>
-        <button type="button" className={styles.ldClose} onClick={onClose} aria-label={t("classes.close")}>
-          <IconX size={20} />
-        </button>
-        <div className={styles.ldWho}>
-          <Avatar src={l.photoURL} size={64} radius="xl" color="yellow" className={styles.ldAvatar}>
-            {(l.name || l.email || "?").charAt(0).toUpperCase()}
-          </Avatar>
-          <div className={styles.ldName}>
-            <h2>{l.name || l.email}</h2>
-            <span>{l.email}</span>
-            <span>{l.lastSeenAt ? t("classes.seen", { time: timeAgo(l.lastSeenAt) }) : t("progressPage.neverSeen")}</span>
-          </div>
-        </div>
-        <div className={styles.ldStats}>
-          <div>
-            <b>{shown.percent}%</b>
-            <span>{t("classes.doneOf", { done: shown.done, total: shown.total })}</span>
-          </div>
-          <div>
-            <b className={scoreColor}>{shown.avg === null ? "–" : `${shown.avg}%`}</b>
-            <span>{t("progressPage.tile.average")}</span>
-          </div>
-          <div>
-            <b>{shown.per.length}</b>
-            <span>{t("nav.lessons")}</span>
-          </div>
-        </div>
-      </header>
-
-      <div className={styles.ldScroll}>
-        {shown.per.map(({ lesson, steps, percent }) => (
-          <section key={lesson.id} className={styles.ldSurah}>
-            <div className={styles.ldSurahHead}>
-              <h3>{lesson.title}</h3>
-              <span className={percent === 100 ? styles.ldPctDone : styles.ldPct}>{percent}%</span>
-            </div>
-            <Progress value={percent} color={percent === 100 ? "teal" : "#cc9933"} radius="xl" size="sm" mb="sm" />
-            <ol className={styles.ldSteps}>
-              {steps.map(({ section, progress, state }) => (
-                <li key={section.id} className={`${styles.ldStep} ${styles[`ld_${state}`] || ""}`}>
-                  <span className={`${styles.stepDot} ${styles[`step_${state}`]}`}>{state === "done" ? <IconCheck size={12} /> : state === "locked" ? <IconLock size={11} /> : null}</span>
-                  <span className={styles.stepName}>{sectionTitle(section, t)}</span>
-                  {progress?.max > 0 && (
-                    <span className={styles.ldScore}>
-                      {progress.best}/{progress.max}
-                    </span>
-                  )}
-                  {progress?.attempts > 1 && <span className={styles.stepTries}>×{progress.attempts}</span>}
-                  {progress?.answers && Object.keys(progress.answers).length > 0 && <WrittenAnswers section={section} progress={progress} learner={l} user={user} />}
-                  {progress?.tazkiyah && <TazkiyahAnswer tazkiyah={progress.tazkiyah} />}
-                </li>
-              ))}
-            </ol>
-          </section>
-        ))}
-      </div>
-
-      <footer className={styles.ldFoot}>
-        {/* their /guru as they see it, in a new tab, read-only */}
-        <Button component="a" href={`/${klass?.program === "anak" ? "anak" : "guru"}?lihat=${encodeURIComponent(l.id)}`} target="_blank" rel="noopener" color="#003366" size="md" leftSection={<IconEye size={18} />} className={styles.ldMain}>
-          {t("classes.viewAs")}
-        </Button>
-        <Tooltip label={t("classes.removeLearner")}>
-          <ActionIcon variant="light" color="orange" size={42} radius="md" onClick={() => setConfirm(true)} aria-label={t("classes.removeLearner")}>
-            <IconUserMinus size={20} />
-          </ActionIcon>
-        </Tooltip>
-        {isSuperAdmin && (
-          <Tooltip label={t("teachers.delete")}>
-            <ActionIcon variant="light" color="red" size={42} radius="md" onClick={() => setDeleting(l)} aria-label={t("teachers.delete")}>
-              <IconTrash size={20} />
-            </ActionIcon>
-          </Tooltip>
-        )}
-      </footer>
-      <DeleteTeacher learner={deleting} onClose={() => setDeleting(null)} onDone={onClose} />
-      <Modal opened={confirm} onClose={() => setConfirm(false)} title={t("classes.removeLearner")} centered>
-        <Text mb="md">{t("classes.removeLearnerBody", { name: l.name || l.email, klass: klass.name })}</Text>
-        <Button
-          fullWidth
-          color="red"
-          loading={busy}
-          onClick={async () => {
-            setBusy(true);
-            try {
-              await removeLearner(user, klass, l);
-              setConfirm(false);
-              onClose();
-            } finally {
-              setBusy(false);
-            }
-          }}
-        >
-          {t("classes.removeLearner")}
-        </Button>
-      </Modal>
-    </Drawer>
-  );
-}
-
-/** A child's tazkiyah (the children's books): their recording, or what they wrote. */
-function TazkiyahAnswer({ tazkiyah }) {
-  const { t } = useTranslation(NS);
-  return (
-    <div className={styles.answers}>
-      <Text size="xs" fw={700} c="dimmed">
-        {t("tazkiyah.heading")}
-      </Text>
-      {tazkiyah.audioUrl && <audio controls preload="none" src={tazkiyah.audioUrl} style={{ width: "100%", marginTop: 4 }} />}
-      {tazkiyah.text && (
-        <Text size="sm" className={styles.answerText} dir="auto" style={{ whiteSpace: "pre-line" }}>
-          {tazkiyah.text}
-        </Text>
-      )}
-    </div>
-  );
-}
-
-function WrittenAnswers({ section, progress, learner, user }) {
-  const { t } = useTranslation(NS);
-  const [note, setNote] = useState(progress.note || "");
-  const [busy, setBusy] = useState(false);
-  const [saved, setSaved] = useState(false);
-  return (
-    <div className={styles.answers}>
-      {answerTasks(section).map((task, i) =>
-        progress.answers[task.id] ? (
-          <div key={task.id} className={styles.answer}>
-            <Text size="xs" fw={700} c="dimmed">
-              {t("sectionPage.task", { n: i + 1 })}
-            </Text>
-            <Text size="sm" mb={4} style={{ whiteSpace: "pre-line" }} dir="auto">
-              {task.prompt}
-              {(task.points || []).map((pt, k) => `
-${String.fromCharCode(97 + k)}. ${pt}`).join("")}
-            </Text>
-            <Text size="sm" className={styles.answerText} dir="auto">
-              {progress.answers[task.id]}
-            </Text>
-          </div>
-        ) : null
-      )}
-      <Textarea size="xs" autosize minRows={2} label={t("classes.note")} placeholder={t("classes.notePlaceholder")} value={note} onChange={(e) => (setNote(e.currentTarget.value), setSaved(false))} />
-      <Group justify="flex-end" mt={6}>
-        {saved && (
-          <Text size="xs" c="teal">
-            {t("classes.noteSaved")}
-          </Text>
-        )}
-        <Button
-          size="xs"
-          color="#003366"
-          loading={busy}
-          disabled={note === (progress.note || "")}
-          onClick={async () => {
-            setBusy(true);
-            try {
-              await saveNote(user, progress, note, `${learner.name || learner.email} · ${sectionTitle(section, t)}`);
-              setSaved(true);
-            } finally {
-              setBusy(false);
-            }
-          }}
-        >
-          {t("classes.saveNote")}
-        </Button>
-      </Group>
     </div>
   );
 }
