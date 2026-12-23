@@ -526,8 +526,9 @@
     "scoreNote": "Nilai = nilai terbaik setiap guru di setiap bagian bersoal."
   },
   "pdf": {
+    "full": "Layar penuh",
     "add": "Tambah materi PDF",
-    "addHint": "File PDF, paling besar {{mb}} MB. Guru membacanya langsung di halaman ini dan bisa mengunduhnya.",
+    "addHint": "Berkas PDF, maks. {{mb}} MB. Guru membacanya langsung di aplikasi dan tidak bisa mengunduhnya.",
     "choose": "Pilih PDF",
     "uploading": "Mengunggah…",
     "replace": "Ganti PDF",

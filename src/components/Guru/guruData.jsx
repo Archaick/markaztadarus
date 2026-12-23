@@ -142,7 +142,8 @@ export function LearnerProvider({ children, program = "guru" }) {
   // their sections
   useEffect(() => {
     if (!lessonIds.length) {
-      setSections([]);
+      // not "none": the schools may still be loading, and a page opened directly must wait for its section
+      setSections(null);
       return undefined;
     }
     const parts = chunks(lessonIds, 30);
@@ -301,7 +302,7 @@ export function LearnerProvider({ children, program = "guru" }) {
       progress,
       overall: { done, total, percent: total ? Math.round((done / total) * 100) : 0 },
       next: next ? { lesson: next.lesson, step: next.next } : null,
-      loading: learner === undefined || (classIds.length > 0 && (classIds.some((id) => classes[id] === undefined) || sections === null || progressList === null || lessonIds.some((id) => lessons[id] === undefined))),
+      loading: learner === undefined || (classIds.length > 0 && (classIds.some((id) => classes[id] === undefined) || (lessonIds.length > 0 && sections === null) || progressList === null || lessonIds.some((id) => lessons[id] === undefined))),
       join,
       pendingIds,
       watching,

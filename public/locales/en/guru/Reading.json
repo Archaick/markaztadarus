@@ -2,5 +2,10 @@
   "mustRead": "Read the PDF to its last page first",
   "pages": "Page {{seen}} of {{total}}",
   "done": "Material read",
-  "mustReadText": "Read the reading above to the end first"
+  "mustReadText": "Read the reading above to the end first",
+  "full": "Full screen",
+  "materials": "See the material",
+  "close": "Close",
+  "zoomIn": "Zoom in",
+  "zoomOut": "Zoom out"
 }

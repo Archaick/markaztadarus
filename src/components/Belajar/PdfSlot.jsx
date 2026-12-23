@@ -1,17 +1,18 @@
 import { useState } from "react";
 import { Alert, Button, FileButton, Group } from "@mantine/core";
-import { IconExternalLink, IconFileTypePdf, IconReplace, IconTrash, IconUpload } from "@tabler/icons-react";
+import { IconExternalLink, IconFileTypePdf, IconMaximize, IconReplace, IconTrash, IconUpload } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { useAccess } from "../Internal/accessContext";
 import { setSectionPdf } from "./actions";
 import { NS } from "./belajarSchema";
+import PdfFull from "../Guru/PdfFull";
 import { PDF_MAX_BYTES, removePdf, storePdf } from "./pdfFiles";
 import styles from "./Belajar.module.css";
 
 /**
  * A section's written material as a PDF: upload one, replace or remove it.
  * Here it is a small file card, so the questions stay close at hand; the whole
- * PDF is read as teachers read it in "Try them all as a teacher".
+ * PDF is read on the full screen, or as teachers read it in "Try them all as a teacher".
  * Saved at once (not with the page's Save).
  */
 export default function PdfSlot({ lesson, section }) {
@@ -19,6 +20,7 @@ export default function PdfSlot({ lesson, section }) {
   const { user } = useAccess();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [full, setFull] = useState(false);
   const pdf = section.pdf?.url ? section.pdf : null;
 
   const upload = async (file) => {
@@ -58,10 +60,14 @@ export default function PdfSlot({ lesson, section }) {
           <div className={styles.pdfFile}>
             <IconFileTypePdf size={30} className={styles.pdfFileIcon} />
             <b className={styles.pdfFileName}>{pdf.name || "PDF"}</b>
-            <a href={pdf.url} target="_blank" rel="noreferrer" className={styles.pdfFileOpen}>
+            <button type="button" className={styles.pdfFileOpen} onClick={() => setFull(true)}>
+              <IconMaximize size={14} /> {t("pdf.full")}
+            </button>
+            <a href={pdf.url} target="_blank" rel="noreferrer" className={`${styles.pdfFileOpen} ${styles.pdfFileTab}`}>
               <IconExternalLink size={14} /> {t("pdf.open")}
             </a>
           </div>
+          {full && <PdfFull items={[{ id: "pdf", title: pdf.name || "PDF", url: pdf.url }]} wholeScreen onClose={() => setFull(false)} />}
           <Group gap="xs" mt="xs">
             <FileButton onChange={upload} accept="application/pdf">
               {(props) => (

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { IconArrowLeft } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
-import { fiveTOf, kindOf, questionsOf, sectionTitle } from "../Belajar/belajarSchema";
+import { fiveTOf, kindOf, materialsFor, questionsOf, sectionTitle } from "../Belajar/belajarSchema";
 import { useLearner } from "./guruData";
 import { GURU, NS, TopBar } from "./GuruApp";
 import Player from "./Player";
@@ -30,12 +30,14 @@ export default function SectionView() {
   const backTo = `${GURU}/surat/${surah.lesson.id}`;
   const questions = questionsOf(section);
   const mine = progress.get(section.id);
+  const materials = materialsFor(surah.steps.map((x) => x.section), section, t);
 
   if (playing && kind === "quiz" && questions.length) {
     return (
       <Player
         section={section}
         title={title}
+        materials={materials}
         guide={{ steps: surah.steps, sectionId: section.id, tag: fiveTOf(section) }}
         onFinish={(r) => saveProgress(section, r).catch((err) => console.error("Could not save progress:", err))}
         onExit={() => navigate(backTo)}
@@ -48,7 +50,9 @@ export default function SectionView() {
       <TopBar />
       <main className={styles.page}>
         <SectionScreen
+          key={section.id}
           section={section}
+          materials={materials}
           surahTitle={surah.lesson.title}
           surahNo={surah.lesson.surah}
           mine={mine}

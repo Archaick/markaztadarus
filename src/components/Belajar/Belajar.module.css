@@ -1262,7 +1262,14 @@ a.row:hover {
   color: #fff;
   font-weight: 700;
   font-size: 0.82rem;
+  font-family: inherit;
+  border: 1px solid #12305e;
+  cursor: pointer;
   text-decoration: none;
+}
+.pdfFileTab {
+  background: transparent;
+  color: #12305e;
 }
 
 /* the Arabic name on a question-type card */

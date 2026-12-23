@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useAccess } from "../Internal/accessContext";
 import { useBelajar } from "./BelajarData";
 import { deleteSection, saveSectionContent } from "./actions";
-import { BASE, NS, blankQuestion, hasOwnReading, bookOf, cleanReading, fiveTOf, hasTazkiyah, isTilawah, kindOf, newId, questionIssues, sectionTitle, tazkiyahMode } from "./belajarSchema";
+import { BASE, NS, blankQuestion, hasOwnReading, bookOf, cleanReading, fiveTOf, hasTazkiyah, isTilawah, kindOf, learnerSections, materialsFor, newId, questionIssues, sectionTitle, tazkiyahMode } from "./belajarSchema";
 import { dropDraft, useSectionDraft } from "./sectionDraft";
 import PageEditor from "./PageEditor";
 import PdfSlot from "./PdfSlot";
@@ -100,6 +100,9 @@ export default function SectionPage() {
   // the children's items 4–9 end with the child's tazkiyah, done in the way their book asks
   const tazkiyah = lesson.program === "anak" && hasTazkiyah(section);
   const tzMode = tazkiyahMode(bookOf(lesson));
+
+  // the PDFs a teacher can look back at from these questions
+  const materials = lesson.program === "anak" ? [] : materialsFor(learnerSections(sectionsOf(lesson.id), lesson.id), section, tg);
 
   const save = async () => {
     setBusy(true);
@@ -470,6 +473,8 @@ export default function SectionPage() {
             <main className={guru.page}>
               <SectionScreen
                 section={{ ...section, ...value, reading: cleanReading(value.reading), tasks: (value.tasks || []).filter((x) => (x.prompt || "").trim()) }}
+                materials={materials}
+                download={lesson.program === "anak"}
                 surahTitle={lesson.title}
                 surahNo={lesson.surah}
                 mine={null}
@@ -488,7 +493,7 @@ export default function SectionPage() {
       {/* the questions, played as the teacher plays them, with the answer key marked for the admin */}
       {playing && (
         <div className={guru.app} style={{ display: "contents" }}>
-          <Player section={value} title={`${lesson.title} · ${name}`} onFinish={() => {}} onExit={() => setPlaying(false)} preview skin={lesson.program === "anak" ? "anak" : undefined} />
+          <Player section={value} title={`${lesson.title} · ${name}`} materials={materials} onFinish={() => {}} onExit={() => setPlaying(false)} preview skin={lesson.program === "anak" ? "anak" : undefined} />
         </div>
       )}
 

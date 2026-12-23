@@ -399,6 +399,20 @@ export const hasContent = (s) => !!s?.pdf?.url || questionsOf(s).length > 0 || (
 export const learnerSections = (sections, lessonId) => sections.filter((s) => s.lessonId === lessonId && hasContent(s)).sort(bySectionOrder);
 
 /**
+ * The materials (PDFs) to look back at while answering a section: those of the material items
+ * before it, and its own if it still holds one. So the first questions show the first PDF and
+ * the later ones show them all (owner, 23 Dec 2026). `list` is the surah's sections in order;
+ * `t` gives the standard items their names.
+ */
+export const materialsFor = (list, section, t) => {
+  const at = list.findIndex((s) => s.id === section.id);
+  return list
+    .slice(0, at + 1)
+    .filter((s) => s.pdf?.url && (s.id === section.id || kindOf(s) === "reading"))
+    .map((s) => ({ id: s.id, title: sectionTitle(s, t), url: s.pdf.url }));
+};
+
+/**
  * Where a learner is in one surah: each section with done / open / locked
  * (a section opens when the one before it is done), and how far along.
  * `progress` is a Map sectionId → progress document.

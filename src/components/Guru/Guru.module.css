@@ -2105,6 +2105,16 @@
 .pdfDownload:disabled {
   opacity: 0.6;
 }
+/* a question item's way back to its surah's material */
+.materialsBtn {
+  width: auto;
+  margin: 0 0 16px;
+}
+@media print {
+  .pdfPages {
+    display: none;
+  }
+}
 /* the pages flow with the page itself: one scroll, no box inside the page to
    catch the mouse wheel */
 .pdfPages {
@@ -2118,6 +2128,9 @@
   height: auto;
   border-radius: 8px;
   background: #fff;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   box-shadow: 0 0 0 1px rgba(15, 42, 71, 0.08), 0 6px 16px -10px rgba(15, 42, 71, 0.35);
 }
 .pdfState {

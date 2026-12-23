@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { IconBook2, IconCheck, IconMessageCircle, IconPlayerPlayFilled } from "@tabler/icons-react";
+import { IconBook2, IconCheck, IconHelpCircle, IconMessageCircle, IconPlayerPlayFilled } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { isArabic, isTilawah, kindOf, questionsOf, sectionTitle, textDir } from "../Belajar/belajarSchema";
 import ArabicText from "./ArabicText";
 import ReadingTable from "./ReadingTable";
 import { AyahQuote, HadithQuote } from "./ReadingBlocks";
 import PdfView from "./PdfView";
+import PdfFull from "./PdfFull";
 import RecitationPanel from "./Recitation";
 import { ANAK_DEFAULT, knownReciter } from "./quranApi";
 import styles from "./Guru.module.css";
@@ -20,7 +21,7 @@ const NS = "guru/Guru";
  * A Tilawah item also has the surah (`surahNo`, the lesson's number) read
  * aloud, above its PDF; listening is offered, never required.
  */
-export default function SectionScreen({ section, surahTitle, surahNo, back, mine, onStart, onRead, onWritten, kids = false }) {
+export default function SectionScreen({ section, surahTitle, surahNo, back, mine, onStart, onRead, onWritten, kids = false, download = kids, materials = [] }) {
   const { t } = useTranslation(NS);
   const kind = kindOf(section);
   const questions = questionsOf(section);
@@ -32,7 +33,9 @@ export default function SectionScreen({ section, surahTitle, surahNo, back, mine
   const [progress, setProgress] = useState({ seen: 0, total: 0 });
   const hasPdf = !!section.pdf?.url;
   const mustRead = hasPdf && !mine?.done && !(progress.total && progress.seen >= progress.total);
-  const onProgress = useCallback((seen, total) => setProgress({ seen, total }), []);
+  // read here or on the full screen: the furthest page counts
+  const onProgress = useCallback((seen, total) => setProgress((p) => ({ seen: Math.max(p.seen, seen), total })), []);
+  const [looking, setLooking] = useState(false); // the surah's materials, opened to look back at
   // a written reading before the questions: they open once its end has been reached
   // (owner, 9 Dec 2026); a teacher who has finished the item before is not held back
   const hasText = !hasPdf && (section.reading || []).length > 0;
@@ -45,12 +48,20 @@ export default function SectionScreen({ section, surahTitle, surahNo, back, mine
       <span className={styles.helloSmall}>{surahTitle}</span>
       <h1 className={styles.helloTitle}>{sectionTitle(section, t)}</h1>
 
+      {/* a question or written item: its surah's materials, to look back at */}
+      {kind !== "reading" && !hasPdf && materials.length > 0 && (
+        <button type="button" className={`${styles.ghostBig} ${styles.materialsBtn}`} onClick={() => setLooking(true)}>
+          <IconHelpCircle size={20} /> {tr("materials")}
+        </button>
+      )}
+      {looking && <PdfFull items={materials} onClose={() => setLooking(false)} />}
+
       {isTilawah(section) &&
         Number(surahNo) > 0 &&
         // Tadarus Anak: the reciter the admin set (else Al-Minshawi with children), never the child's pick
         (kids ? <RecitationPanel surah={Number(surahNo)} reciter={knownReciter(section.reciter) || ANAK_DEFAULT} /> : <RecitationPanel surah={Number(surahNo)} itemReciter={section.reciter} />)}
 
-      {section.pdf?.url ? <PdfView pdf={section.pdf} onProgress={onProgress} /> : hasText && <Reading blocks={section.reading} onEnd={() => setReadToEnd(true)} />}
+      {section.pdf?.url ? <PdfView pdf={section.pdf} onProgress={onProgress} download={download} /> : hasText && <Reading blocks={section.reading} onEnd={() => setReadToEnd(true)} />}
 
       {hasPdf && (kind === "quiz" ? questions.length > 0 : readOnly) && (
         <div className={dock.dock}>

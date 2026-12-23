@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { IconArrowLeft } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
-import { fiveTOf, learnerSections, sectionTitle } from "../Belajar/belajarSchema";
+import { fiveTOf, learnerSections, materialsFor, sectionTitle } from "../Belajar/belajarSchema";
 import Player from "./Player";
 import SectionScreen from "./SectionScreen";
 import { useScrollLock } from "./scrollLock";
@@ -27,6 +27,7 @@ export default function TeacherWalk({ lesson, sections, onClose }) {
 
   const section = list[at];
   if (!section) return null;
+  const materials = lesson.program === "anak" ? [] : materialsFor(list, section, t);
 
   const next = () => {
     finished.current = false;
@@ -42,6 +43,7 @@ export default function TeacherWalk({ lesson, sections, onClose }) {
         <Player
           section={section}
           title={`${lesson.title} · ${sectionTitle(section, t)}`}
+          materials={materials}
           guide={{ steps: list.map((s, i) => ({ section: s, state: i < at ? "done" : i === at ? "open" : "locked" })), sectionId: section.id, tag: fiveTOf(section) }}
           onFinish={() => {
             finished.current = true;
@@ -56,6 +58,8 @@ export default function TeacherWalk({ lesson, sections, onClose }) {
           <SectionScreen
             key={section.id}
             section={section}
+            materials={materials}
+            download={lesson.program === "anak"}
             surahTitle={lesson.title}
             surahNo={lesson.surah}
             back={

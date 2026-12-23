@@ -547,8 +547,9 @@
     "scoreNote": "Score = each teacher's best score in each section with questions."
   },
   "pdf": {
+    "full": "Full screen",
     "add": "Add the material as a PDF",
-    "addHint": "A PDF file, up to {{mb}} MB. Teachers read it right on this page and can download it.",
+    "addHint": "A PDF file, up to {{mb}} MB. Teachers read it right in the app and cannot download it.",
     "choose": "Choose a PDF",
     "uploading": "Uploading…",
     "replace": "Replace PDF",

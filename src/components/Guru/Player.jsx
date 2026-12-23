@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { IconCheck, IconClock, IconRefresh, IconStarFilled, IconTarget, IconVolume, IconVolumeOff, IconX } from "@tabler/icons-react";
+import { IconCheck, IconClock, IconHelpCircle, IconRefresh, IconStarFilled, IconTarget, IconVolume, IconVolumeOff, IconX } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { AYAH_TYPES, STEM_OPTIONAL, audioRef, isArabic, keyOf, questionsOf, stripMarks, textDir, traceAyah, traceWords } from "../Belajar/belajarSchema";
 import { play, setSoundOn, soundOn } from "./sounds";
+import PdfFull from "./PdfFull";
 import { useScrollLock } from "./scrollLock";
 import Sky, { FIVE_COLOR, fiveNames, quizShares, sharesOf } from "./Sky";
 import ArabicText from "./ArabicText";
@@ -48,7 +49,7 @@ const AyahNo = ({ n }) => (
  * shows stars, accuracy and time. `onFinish({ score, max })` saves it.
  * `skin="anak"`: the children's look, with Bintang the star flying to each answer.
  */
-export default function Player({ section, title, guide, onFinish, onExit, preview = false, skin }) {
+export default function Player({ section, title, guide, onFinish, onExit, preview = false, skin, materials = [] }) {
   const kids = skin === "anak";
   const [anchor, setAnchor] = useState(null); // Tadarus Anak: the answer Bintang sits on
   const [stemEl, setStemEl] = useState(null);
@@ -56,6 +57,8 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
   const [traced, setTraced] = useState(false); // tracing: far enough along the letters
   const [pen, setPen] = useState(null); // Tadarus Anak: the finger while tracing, for Bintang
   const { t } = useTranslation(NS);
+  const { t: tr } = useTranslation("guru/Reading");
+  const [looking, setLooking] = useState(false); // the surah's materials, open over the questions
   const questions = useMemo(() => questionsOf(section), [section]);
   const [queue, setQueue] = useState(() => questions.map((_, i) => i));
   const [pos, setPos] = useState(0);
@@ -200,15 +203,15 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
   nextRef.current = next;
   const wait = verdict ? (verdict.ok ? AUTO_NEXT.right : AUTO_NEXT.wrong) + (q?.explanation ? AUTO_NEXT.note : 0) : 0;
   useEffect(() => {
-    if (!verdict || hold) return undefined;
+    if (!verdict || hold || looking) return undefined;
     const id = setTimeout(() => nextRef.current(), wait);
     return () => clearTimeout(id);
-  }, [verdict, hold, wait]);
+  }, [verdict, hold, wait, looking]);
 
   // keys: 1–6 pick, Enter checks or goes on, Esc leaves
   useEffect(() => {
     const onKey = (e) => {
-      if (ended) return;
+      if (ended || looking) return;
       if (e.key === "Escape") onExit?.();
       if (e.key === "Enter") {
         if (verdict) next();
@@ -349,6 +352,12 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
         <span className={styles.count}>
           {solved.size}/{questions.length}
         </span>
+        {/* look back at the surah's material without leaving the questions */}
+        {materials.length > 0 && (
+          <button type="button" className={styles.close} aria-label={tr("materials")} title={tr("materials")} onClick={() => setLooking(true)}>
+            <IconHelpCircle size={23} />
+          </button>
+        )}
         <button
           type="button"
           className={styles.close}
@@ -362,6 +371,7 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
           {sound ? <IconVolume size={21} /> : <IconVolumeOff size={21} />}
         </button>
       </div>
+      {looking && <PdfFull items={materials} onClose={() => setLooking(false)} />}
 
       <ScrollCard
         className={`${styles.stage} ${q.type === "task" || CHECKED.includes(q.type) ? styles.stageBar : ""}`}
