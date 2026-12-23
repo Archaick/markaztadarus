@@ -9,5 +9,9 @@
   "zoomIn": "Perbesar",
   "zoomOut": "Perkecil",
   "material": "Materi",
-  "exitFull": "Keluar dari layar penuh"
+  "exitFull": "Keluar dari layar penuh",
+  "again": "Tadi belum tepat.",
+  "againLast": "Ini kesempatan terakhir.",
+  "comesOnce": "Soal ini akan muncul sekali lagi. Jawaban kedua adalah jawaban akhir.",
+  "recorded": "Jawaban Anda sudah dicatat. Soal ini tidak diulang lagi."
 }

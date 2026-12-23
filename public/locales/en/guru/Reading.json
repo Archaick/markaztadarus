@@ -9,5 +9,9 @@
   "zoomIn": "Zoom in",
   "zoomOut": "Zoom out",
   "material": "Material",
-  "exitFull": "Exit full screen"
+  "exitFull": "Exit full screen",
+  "again": "You missed this one earlier.",
+  "againLast": "This is your last try.",
+  "comesOnce": "This question will come back once more. Your second answer is final.",
+  "recorded": "Your answer is recorded. This question will not come back."
 }

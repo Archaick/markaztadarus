@@ -44,9 +44,11 @@ const AyahNo = ({ n }) => (
 /**
  * The practice player: full screen, one question at a time, marked the
  * moment it is answered. A sheet slides up (green with praise, or red with
- * the right answer and the explanation); a missed question comes back a
- * little later until it is right; the score counts first tries. The end
- * shows stars, accuracy and time. `onFinish({ score, max })` saves it.
+ * the right answer and the explanation); a missed question comes back once,
+ * a little later and marked as missed before, and that second answer is final:
+ * right or wrong, it is the one the score counts. The end shows stars,
+ * accuracy and time. `onFinish({ score, max })` saves it.
+ * Tadarus Anak differs: a question returns until it is right, and first tries count.
  * `skin="anak"`: the children's look, with Bintang the star flying to each answer.
  */
 export default function Player({ section, title, guide, onFinish, onExit, preview = false, skin, materials = [] }) {
@@ -63,7 +65,8 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
   const [queue, setQueue] = useState(() => questions.map((_, i) => i));
   const [pos, setPos] = useState(0);
   const [first, setFirst] = useState({}); // question index → right on the first try
-  const [solved, setSolved] = useState(() => new Set());
+  const [solved, setSolved] = useState(() => new Set()); // finished: right, or a final wrong answer
+  const [lost, setLost] = useState(() => new Set()); // wrong on the second try too
   const [picked, setPicked] = useState([]);
   const [pairs, setPairs] = useState({}); // left index → right index
   const [leftOn, setLeftOn] = useState(null);
@@ -79,6 +82,7 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
 
   const qi = queue[pos];
   const q = questions[qi];
+  const again = queue.indexOf(qi) < pos; // missed earlier, now asked again
   // a word question starts with all its places empty
   const places = q && WORD_TYPES.includes(q.type) && slots.length !== keyOf(q).length ? keyOf(q).map(() => null) : slots;
   // every place filled, every row answered: the Check button wakes
@@ -126,21 +130,22 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
 
   const mark = useCallback(
     (ok) => {
+      const final = !ok && again && !kids; // the second answer stays as it is
       setFirst((f) => (qi in f ? f : { ...f, [qi]: ok }));
-      if (ok) {
-        setSolved((s) => new Set(s).add(qi));
-        setFired(questions[qi].id);
-      }
+      if (ok || final) setSolved((s) => new Set(s).add(qi));
+      if (ok) setFired(questions[qi].id);
+      else if (final) setLost((s) => new Set(s).add(qi));
       else setQueue((list) => [...list.slice(0, pos + 1 + RETRY_GAP), qi, ...list.slice(pos + 1 + RETRY_GAP)]);
       play(ok ? "right" : "wrong");
       const words = Array.isArray(praises) ? praises : ["✓"];
-      setVerdict({ ok, praise: words[Math.floor(Math.random() * words.length)] });
+      setVerdict({ ok, final, praise: words[Math.floor(Math.random() * words.length)] });
     },
-    [qi, pos, praises, questions]
+    [qi, pos, praises, questions, again, kids]
   );
 
   const finish = useCallback(() => {
-    const score = Object.values(first).filter(Boolean).length;
+    const answered = Object.keys(first);
+    const score = answered.filter((i) => (kids ? first[i] : !lost.has(Number(i)))).length;
     const result = { score, max: questions.filter((x) => x.type !== "task").length, seconds: Math.round((Date.now() - started.current) / 1000) };
     setEnded(result);
     play(result.max && result.score / result.max >= 0.7 ? "great" : "done");
@@ -148,7 +153,7 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
       saved.current = true;
       onFinish?.(result);
     }
-  }, [first, questions, onFinish]);
+  }, [first, lost, kids, questions, onFinish]);
 
   const next = useCallback(() => {
     reset();
@@ -300,6 +305,7 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
               setPos(0);
               setFirst({});
               setSolved(new Set());
+              setLost(new Set());
               setFired(null);
               reset();
               setEnded(null);
@@ -374,7 +380,7 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
       {looking && <PdfFull items={materials} onClose={() => setLooking(false)} />}
 
       <ScrollCard
-        className={`${styles.stage} ${q.type === "task" || CHECKED.includes(q.type) ? styles.stageBar : ""}`}
+        className={`${styles.stage} ${again && !kids ? styles.stageAgain : ""} ${q.type === "task" || CHECKED.includes(q.type) ? styles.stageBar : ""}`}
         key={`${pos}-${qi}`}
         onClickCapture={
           kids
@@ -386,8 +392,17 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
             : undefined
         }
       >
+        {/* missed before: say so, and that this answer is the last one */}
+        {again && !kids && (
+          <p className={styles.againNote}>
+            <IconRefresh size={18} aria-hidden="true" />
+            <span>
+              <b>{tr("again")}</b> {!verdict && tr("againLast")}
+            </span>
+          </p>
+        )}
         <div className={styles.kickerRow}>
-          <span className={styles.kicker}>{!verdict && first[qi] === false ? t("player.tryAgain") : t(`qtype.${q.type}`)}</span>
+          <span className={styles.kicker}>{kids && !verdict && first[qi] === false ? t("player.tryAgain") : t(`qtype.${q.type}`)}</span>
           {(q.fiveT || guide?.tag) && (
             <span className={styles.kickerFive} style={{ "--c": FIVE_COLOR[q.fiveT || guide.tag] }}>
               {t(`fiveT.${q.fiveT || guide.tag}`)}
@@ -577,7 +592,7 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
             </div>
           )}
           {q.explanation && <p className={styles.sheetNote}>{q.explanation}</p>}
-          {!verdict.ok && <p className={styles.sheetLater}>{t("player.comesBack")}</p>}
+          {!verdict.ok && <p className={styles.sheetLater}>{kids ? t("player.comesBack") : tr(verdict.final ? "recorded" : "comesOnce")}</p>}
           <button type="button" className={styles.sheetButton} onClick={next} autoFocus>
             {!hold && <span className={styles.sheetTimer} style={{ animationDuration: `${wait}ms` }} aria-hidden="true" />}
             <span className={styles.sheetLabel}>{t("player.continue")}</span>
