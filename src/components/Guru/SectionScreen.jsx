@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import { IconBook2, IconCheck, IconHelpCircle, IconMessageCircle, IconPlayerPlayFilled } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
-import { isArabic, isTilawah, kindOf, questionsOf, sectionTitle, textDir, MAX_TRIES, triesOf } from "../Belajar/belajarSchema";
+import { isTilawah, kindOf, questionsOf, sectionTitle, textDir, MAX_TRIES, triesOf } from "../Belajar/belajarSchema";
 import ArabicText from "./ArabicText";
-import ReadingTable from "./ReadingTable";
-import { AyahQuote, HadithQuote } from "./ReadingBlocks";
+import { Reading } from "./ReadingBlocks";
 import PdfView from "./PdfView";
 import PdfFull from "./PdfFull";
 import RecitationPanel from "./Recitation";
@@ -74,7 +73,7 @@ export default function SectionScreen({ section, surahTitle, surahNo, back, mine
         // Tadarus Anak: the reciter the admin set (else Al-Minshawi with children), never the child's pick
         (kids ? <RecitationPanel surah={Number(surahNo)} reciter={knownReciter(section.reciter) || ANAK_DEFAULT} /> : <RecitationPanel surah={Number(surahNo)} itemReciter={section.reciter} />)}
 
-      {section.pdf?.url ? <PdfView pdf={section.pdf} onProgress={onProgress} download={download} /> : hasText && <Reading blocks={section.reading} onEnd={() => setReadToEnd(true)} />}
+      {section.pdf?.url ? <PdfView pdf={section.pdf} onProgress={onProgress} download={download} /> : hasText && <Reading className={styles.glassCard} blocks={section.reading} onEnd={() => setReadToEnd(true)} />}
 
       {hasPdf && (kind === "quiz" ? questions.length > 0 : readOnly) && (
         <div className={dock.dock}>
@@ -127,52 +126,6 @@ export default function SectionScreen({ section, surahTitle, surahNo, back, mine
 
       {kind === "written" && <Written section={section} mine={mine} onSubmit={onWritten} locked={mustReadText} lockedText={tr("mustReadText")} />}
     </>
-  );
-}
-
-function Reading({ blocks, onEnd }) {
-  // the end of the reading reached (in view, or scrolled past) counts as read
-  const end = useRef(null);
-  const told = useRef(false);
-  const tell = useRef(onEnd);
-  tell.current = onEnd;
-  useEffect(() => {
-    const check = () => {
-      const el = end.current;
-      if (!el || told.current || !tell.current) return;
-      if (el.getBoundingClientRect().top <= window.innerHeight - 8) {
-        told.current = true;
-        tell.current();
-      }
-    };
-    check();
-    // any scrolling box on the page (capture), and a phone turning
-    document.addEventListener("scroll", check, { capture: true, passive: true });
-    window.addEventListener("resize", check);
-    return () => {
-      document.removeEventListener("scroll", check, { capture: true });
-      window.removeEventListener("resize", check);
-    };
-  }, []);
-  return (
-    <div className={`${styles.glassCard} ${styles.reading}`}>
-      {blocks.map((b, i) =>
-        b.type === "ayah" ? (
-          <AyahQuote key={i} block={b} />
-        ) : b.type === "hadith" ? (
-          <HadithQuote key={i} block={b} />
-        ) : b.type === "table" ? (
-          <ReadingTable key={i} block={b} />
-        ) : b.type === "heading" ? (
-          <h3 key={i}>{b.text}</h3>
-        ) : (
-          <p key={i} className={b.type === "arabic" || isArabic(b.text) ? styles.arabic : undefined} dir={b.type === "arabic" ? "rtl" : textDir(b.text)}>
-            {b.type === "arabic" ? b.text : <ArabicText text={b.text} />}
-          </p>
-        )
-      )}
-      <span ref={end} aria-hidden="true" style={{ display: "block", height: 1 }} />
-    </div>
   );
 }
 

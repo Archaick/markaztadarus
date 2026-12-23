@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { IconMaximize, IconMinimize, IconX, IconZoomIn, IconZoomOut } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import PdfPages from "./PdfPages";
+import { Reading } from "./ReadingBlocks";
 import { useScrollLock } from "./scrollLock";
 import styles from "./PdfFull.module.css";
 
@@ -13,9 +14,10 @@ const ZOOMS = [1, 1.5, 2, 3];
  * it: one, or several with a tab each (a surah's materials, opened from its questions). It can
  * be made to fill the screen, hiding the browser's own bars where the device allows it;
  * `wholeScreen` opens it that way. The phone's back button closes it and nothing under it.
- *   items  [{ id, title, url }]
+ *   items  [{ id, title, url }], or [{ id, title, blocks }] for a written reading
+ *   kicker the small label above the title ("Materi" if none)
  */
-export default function PdfFull({ items, wholeScreen = false, onProgress, onClose }) {
+export default function PdfFull({ items, kicker, wholeScreen = false, onProgress, onClose }) {
   const { t } = useTranslation("guru/Reading");
   const layer = useRef(null);
   const body = useRef(null);
@@ -105,7 +107,7 @@ export default function PdfFull({ items, wholeScreen = false, onProgress, onClos
       <div className={styles.card}>
         <div className={styles.top}>
           <div className={styles.head}>
-            <span className={styles.kicker}>{t("material")}</span>
+            <span className={styles.kicker}>{kicker || t("material")}</span>
             <div className={styles.icons}>
               <button type="button" className={styles.icon} onClick={() => setZoom(zoom - 1)} disabled={zoom === 0} aria-label={t("zoomOut")} title={t("zoomOut")}>
                 <IconZoomOut size={20} />
@@ -136,9 +138,15 @@ export default function PdfFull({ items, wholeScreen = false, onProgress, onClos
           )}
         </div>
         <div ref={body} className={styles.body}>
-          <div className={styles.pages} style={{ "--zoom": ZOOMS[zoom] }}>
-            <PdfPages key={item.id} url={item.url} onProgress={onProgress} scroller={body} />
-          </div>
+          {item.blocks ? (
+            <div className={styles.text} style={{ zoom: ZOOMS[zoom] }}>
+              <Reading blocks={item.blocks} />
+            </div>
+          ) : (
+            <div className={styles.pages} style={{ "--zoom": ZOOMS[zoom] }}>
+              <PdfPages key={item.id} url={item.url} onProgress={onProgress} scroller={body} />
+            </div>
+          )}
         </div>
       </div>
     </div>,

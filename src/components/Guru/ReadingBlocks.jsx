@@ -1,7 +1,11 @@
+import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { IconQuote, IconRefresh } from "@tabler/icons-react";
 import { arabicDigits, useAyahRange } from "./quranApi";
 import { SURAHS } from "../Belajar/surahs";
+import { isArabic, textDir } from "../Belajar/belajarSchema";
+import ArabicText from "./ArabicText";
+import ReadingTable from "./ReadingTable";
 import styles from "./Guru.module.css";
 
 /**
@@ -65,5 +69,52 @@ export function HadithQuote({ block }) {
       {block.source && <figcaption className={styles.quoteSource}>{block.source}</figcaption>}
       {block.note && <p className={styles.quoteNote}>{block.note}</p>}
     </figure>
+  );
+}
+
+/** An item's written reading, block by block; `onEnd` is told once its end has been reached. */
+export function Reading({ blocks, onEnd, className = "" }) {
+  // the end of the reading reached (in view, or scrolled past) counts as read
+  const end = useRef(null);
+  const told = useRef(false);
+  const tell = useRef(onEnd);
+  tell.current = onEnd;
+  useEffect(() => {
+    const check = () => {
+      const el = end.current;
+      if (!el || told.current || !tell.current) return;
+      if (el.getBoundingClientRect().top <= window.innerHeight - 8) {
+        told.current = true;
+        tell.current();
+      }
+    };
+    check();
+    // any scrolling box on the page (capture), and a phone turning
+    document.addEventListener("scroll", check, { capture: true, passive: true });
+    window.addEventListener("resize", check);
+    return () => {
+      document.removeEventListener("scroll", check, { capture: true });
+      window.removeEventListener("resize", check);
+    };
+  }, []);
+  return (
+    <div className={`${className} ${styles.reading}`}>
+      {blocks.map((b, i) =>
+        b.type === "ayah" ? (
+          <AyahQuote key={i} block={b} />
+        ) : b.type === "hadith" ? (
+          <HadithQuote key={i} block={b} />
+        ) : b.type === "table" ? (
+          <ReadingTable key={i} block={b} />
+        ) : b.type === "heading" ? (
+          <h3 key={i}>{b.text}</h3>
+        ) : (
+          <p key={i} className={b.type === "arabic" || isArabic(b.text) ? styles.arabic : undefined} dir={b.type === "arabic" ? "rtl" : textDir(b.text)}>
+            {b.type === "arabic" ? b.text : <ArabicText text={b.text} />}
+          </p>
+        )
+      )}
+      <span ref={end} aria-hidden="true" style={{ display: "block", height: 1 }} />
+    </div>
   );
 }

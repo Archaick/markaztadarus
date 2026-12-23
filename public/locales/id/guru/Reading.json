@@ -22,5 +22,7 @@
   "tryOf": "Percobaan {{n}} dari {{total}}.",
   "tryNext": "Anda boleh mengulang sekali lagi. Nilai percobaan kedua menjadi nilai akhir, meskipun lebih rendah.",
   "tryFinal": "Nilai akhir Anda {{score}}/{{max}}.",
-  "allDoneText": "Anda telah menyelesaikan semua bagian. Barakallahu fiikum!"
+  "allDoneText": "Anda telah menyelesaikan semua bagian. Barakallahu fiikum!",
+  "prayer": "Doa",
+  "prayers": "Doa & hadis"
 }

@@ -22,5 +22,7 @@
   "tryOf": "Try {{n}} of {{total}}.",
   "tryNext": "You may do it once more. The second score is final, even if it is lower.",
   "tryFinal": "Your final score is {{score}}/{{max}}.",
-  "allDoneText": "You have finished every section. Barakallahu fikum!"
+  "allDoneText": "You have finished every section. Barakallahu fikum!",
+  "prayer": "Du'a",
+  "prayers": "Du'as & hadiths"
 }

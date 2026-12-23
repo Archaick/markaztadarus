@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { IconCheck, IconClock, IconHelpCircle, IconRefresh, IconStarFilled, IconTarget, IconVolume, IconVolumeOff, IconX } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
-import { AYAH_TYPES, STEM_OPTIONAL, audioRef, isArabic, keyOf, questionsOf, stripMarks, textDir, traceAyah, traceWords, MAX_TRIES } from "../Belajar/belajarSchema";
+import { AYAH_TYPES, STEM_OPTIONAL, audioRef, isArabic, keyOf, questionsOf, stripMarks, textDir, traceAyah, traceWords, MAX_TRIES, prayersOf } from "../Belajar/belajarSchema";
 import { play, setSoundOn, soundOn } from "./sounds";
 import PdfFull from "./PdfFull";
 import { useScrollLock } from "./scrollLock";
@@ -61,7 +61,8 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
   const [pen, setPen] = useState(null); // Tadarus Anak: the finger while tracing, for Bintang
   const { t } = useTranslation(NS);
   const { t: tr } = useTranslation("guru/Reading");
-  const [looking, setLooking] = useState(false); // the surah's materials, open over the questions
+  const [looking, setLooking] = useState(null); // "materials" | "prayers": open over the questions
+  const prayers = kids ? [] : prayersOf(section); // Doaku only
   const latest = useMemo(() => questionsOf(section), [section]);
   const [questions, setQuestions] = useState(latest); // the ones being played
   const [queue, setQueue] = useState(() => questions.map((_, i) => i));
@@ -388,9 +389,14 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
             {kids ? solved.size : pos + 1}/{questions.length}
           </span>
         )}
+        {prayers.length > 0 && (
+          <button type="button" className={styles.prayers} aria-label={tr("prayers")} title={tr("prayers")} onClick={() => setLooking("prayers")}>
+            {tr("prayer")}
+          </button>
+        )}
         {/* look back at the surah's material without leaving the questions */}
         {materials.length > 0 && (
-          <button type="button" className={styles.close} aria-label={tr("materials")} title={tr("materials")} onClick={() => setLooking(true)}>
+          <button type="button" className={styles.close} aria-label={tr("materials")} title={tr("materials")} onClick={() => setLooking("materials")}>
             <IconHelpCircle size={23} />
           </button>
         )}
@@ -407,7 +413,8 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
           {sound ? <IconVolume size={21} /> : <IconVolumeOff size={21} />}
         </button>
       </div>
-      {looking && <PdfFull items={materials} onClose={() => setLooking(false)} />}
+      {looking === "materials" && <PdfFull items={materials} onClose={() => setLooking(null)} />}
+      {looking === "prayers" && <PdfFull items={[{ id: "prayers", title, blocks: prayers }]} kicker={tr("prayers")} onClose={() => setLooking(null)} />}
 
       <ScrollCard
         className={`${styles.stage} ${again && !kids ? styles.stageAgain : ""} ${q.type === "task" || CHECKED.includes(q.type) ? styles.stageBar : ""}`}
