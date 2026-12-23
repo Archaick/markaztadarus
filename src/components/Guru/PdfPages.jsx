@@ -27,6 +27,7 @@ export default function PdfPages({ url, onProgress, scroller }) {
     let doc = null;
     let seen = null;
     let near = null;
+    let sized = null;
     setState("loading");
     (async () => {
       try {
@@ -38,7 +39,7 @@ export default function PdfPages({ url, onProgress, scroller }) {
         const el = box.current;
         el.innerHTML = "";
         const ratio = Math.min(2.5, window.devicePixelRatio || 1);
-        const pages = new Map(); // canvas → { page, want, has, busy }
+        const pages = new Map(); // canvas → { page, want, has: the width it is drawn at (0 = not), busy }
         let furthest = 0;
         report.current?.(0, doc.numPages, false);
 
@@ -48,20 +49,28 @@ export default function PdfPages({ url, onProgress, scroller }) {
           if (p.busy) return;
           p.busy = true;
           try {
-            while (!cancelled && p.want !== p.has) {
+            while (!cancelled) {
+              const width = p.want ? Math.min(2400, (canvas.clientWidth || 640) * ratio) : 0;
+              // as wanted: let go, or drawn finely enough for its size (enlarged pages are drawn again)
+              if (p.want ? p.has && width <= p.has * 1.15 : !p.has) break;
               if (p.want) {
                 const base = p.page.getViewport({ scale: 1 });
-                const width = Math.min(2400, (canvas.clientWidth || 640) * ratio);
                 const viewport = p.page.getViewport({ scale: width / base.width });
-                canvas.width = Math.round(viewport.width);
-                canvas.height = Math.round(viewport.height);
-                await p.page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
-                p.has = true;
+                // drawn aside first, so a page being sharpened never goes blank
+                const sheet = document.createElement("canvas");
+                sheet.width = Math.round(viewport.width);
+                sheet.height = Math.round(viewport.height);
+                await p.page.render({ canvasContext: sheet.getContext("2d"), viewport }).promise;
+                canvas.width = sheet.width;
+                canvas.height = sheet.height;
+                canvas.getContext("2d").drawImage(sheet, 0, 0);
+                sheet.width = 0;
+                p.has = width;
                 if (!cancelled) setState("shown");
               } else {
                 canvas.width = 1;
                 canvas.height = 1;
-                p.has = false;
+                p.has = 0;
               }
             }
           } catch (err) {
@@ -92,6 +101,13 @@ export default function PdfPages({ url, onProgress, scroller }) {
             }),
           { root, threshold: STEPS }
         );
+        // zoomed, made full screen or turned: the pages in view are drawn again, sharp
+        let later = 0;
+        sized = new ResizeObserver(() => {
+          clearTimeout(later);
+          later = setTimeout(() => pages.forEach((p, canvas) => p.want && settle(canvas)), 180);
+        });
+        sized.observe(el);
         for (let n = 1; n <= doc.numPages; n += 1) {
           const page = await doc.getPage(n);
           if (cancelled) return;
@@ -104,7 +120,7 @@ export default function PdfPages({ url, onProgress, scroller }) {
           canvas.setAttribute("role", "img");
           canvas.setAttribute("aria-label", tRef.current("pdf.page", { n, total: doc.numPages }));
           canvas.dataset.page = String(n);
-          pages.set(canvas, { page, want: false, has: false, busy: false });
+          pages.set(canvas, { page, want: false, has: 0, busy: false });
           el.appendChild(canvas);
           near.observe(canvas);
           seen.observe(canvas);
@@ -121,6 +137,7 @@ export default function PdfPages({ url, onProgress, scroller }) {
       cancelled = true;
       seen?.disconnect();
       near?.disconnect();
+      sized?.disconnect();
       doc?.destroy?.();
     };
   }, [url, scroller]);

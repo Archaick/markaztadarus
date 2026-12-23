@@ -7,5 +7,7 @@
   "materials": "عرض المادة",
   "close": "إغلاق",
   "zoomIn": "تكبير",
-  "zoomOut": "تصغير"
+  "zoomOut": "تصغير",
+  "material": "المادة",
+  "exitFull": "الخروج من ملء الشاشة"
 }

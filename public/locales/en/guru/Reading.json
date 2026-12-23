@@ -7,5 +7,7 @@
   "materials": "See the material",
   "close": "Close",
   "zoomIn": "Zoom in",
-  "zoomOut": "Zoom out"
+  "zoomOut": "Zoom out",
+  "material": "Material",
+  "exitFull": "Exit full screen"
 }

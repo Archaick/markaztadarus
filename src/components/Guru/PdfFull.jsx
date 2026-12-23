@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { IconX, IconZoomIn, IconZoomOut } from "@tabler/icons-react";
+import { IconMaximize, IconMinimize, IconX, IconZoomIn, IconZoomOut } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import PdfPages from "./PdfPages";
 import { useScrollLock } from "./scrollLock";
@@ -9,9 +9,10 @@ import styles from "./PdfFull.module.css";
 const ZOOMS = [1, 1.5, 2, 3];
 
 /**
- * PDFs over everything else, to read large: one, or several with a tab each (a surah's
- * materials, opened from its questions). `wholeScreen` also hides the browser's own bars
- * where the device allows it. The phone's back button closes it and nothing under it.
+ * PDFs in a card over the page, in the look of the question card, the sky still showing behind
+ * it: one, or several with a tab each (a surah's materials, opened from its questions). It can
+ * be made to fill the screen, hiding the browser's own bars where the device allows it;
+ * `wholeScreen` opens it that way. The phone's back button closes it and nothing under it.
  *   items  [{ id, title, url }]
  */
 export default function PdfFull({ items, wholeScreen = false, onProgress, onClose }) {
@@ -21,6 +22,7 @@ export default function PdfFull({ items, wholeScreen = false, onProgress, onClos
   const closeBtn = useRef(null);
   const [at, setAt] = useState(0);
   const [zoom, setZoom] = useState(0);
+  const [full, setFull] = useState(wholeScreen);
   const close = useRef(onClose);
   close.current = onClose;
   const item = items[at] || items[0];
@@ -66,11 +68,15 @@ export default function PdfFull({ items, wholeScreen = false, onProgress, onClos
 
   useEffect(() => {
     const el = layer.current;
-    if (!wholeScreen || !el?.requestFullscreen) return undefined;
+    if (!full || !el?.requestFullscreen) return undefined;
     let entered = false;
     const onChange = () => {
       if (document.fullscreenElement === el) entered = true;
-      else if (entered) close.current(); // left with Esc or the system's own gesture
+      else if (entered) {
+        // left with Esc or the system's own gesture: back to the card, or closed if it opened this way
+        if (wholeScreen) close.current();
+        else setFull(false);
+      }
     };
     document.addEventListener("fullscreenchange", onChange);
     // refused (or not offered, as on an iPhone): the layer still fills the window
@@ -79,40 +85,60 @@ export default function PdfFull({ items, wholeScreen = false, onProgress, onClos
       document.removeEventListener("fullscreenchange", onChange);
       if (document.fullscreenElement === el) document.exitFullscreen().catch(() => {});
     };
-  }, [wholeScreen]);
+  }, [full, wholeScreen]);
 
   const open = (i) => {
     setAt(i);
     body.current?.scrollTo(0, 0);
   };
 
+  const fullLabel = t(full ? "exitFull" : "full");
   return createPortal(
-    <div ref={layer} className={styles.layer} role="dialog" aria-modal="true" aria-label={item.title}>
-      <div className={styles.top}>
-        {items.length > 1 ? (
-          <div className={styles.tabs}>
-            {items.map((x, i) => (
-              <button type="button" key={x.id} className={i === at ? styles.tabOn : ""} aria-pressed={i === at} onClick={() => open(i)}>
-                {x.title}
+    <div
+      ref={layer}
+      className={`${styles.layer} ${full ? styles.full : ""}`}
+      role="dialog"
+      aria-modal="true"
+      aria-label={item.title}
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+    >
+      <div className={styles.card}>
+        <div className={styles.top}>
+          <div className={styles.head}>
+            <span className={styles.kicker}>{t("material")}</span>
+            <div className={styles.icons}>
+              <button type="button" className={styles.icon} onClick={() => setZoom(zoom - 1)} disabled={zoom === 0} aria-label={t("zoomOut")} title={t("zoomOut")}>
+                <IconZoomOut size={20} />
               </button>
-            ))}
+              <button type="button" className={styles.icon} onClick={() => setZoom(zoom + 1)} disabled={zoom === ZOOMS.length - 1} aria-label={t("zoomIn")} title={t("zoomIn")}>
+                <IconZoomIn size={20} />
+              </button>
+              {!wholeScreen && (
+                <button type="button" className={styles.icon} onClick={() => setFull(!full)} aria-label={fullLabel} title={fullLabel}>
+                  {full ? <IconMinimize size={20} /> : <IconMaximize size={20} />}
+                </button>
+              )}
+              <button type="button" ref={closeBtn} className={styles.icon} onClick={onClose} aria-label={t("close")} title={t("close")}>
+                <IconX size={21} />
+              </button>
+            </div>
           </div>
-        ) : (
-          <b className={styles.title}>{item.title}</b>
-        )}
-        <button type="button" className={styles.icon} onClick={() => setZoom(zoom - 1)} disabled={zoom === 0} aria-label={t("zoomOut")} title={t("zoomOut")}>
-          <IconZoomOut size={21} />
-        </button>
-        <button type="button" className={styles.icon} onClick={() => setZoom(zoom + 1)} disabled={zoom === ZOOMS.length - 1} aria-label={t("zoomIn")} title={t("zoomIn")}>
-          <IconZoomIn size={21} />
-        </button>
-        <button type="button" ref={closeBtn} className={styles.icon} onClick={onClose} aria-label={t("close")} title={t("close")}>
-          <IconX size={22} />
-        </button>
-      </div>
-      <div ref={body} className={styles.body}>
-        <div className={styles.pages} style={{ "--zoom": ZOOMS[zoom] }}>
-          <PdfPages key={item.id} url={item.url} onProgress={onProgress} scroller={body} />
+          {items.length > 1 ? (
+            <div className={styles.tabs}>
+              {items.map((x, i) => (
+                <button type="button" key={x.id} className={i === at ? styles.tabOn : ""} aria-pressed={i === at} onClick={() => open(i)}>
+                  {x.title}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <b className={styles.title}>{item.title}</b>
+          )}
+        </div>
+        <div ref={body} className={styles.body}>
+          <div className={styles.pages} style={{ "--zoom": ZOOMS[zoom] }}>
+            <PdfPages key={item.id} url={item.url} onProgress={onProgress} scroller={body} />
+          </div>
         </div>
       </div>
     </div>,

@@ -1,57 +1,99 @@
-/* PDFs over everything else, to read large */
+/* PDFs in a card over the page, in the look of the question card (.skyOn .stage) */
 .layer {
   position: fixed;
   inset: 0;
   z-index: 1200;
   display: flex;
-  flex-direction: column;
-  background: #0b1a30;
-  color: #ffffff;
+  justify-content: center;
+  align-items: flex-start;
+  /* below the five stars, where the question card sits */
+  padding: 146px 12px calc(16px + env(safe-area-inset-bottom, 0px));
+  background: rgba(8, 26, 53, 0.45);
+  color: #12233d;
   font-family: "Inter", "Cairo", sans-serif;
+  animation: veil 0.2s ease-out;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  width: min(860px, 100%);
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 28px;
+  background: #eef2f8;
+  box-shadow: 0 30px 60px -30px rgba(2, 8, 24, 0.6);
+  animation: rise 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes veil {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(28px);
+  }
+}
+/* the whole screen: the same card, edge to edge over the evening sky */
+.full {
+  padding: 0;
+  background: linear-gradient(180deg, #2f5a92 0%, #5f7391 50%, #b89f94 100%);
+}
+.full .card {
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.full .top {
+  padding-top: calc(12px + env(safe-area-inset-top, 0px));
+}
+.full .icon {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+.full .title {
+  color: #ffffff;
+}
+.full .body {
+  padding-inline: 10px;
+}
+.full .pages {
+  overflow: hidden;
+  border-radius: 22px;
 }
 .top {
   flex: none;
   display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 18px 12px;
+}
+.head {
+  display: flex;
   align-items: center;
-  gap: 4px;
-  padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  justify-content: space-between;
+  gap: 10px;
 }
-.title {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 0.95rem;
+.kicker {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #f7f9fc;
+  color: #3c5a80;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
-.tabs {
-  flex: 1;
-  min-width: 0;
+.kicker:lang(ar) {
+  letter-spacing: 0;
+}
+.icons {
   display: flex;
   gap: 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.tabs button {
-  flex: 0 1 auto;
-  min-height: 40px;
-  padding: 6px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 10px;
-  background: transparent;
-  color: rgba(255, 255, 255, 0.85);
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: 600;
-  line-height: 1.2;
-  text-align: start;
-  cursor: pointer;
-}
-.tabs .tabOn {
-  background: #f3d27a;
-  border-color: #f3d27a;
-  color: #12233d;
 }
 .icon {
   flex: none;
@@ -60,20 +102,60 @@
   width: 40px;
   height: 40px;
   border: 0;
-  border-radius: 10px;
-  background: transparent;
-  color: #ffffff;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  color: #1b3a66;
   cursor: pointer;
 }
 .icon:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.12);
+  background: #ffffff;
+  color: #12233d;
 }
 .icon:disabled {
-  opacity: 0.35;
+  opacity: 0.4;
   cursor: default;
 }
+.title {
+  font-size: 1.15rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+/* one tab for each material */
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 16px;
+  background: rgba(26, 73, 112, 0.12);
+}
+.tabs button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 42px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #3c5170;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.tabs .tabOn {
+  background: #ffffff;
+  color: #12233d;
+  box-shadow: 0 4px 12px -6px rgba(2, 8, 24, 0.4);
+}
+.full .tabs {
+  background: rgba(8, 26, 53, 0.28);
+}
+.full .tabs button:not(.tabOn) {
+  color: #ffffff;
+}
 .layer button:focus-visible {
-  outline: 2px solid #f3d27a;
+  outline: 2px solid #c9a227;
   outline-offset: 2px;
 }
 .body {
@@ -82,26 +164,55 @@
   overflow: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  padding: 12px 12px calc(24px + env(safe-area-inset-bottom, 0px));
+  scrollbar-width: thin;
+  scrollbar-color: rgba(60, 90, 128, 0.45) transparent;
+  padding: 0 6px 28px;
+  /* the text fades out at the foot of the card, as on the question card */
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 32px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 32px), transparent);
 }
 .pages {
   width: calc(min(100%, 1000px) * var(--zoom, 1));
   margin: 0 auto;
+  background: #eef2f8;
+}
+.pages > div {
+  gap: 0;
+}
+/* the paper takes the card's own colour: its words sit on the card, not on a white sheet */
+.pages canvas {
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  mix-blend-mode: multiply;
+}
+.pages canvas + canvas {
+  border-top: 1px solid rgba(26, 73, 112, 0.14);
 }
 .pages p {
-  color: rgba(255, 255, 255, 0.85);
+  padding: 14px;
 }
 @media (max-width: 560px) {
+  .layer {
+    padding-top: 132px;
+  }
   .top {
-    padding-inline: 8px;
-    gap: 0;
+    padding: 14px 14px 10px;
   }
-  .tabs button {
-    padding: 6px 10px;
-    font-size: 0.78rem;
+}
+/* a low window: the reading matters more than the stars */
+@media (max-height: 640px) {
+  .layer {
+    padding-top: 12px;
   }
-  .body {
-    padding-inline: 6px;
+}
+.layer.full {
+  padding: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .layer,
+  .card {
+    animation: none;
   }
 }
 /* the material is for reading here: it does not go to the printer */
