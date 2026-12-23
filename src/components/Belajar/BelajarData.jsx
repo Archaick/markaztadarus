@@ -4,7 +4,7 @@ import { db } from "../../../firebaseConfig";
 import { useAccess } from "../Internal/accessContext";
 import { auditedWrite } from "../Internal/audit";
 import { useProgramForRecords } from "./actions";
-import { CLASSES, CODES, INVITES, LEARNERS, LESSONS, SECTIONS, anakOrder, byOrder, bySectionOrder, programOf } from "./belajarSchema";
+import { CLASSES, CODES, INVITES, LEARNERS, LESSONS, SECTIONS, byBook, byOrder, bySectionOrder, programOf } from "./belajarSchema";
 
 export const DataContext = createContext(null);
 
@@ -127,7 +127,7 @@ export function BelajarProvider({ children }) {
 
   const value = useMemo(() => {
     const mine = (x) => programOf(x) === program;
-    const myLessons = lessons ? lessons.filter(mine).sort(program === "anak" ? (a, b) => anakOrder(a) - anakOrder(b) || byOrder(a, b) : byOrder) : null;
+    const myLessons = lessons ? lessons.filter(mine).sort(byBook) : null;
     const lessonIds = new Set((myLessons || []).map((l) => l.id));
     const mySections = sections ? sections.filter((x) => lessonIds.has(x.lessonId)) : null;
     const myClasses = classes ? classes.filter(mine) : null;

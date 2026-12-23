@@ -7,6 +7,7 @@ import { useAccess } from "../Internal/accessContext";
 import { useBelajar } from "./BelajarData";
 import { createLessonWithSections, saveLesson } from "./actions";
 import { ANAK_BOOKS, BASE, NS, blankAyah, bookColor, bookOf, bookOfSurah, hasContent, issuesOfSection } from "./belajarSchema";
+import { draftIds } from "./sectionDraft";
 import { SURAHS, surahByNo } from "./surahs";
 import styles from "./Belajar.module.css";
 
@@ -14,10 +15,12 @@ import styles from "./Belajar.module.css";
 export default function LessonsPage() {
   const { t } = useTranslation(NS);
   const { lessons, loading, sectionsOf, program } = useBelajar();
+  const { user } = useAccess();
   const [creating, setCreating] = useState(false);
 
   if (loading) return <Loader />;
   const anak = program === "anak";
+  const drafts = draftIds(user?.uid); // sections typed on this device and never saved
   // the children's surahs under their book (Jilid 1–6); Buku Guru's as one list
   const groups = anak
     ? ANAK_BOOKS.map((b) => ({ book: b.no, list: lessons.filter((l) => bookOf(l) === b.no) })).filter((g) => g.list.length)
@@ -51,6 +54,7 @@ export default function LessonsPage() {
             const secs = sectionsOf(lesson.id);
             const questions = secs.reduce((n, s) => n + (s.parts || []).reduce((m, p) => m + (p.questions || []).length, 0), 0);
             const issues = secs.reduce((n, s) => n + issuesOfSection(s), 0);
+            const unsaved = secs.filter((s) => drafts.has(s.id)).length;
             const filled = new Set(secs.filter(hasContent).map((s) => s.id));
             return (
               <Link key={lesson.id} to={`${BASE}/surat/${lesson.id}`} className={styles.lessonCard}>
@@ -65,6 +69,7 @@ export default function LessonsPage() {
                 <div className={styles.stats}>
                   <Badge variant="light" color="#003366">{t("lessons.ayat", { count: (lesson.ayat || []).length })}</Badge>
                   <Badge variant="light" color="#003366">{t("lessons.questions", { count: questions })}</Badge>
+                  {unsaved > 0 && <Badge color="blue">{t("draft.count", { count: unsaved })}</Badge>}
                   {issues > 0 && <Badge color="orange">{t("lessons.issues", { count: issues })}</Badge>}
                 </div>
                 <div className={styles.fiveT} title={t("lessons.progress")}>
@@ -83,7 +88,7 @@ export default function LessonsPage() {
         ))
       )}
 
-      <NewLesson opened={creating} onClose={() => setCreating(false)} program={program} taken={new Set(lessons.map((l) => Number(l.surah)))} nextOrder={(lessons.at(-1)?.order || 0) + 1} />
+      <NewLesson opened={creating} onClose={() => setCreating(false)} program={program} taken={new Set(lessons.map((l) => Number(l.surah)))} nextOrder={lessons.reduce((n, l) => Math.max(n, l.order || 0), 0) + 1} />
     </>
   );
 }

@@ -10,7 +10,7 @@ import { isValidEmail, normalizeEmail } from "../Internal/access";
 import { timeAgo } from "../Internal/timeAgo";
 import { useBelajar } from "./BelajarData";
 import { answerRequest, deleteClass, inviteEmails, removeLearner, renewCode, saveNote, updateClass } from "./actions";
-import { ANAK_BOOKS, BASE, NS, PROGRESS, answerTasks, bookColor, bookOf, sectionTitle, surahState } from "./belajarSchema";
+import { ANAK_BOOKS, BASE, NS, PROGRESS, answerTasks, byBook, bookColor, bookOf, sectionTitle, surahState } from "./belajarSchema";
 
 import { DeleteTeacher } from "./TeachersPage";
 import SchoolScene, { SCENES } from "../Supervisi/SchoolScene";
@@ -73,7 +73,7 @@ export default function ClassPage() {
   const learners = klass ? learnersOf(klass.id) : [];
   const progressRows = useProgressOf(learners.map((l) => l.id));
 
-  const lessonsOf = useMemo(() => (klass?.lessonIds || []).map((id) => lessonById.get(id)).filter(Boolean), [klass, lessonById]);
+  const lessonsOf = useMemo(() => (klass?.lessonIds || []).map((id) => lessonById.get(id)).filter(Boolean).sort(byBook), [klass, lessonById]);
   const byLearner = useMemo(() => {
     const map = new Map();
     (progressRows || []).forEach((p) => {

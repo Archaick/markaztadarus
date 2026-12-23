@@ -139,6 +139,21 @@
     "ayah": "Ayah {{n}}",
     "addAyah": "Add ayah"
   },
+  "draft": {
+    "kept": "Draft kept on this device. Press Save to show it in the app.",
+    "notKept": "This device can't keep a draft. Press Save now.",
+    "failed": "Not saved yet. Check the internet and press Save again. What you typed is still here.",
+    "backTitle": "Your unsaved work is here",
+    "back": "Last typed {{when}}. Check it, then press Save.",
+    "changed": "This section was changed and saved after you started this draft. If you press Save, your version replaces it.",
+    "discardTitle": "Discard your unsaved work?",
+    "discardBody": "Every change since the last save will be lost and can't be brought back.",
+    "discard": "Discard",
+    "keepEditing": "Keep editing",
+    "badge": "Unsaved draft",
+    "count_one": "{{count}} unsaved draft",
+    "count_other": "{{count}} unsaved drafts"
+  },
   "sectionPage": {
     "new": "This section is still empty. Add questions below and save.",
     "bad_one": "{{count}} question needs checking (marked orange).",

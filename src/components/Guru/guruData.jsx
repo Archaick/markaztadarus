@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { collection, doc, getDoc, onSnapshot, query, serverTimestamp, setDoc, updateDoc, where } from "firebase/firestore";
 import { db } from "../../../firebaseConfig";
 import { useAccess } from "../Internal/accessContext";
-import { CLASSES, CODES, INVITES, LEARNERS, LESSONS, PROGRESS, SECTIONS, normalizeCode, programOf, surahState } from "../Belajar/belajarSchema";
+import { CLASSES, CODES, INVITES, LEARNERS, LESSONS, PROGRESS, SECTIONS, byBook, normalizeCode, programOf, surahState } from "../Belajar/belajarSchema";
 import { GURU_MAP } from "./places";
 
 // What a learner sees at /guru: the classes they joined, the surahs those
@@ -286,7 +286,8 @@ export function LearnerProvider({ children, program = "guru" }) {
   }, [learner]);
 
   const value = useMemo(() => {
-    const surahs = lessonIds.map((id) => lessons[id]).filter(Boolean);
+    // in the book's order, not the order the school's surahs were ticked in; "next" follows it too
+    const surahs = lessonIds.map((id) => lessons[id]).filter(Boolean).sort(byBook);
     const list = sections || [];
     const states = surahs.map((lesson) => ({ lesson, ...surahState(list, lesson.id, progress) }));
     const done = states.reduce((n, s) => n + s.done, 0);

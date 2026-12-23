@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ActionIcon, Alert, Button, Group, Loader, Modal, SegmentedControl, Select, Text, Textarea, Tooltip } from "@mantine/core";
-import { IconAlertTriangle, IconArrowDown, IconArrowLeft, IconArrowUp, IconBook2, IconCheck, IconChevronsUp, IconEye, IconHeadphones, IconHeart, IconPlayerPlayFilled, IconPlus, IconTrash } from "@tabler/icons-react";
+import { IconAlertTriangle, IconArrowDown, IconArrowLeft, IconArrowUp, IconBook2, IconCheck, IconChevronsUp, IconDeviceFloppy, IconEye, IconHeadphones, IconHeart, IconPlayerPlayFilled, IconPlus, IconTrash } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { useAccess } from "../Internal/accessContext";
 import { useBelajar } from "./BelajarData";
 import { deleteSection, saveSectionContent } from "./actions";
 import { BASE, NS, blankQuestion, hasOwnReading, bookOf, cleanReading, fiveTOf, hasTazkiyah, isTilawah, kindOf, newId, questionIssues, sectionTitle, tazkiyahMode } from "./belajarSchema";
+import { dropDraft, useSectionDraft } from "./sectionDraft";
 import PageEditor from "./PageEditor";
 import PdfSlot from "./PdfSlot";
 import { bare } from "./bareInput";
@@ -34,12 +35,13 @@ const move = (arr, i, d) => {
 export default function SectionPage() {
   const { lessonId, sectionId } = useParams();
   const navigate = useNavigate();
-  const { t } = useTranslation(NS);
+  const { t, i18n } = useTranslation(NS);
   // the teacher's own words, for the parts of their page shown while editing
   const { t: tg } = useTranslation("guru/Guru");
   const { user, isSuperAdmin } = useAccess();
   const { loading, lessonById, sectionsOf } = useBelajar();
-  const [draft, setDraft] = useState(null);
+  const [discarding, setDiscarding] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [removing, setRemoving] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -74,10 +76,13 @@ export default function SectionPage() {
     return () => cancelAnimationFrame(id);
   }, [fresh]);
 
-  if (loading) return <Loader />;
-  const lesson = lessonById.get(lessonId);
+  const lesson = loading ? null : lessonById.get(lessonId);
   // the address names the section (older links named its standard key)
   const section = lesson ? sectionsOf(lesson.id).find((s) => s.id === sectionId) || sectionsOf(lesson.id).find((s) => s.key === sectionId) : null;
+  // typed but not saved yet: kept on this device with every change
+  const draft = useSectionDraft(user?.uid, section);
+
+  if (loading) return <Loader />;
   if (!lesson || !section) return <Text c="dimmed">{t("lesson.missing")}</Text>;
   const kind = kindOf(section);
   const tag = fiveTOf(section);
@@ -85,8 +90,8 @@ export default function SectionPage() {
   const stored = { ...blankOf(kind), ...section };
   // always at least one group, or a question section would have nowhere to add to
   if (kind === "quiz" && !stored.parts?.length) stored.parts = [{ heading: "", instructions: "", questions: [] }];
-  const value = draft || stored;
-  const set = (patch) => setDraft({ ...value, ...patch });
+  const value = draft.data ? { ...stored, ...draft.data } : stored;
+  const set = (patch) => draft.change({ ...value, ...patch });
   const bad = (value.parts || []).flatMap((p) => p.questions).filter((q) => questionIssues(q).length).length;
   const questionCount = (value.parts || []).reduce((n, p) => n + (p.questions || []).length, 0);
   const tilawah = isTilawah(section);
@@ -98,6 +103,8 @@ export default function SectionPage() {
 
   const save = async () => {
     setBusy(true);
+    setFailed(false);
+    const saved = draft.saving();
     try {
       const { reading, parts, tasks, instructions } = value;
       await saveSectionContent(user, lesson, section, {
@@ -109,7 +116,11 @@ export default function SectionPage() {
         tasks: tasks.filter((x) => x.prompt.trim()).map((x) => (x.points ? { ...x, points: x.points.map((p) => p.trim()).filter(Boolean).slice(0, 10) } : x)),
         ...(tazkiyah && { tazkiyah: { text: String(value.tazkiyah?.text || "").slice(0, 4000) } }),
       });
-      setDraft(null);
+      saved();
+    } catch (err) {
+      // the draft stays, so nothing typed is lost
+      console.error("Could not save the section:", err);
+      setFailed(true);
     } finally {
       setBusy(false);
     }
@@ -148,6 +159,17 @@ export default function SectionPage() {
           )}
         </Group>
       </div>
+
+      {draft.restored > 0 && (
+        <Alert color={draft.changed ? "orange" : "blue"} icon={<IconDeviceFloppy size={18} />} mb="md" title={t("draft.backTitle")}>
+          {t("draft.back", { when: new Date(draft.restored).toLocaleString(i18n.language === "ar" ? "ar-u-nu-latn" : i18n.language, { dateStyle: "medium", timeStyle: "short" }) })}
+        </Alert>
+      )}
+      {draft.changed && !busy && (
+        <Alert color="orange" icon={<IconAlertTriangle size={18} />} mb="md">
+          {t("draft.changed")}
+        </Alert>
+      )}
 
       <>
           {tazkiyah && (
@@ -470,9 +492,12 @@ export default function SectionPage() {
         </div>
       )}
 
-      {draft && (
+      {draft.data && (
         <div className={styles.sticky}>
-          <Button variant="default" onClick={() => setDraft(null)}>
+          <span className={`${styles.draftNote} ${failed || !draft.kept ? styles.draftBad : ""}`} role="status">
+            {failed ? t("draft.failed") : draft.kept ? t("draft.kept") : t("draft.notKept")}
+          </span>
+          <Button variant="default" disabled={busy} onClick={() => setDiscarding(true)}>
             {t("cancel")}
           </Button>
           <Button color="#003366" loading={busy} onClick={save}>
@@ -480,6 +505,25 @@ export default function SectionPage() {
           </Button>
         </div>
       )}
+
+      <Modal opened={discarding} onClose={() => setDiscarding(false)} title={t("draft.discardTitle")} centered>
+        <Text mb="md">{t("draft.discardBody")}</Text>
+        <Group justify="flex-end">
+          <Button variant="default" onClick={() => setDiscarding(false)}>
+            {t("draft.keepEditing")}
+          </Button>
+          <Button
+            color="red"
+            onClick={() => {
+              draft.discard();
+              setFailed(false);
+              setDiscarding(false);
+            }}
+          >
+            {t("draft.discard")}
+          </Button>
+        </Group>
+      </Modal>
 
       {/* a new question: its type picked from the same cards as on the questions board */}
       <Modal opened={adding !== null} onClose={() => setAdding(null)} title={<b className={styles.modalTitle}>{t("board.pickTitle")}</b>} size="xl" centered>
@@ -507,6 +551,7 @@ export default function SectionPage() {
               setBusy(true);
               try {
                 await deleteSection(user, lesson, section);
+                dropDraft(user?.uid, section.id);
                 navigate(`${BASE}/surat/${lesson.id}`);
               } finally {
                 setBusy(false);

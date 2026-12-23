@@ -256,6 +256,27 @@ a.row:hover {
 .hidden {
   display: none;
 }
+.draftNote {
+  align-self: center;
+  padding-inline: 8px;
+  max-width: 34ch;
+  font-size: 0.85rem;
+  line-height: 1.35;
+  color: #4a6478;
+}
+.draftBad {
+  color: #c0392b;
+  font-weight: 600;
+}
+@media (max-width: 560px) {
+  .sticky {
+    flex-wrap: wrap;
+  }
+  .draftNote {
+    flex-basis: 100%;
+    max-width: none;
+  }
+}
 .sticky {
   position: sticky;
   bottom: 16px;

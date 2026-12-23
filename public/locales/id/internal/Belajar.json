@@ -133,6 +133,20 @@
     "ayah": "Ayat {{n}}",
     "addAyah": "Tambah ayat"
   },
+  "draft": {
+    "kept": "Draf tersimpan di perangkat ini. Tekan Simpan agar tampil di aplikasi.",
+    "notKept": "Draf tidak bisa disimpan di perangkat ini. Tekan Simpan sekarang.",
+    "failed": "Belum tersimpan. Periksa internet lalu tekan Simpan lagi. Isian Anda masih ada.",
+    "backTitle": "Isian Anda yang belum disimpan ada di sini",
+    "back": "Terakhir ditulis {{when}}. Periksa, lalu tekan Simpan.",
+    "changed": "Bagian ini sudah diubah dan disimpan sejak Anda mulai menulis draf ini. Jika Anda menekan Simpan, isian Anda menggantikan versi itu.",
+    "discardTitle": "Buang isian yang belum disimpan?",
+    "discardBody": "Semua perubahan sejak terakhir disimpan akan hilang dan tidak bisa dikembalikan.",
+    "discard": "Buang",
+    "keepEditing": "Lanjut menulis",
+    "badge": "Draf belum disimpan",
+    "count": "{{count}} draf belum disimpan"
+  },
   "sectionPage": {
     "new": "Bagian ini masih kosong. Tambahkan soal di bawah lalu simpan.",
     "bad": "{{count}} soal perlu dicek (ditandai oranye).",

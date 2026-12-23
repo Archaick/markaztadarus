@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useAccess } from "../Internal/accessContext";
 import { addTemplateSections, createSection, deleteSection, reorderSections, updateSectionMeta } from "./actions";
 import { BASE, FIVE_T, NS, answerTasks, typesFor, cleanReading, fiveTOf, issuesOfSection, kindOf, questionsOf, sectionTitle } from "./belajarSchema";
+import { draftIds } from "./sectionDraft";
 import styles from "./Belajar.module.css";
 
 /**
@@ -19,6 +20,7 @@ export default function SectionsList({ lesson, sections }) {
   const [editing, setEditing] = useState(null);
   const [removing, setRemoving] = useState(null);
   const [busy, setBusy] = useState(false);
+  const drafts = draftIds(user?.uid); // typed on this device and never saved
   const missing = typesFor(lesson.program).filter((s) => !sections.some((x) => x.key === s.key));
 
   const run = async (fn) => {
@@ -102,6 +104,7 @@ export default function SectionsList({ lesson, sections }) {
                       )}
                     </div>
                   </Link>
+                  {drafts.has(section.id) && <Badge color="blue">{t("draft.badge")}</Badge>}
                   {issues > 0 && <Badge color="orange">{t("lessons.issues", { count: issues })}</Badge>}
                   <Group gap={2} wrap="nowrap">
                     <ActionIcon variant="subtle" disabled={busy || i === 0} onClick={() => move(i, -1)} aria-label={t("sections.up")}>

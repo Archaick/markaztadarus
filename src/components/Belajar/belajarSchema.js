@@ -362,8 +362,19 @@ export const questionsOf = (section) => (section?.parts || []).flatMap((p) => p.
 
 export const issuesOfSection = (section) => questionsOf(section).filter((q) => questionIssues(q).length).length;
 
-/** Surah lessons in the book's order. */
+/** By the number an admin gave each surah lesson. */
 export const byOrder = (a, b) => (a.order ?? 999) - (b.order ?? 999) || (a.title || "").localeCompare(b.title || "");
+/**
+ * Surah lessons as the books have them (al-Fatihah, an-Nas, al-Falaq, al-Ikhlas, …), whatever
+ * order a school's surahs were ticked in. Buku Guru follows the same list by the surah itself
+ * (its lessons are all tagged Jilid 1); a surah in none of the books comes last, by its number.
+ */
+const bookPlace = (l) => {
+  if (programOf(l) === "anak") return anakOrder(l);
+  const at = ANAK_BOOKS.flatMap((b) => b.surahs).indexOf(Number(l?.surah));
+  return at < 0 ? 999 : at;
+};
+export const byBook = (a, b) => bookPlace(a) - bookPlace(b) || byOrder(a, b);
 
 /** A section has something for a learner (questions, text or tasks). */
 /** A line of reading with something in it: text, or a table with at least one filled cell. */
