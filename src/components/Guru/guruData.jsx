@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { collection, doc, getDoc, onSnapshot, query, serverTimestamp, setDoc, updateDoc, where } from "firebase/firestore";
 import { db } from "../../../firebaseConfig";
 import { useAccess } from "../Internal/accessContext";
-import { CLASSES, CODES, INVITES, LEARNERS, LESSONS, PROGRESS, SECTIONS, byBook, normalizeCode, programOf, surahState } from "../Belajar/belajarSchema";
+import { CLASSES, CODES, INVITES, LEARNERS, LESSONS, PROGRESS, SECTIONS, byBook, normalizeCode, programOf, surahState, MAX_TRIES, triesOf } from "../Belajar/belajarSchema";
 import { GURU_MAP } from "./places";
 
 // What a learner sees at /guru: the classes they joined, the surahs those
@@ -209,6 +209,9 @@ export function LearnerProvider({ children, program = "guru" }) {
       // a teacher deleted while answering keeps nothing: they start over if invited again
       if (!learner || watching) return;
       const old = progress.get(section.id);
+      // Tadarus Guru: two tries at an item's questions, and the second one is the final score
+      const tries = program === "guru" && result.max ? triesOf(old) + 1 : 0;
+      if (tries > MAX_TRIES) return;
       // `pending`: the questions are answered but the item is not finished yet (a child's
       // tazkiyah is still to come); an item once done stays done
       const done = !result.pending || !!old?.done;
@@ -219,15 +222,16 @@ export function LearnerProvider({ children, program = "guru" }) {
         sectionKey: section.key,
         done,
         updatedAt: serverTimestamp(),
-        ...(result.tazkiyah ? {} : { attempts: (old?.attempts || 0) + 1 }),
+        ...(result.tazkiyah || old?.final ? {} : { attempts: tries || (old?.attempts || 0) + 1 }),
         ...(old?.doneAt || !done ? {} : { doneAt: serverTimestamp() }),
       };
       if (result.tazkiyah) data.tazkiyah = result.tazkiyah;
-      if (result.max) Object.assign(data, { best: Math.max(old?.best || 0, result.score), last: result.score, max: result.max });
+      if (tries) Object.assign(data, { best: result.score, last: result.score, max: result.max, first: tries === 1 ? result.score : old.first ?? old.best, ...(tries === MAX_TRIES ? { final: true } : {}) });
+      else if (result.max) Object.assign(data, { best: Math.max(old?.best || 0, result.score), last: result.score, max: result.max });
       if (result.answers) Object.assign(data, { answers: result.answers, submittedAt: serverTimestamp() });
       await setDoc(doc(db, PROGRESS, `${uid}_${section.id}`), data, { merge: true });
     },
-    [uid, learner, progress, watching]
+    [uid, learner, progress, watching, program]
   );
 
   // the school they are counted at on Tadarus Global: the one they joined last that is still there

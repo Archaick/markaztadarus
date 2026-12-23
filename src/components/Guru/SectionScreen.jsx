@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { IconBook2, IconCheck, IconHelpCircle, IconMessageCircle, IconPlayerPlayFilled } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
-import { isArabic, isTilawah, kindOf, questionsOf, sectionTitle, textDir } from "../Belajar/belajarSchema";
+import { isArabic, isTilawah, kindOf, questionsOf, sectionTitle, textDir, MAX_TRIES, triesOf } from "../Belajar/belajarSchema";
 import ArabicText from "./ArabicText";
 import ReadingTable from "./ReadingTable";
 import { AyahQuote, HadithQuote } from "./ReadingBlocks";
@@ -42,6 +42,19 @@ export default function SectionScreen({ section, surahTitle, surahNo, back, mine
   const [readToEnd, setReadToEnd] = useState(false);
   const mustReadText = hasText && !mine?.done && !readToEnd;
 
+  // Tadarus Guru: two tries at the questions, then the score is final
+  const tries = kids ? 0 : triesOf(mine);
+  const finished = tries >= MAX_TRIES;
+  const scoreLine = kids
+    ? mine?.max
+      ? t("surah.best", { best: mine.best, max: mine.max })
+      : t("view.readyHint")
+    : finished
+      ? tr("finalScore", { score: mine.best, max: mine.max })
+      : tries
+        ? tr("oneLeft", { score: mine.best, max: mine.max })
+        : tr("twoTries");
+
   return (
     <>
       {back}
@@ -67,12 +80,13 @@ export default function SectionScreen({ section, surahTitle, surahNo, back, mine
         <div className={dock.dock}>
           <div className={dock.bar}>
             <div className={dock.info}>
-              <b>{mustRead ? tr("mustRead") : kind === "quiz" && questions.length ? t("view.ready", { count: questions.length }) : tr("done")}</b>
+              <b>{mustRead ? tr("mustRead") : kind === "quiz" && questions.length ? (finished ? scoreLine : t("view.ready", { count: questions.length })) : tr("done")}</b>
               {mustRead && progress.total > 0 && (
                 <span className={dock.track} aria-hidden="true">
                   <span style={{ width: `${(progress.seen / progress.total) * 100}%` }} />
                 </span>
               )}
+              {!kids && kind === "quiz" && questions.length > 0 && !mustRead && !finished && <span>{scoreLine}</span>}
               {mustRead && <span>{tr("pages", { seen: progress.seen, total: progress.total || "…" })}</span>}
             </div>
             {readOnly ? (
@@ -80,8 +94,8 @@ export default function SectionScreen({ section, surahTitle, surahNo, back, mine
                 {mustRead ? <IconBook2 size={18} /> : <IconCheck size={18} />} {mine?.done ? t("surah.read") : t("view.haveRead")}
               </button>
             ) : (
-              <button type="button" className={dock.go} disabled={mustRead} onClick={onStart}>
-                {mustRead ? <IconBook2 size={18} /> : <IconPlayerPlayFilled size={18} />} {mine?.done ? t("view.again") : t("view.start")}
+              <button type="button" className={dock.go} disabled={mustRead || finished} onClick={onStart}>
+                {mustRead ? <IconBook2 size={18} /> : finished ? <IconCheck size={18} /> : <IconPlayerPlayFilled size={18} />} {finished ? tr("finished") : mine?.done ? t("view.again") : t("view.start")}
               </button>
             )}
           </div>
@@ -92,12 +106,12 @@ export default function SectionScreen({ section, surahTitle, surahNo, back, mine
         <div>
           <div className={`${styles.glassCard} ${styles.startCard}`}>
             <div>
-              <b>{t("view.ready", { count: questions.length })}</b>
-              <span>{mine?.max ? t("surah.best", { best: mine.best, max: mine.max }) : t("view.readyHint")}</span>
+              <b>{finished ? scoreLine : t("view.ready", { count: questions.length })}</b>
+              {!finished && <span>{scoreLine}</span>}
               {mustReadText && <span className={styles.readGate}>{tr("mustReadText")}</span>}
             </div>
-            <button type="button" className={styles.primaryBig} onClick={onStart} disabled={mustReadText}>
-              {mustReadText ? <IconBook2 size={18} /> : <IconPlayerPlayFilled size={18} />} {mine?.done ? t("view.again") : t("view.start")}
+            <button type="button" className={styles.primaryBig} onClick={onStart} disabled={mustReadText || finished}>
+              {mustReadText ? <IconBook2 size={18} /> : finished ? <IconCheck size={18} /> : <IconPlayerPlayFilled size={18} />} {finished ? tr("finished") : mine?.done ? t("view.again") : t("view.start")}
             </button>
           </div>
         </div>

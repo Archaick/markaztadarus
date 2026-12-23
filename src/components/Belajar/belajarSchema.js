@@ -17,6 +17,10 @@ export const CODES = "belajar_codes";
 export const LEARNERS = "belajar_learners";
 export const INVITES = "belajar_invites";
 export const PROGRESS = "belajar_progress";
+/** Tadarus Guru: how many times a teacher may do an item's questions; the last time is the final score. */
+export const MAX_TRIES = 2;
+/** The times a teacher has finished an item's questions (`p`: their progress on it). */
+export const triesOf = (p) => (p?.max ? p.attempts || 1 : 0);
 
 /** A join code that is easy to read out and type: no 0/O, 1/I/L. */
 export function newCode() {

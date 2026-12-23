@@ -13,5 +13,14 @@
   "again": "Soal nomor {{n}} tadi belum tepat.",
   "againLast": "Ini kesempatan terakhir.",
   "comesOnce": "Soal ini akan muncul sekali lagi di akhir. Jawaban kedua adalah jawaban akhir.",
-  "recorded": "Jawaban Anda sudah dicatat. Soal ini tidak diulang lagi."
+  "recorded": "Jawaban Anda sudah dicatat. Soal ini tidak diulang lagi.",
+  "twoTries": "Satu soal per kartu. Anda punya 2 kesempatan.",
+  "oneLeft": "Nilai pertama {{score}}/{{max}}. Tersisa 1 kesempatan, dan nilainya menjadi nilai akhir.",
+  "scoreLeft": "Nilai {{score}}/{{max}} · tersisa 1 kesempatan",
+  "finalScore": "Nilai akhir {{score}}/{{max}}",
+  "finished": "Selesai",
+  "tryOf": "Percobaan {{n}} dari {{total}}.",
+  "tryNext": "Anda boleh mengulang sekali lagi. Nilai percobaan kedua menjadi nilai akhir, meskipun lebih rendah.",
+  "tryFinal": "Nilai akhir Anda {{score}}/{{max}}.",
+  "allDoneText": "Anda telah menyelesaikan semua bagian. Barakallahu fiikum!"
 }

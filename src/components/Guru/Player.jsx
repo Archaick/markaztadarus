@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { IconCheck, IconClock, IconHelpCircle, IconRefresh, IconStarFilled, IconTarget, IconVolume, IconVolumeOff, IconX } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
-import { AYAH_TYPES, STEM_OPTIONAL, audioRef, isArabic, keyOf, questionsOf, stripMarks, textDir, traceAyah, traceWords } from "../Belajar/belajarSchema";
+import { AYAH_TYPES, STEM_OPTIONAL, audioRef, isArabic, keyOf, questionsOf, stripMarks, textDir, traceAyah, traceWords, MAX_TRIES } from "../Belajar/belajarSchema";
 import { play, setSoundOn, soundOn } from "./sounds";
 import PdfFull from "./PdfFull";
 import { useScrollLock } from "./scrollLock";
@@ -48,10 +48,11 @@ const AyahNo = ({ n }) => (
  * after the last one and marked as missed before, and that second answer is final:
  * right or wrong, it is the one the score counts. The end shows stars,
  * accuracy and time. `onFinish({ score, max })` saves it.
+ * `used`: the tries a teacher has already finished; two in all, and the second is final.
  * Tadarus Anak differs: a question returns a little later until it is right, and first tries count.
  * `skin="anak"`: the children's look, with Bintang the star flying to each answer.
  */
-export default function Player({ section, title, guide, onFinish, onExit, preview = false, skin, materials = [] }) {
+export default function Player({ section, title, guide, onFinish, onExit, preview = false, skin, materials = [], used }) {
   const kids = skin === "anak";
   const [anchor, setAnchor] = useState(null); // Tadarus Anak: the answer Bintang sits on
   const [stemEl, setStemEl] = useState(null);
@@ -78,6 +79,8 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
   const [sound, setSound] = useState(soundOn);
   const [hold, setHold] = useState(false); // tapped the sheet: wait for "Lanjut"
   const [fired, setFired] = useState(null); // the question whose beam just went out
+  const [tryNo, setTryNo] = useState((used || 0) + 1);
+  const limited = used !== undefined; // a teacher (not a child, nor the admin trying it out)
   const started = useRef(Date.now());
   const saved = useRef(false);
 
@@ -305,10 +308,17 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
               <span>{t("player.time")}</span>
             </div>
           </div>
+          {limited && (
+            <p className={styles.againNote}>
+              <span>
+                <b>{tr("tryOf", { n: tryNo, total: MAX_TRIES })}</b> {tryNo < MAX_TRIES ? tr("tryNext") : tr("tryFinal", { score: ended.score, max: ended.max })}
+              </span>
+            </p>
+          )}
           <button type="button" className={styles.primaryBig} onClick={onExit}>
             {t("player.done")}
           </button>
-          <button
+          {(!limited || tryNo < MAX_TRIES) && <button
             type="button"
             className={styles.ghostBig}
             onClick={() => {
@@ -322,10 +332,11 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
               setEnded(null);
               started.current = Date.now();
               saved.current = false;
+              setTryNo((n) => n + 1);
             }}
           >
             <IconRefresh size={18} /> {t("player.again")}
-          </button>
+          </button>}
         </div>
       </div>
     );

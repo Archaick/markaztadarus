@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { IconArrowLeft } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
-import { fiveTOf, kindOf, materialsFor, questionsOf, sectionTitle } from "../Belajar/belajarSchema";
+import { fiveTOf, kindOf, materialsFor, questionsOf, sectionTitle, triesOf } from "../Belajar/belajarSchema";
 import { useLearner } from "./guruData";
 import { GURU, NS, TopBar } from "./GuruApp";
 import Player from "./Player";
@@ -38,6 +38,7 @@ export default function SectionView() {
         section={section}
         title={title}
         materials={materials}
+        used={triesOf(mine)}
         guide={{ steps: surah.steps, sectionId: section.id, tag: fiveTOf(section) }}
         onFinish={(r) => saveProgress(section, r).catch((err) => console.error("Could not save progress:", err))}
         onExit={() => navigate(backTo)}

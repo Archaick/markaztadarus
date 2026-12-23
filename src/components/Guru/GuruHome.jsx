@@ -35,6 +35,7 @@ const greetingKey = () => {
  */
 export default function GuruHome() {
   const { t } = useTranslation(NS);
+  const tr = useTranslation("guru/Reading").t;
   const { user } = useAccess();
   const { surahs, overall, next, classes } = useLearner();
   const name = (user?.displayName || "").split(" ")[0];
@@ -78,7 +79,7 @@ export default function GuruHome() {
           <div className={`${styles.hero} ${styles.heroDone}`}>
             <IconTrophy size={42} />
             <span className={styles.heroSection}>{t("home.allDone")}</span>
-            <span className={styles.heroSurah}>{t("home.allDoneText")}</span>
+            <span className={styles.heroSurah}>{tr("allDoneText")}</span>
           </div>
         ) : (
           <div className={`${styles.glassCard} ${styles.emptyCard}`}>{t("home.nothingYet")}</div>

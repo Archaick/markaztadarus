@@ -824,7 +824,7 @@ service cloud.firestore {
 
     function validProgress() {
       let data = request.resource.data;
-      return data.keys().hasOnly(["uid", "lessonId", "sectionId", "sectionKey", "best", "last", "max", "attempts", "done", "doneAt", "answers", "submittedAt", "updatedAt", "note", "noteBy", "noteAt", "auditId", "tazkiyah"])
+      return data.keys().hasOnly(["uid", "lessonId", "sectionId", "sectionKey", "best", "last", "max", "attempts", "done", "doneAt", "answers", "submittedAt", "updatedAt", "note", "noteBy", "noteAt", "auditId", "tazkiyah", "first", "final"])
         && data.uid is string && data.sectionId is string && data.lessonId is string
         // the children's books: a child's tazkiyah, what they wrote and/or the link to their recording
         && (!("tazkiyah" in data) || (data.tazkiyah is map
@@ -852,7 +852,10 @@ service cloud.firestore {
         && request.resource.data.sectionId == resource.data.sectionId
         && validProgress()
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(["note", "noteBy", "noteAt", "auditId"])
-        && (resource.data.get("done", false) == false || request.resource.data.get("done", false) == true);
+        && (resource.data.get("done", false) == false || request.resource.data.get("done", false) == true)
+        // Tadarus Guru: after the second try the score is final
+        && (resource.data.get("final", false) != true
+          || !request.resource.data.diff(resource.data).affectedKeys().hasAny(["best", "last", "first", "max", "attempts", "final"]));
       // a deleted teacher's progress put back from the recycle bin
       allow create: if canLearning() && audited() && validProgress()
         && progressId == request.resource.data.uid + "_" + request.resource.data.sectionId;

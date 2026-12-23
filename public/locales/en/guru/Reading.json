@@ -13,5 +13,14 @@
   "again": "You missed question {{n}} earlier.",
   "againLast": "This is your last try.",
   "comesOnce": "This question will come back once more at the end. Your second answer is final.",
-  "recorded": "Your answer is recorded. This question will not come back."
+  "recorded": "Your answer is recorded. This question will not come back.",
+  "twoTries": "One question per card. You have 2 tries.",
+  "oneLeft": "First score {{score}}/{{max}}. You have 1 try left, and it will be your final score.",
+  "scoreLeft": "Score {{score}}/{{max}} · 1 try left",
+  "finalScore": "Final score {{score}}/{{max}}",
+  "finished": "Finished",
+  "tryOf": "Try {{n}} of {{total}}.",
+  "tryNext": "You may do it once more. The second score is final, even if it is lower.",
+  "tryFinal": "Your final score is {{score}}/{{max}}.",
+  "allDoneText": "You have finished every section. Barakallahu fikum!"
 }

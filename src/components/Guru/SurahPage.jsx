@@ -1,7 +1,7 @@
 import { Link, useParams } from "react-router-dom";
 import { IconArrowLeft, IconBook, IconCheck, IconLock, IconPencil, IconPlayerPlayFilled, IconStarFilled } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
-import { answerTasks, fiveTOf, kindOf, sectionTitle } from "../Belajar/belajarSchema";
+import { answerTasks, fiveTOf, kindOf, sectionTitle, MAX_TRIES, triesOf } from "../Belajar/belajarSchema";
 import { useLearner } from "./guruData";
 import { GURU, NS, TopBar } from "./GuruApp";
 import Sky, { FIVE, FIVE_COLOR, fiveNames, sharesOf, stepItems } from "./Sky";
@@ -17,6 +17,7 @@ export const starsOf = (p) => {
 export default function SurahPage() {
   const { lessonId } = useParams();
   const { t } = useTranslation(NS);
+  const tr = useTranslation("guru/Reading").t;
   const { surahs } = useLearner();
   const s = surahs.find((x) => x.lesson.id === lessonId);
 
@@ -83,7 +84,7 @@ export default function SurahPage() {
                       ? t("surah.locked")
                       : kind === "quiz"
                         ? progress?.max
-                          ? t("surah.best", { best: progress.best, max: progress.max })
+                          ? tr(triesOf(progress) >= MAX_TRIES ? "finalScore" : "scoreLeft", { score: progress.best, max: progress.max })
                           : t("surah.questions", { count: (section.parts || []).reduce((n, p) => n + (p.questions || []).length, 0) })
                         : kind === "written"
                           ? progress?.done
