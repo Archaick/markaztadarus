@@ -118,3 +118,47 @@ export function Reading({ blocks, onEnd, className = "" }) {
     </div>
   );
 }
+
+/** A written task as asked: its prompt, then its points a, b, c. */
+export function TaskPrompt({ task }) {
+  return (
+    <>
+      <p className={styles.taskPrompt} dir={textDir(task.prompt)}>
+        <ArabicText text={task.prompt} />
+      </p>
+      {(task.points || []).length > 0 && (
+        <ol type="a" className={styles.taskPoints}>
+          {task.points.map((pt, k) => (
+            <li key={k} dir={textDir(pt)}>
+              <ArabicText text={pt} />
+            </li>
+          ))}
+        </ol>
+      )}
+    </>
+  );
+}
+
+/** Written tasks to look back at only: no answer boxes. */
+export function TaskList({ instructions, tasks }) {
+  const { t } = useTranslation("guru/Guru");
+  let no = 0;
+  let skill = 0;
+  return (
+    <div className={styles.reading}>
+      {instructions && <p>{instructions}</p>}
+      {tasks.map((task) =>
+        task.heading ? (
+          <h3 key={task.id} className={styles.skillHead} dir={textDir(task.prompt)}>
+            <b>{++skill}.</b> <ArabicText text={task.prompt} />
+          </h3>
+        ) : (
+          <div key={task.id} className={styles.quoteHadith}>
+            <span className={styles.kicker}>{t("view.task", { n: ++no })}</span>
+            <TaskPrompt task={task} />
+          </div>
+        )
+      )}
+    </div>
+  );
+}

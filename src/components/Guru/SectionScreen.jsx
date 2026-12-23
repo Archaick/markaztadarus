@@ -1,9 +1,9 @@
 import { useCallback, useState } from "react";
-import { IconBook2, IconCheck, IconHelpCircle, IconMessageCircle, IconPlayerPlayFilled } from "@tabler/icons-react";
+import { IconBook2, IconBooks, IconCheck, IconMessageCircle, IconPlayerPlayFilled } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { isTilawah, kindOf, questionsOf, sectionTitle, textDir, MAX_TRIES, triesOf } from "../Belajar/belajarSchema";
 import ArabicText from "./ArabicText";
-import { Reading } from "./ReadingBlocks";
+import { Reading, TaskPrompt } from "./ReadingBlocks";
 import PdfView from "./PdfView";
 import PdfFull from "./PdfFull";
 import RecitationPanel from "./Recitation";
@@ -63,10 +63,10 @@ export default function SectionScreen({ section, surahTitle, surahNo, back, mine
       {/* a question or written item: its surah's materials, to look back at */}
       {kind !== "reading" && !hasPdf && materials.length > 0 && (
         <button type="button" className={`${styles.ghostBig} ${styles.materialsBtn}`} onClick={() => setLooking(true)}>
-          <IconHelpCircle size={20} /> {tr("materials")}
+          <IconBooks size={20} /> {tr("materials")}
         </button>
       )}
-      {looking && <PdfFull items={materials} onClose={() => setLooking(false)} />}
+      {looking && <PdfFull items={materials} start={section.id} onClose={() => setLooking(false)} />}
 
       {isTilawah(section) &&
         Number(surahNo) > 0 &&
@@ -159,18 +159,7 @@ function Written({ section, mine, onSubmit, locked, lockedText }) {
         ) : (
         <div key={task.id} className={`${styles.glassCard} ${styles.task}`}>
           <span className={styles.kicker}>{t("view.task", { n: ++no })}</span>
-          <p className={styles.taskPrompt} dir={textDir(task.prompt)}>
-            <ArabicText text={task.prompt} />
-          </p>
-          {(task.points || []).length > 0 && (
-            <ol type="a" className={styles.taskPoints}>
-              {task.points.map((pt, k) => (
-                <li key={k} dir={textDir(pt)}>
-                  <ArabicText text={pt} />
-                </li>
-              ))}
-            </ol>
-          )}
+          <TaskPrompt task={task} />
           <textarea
             className={styles.textarea}
             rows={Math.max(3, task.lines || 3)}

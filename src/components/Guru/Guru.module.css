@@ -1529,12 +1529,12 @@
   font-weight: 800;
   letter-spacing: 0.04em;
 }
-/* Doaku: its prayers, one tap away; gold, so this item stands out from the others */
-.prayers {
+/* the surah's materials, one tap away from the questions */
+.materialsPill {
   flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   min-height: 40px;
   padding: 0 14px;
   border: 0;
@@ -1547,11 +1547,11 @@
   cursor: pointer;
 }
 @media (max-width: 560px) {
-  .prayers {
-    padding: 0 12px;
+  .playerTop:has(.materialsPill) {
+    gap: 9px;
   }
-  .playerTop:has(.prayers) {
-    gap: 8px;
+  .materialsPill {
+    padding: 0 12px;
   }
 }
 /* a question missed before: an amber note above it, and an amber edge on its card */

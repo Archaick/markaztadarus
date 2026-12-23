@@ -30,7 +30,8 @@ export default function SectionView() {
   const backTo = `${GURU}/surat/${surah.lesson.id}`;
   const questions = questionsOf(section);
   const mine = progress.get(section.id);
-  const materials = materialsFor(surah.steps.map((x) => x.section), section, t);
+  const open = new Set(surah.steps.filter((x) => x.state !== "locked").map((x) => x.section.id));
+  const materials = materialsFor(surah.steps.map((x) => x.section), section, t, (s) => open.has(s.id));
 
   if (playing && kind === "quiz" && questions.length) {
     return (

@@ -58,8 +58,6 @@ export const SECTION_TYPES = [
 // The Teacher's Book items with their own written reading before the questions (text, Qur'an,
 // hadith): 8 My Du'a, 9 My Prophet Teaches Me, 10 The Qur'an, My Character (owner, 9 Dec 2026).
 export const READING_KEYS = ["doaku", "rasulku", "akhlakku"];
-/** "Doaku": its own prayers stay one tap away while its questions are answered (owner, 23 Dec 2026). */
-export const prayersOf = (section) => (section?.key === "doaku" ? section.reading || [] : []);
 /** This item has a reading before its questions (Tadarus Guru only). */
 export const hasOwnReading = (section, program) => program !== "anak" && READING_KEYS.includes(section?.key);
 
@@ -404,18 +402,29 @@ export const hasContent = (s) => !!s?.pdf?.url || questionsOf(s).length > 0 || (
 /** The sections a learner works through in one surah, in the order the admin set. */
 export const learnerSections = (sections, lessonId) => sections.filter((s) => s.lessonId === lessonId && hasContent(s)).sort(bySectionOrder);
 
+/** Items whose own text or tasks are a material too: Doaku, Al-Qur'an Akhlakku, Keterampilanku (owner, 23 Dec 2026). */
+export const MATERIAL_KEYS = ["doaku", "akhlakku", "keterampilan"];
+const materialOf = (s) => {
+  if (s.pdf?.url) return { url: s.pdf.url };
+  const blocks = cleanReading(s.reading);
+  const tasks = kindOf(s) === "written" ? (s.tasks || []).filter((x) => (x.prompt || "").trim()) : [];
+  return blocks.length || tasks.length ? { blocks, tasks, instructions: tasks.length ? s.instructions || "" : "" } : null;
+};
+
 /**
- * The materials (PDFs) to look back at while answering a section: those of the material items
- * before it, and its own if it still holds one. So the first questions show the first PDF and
- * the later ones show them all (owner, 23 Dec 2026). `list` is the surah's sections in order;
- * `t` gives the standard items their names.
+ * The surah's materials, a tab each, to look back at while answering: the PDFs of its material
+ * items, and the items in MATERIAL_KEYS. All of them show from the first questions on, but one
+ * not reached yet is `locked` (greyed out). `list` is the surah's sections in order; `t` gives
+ * the standard items their names; `reached(section)` says an item further on is already open.
  */
-export const materialsFor = (list, section, t) => {
+export const materialsFor = (list, section, t, reached = () => false) => {
   const at = list.findIndex((s) => s.id === section.id);
-  return list
-    .slice(0, at + 1)
-    .filter((s) => s.pdf?.url && (s.id === section.id || kindOf(s) === "reading"))
-    .map((s) => ({ id: s.id, title: sectionTitle(s, t), url: s.pdf.url }));
+  const items = list.flatMap((s, i) => {
+    const isMaterial = s.pdf?.url ? s.id === section.id || kindOf(s) === "reading" || MATERIAL_KEYS.includes(s.key) : MATERIAL_KEYS.includes(s.key);
+    const found = isMaterial && materialOf(s);
+    return found ? [{ id: s.id, title: sectionTitle(s, t), locked: i > at && !reached(s), ...found }] : [];
+  });
+  return items.some((x) => !x.locked) ? items : [];
 };
 
 /**

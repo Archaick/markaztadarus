@@ -101,8 +101,8 @@ export default function SectionPage() {
   const tazkiyah = lesson.program === "anak" && hasTazkiyah(section);
   const tzMode = tazkiyahMode(bookOf(lesson));
 
-  // the PDFs a teacher can look back at from these questions
-  const materials = lesson.program === "anak" ? [] : materialsFor(learnerSections(sectionsOf(lesson.id), lesson.id), section, tg);
+  // what a teacher can look back at from this item, with the changes not saved yet
+  const materials = lesson.program === "anak" ? [] : materialsFor(learnerSections(sectionsOf(lesson.id).map((s) => (s.id === section.id ? { ...s, ...value } : s)), lesson.id), section, tg);
 
   const save = async () => {
     setBusy(true);

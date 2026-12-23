@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { IconMaximize, IconMinimize, IconX, IconZoomIn, IconZoomOut } from "@tabler/icons-react";
+import { IconLock, IconMaximize, IconMinimize, IconX, IconZoomIn, IconZoomOut } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import PdfPages from "./PdfPages";
-import { Reading } from "./ReadingBlocks";
+import { Reading, TaskList } from "./ReadingBlocks";
 import { useScrollLock } from "./scrollLock";
 import styles from "./PdfFull.module.css";
 
@@ -14,15 +14,17 @@ const ZOOMS = [1, 1.5, 2, 3];
  * it: one, or several with a tab each (a surah's materials, opened from its questions). It can
  * be made to fill the screen, hiding the browser's own bars where the device allows it;
  * `wholeScreen` opens it that way. The phone's back button closes it and nothing under it.
- *   items  [{ id, title, url }], or [{ id, title, blocks }] for a written reading
- *   kicker the small label above the title ("Materi" if none)
+ *   items  [{ id, title, url }], or { id, title, blocks, tasks, instructions } for an item's own
+ *          text and tasks; `locked`: shown greyed out, the teacher has not reached it yet
+ *   start  the id to open first, if it is among them
  */
-export default function PdfFull({ items, kicker, wholeScreen = false, onProgress, onClose }) {
+export default function PdfFull({ items, start, wholeScreen = false, onProgress, onClose }) {
   const { t } = useTranslation("guru/Reading");
   const layer = useRef(null);
   const body = useRef(null);
   const closeBtn = useRef(null);
-  const [at, setAt] = useState(0);
+  const [at, setAt] = useState(() => Math.max(0, items.findIndex((x) => x.id === start && !x.locked), items.findIndex((x) => !x.locked)));
+  const [asked, setAsked] = useState(null); // the locked tab just tapped
   const [zoom, setZoom] = useState(0);
   const [full, setFull] = useState(wholeScreen);
   const close = useRef(onClose);
@@ -90,6 +92,8 @@ export default function PdfFull({ items, kicker, wholeScreen = false, onProgress
   }, [full, wholeScreen]);
 
   const open = (i) => {
+    setAsked(items[i].locked ? items[i] : null);
+    if (items[i].locked) return;
     setAt(i);
     body.current?.scrollTo(0, 0);
   };
@@ -107,7 +111,7 @@ export default function PdfFull({ items, kicker, wholeScreen = false, onProgress
       <div className={styles.card}>
         <div className={styles.top}>
           <div className={styles.head}>
-            <span className={styles.kicker}>{kicker || t("material")}</span>
+            <span className={styles.kicker}>{t("material")}</span>
             <div className={styles.icons}>
               <button type="button" className={styles.icon} onClick={() => setZoom(zoom - 1)} disabled={zoom === 0} aria-label={t("zoomOut")} title={t("zoomOut")}>
                 <IconZoomOut size={20} />
@@ -126,21 +130,30 @@ export default function PdfFull({ items, kicker, wholeScreen = false, onProgress
             </div>
           </div>
           {items.length > 1 ? (
-            <div className={styles.tabs}>
-              {items.map((x, i) => (
-                <button type="button" key={x.id} className={i === at ? styles.tabOn : ""} aria-pressed={i === at} onClick={() => open(i)}>
-                  {x.title}
-                </button>
-              ))}
-            </div>
+            <>
+              <div className={`${styles.tabs} ${items.length > 3 ? styles.tabsMany : ""}`}>
+                {items.map((x, i) => (
+                  <button type="button" key={x.id} className={i === at ? styles.tabOn : x.locked ? styles.tabLocked : ""} aria-pressed={i === at} aria-disabled={x.locked || undefined} onClick={() => open(i)}>
+                    {x.locked && <IconLock size={13} aria-hidden="true" />}
+                    <span>{x.title}</span>
+                  </button>
+                ))}
+              </div>
+              {asked && (
+                <p className={styles.lockedNote} role="status">
+                  <IconLock size={15} aria-hidden="true" /> {t("opensAt", { item: asked.title })}
+                </p>
+              )}
+            </>
           ) : (
             <b className={styles.title}>{item.title}</b>
           )}
         </div>
         <div ref={body} className={styles.body}>
-          {item.blocks ? (
+          {!item.url ? (
             <div className={styles.text} style={{ zoom: ZOOMS[zoom] }}>
-              <Reading blocks={item.blocks} />
+              {item.blocks.length > 0 && <Reading key={item.id} blocks={item.blocks} />}
+              {item.tasks.length > 0 && <TaskList instructions={item.instructions} tasks={item.tasks} />}
             </div>
           ) : (
             <div className={styles.pages} style={{ "--zoom": ZOOMS[zoom] }}>
