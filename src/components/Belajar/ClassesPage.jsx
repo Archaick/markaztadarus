@@ -27,7 +27,7 @@ const placeOf = (loc, lang) => {
 /** The classes (Kelas): who learns which surahs. */
 export default function ClassesPage() {
   const { t, i18n } = useTranslation(NS);
-  const { classes, lessons, loading, learners, learnersOf, pendingOf, program } = useBelajar();
+  const { classes, schools, lessons, loading, learners, learnersOf, pendingOf, program } = useBelajar();
   // a children's class shows its book (the one most of its surahs come from), in the cover's colour
   const bookOfClass = (c) => (program === "anak" ? mainBook(lessons.filter((l) => (c.lessonIds || []).includes(l.id))) : null);
   const [creating, setCreating] = useState(false);
@@ -67,7 +67,9 @@ export default function ClassesPage() {
         </div>
       ) : (
         <div className={styles.grid}>
-          {classes.map((c) => {
+          {schools.map((school) => {
+            if (program === "anak" && (school.classes.length > 1 || school.classes[0].className)) return <SchoolWithClasses key={school.id} school={school} bookOf={bookOfClass} />;
+            return school.classes.map((c) => {
             const waiting = pendingOf(c.id);
             const book = bookOfClass(c);
             return (
@@ -111,12 +113,60 @@ export default function ClassesPage() {
               )}
             </Link>
             );
+            });
           })}
         </div>
       )}
 
       <ClassForm opened={creating} onClose={() => setCreating(false)} />
     </>
+  );
+}
+
+/** A children's school with its classes, each a link to its own page (code, book, children). */
+function SchoolWithClasses({ school, bookOf }) {
+  const { t, i18n } = useTranslation(NS);
+  const { learnersOf, pendingOf } = useBelajar();
+  const first = school.classes[0];
+  const waiting = school.classes.some((c) => pendingOf(c.id).length);
+  return (
+    <section className={`${styles.lessonCard} ${styles.classCard} ${styles.schoolCard} ${styles.schoolMany} ${waiting ? styles.schoolCardWaiting : ""}`}>
+      <span className={styles.schoolCover} aria-hidden="true">
+        <SchoolScene id={school.id} scene={first.scene} />
+      </span>
+      <h2 className={styles.lessonTitle}>{first.name}</h2>
+      {first.location && (
+        <span className={styles.cardPlace}>
+          <IconMapPin size={15} />
+          {placeOf(first.location, i18n.language)}
+        </span>
+      )}
+      <ul className={styles.classRows}>
+        {school.classes.map((c) => {
+          const book = bookOf(c);
+          const asking = pendingOf(c.id).length;
+          return (
+            <li key={c.id}>
+              <Link to={`${BASE}/kelas/${c.id}`} className={styles.classRow} style={{ "--book": book ? bookColor(book) : "#94a3b8" }}>
+                <span className={styles.classRowMain}>
+                  <b>{c.className || c.code}</b>
+                  <small>
+                    {book ? `${t("anak.book", { n: book })} · ` : ""}
+                    {t("classes.learners", { count: learnersOf(c.id).length })}
+                  </small>
+                  {asking > 0 && <em>{t("classes.waitingCount", { count: asking })}</em>}
+                </span>
+                {c.active === false && <Badge color="gray">{t("classes.closed")}</Badge>}
+                <span className={styles.codePill} dir="ltr">
+                  {c.code}
+                </span>
+                <IconChevronRight size={18} aria-hidden="true" />
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 
@@ -177,18 +227,28 @@ export function SurahPicker({ value, onChange }) {
   );
 }
 
-function ClassForm({ opened, onClose }) {
+/** A new school; or, given `school` (a children's school's classes), one more class in it. */
+export function ClassForm({ opened, onClose, school }) {
   const { t } = useTranslation(NS);
   const { user } = useAccess();
   const { program } = useBelajar();
   const navigate = useNavigate();
   const [name, setName] = useState("");
+  const [className, setClassName] = useState("");
+  const [firstName, setFirstName] = useState(""); // for the school's only class, if it has no name yet
   const [lessonIds, setLessonIds] = useState([]);
   const [location, setLocation] = useState(null);
   const [busy, setBusy] = useState(false);
+  const kids = program === "anak";
+  const unnamed = school?.find((c) => !c.className);
+  const norm = (x) => (x || "").trim().toLowerCase();
+  const taken = !!school && !!norm(className) && [firstName, ...school.map((c) => c.className)].some((x) => norm(x) === norm(className));
+  const ready = school ? norm(className) && !taken && (!unnamed || norm(firstName)) : name.trim();
 
   const close = () => {
     setName("");
+    setClassName("");
+    setFirstName("");
     setLessonIds([]);
     setLocation(null);
     onClose();
@@ -196,7 +256,10 @@ function ClassForm({ opened, onClose }) {
   const save = async () => {
     setBusy(true);
     try {
-      const id = await createClass(user, { name: name.trim().slice(0, 120), lessonIds, location, program });
+      const own = kids ? { className: className.trim().slice(0, 60) } : {};
+      const id = school
+        ? await createClass(user, { ...own, lessonIds, program }, unnamed ? [unnamed, ...school.filter((c) => c !== unnamed)] : school, firstName.trim().slice(0, 60))
+        : await createClass(user, { name: name.trim().slice(0, 120), ...own, lessonIds, location, program });
       close();
       navigate(`${BASE}/kelas/${id}`);
     } finally {
@@ -205,14 +268,36 @@ function ClassForm({ opened, onClose }) {
   };
 
   return (
-    <Modal opened={opened} onClose={close} title={t("classes.new")} centered size="lg">
+    <Modal opened={opened} onClose={close} title={school ? `${t("classes.addClass")} · ${school[0].name}` : t("classes.new")} centered size="lg">
       <Stack>
-        <TextInput label={t("classes.name")} placeholder={t("classes.namePlaceholder")} value={name} onChange={(e) => setName(e.currentTarget.value)} data-autofocus />
+        {!school && <TextInput label={t("classes.name")} placeholder={t("classes.namePlaceholder")} value={name} onChange={(e) => setName(e.currentTarget.value)} data-autofocus />}
+        {unnamed && (
+          <TextInput
+            label={t("classes.firstClass", { code: unnamed.code })}
+            description={t("classes.firstClassHint")}
+            placeholder={t("classes.classNamePlaceholder")}
+            maxLength={60}
+            value={firstName}
+            onChange={(e) => setFirstName(e.currentTarget.value)}
+            data-autofocus
+          />
+        )}
+        {kids && (
+          <TextInput
+            label={t(school ? "classes.newClassName" : "classes.className")}
+            description={school ? undefined : t("classes.classNameHint")}
+            placeholder={t(unnamed ? "classes.classNamePlaceholder2" : "classes.classNamePlaceholder")}
+            maxLength={60}
+            value={className}
+            onChange={(e) => setClassName(e.currentTarget.value)}
+            error={taken && t("classes.classTaken")}
+          />
+        )}
         <div>
           <Text fw={600} size="sm" mb={6}>
             {t("classes.pickSurahs")}
           </Text>
-          {program !== "anak" && (
+          {!kids && (
             <Text size="xs" c="dimmed" mb={8}>
               {t("classes.booksHint")}
             </Text>
@@ -222,13 +307,13 @@ function ClassForm({ opened, onClose }) {
             {t("classes.unpublishedHint")}
           </Text>
         </div>
-        {opened && (
+        {opened && !school && (
           <Suspense fallback={<Loader size="sm" />}>
             <SchoolLocation value={location} onChange={setLocation} />
           </Suspense>
         )}
-        <Button color="#003366" onClick={save} loading={busy} disabled={!name.trim() || !lessonIds.length}>
-          {t("classes.create")}
+        <Button color="#003366" onClick={save} loading={busy} disabled={!ready || !lessonIds.length}>
+          {t(school ? "classes.createClass" : "classes.create")}
         </Button>
       </Stack>
     </Modal>

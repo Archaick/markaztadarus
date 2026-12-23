@@ -694,9 +694,17 @@ service cloud.firestore {
         && request.resource.data.name is string && request.resource.data.name.size() <= 120
         && request.resource.data.lessonIds is list && request.resource.data.lessonIds.size() <= 120
         && request.resource.data.code is string && request.resource.data.code.size() <= 12
+        // the class's name inside its school, and the school it belongs to
+        && request.resource.data.get("className", "") is string && request.resource.data.get("className", "").size() <= 60
+        && request.resource.data.get("schoolId", "") is string && request.resource.data.get("schoolId", "").size() <= 64
         && request.resource.data.get("scene", "") is string && request.resource.data.get("scene", "").size() <= 30
         && (request.resource.data.get("location", null) == null || validSchoolLocation(request.resource.data.location));
       allow delete: if isSuperAdmin() && marked("belajar_classes~" + classId); // whole items: the super admin only
+    }
+
+    // a school's pin stands for all its classes; the first one listed must be a class of that school
+    function pinnedClass(schoolId) {
+      return /databases/$(database)/documents/belajar_classes/$(request.resource.data.get("classIds", [schoolId])[0]);
     }
 
     // Tadarus Global: each pinned school's name and place, public. Never its join code.
@@ -704,9 +712,12 @@ service cloud.firestore {
       allow read: if true;
       allow create, update: if audited()
         // existsAfter: a new pinned school and its copy are written in one batch
-        && existsAfter(/databases/$(database)/documents/belajar_classes/$(schoolId))
-        && canSide(getAfter(/databases/$(database)/documents/belajar_classes/$(schoolId)).data.get("program", "guru"))
-        && request.resource.data.keys().hasOnly(["name", "country", "province", "city", "lat", "lng", "scene", "program", "auditId", "updatedAt"])
+        && request.resource.data.get("classIds", [schoolId]) is list
+        && request.resource.data.get("classIds", [schoolId]).size() >= 1 && request.resource.data.get("classIds", [schoolId]).size() <= 60
+        && existsAfter(pinnedClass(schoolId))
+        && getAfter(pinnedClass(schoolId)).data.get("schoolId", request.resource.data.get("classIds", [schoolId])[0]) == schoolId
+        && canSide(getAfter(pinnedClass(schoolId)).data.get("program", "guru"))
+        && request.resource.data.keys().hasOnly(["name", "country", "province", "city", "lat", "lng", "scene", "program", "classIds", "auditId", "updatedAt"])
         && request.resource.data.get("program", "guru") in ["guru", "anak"]
         && request.resource.data.name is string && request.resource.data.name.size() <= 120
         && request.resource.data.get("scene", "") is string && request.resource.data.get("scene", "").size() <= 30

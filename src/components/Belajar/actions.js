@@ -3,7 +3,7 @@ import { db } from "../../../firebaseConfig";
 import { setWordsSide } from "./sideWords";
 import { auditedWrite } from "../Internal/audit";
 import { SCHOOL_MAP, cleanLocation, schoolProjection } from "../Global/schoolMap";
-import { ANAK_SECTION_TYPES, CLASSES, CODES, INVITES, LEARNERS, LESSONS, PROGRESS, SECTIONS, SECTION_TYPES, newCode, templateSections } from "./belajarSchema";
+import { ANAK_SECTION_TYPES, CLASSES, CODES, INVITES, LEARNERS, LESSONS, PROGRESS, SECTIONS, SECTION_TYPES, classLabel, newCode, schoolIdOf, templateSections } from "./belajarSchema";
 
 // Every write of the learning platform's admin, each recorded in the
 // activity history and deletes kept in the recycle bin (see Internal/audit.js).
@@ -171,37 +171,52 @@ export async function deleteSection(user, lesson, section) {
 
 // ---------- classes (Kelas), their codes, invites and learners ----------
 
-/** A new class with its own join code (both in one save). */
-export async function createClass(user, data) {
+/**
+ * A new class with its own join code (both in one save). `school`: the classes of the school it
+ * joins (none: a school of its own); `firstName` names that school's only class, if it had no name.
+ */
+export async function createClass(user, data, school = [], firstName = "") {
   const ref = doc(collection(db, CLASSES));
   const code = newCode();
-  const location = cleanLocation(data.location);
-  await auditedWrite(user, entry("bel.class.create", data.name, { lessons: data.lessonIds.length, code, ...(location && { province: location.province || location.country }) }, ref.id), (batch, auditId) => {
-    batch.set(ref, { ...plain(data), location, code, active: true, program: data.program === "anak" ? "anak" : "guru", auditId, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
-    batch.set(doc(db, CODES, code), { classId: ref.id, active: true, program: data.program === "anak" ? "anak" : "guru", auditId, createdAt: serverTimestamp() });
+  const first = school[0];
+  const program = data.program === "anak" ? "anak" : "guru";
+  // the school's own name, cover and place are the same on every class of it
+  const shared = first ? { name: first.name, scene: first.scene || "", schoolId: schoolIdOf(first) } : {};
+  const location = cleanLocation(first ? first.location : data.location);
+  const body = { ...plain(data), ...shared, location, program };
+  await auditedWrite(user, entry("bel.class.create", classLabel(body), { lessons: data.lessonIds.length, code, ...(location && { province: location.province || location.country }) }, ref.id), (batch, auditId) => {
+    batch.set(ref, { ...body, code, active: true, auditId, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+    batch.set(doc(db, CODES, code), { classId: ref.id, active: true, program, auditId, createdAt: serverTimestamp() });
+    if (first && firstName) batch.update(doc(db, CLASSES, first.id), { className: firstName, auditId, updatedAt: serverTimestamp() });
     // its public copy for Tadarus Global, once it has a pin (never the code)
-    if (location) batch.set(doc(db, SCHOOL_MAP, ref.id), { ...schoolProjection(data, location), auditId, updatedAt: serverTimestamp() });
+    if (location) batch.set(doc(db, SCHOOL_MAP, schoolIdOf(first) || ref.id), { ...schoolProjection(body, location, [...school.map((x) => x.id), ref.id]), auditId, updatedAt: serverTimestamp() });
   });
   return ref.id;
 }
 
-export async function updateClass(user, klass, changes, details = {}) {
+/** What belongs to the school, not to one class: changed on all its classes together. */
+const SCHOOL_FIELDS = ["name", "scene", "location"];
+
+export async function updateClass(user, klass, changes, details = {}, school = [klass]) {
   const clean = plain(changes);
   if ("location" in clean) clean.location = cleanLocation(clean.location);
   // what Tadarus Global shows of it changes with its name, cover or pin
-  const shown = ["name", "scene", "location"].some((k) => k in clean);
+  const shared = Object.fromEntries(Object.entries(clean).filter(([k]) => SCHOOL_FIELDS.includes(k)));
+  const shown = Object.keys(shared).length > 0;
   const location = "location" in clean ? clean.location : cleanLocation(klass.location);
   const unpinned = shown && !location && "location" in clean;
+  const pin = doc(db, SCHOOL_MAP, schoolIdOf(klass));
   // the public copy's version, to delete it (it may be older than the school's own)
-  const copy = unpinned ? await getDoc(doc(db, SCHOOL_MAP, klass.id)) : null;
-  await auditedWrite(user, entry("bel.class.update", klass.name, details, klass.id), (batch, auditId, markDelete) => {
+  const copy = unpinned ? await getDoc(pin) : null;
+  await auditedWrite(user, entry("bel.class.update", classLabel(klass), details, klass.id), (batch, auditId, markDelete) => {
     batch.update(doc(db, CLASSES, klass.id), { ...clean, auditId, updatedAt: serverTimestamp() });
+    if (shown) school.filter((x) => x.id !== klass.id).forEach((x) => batch.update(doc(db, CLASSES, x.id), { ...shared, auditId, updatedAt: serverTimestamp() }));
     // the code follows the class being open or closed
     if ("active" in changes) batch.update(doc(db, CODES, klass.code), { active: !!changes.active, auditId, updatedAt: serverTimestamp() });
-    if (shown && location) batch.set(doc(db, SCHOOL_MAP, klass.id), { ...schoolProjection({ ...klass, ...clean }, location), auditId, updatedAt: serverTimestamp() });
+    if (shown && location) batch.set(pin, { ...schoolProjection({ ...klass, ...clean }, location, school.map((x) => x.id)), auditId, updatedAt: serverTimestamp() });
     if (copy?.exists()) {
-      batch.delete(doc(db, SCHOOL_MAP, klass.id));
-      markDelete(`${SCHOOL_MAP}~${klass.id}`, copy.data().auditId);
+      batch.delete(pin);
+      markDelete(`${SCHOOL_MAP}~${pin.id}`, copy.data().auditId);
     }
   });
 }
@@ -209,7 +224,7 @@ export async function updateClass(user, klass, changes, details = {}) {
 /** A fresh code; the old one stops working at once. */
 export async function renewCode(user, klass, oldCodeDoc) {
   const code = newCode();
-  await auditedWrite(user, entry("bel.class.update", klass.name, { code }, klass.id), (batch, auditId, markDelete) => {
+  await auditedWrite(user, entry("bel.class.update", classLabel(klass), { code }, klass.id), (batch, auditId, markDelete) => {
     batch.update(doc(db, CLASSES, klass.id), { code, auditId, updatedAt: serverTimestamp() });
     batch.set(doc(db, CODES, code), { classId: klass.id, active: klass.active !== false, program: klass.program === "anak" ? "anak" : "guru", auditId, createdAt: serverTimestamp() });
     batch.delete(doc(db, CODES, klass.code));
@@ -218,13 +233,15 @@ export async function renewCode(user, klass, oldCodeDoc) {
   return code;
 }
 
-export async function deleteClass(user, klass, codeDoc) {
+/** `last`: the school's only class, so its pin on Tadarus Global goes with it. */
+export async function deleteClass(user, klass, codeDoc, last = true) {
+  const pin = doc(db, SCHOOL_MAP, schoolIdOf(klass));
   // its public copy goes too, into the same bin entry (and comes back with it)
-  const copy = await getDoc(doc(db, SCHOOL_MAP, klass.id));
-  await auditedWrite(user, entry("bel.class.delete", klass.name, {}, klass.id), (batch, _a, markDelete) => {
-    if (copy.exists()) {
-      batch.delete(doc(db, SCHOOL_MAP, klass.id));
-      markDelete(`${SCHOOL_MAP}~${klass.id}`, copy.data().auditId);
+  const copy = last ? await getDoc(pin) : null;
+  await auditedWrite(user, entry("bel.class.delete", classLabel(klass), {}, klass.id), (batch, _a, markDelete) => {
+    if (copy?.exists()) {
+      batch.delete(pin);
+      markDelete(`${SCHOOL_MAP}~${pin.id}`, copy.data().auditId);
     }
     batch.delete(doc(db, CODES, klass.code));
     markDelete(`${CODES}~${klass.code}`, codeDoc?.auditId);
@@ -235,7 +252,7 @@ export async function deleteClass(user, klass, codeDoc) {
 
 /** Invites emails to a class; each one joins it the first time they sign in at /guru. */
 export async function inviteEmails(user, klass, emails, existing) {
-  await auditedWrite(user, entry("bel.invite", klass.name, { emails: emails.slice(0, 20) }, klass.id), (batch, auditId) =>
+  await auditedWrite(user, entry("bel.invite", classLabel(klass), { emails: emails.slice(0, 20) }, klass.id), (batch, auditId) =>
     emails.forEach((email) => {
       const before = existing.get(email)?.classIds || [];
       batch.set(doc(db, INVITES, email), { classIds: Array.from(new Set([...before, klass.id])), auditId, updatedAt: serverTimestamp() });
@@ -243,15 +260,43 @@ export async function inviteEmails(user, klass, emails, existing) {
   );
 }
 
-export async function removeLearner(user, klass, learner) {
-  await auditedWrite(user, entry("bel.learner.remove", learner.name || learner.email, { class: klass.name }, learner.id), (batch, auditId) =>
-    batch.update(doc(db, LEARNERS, learner.id), { classIds: (learner.classIds || []).filter((c) => c !== klass.id), auditId, updatedAt: serverTimestamp() })
-  );
+// An email invite adds its classes again at every sign-in, so it must follow the learner:
+// out of a class they were taken from, into the one they were moved to.
+const inviteFollows = (batch, auditId, invite, from, to) => {
+  const ids = invite?.classIds || [];
+  if (!ids.includes(from.id)) return;
+  batch.update(doc(db, INVITES, invite.id), { classIds: [...new Set([...ids.filter((id) => id !== from.id), ...(to ? [to.id] : [])])], auditId, updatedAt: serverTimestamp() });
+};
+
+export async function removeLearner(user, klass, learner, invite) {
+  await auditedWrite(user, entry("bel.learner.remove", learner.name || learner.email, { class: classLabel(klass) }, learner.id), (batch, auditId) => {
+    batch.update(doc(db, LEARNERS, learner.id), { classIds: (learner.classIds || []).filter((c) => c !== klass.id), auditId, updatedAt: serverTimestamp() });
+    inviteFollows(batch, auditId, invite, klass);
+  });
+}
+
+/** Children moved from one class to another (a new school year): the scores are theirs and stay. */
+export async function moveLearners(user, from, to, learners, inviteByEmail) {
+  for (let i = 0; i < learners.length; i += 100) {
+    const part = learners.slice(i, i + 100);
+    const label = part.length === 1 ? part[0].name || part[0].email : `${part.length}`;
+    await auditedWrite(user, entry("bel.learner.move", label, { from: classLabel(from), to: classLabel(to), count: part.length }, part.length === 1 ? part[0].id : to.id), (batch, auditId) =>
+      part.forEach((l) => {
+        batch.update(doc(db, LEARNERS, l.id), {
+          classIds: [...(l.classIds || []).filter((c) => c !== from.id && c !== to.id), to.id],
+          pendingIds: (l.pendingIds || []).filter((c) => c !== to.id),
+          auditId,
+          updatedAt: serverTimestamp(),
+        });
+        inviteFollows(batch, auditId, inviteByEmail.get((l.email || "").toLowerCase()), from, to);
+      })
+    );
+  }
 }
 
 /** A teacher who asked with the school's code: accepted into it, or declined. */
 export async function answerRequest(user, klass, learner, accept) {
-  await auditedWrite(user, entry(accept ? "bel.learner.accept" : "bel.learner.decline", learner.name || learner.email, { class: klass.name }, learner.id), (batch, auditId) =>
+  await auditedWrite(user, entry(accept ? "bel.learner.accept" : "bel.learner.decline", learner.name || learner.email, { class: classLabel(klass) }, learner.id), (batch, auditId) =>
     batch.update(doc(db, LEARNERS, learner.id), {
       pendingIds: (learner.pendingIds || []).filter((c) => c !== klass.id),
       ...(accept ? { classIds: [...new Set([...(learner.classIds || []), klass.id])] } : {}),

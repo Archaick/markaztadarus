@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ActionIcon, Avatar, Button, Group, Loader, Modal, Text, Textarea, Tooltip } from "@mantine/core";
-import { IconArrowLeft, IconCheck, IconChevronDown, IconChevronRight, IconEye, IconLock, IconMapPin, IconMessageCircle, IconTrash, IconUserMinus } from "@tabler/icons-react";
+import { IconArrowLeft, IconArrowsExchange, IconCheck, IconChevronDown, IconChevronRight, IconEye, IconLock, IconMapPin, IconMessageCircle, IconTrash, IconUserMinus } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { useAccess } from "../Internal/accessContext";
 import { formatDateTime, timeAgo } from "../Internal/timeAgo";
 import { useBelajar } from "./BelajarData";
+import MoveLearners from "./MoveLearners";
 import { removeLearner, saveNote } from "./actions";
-import { BASE, MAX_TRIES, NS, answerTasks, byBook, fiveTOf, kindOf, learnerPath, sectionTitle, triesOf } from "./belajarSchema";
+import { BASE, MAX_TRIES, NS, answerTasks, byBook, classLabel, fiveTOf, kindOf, learnerPath, sectionTitle, triesOf } from "./belajarSchema";
 import { reportOf, useProgressOf, waitsForNote } from "./learnerReport";
 import { DeleteTeacher } from "./TeachersPage";
 import shared from "./Belajar.module.css";
@@ -84,10 +85,11 @@ export default function LearnerPage() {
   const { t } = useTranslation(NS);
   const { user, isSuperAdmin } = useAccess();
   const navigate = useNavigate();
-  const { loading, classById, lessonById, sections, learnersOf } = useBelajar();
+  const { loading, classById, lessonById, sections, learnersOf, schoolOf, inviteByEmail } = useBelajar();
   const rows = useProgressOf([uid]);
   const [search, setSearch] = useSearchParams(); // ?surat=<id>: the surah shown, kept on refresh
   const [confirm, setConfirm] = useState(false);
+  const [moving, setMoving] = useState(false);
   const [deleting, setDeleting] = useState(null);
   const [busy, setBusy] = useState(false);
 
@@ -97,7 +99,7 @@ export default function LearnerPage() {
   const back = `${BASE}/kelas${klass ? `/${classId}` : ""}`;
   const crumb = (
     <Link to={back} className={shared.crumb}>
-      <IconArrowLeft size={16} /> {klass?.name || t("nav.classes")}
+      <IconArrowLeft size={16} /> {klass ? classLabel(klass) : t("nav.classes")}
     </Link>
   );
   if (!l)
@@ -137,6 +139,13 @@ export default function LearnerPage() {
           <Button component="a" href={`/${klass.program === "anak" ? "anak" : "guru"}?lihat=${encodeURIComponent(l.id)}`} target="_blank" rel="noopener" variant="white" color="#003366" size="md" radius="md" leftSection={<IconEye size={18} />}>
             {t("classes.viewAs")}
           </Button>
+          {schoolOf(klass).length > 1 && (
+            <Tooltip label={t("classes.move")}>
+              <ActionIcon className={styles.heroIcon} size={42} radius="md" onClick={() => setMoving(true)} aria-label={t("classes.move")}>
+                <IconArrowsExchange size={20} />
+              </ActionIcon>
+            </Tooltip>
+          )}
           <Tooltip label={t("classes.removeLearner")}>
             <ActionIcon className={styles.heroIcon} size={42} radius="md" onClick={() => setConfirm(true)} aria-label={t("classes.removeLearner")}>
               <IconUserMinus size={20} />
@@ -221,8 +230,9 @@ export default function LearnerPage() {
       )}
 
       <DeleteTeacher learner={deleting} onClose={() => setDeleting(null)} onDone={() => navigate(back, { replace: true })} />
+      <MoveLearners opened={moving} klass={klass} learners={[l]} single onClose={() => setMoving(false)} onDone={(to) => navigate(learnerPath(to.id, l.id), { replace: true })} />
       <Modal opened={confirm} onClose={() => setConfirm(false)} title={t("classes.removeLearner")} centered>
-        <Text mb="md">{t("classes.removeLearnerBody", { name: nameOf(l), klass: klass.name })}</Text>
+        <Text mb="md">{t("classes.removeLearnerBody", { name: nameOf(l), klass: classLabel(klass) })}</Text>
         <Button
           fullWidth
           color="red"
@@ -230,7 +240,7 @@ export default function LearnerPage() {
           onClick={async () => {
             setBusy(true);
             try {
-              await removeLearner(user, klass, l);
+              await removeLearner(user, klass, l, inviteByEmail.get((l.email || "").toLowerCase()));
               navigate(back, { replace: true });
             } finally {
               setBusy(false);

@@ -303,6 +303,7 @@
         },
         "invite": "Mengundang peserta",
         "learner": {
+          "move": "Memindahkan anak ke kelas lain",
           "remove": "Mengeluarkan peserta dari sekolah",
           "delete": "Menghapus guru",
           "accept": "Menerima guru ke sekolah",

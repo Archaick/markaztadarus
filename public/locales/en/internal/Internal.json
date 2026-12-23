@@ -303,6 +303,7 @@
         },
         "invite": "Invited learners",
         "learner": {
+          "move": "Moved children to another class",
           "remove": "Removed a learner from a school",
           "delete": "Deleted a teacher",
           "accept": "Accepted a teacher into a school",

@@ -35,12 +35,16 @@ export function cleanLocation(loc) {
   };
 }
 
-/** What the public copy of a pinned school holds (no code, no teachers). */
-export const schoolProjection = (school, location) => ({
+/**
+ * What the public copy of a pinned school holds (no code, no teachers). `classIds`: its classes,
+ * so the learners of every class are counted at the one pin.
+ */
+export const schoolProjection = (school, location, classIds) => ({
   name: String(school.name || "").slice(0, 120),
   ...location,
   scene: String(school.scene || "").slice(0, 30),
   program: school.program === "anak" ? "anak" : "guru",
+  ...(classIds?.length ? { classIds: classIds.slice(0, 60) } : {}),
 });
 
 /** Every pinned school, live (public). */
@@ -123,9 +127,11 @@ export function useGuruMap() {
  */
 export function schoolGroups(teachers, schools) {
   const byId = new Map(schools.map((s) => [s.id, { ...s, at: [s.lng, s.lat], active: [] }]));
+  // a learner's place names their class: it is counted at the school the class belongs to
+  const ofClass = new Map(schools.flatMap((s) => (Array.isArray(s.classIds) ? s.classIds : []).map((id) => [id, byId.get(s.id)])));
   const rest = [];
   teachers.forEach((x) => {
-    const school = x.schoolId && byId.get(x.schoolId);
+    const school = x.schoolId && (ofClass.get(x.schoolId) || byId.get(x.schoolId));
     if (school) {
       school.program ||= x.kind === "anak" ? "anak" : "guru";
       if (x.active) school.active.push(x.uid || x.id);

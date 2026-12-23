@@ -6,7 +6,7 @@ import { collection, onSnapshot } from "firebase/firestore";
 import { db } from "../../../firebaseConfig";
 import { timeAgo } from "../Internal/timeAgo";
 import { useBelajar } from "./BelajarData";
-import { BASE, NS, PROGRESS, bookColor, mainBook, questionsOf, sectionTitle, surahState, learnerPath } from "./belajarSchema";
+import { BASE, NS, PROGRESS, bookColor, classLabel, mainBook, questionsOf, sectionTitle, surahState, learnerPath } from "./belajarSchema";
 import styles from "./Belajar.module.css";
 
 const DAY = 24 * 3600 * 1000;
@@ -39,7 +39,7 @@ const SORTS = ["behind", "ahead", "recent", "name"];
  */
 export default function ProgressPage() {
   const { t } = useTranslation(NS);
-  const { classes } = useBelajar();
+  const { schools } = useBelajar();
   const [classId, setClassId] = useState("all");
   return (
     <>
@@ -53,7 +53,7 @@ export default function ProgressPage() {
           allowDeselect={false}
           value={classId}
           onChange={(v) => setClassId(v || "all")}
-          data={[{ value: "all", label: t("progressPage.allClasses") }, ...(classes || []).map((c) => ({ value: c.id, label: c.name }))]}
+          data={[{ value: "all", label: t("progressPage.allClasses") }, ...(schools || []).flatMap((s) => s.classes).map((c) => ({ value: c.id, label: classLabel(c) }))]}
         />
       </div>
       <ProgressReport classId={classId} />
@@ -199,7 +199,7 @@ export function ProgressReport({ classId, onOpen }) {
                     <div className={styles.rowMain}>
                       <div className={styles.rowTitle}>{r.learner.name || r.learner.email}</div>
                       <div className={styles.rowSub}>
-                        {r.learner.email} · {r.classes.map((c) => c.name).join(", ")}
+                        {r.learner.email} · {r.classes.map(classLabel).join(", ")}
                       </div>
                     </div>
                     <Badge color={r.status === "quiet" ? "orange" : "gray"} variant="light">
@@ -226,7 +226,7 @@ export function ProgressReport({ classId, onOpen }) {
                     <div className={styles.rowTitle}>{r.learner.name || r.learner.email}</div>
                     <div className={styles.rowSub}>
                       {bookChips(r.classes)}
-                      {r.classes.map((c) => c.name).join(", ")} · {r.seen ? t("classes.seen", { time: timeAgo(r.seen) }) : t("progressPage.neverSeen")}
+                      {r.classes.map(classLabel).join(", ")} · {r.seen ? t("classes.seen", { time: timeAgo(r.seen) }) : t("progressPage.neverSeen")}
                     </div>
                   </div>
                   <Badge variant="light" color={{ finished: "teal", going: "blue", quiet: "orange", notStarted: "gray" }[r.status]} className={styles.statusBadge}>

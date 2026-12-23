@@ -61,7 +61,8 @@ export function reportOf(learner, lessons, sections, progress = new Map()) {
     done,
     total,
     percent: total ? Math.round((done / total) * 100) : 0,
-    avg: averageOf([...progress.values()]),
+    // only this school's surahs: they may have scores from surahs of another class, or closed since
+    avg: averageOf(per.flatMap((x) => x.steps.map((y) => y.progress))),
     now: at?.next ? { lesson: at.lesson, section: at.next.section } : null,
     waiting: per.reduce((n, x) => n + x.waiting, 0),
   };

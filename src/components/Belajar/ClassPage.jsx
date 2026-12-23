@@ -1,17 +1,18 @@
 import { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ActionIcon, Avatar, Badge, Button, CopyButton, Group, Loader, Modal, Switch, Tabs, Text, TextInput, Textarea, Tooltip } from "@mantine/core";
-import { IconArrowLeft, IconBook2, IconBrandWhatsapp, IconChartBar, IconCheck, IconCopy, IconMail, IconMapPin, IconPencil, IconRefresh, IconTrash, IconUserCheck, IconUserQuestion, IconUsers, IconX } from "@tabler/icons-react";
+import { IconArrowLeft, IconArrowsExchange, IconBook2, IconBrandWhatsapp, IconChartBar, IconCheck, IconCopy, IconMail, IconMapPin, IconPencil, IconPlus, IconRefresh, IconTrash, IconUserCheck, IconUserQuestion, IconUsers, IconX } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { useAccess } from "../Internal/accessContext";
 import { isValidEmail, normalizeEmail } from "../Internal/access";
 import { timeAgo } from "../Internal/timeAgo";
 import { useBelajar } from "./BelajarData";
 import { answerRequest, deleteClass, inviteEmails, renewCode, updateClass } from "./actions";
-import { BASE, NS, byBook, bookColor, learnerPath, underBooks } from "./belajarSchema";
+import { BASE, NS, byBook, bookColor, classLabel, learnerPath, mainBook, schoolIdOf, underBooks } from "./belajarSchema";
 import { reportOf, useProgressOf } from "./learnerReport";
 import { LearnerCards } from "./LearnerPage";
-import { bookName } from "./ClassesPage";
+import MoveLearners from "./MoveLearners";
+import { ClassForm, bookName } from "./ClassesPage";
 import SchoolScene, { SCENES } from "../Supervisi/SchoolScene";
 import styles from "./Belajar.module.css";
 import { ProgressReport } from "./ProgressPage";
@@ -25,11 +26,13 @@ export default function ClassPage() {
   const { t } = useTranslation(NS);
   const { user, isSuperAdmin } = useAccess();
   const navigate = useNavigate();
-  const { loading, classById, codeById, lessonById, sections, learnersOf, pendingOf, invitedTo, inviteByEmail } = useBelajar();
+  const { loading, classById, codeById, lessonById, sections, learnersOf, pendingOf, invitedTo, inviteByEmail, schoolOf, program } = useBelajar();
   const [busy, setBusy] = useState(false);
   const [tab, setTab] = useState(null); // null: requests first while any wait, else the teachers
   const [renaming, setRenaming] = useState(false);
   const [removing, setRemoving] = useState(false);
+  const [adding, setAdding] = useState(false); // another class of this school
+  const [moving, setMoving] = useState(false);
   const [search] = useSearchParams();
   const klass = classById.get(classId);
   const learners = klass ? learnersOf(klass.id) : [];
@@ -52,10 +55,11 @@ export default function ClassPage() {
   if (search.get("guru")) return <Navigate to={learnerPath(classId, search.get("guru"))} replace />;
   if (!klass) return <Text c="dimmed">{t("classes.missing")}</Text>;
 
+  const school = schoolOf(klass);
   const pending = pendingOf(klass.id);
   const shownTab = tab === "requests" && !pending.length ? "learners" : tab || (pending.length ? "requests" : "learners");
   const link = `${window.location.origin}/${klass.program === "anak" ? "anak" : "guru"}`;
-  const share = t("classes.shareText", { name: klass.name, code: klass.code, link });
+  const share = t("classes.shareText", { name: classLabel(klass), code: klass.code, link });
   const run = async (fn) => {
     setBusy(true);
     try {
@@ -78,10 +82,10 @@ export default function ClassPage() {
       <div className={styles.pageHead}>
         <div className={styles.schoolHead}>
           <span className={styles.schoolThumb} aria-hidden="true">
-            <SchoolScene id={klass.id} scene={klass.scene} />
+            <SchoolScene id={schoolIdOf(klass)} scene={klass.scene} />
           </span>
           <div>
-          <h1 className={styles.pageTitle}>{klass.name}</h1>
+          <h1 className={styles.pageTitle}>{classLabel(klass)}</h1>
           <p className={styles.pageSub}>{t("classes.summary", { learners: learners.length, started, finished })}</p>
           <button type="button" className={styles.schoolPlace} onClick={() => setRenaming(true)}>
             <IconMapPin size={14} />
@@ -96,8 +100,8 @@ export default function ClassPage() {
             </ActionIcon>
           </Tooltip>
           {isSuperAdmin && (
-            <Tooltip label={t("classes.delete")}>
-              <ActionIcon variant="light" color="red" size="lg" onClick={() => setRemoving(true)}>
+            <Tooltip label={t(school.length > 1 ? "classes.deleteClass" : "classes.delete")}>
+              <ActionIcon variant="light" color="red" size="lg" onClick={() => setRemoving(true)} aria-label={t("classes.delete")}>
                 <IconTrash size={18} />
               </ActionIcon>
             </Tooltip>
@@ -105,9 +109,38 @@ export default function ClassPage() {
         </Group>
       </div>
 
+      {/* a children's school: its classes, each with its own code, book and children */}
+      {program === "anak" && (
+        <nav className={styles.classBar} aria-label={t("classes.classesOf")}>
+          {school.length > 1 &&
+            school.map((c) => {
+              const book = mainBook((c.lessonIds || []).map((id) => lessonById.get(id)).filter(Boolean));
+              const asking = pendingOf(c.id).length;
+              return (
+                <Link key={c.id} to={`${BASE}/kelas/${c.id}`} onClick={() => setTab(null)} className={`${styles.classTab} ${c.id === klass.id ? styles.classTabOn : ""}`} aria-current={c.id === klass.id ? "page" : undefined} style={{ "--book": book ? bookColor(book) : "#94a3b8" }}>
+                  <b>{c.className || c.code}</b>
+                  <small>
+                    {book ? `${t("anak.book", { n: book })} · ` : ""}
+                    {t("classes.learners", { count: learnersOf(c.id).length })}
+                  </small>
+                  {asking > 0 && (
+                    <span className={styles.bigTabAlert} title={t("classes.waitingCount", { count: asking })}>
+                      {asking}
+                    </span>
+                  )}
+                </Link>
+              );
+            })}
+          <button type="button" className={styles.classAdd} onClick={() => setAdding(true)}>
+            <IconPlus size={18} /> {t("classes.addClass")}
+          </button>
+          {school.length === 1 && <span className={styles.classBarHint}>{t("classes.addClassHint")}</span>}
+        </nav>
+      )}
+
       <div className={styles.codeCard}>
         <div className={styles.codeMain}>
-          <span className={styles.codeLabel}>{t("classes.codeLabel")}</span>
+          <span className={styles.codeLabel}>{klass.className ? t("classes.codeOf", { name: klass.className }) : t("classes.codeLabel")}</span>
           <span className={styles.codeBig} dir="ltr">
             {klass.code}
           </span>
@@ -215,7 +248,16 @@ export default function ClassPage() {
               <p className={styles.pageSub}>{t("classes.noLearners")}</p>
             </div>
           ) : (
-            <LearnerCards report={report} classId={klass.id} />
+            <>
+              {school.length > 1 && (
+                <Group justify="flex-end" mb="sm">
+                  <Button variant="light" color="#003366" leftSection={<IconArrowsExchange size={18} />} onClick={() => setMoving(true)}>
+                    {t("classes.move")}
+                  </Button>
+                </Group>
+              )}
+              <LearnerCards report={report} classId={klass.id} />
+            </>
           )}
         </Tabs.Panel>
 
@@ -232,9 +274,11 @@ export default function ClassPage() {
         </Tabs.Panel>
       </Tabs>
 
-      <RenameModal opened={renaming} klass={klass} onClose={() => setRenaming(false)} />
-      <Modal opened={removing} onClose={() => setRemoving(false)} title={t("classes.delete")} centered>
-        <Text mb="md">{t("classes.deleteBody", { name: klass.name })}</Text>
+      <RenameModal key={klass.id} opened={renaming} klass={klass} school={school} onClose={() => setRenaming(false)} />
+      <ClassForm opened={adding} school={school} onClose={() => setAdding(false)} />
+      <MoveLearners opened={moving} klass={klass} learners={learners} onClose={() => setMoving(false)} />
+      <Modal opened={removing} onClose={() => setRemoving(false)} title={t(school.length > 1 ? "classes.deleteClass" : "classes.delete")} centered>
+        <Text mb="md">{t(school.length > 1 ? "classes.deleteClassBody" : "classes.deleteBody", { name: classLabel(klass) })}</Text>
         <Group justify="flex-end">
           <Button variant="default" onClick={() => setRemoving(false)}>
             {t("cancel")}
@@ -244,8 +288,10 @@ export default function ClassPage() {
             loading={busy}
             onClick={() =>
               run(async () => {
-                await deleteClass(user, klass, codeById.get(klass.code));
-                navigate(`${BASE}/kelas`);
+                const next = school.find((c) => c.id !== klass.id);
+                await deleteClass(user, klass, codeById.get(klass.code), !next);
+                setRemoving(false);
+                navigate(next ? `${BASE}/kelas/${next.id}` : `${BASE}/kelas`);
               })
             }
           >
@@ -257,10 +303,13 @@ export default function ClassPage() {
   );
 }
 
-function RenameModal({ opened, klass, onClose }) {
+const sameName = (a, b) => (a || "").trim().toLowerCase() === (b || "").trim().toLowerCase();
+
+function RenameModal({ opened, klass, school, onClose }) {
   const { t } = useTranslation(NS);
   const { user } = useAccess();
   const [name, setName] = useState(klass.name);
+  const [className, setClassName] = useState(klass.className || "");
   const [scene, setScene] = useState(klass.scene || "");
   const [location, setLocation] = useState(klass.location || null);
   const [busy, setBusy] = useState(false);
@@ -268,13 +317,27 @@ function RenameModal({ opened, klass, onClose }) {
   useEffect(() => {
     if (!opened) return;
     setName(klass.name);
+    setClassName(klass.className || "");
     setScene(klass.scene || "");
     setLocation(klass.location || null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [opened]);
+  const kids = klass.program === "anak";
+  const taken = !!className.trim() && school.some((c) => c.id !== klass.id && sameName(c.className, className));
   return (
     <Modal opened={opened} onClose={onClose} title={t("classes.rename")} centered size="lg">
-      <TextInput label={t("classes.nameLabel")} value={name} onChange={(e) => setName(e.currentTarget.value)} mb="md" />
+      <TextInput label={t("classes.nameLabel")} value={name} onChange={(e) => setName(e.currentTarget.value)} mb="md" description={school.length > 1 ? t("classes.schoolWide") : undefined} />
+      {kids && (
+        <TextInput
+          label={t("classes.className")}
+          placeholder={t("classes.classNamePlaceholder")}
+          maxLength={60}
+          value={className}
+          onChange={(e) => setClassName(e.currentTarget.value)}
+          error={taken && t("classes.classTaken")}
+          mb="md"
+        />
+      )}
       <Text size="sm" fw={600} mb={6}>
         {t("classes.design")}
       </Text>
@@ -282,7 +345,7 @@ function RenameModal({ opened, klass, onClose }) {
         {["", ...SCENES].map((key) => (
           <button key={key || "auto"} type="button" className={`${styles.sceneChoice} ${scene === key ? styles.sceneChoiceOn : ""}`} onClick={() => setScene(key)} aria-pressed={scene === key}>
             <span className={styles.sceneChoiceArt}>
-              <SchoolScene id={klass.id} scene={key} />
+              <SchoolScene id={schoolIdOf(klass)} scene={key} />
             </span>
             <span className={styles.sceneChoiceName}>{t(`classes.scenes.${key || "auto"}`)}</span>
           </button>
@@ -299,7 +362,7 @@ function RenameModal({ opened, klass, onClose }) {
         fullWidth
         color="#003366"
         loading={busy}
-        disabled={!name.trim()}
+        disabled={!name.trim() || taken || (school.length > 1 && !className.trim())}
         onClick={async () => {
           setBusy(true);
           try {
@@ -308,8 +371,9 @@ function RenameModal({ opened, klass, onClose }) {
             await updateClass(
               user,
               klass,
-              { name: name.trim().slice(0, 120), scene: SCENES.includes(scene) ? scene : "", ...(moved && { location: pinned }) },
-              moved ? { location: pinned ? [pinned.city, pinned.province, pinned.country].filter(Boolean).join(", ") : "-" } : {}
+              { name: name.trim().slice(0, 120), ...(kids && { className: className.trim().slice(0, 60) }), scene: SCENES.includes(scene) ? scene : "", ...(moved && { location: pinned }) },
+              moved ? { location: pinned ? [pinned.city, pinned.province, pinned.country].filter(Boolean).join(", ") : "-" } : {},
+              school
             );
             onClose();
           } finally {

@@ -35,6 +35,24 @@ export function newCode() {
 
 export const normalizeCode = (value) => (value || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
 
+/**
+ * A children's school may have several classes, each on its own book (owner, 23 Dec 2026). Every
+ * class is a record of its own (its code, surahs and children) and the classes of one school share
+ * `schoolId`: the id of its first class, so a school made before classes is simply a school with
+ * one. The school's name, cover and place are kept the same on all of them (actions.js).
+ */
+export const schoolIdOf = (klass) => klass?.schoolId || klass?.id || "";
+/** "SD Al-Hikmah · Kelas 1", or the school's name alone when its class has none. */
+export const classLabel = (klass) => [klass?.name, klass?.className].filter(Boolean).join(" · ");
+const made = (c) => c.createdAt?.toMillis?.() || Number.MAX_SAFE_INTEGER;
+export const byClassName = (a, b) => (a.className || "").localeCompare(b.className || "", undefined, { numeric: true, sensitivity: "base" }) || made(a) - made(b);
+/** The schools of these classes, `[{ id, classes }]`, in the order the classes come. */
+export const schoolsOf = (classes) => {
+  const map = new Map();
+  (classes || []).forEach((c) => map.set(schoolIdOf(c), [...(map.get(schoolIdOf(c)) || []), c]));
+  return [...map].map(([id, list]) => ({ id, classes: list.sort(byClassName) }));
+};
+
 export const PROGRAMS = ["guru", "anak"];
 
 // The sections every surah of Buku Guru Jilid 1 has, in the book's order.

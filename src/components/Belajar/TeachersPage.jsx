@@ -7,7 +7,7 @@ import { useAccess } from "../Internal/accessContext";
 import { timeAgo } from "../Internal/timeAgo";
 import { useBelajar } from "./BelajarData";
 import { deleteLearner, progressOf } from "./actions";
-import { BASE, NS } from "./belajarSchema";
+import { BASE, NS, classLabel } from "./belajarSchema";
 import styles from "./Belajar.module.css";
 
 /** Every teacher who joined, in any class: find them, see their classes, delete them. */
@@ -58,7 +58,7 @@ export default function TeachersPage() {
                     {(l.classIds || []).map((id) =>
                       classById.get(id) ? (
                         <Badge key={id} component={Link} to={`${BASE}/kelas/${id}`} variant="light" color="#003366" style={{ cursor: "pointer" }}>
-                          {classById.get(id).name}
+                          {classLabel(classById.get(id))}
                         </Badge>
                       ) : null
                     )}

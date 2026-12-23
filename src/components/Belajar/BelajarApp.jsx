@@ -29,7 +29,7 @@ const Backup = lazy(() => import("../Internal/Backup"));
 function Shell({ children }) {
   const { t } = useTranslation(NS);
   const { isSuperAdmin } = useAccess();
-  const { lessons, classes, learners, pendingOf, program } = useBelajar();
+  const { lessons, schools, learners, pendingOf, program } = useBelajar();
   const requests = learners ? pendingOf().reduce((n, l) => n + l.pendingIds.filter((id) => !(l.classIds || []).includes(id)).length, 0) : 0;
   const trash = useTrashList();
   const scope = useMemo(() => belajarScope(program), [program]);
@@ -39,7 +39,7 @@ function Shell({ children }) {
       label: t(program === "anak" ? "nav.anak" : "nav.guru"),
       items: [
         { to: BASE, end: true, icon: IconBook2, label: t("nav.lessons"), count: lessons?.length ?? null },
-        { to: `${BASE}/kelas`, icon: IconSchool, label: t("nav.classes"), count: classes?.length ?? null, alert: requests || null, alertLabel: t("classes.waitingCount", { count: requests }) },
+        { to: `${BASE}/kelas`, icon: IconSchool, label: t("nav.classes"), count: schools?.length ?? null, alert: requests || null, alertLabel: t("classes.waitingCount", { count: requests }) },
         { to: `${BASE}/kemajuan`, icon: IconChartBar, label: t("nav.progress") },
       ],
     },

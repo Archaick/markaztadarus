@@ -5,7 +5,7 @@ import { useAccess } from "../Internal/accessContext";
 import { auditedWrite } from "../Internal/audit";
 import { SCHOOL_MAP } from "../Global/schoolMap";
 import { useProgramForRecords } from "./actions";
-import { CLASSES, CODES, INVITES, LEARNERS, LESSONS, SECTIONS, byBook, byOrder, bySectionOrder, programOf } from "./belajarSchema";
+import { CLASSES, CODES, INVITES, LEARNERS, LESSONS, SECTIONS, byBook, byOrder, bySectionOrder, programOf, schoolIdOf, schoolsOf } from "./belajarSchema";
 
 export const DataContext = createContext(null);
 
@@ -145,9 +145,13 @@ export function BelajarProvider({ children }) {
           return program === "guru" && !ids.length;
         })
       : null;
+    const schools = schoolsOf(myClasses);
     return {
       program,
       setProgram,
+      schools: myClasses ? schools : null,
+      // the classes of this class's school, itself included
+      schoolOf: (klass) => schools.find((s) => s.id === schoolIdOf(klass))?.classes || [klass],
       allLessons: lessons,
       lessons: myLessons,
       sections: mySections,

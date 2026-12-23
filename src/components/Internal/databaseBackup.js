@@ -59,7 +59,7 @@ export const sideKeeper = (program) => () => {
       case "belajar_progress":
         return (lessons.get(data?.lessonId) || "guru") === program;
       case "school_map":
-        return (classes.get(id) || "guru") === program;
+        return (data?.program ? side(data) : classes.get(id) || "guru") === program;
       case "belajar_codes":
         return (data?.program ? side(data) : classes.get(data?.classId) || "guru") === program;
       case "belajar_invites":
