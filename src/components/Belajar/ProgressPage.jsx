@@ -97,7 +97,7 @@ export function ProgressReport({ classId, onOpen }) {
       .filter((l) => (classId === "all" ? true : (l.classIds || []).includes(classId)))
       .map((l) => {
         const myClasses = (classId === "all" ? l.classIds || [] : [classId]).map((id) => classById.get(id)).filter(Boolean);
-        const lessonIds = [...new Set(myClasses.flatMap((c) => c.lessonIds || []))].filter((id) => lessonById.has(id));
+        const lessonIds = [...new Set(myClasses.flatMap((c) => c.lessonIds || []))].filter((id) => lessonById.get(id)?.published);
         const progress = byLearner.get(l.id) || new Map();
         const per = lessonIds.map((id) => surahState(sections, id, progress));
         const done = per.reduce((n, x) => n + x.done, 0);

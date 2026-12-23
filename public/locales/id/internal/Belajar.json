@@ -89,6 +89,11 @@
     "noText": "Belum ada tulisan"
   },
   "lessons": {
+    "rest": "{{count}} surat dari Buku Guru belum ditambahkan",
+    "restAdd": "Tambahkan semua sebagai draf",
+    "restAdding": "Menambahkan {{at}} dari {{total}}…",
+    "restWait": "Mohon tunggu dan jangan tutup halaman ini.",
+    "restFailed": "Sebagian belum berhasil ditambahkan. Periksa internet Anda, lalu coba lagi.",
     "title": "Buku Guru",
     "intro": "Setiap surat adalah satu kartu. Isi soal di setiap bagian; guru akan melihatnya sebagai kartu di /guru.",
     "new": "Surat baru",
@@ -243,6 +248,9 @@
     "listAnak_other": "Admin Tadarus Anak ({{count}})"
   },
   "classes": {
+    "kidsBook": "Buku Anak Jilid {{n}}",
+    "otherSurahs": "Surat lain",
+    "booksHint": "Nyalakan jilid Buku Anak yang dibeli sekolah ini; gurunya mendapat surat yang sama.",
     "title": "Sekolah",
     "intro": "Buat sekolah, pilih surat yang dipelajari, lalu bagikan kodenya. Guru masuk di /guru dengan kode itu.",
     "new": "Sekolah baru",

@@ -8,9 +8,10 @@ import { isValidEmail, normalizeEmail } from "../Internal/access";
 import { timeAgo } from "../Internal/timeAgo";
 import { useBelajar } from "./BelajarData";
 import { answerRequest, deleteClass, inviteEmails, renewCode, updateClass } from "./actions";
-import { ANAK_BOOKS, BASE, NS, byBook, bookColor, bookOf, learnerPath } from "./belajarSchema";
+import { BASE, NS, byBook, bookColor, learnerPath, underBooks } from "./belajarSchema";
 import { reportOf, useProgressOf } from "./learnerReport";
 import { LearnerCards } from "./LearnerPage";
+import { bookName } from "./ClassesPage";
 import SchoolScene, { SCENES } from "../Supervisi/SchoolScene";
 import styles from "./Belajar.module.css";
 import { ProgressReport } from "./ProgressPage";
@@ -34,7 +35,9 @@ export default function ClassPage() {
   const learners = klass ? learnersOf(klass.id) : [];
   const progressRows = useProgressOf(learners.map((l) => l.id));
 
-  const lessonsOf = useMemo(() => (klass?.lessonIds || []).map((id) => lessonById.get(id)).filter(Boolean).sort(byBook), [klass, lessonById]);
+  const openTo = useMemo(() => (klass?.lessonIds || []).map((id) => lessonById.get(id)).filter(Boolean).sort(byBook), [klass, lessonById]);
+  // what its learners see and are measured on: a surah still a draft waits until it is published
+  const lessonsOf = useMemo(() => openTo.filter((l) => l.published), [openTo]);
   const byLearner = useMemo(() => {
     const map = new Map();
     (progressRows || []).forEach((p) => {
@@ -153,7 +156,7 @@ export default function ClassPage() {
             {t("classes.tabProgress")}
           </Tabs.Tab>
           <Tabs.Tab value="surahs" leftSection={<IconBook2 size={20} />}>
-            {t("classes.tabSurahs", { count: lessonsOf.length })}
+            {t("classes.tabSurahs", { count: openTo.length })}
           </Tabs.Tab>
           <Tabs.Tab value="invites" leftSection={<IconMail size={20} />}>
             {t("classes.tabInvites")}
@@ -347,7 +350,7 @@ function SurahsEditor({ klass }) {
     const all = list.every((l) => open.has(l.id));
     const ids = new Set(open);
     list.forEach((l) => (all ? ids.delete(l.id) : ids.add(l.id)));
-    return save(`book${book}`, ids, { surah: `Jilid ${book}`, open: !all });
+    return save(`book${book}`, ids, { surah: book ? `Jilid ${book}` : list.map((l) => l.title).join(", ").slice(0, 200), open: !all });
   };
   const row = (l, i) => (
     <label key={l.id} className={`${styles.surahSwitch} ${open.has(l.id) ? styles.surahSwitchOn : ""}`}>
@@ -360,39 +363,36 @@ function SurahsEditor({ klass }) {
       <Switch color="teal" size="md" checked={open.has(l.id)} disabled={!!busy} onChange={() => flip(l)} aria-label={l.title} />
     </label>
   );
-  // the children's surahs under their book, in its cover colour; Buku Guru's as one list
-  const groups = program === "anak" ? ANAK_BOOKS.map((b) => ({ book: b.no, list: lessons.filter((l) => bookOf(l) === b.no) })).filter((g) => g.list.length) : null;
+  // under the children's books, in their cover colours: a whole book at once, or surah by surah
+  const groups = underBooks(lessons);
   return (
     <div className={styles.panel}>
       <Text size="sm" c="dimmed" mb="sm">
-        {t("classes.surahsHint")}
+        {t("classes.surahsHint")} {program !== "anak" && t("classes.booksHint")}
       </Text>
-      {groups ? (
-        groups.map((g) => {
-          const on = g.list.filter((l) => open.has(l.id)).length;
-          return (
-            <section key={g.book} className={styles.surahBook} style={{ "--book": bookColor(g.book) }}>
-              <div className={styles.surahBookHead}>
-                <b>
-                  {t("anak.book", { n: g.book })} · {t("classes.bookOn", { on, count: g.list.length })}
-                </b>
-                <Switch
-                  size="md"
-                  color={bookColor(g.book)}
-                  label={t("classes.wholeBook")}
-                  labelPosition="left"
-                  checked={on === g.list.length}
-                  disabled={!!busy}
-                  onChange={() => flipBook(g.book, g.list)}
-                />
-              </div>
-              <div className={styles.surahSwitches}>{g.list.map(row)}</div>
-            </section>
-          );
-        })
-      ) : (
-        <div className={styles.surahSwitches}>{lessons.map(row)}</div>
-      )}
+      {groups.map((g) => {
+        const on = g.list.filter((l) => open.has(l.id)).length;
+        const color = g.book ? bookColor(g.book) : "#64748b";
+        return (
+          <section key={g.book ?? "other"} className={styles.surahBook} style={{ "--book": color }}>
+            <div className={styles.surahBookHead}>
+              <b>
+                {bookName(t, program, g.book)} · {t("classes.bookOn", { on, count: g.list.length })}
+              </b>
+              <Switch
+                size="md"
+                color={color}
+                label={t("classes.wholeBook")}
+                labelPosition="left"
+                checked={on === g.list.length}
+                disabled={!!busy}
+                onChange={() => flipBook(g.book, g.list)}
+              />
+            </div>
+            <div className={styles.surahSwitches}>{g.list.map(row)}</div>
+          </section>
+        );
+      })}
     </div>
   );
 }

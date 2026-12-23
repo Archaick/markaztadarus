@@ -108,7 +108,7 @@ export default function LearnerPage() {
       </>
     );
 
-  const lessons = (klass.lessonIds || []).map((id) => lessonById.get(id)).filter(Boolean).sort(byBook);
+  const lessons = (klass.lessonIds || []).map((id) => lessonById.get(id)).filter((x) => x?.published).sort(byBook);
   const r = reportOf(l, lessons, sections || [], new Map(rows.map((p) => [p.sectionId, p])));
   const shown = r.per.find((x) => x.lesson.id === search.get("surat")) || r.per.find((x) => x.lesson.id === r.now?.lesson.id) || r.per[0];
   const show = (id) => setSearch({ surat: id }, { replace: true });

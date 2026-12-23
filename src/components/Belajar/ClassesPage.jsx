@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useAccess } from "../Internal/accessContext";
 import { useBelajar } from "./BelajarData";
 import { createClass } from "./actions";
-import { ANAK_BOOKS, BASE, NS, bookColor, bookOf, mainBook } from "./belajarSchema";
+import { BASE, NS, bookColor, mainBook, underBooks } from "./belajarSchema";
 import SchoolScene from "../Supervisi/SchoolScene";
 import styles from "./Belajar.module.css";
 
@@ -120,7 +120,10 @@ export default function ClassesPage() {
   );
 }
 
-/** Pick surahs, in the book's order; the children's under their book, a whole book in one tap. */
+/** The heading of a book's surahs: on the teachers' side it is the children's book they go with. */
+export const bookName = (t, program, book) => (!book ? t("classes.otherSurahs") : t(program === "anak" ? "anak.book" : "classes.kidsBook", { n: book }));
+
+/** Pick surahs, in the book's order; under the children's books, a whole book in one tap. */
 export function SurahPicker({ value, onChange }) {
   const { t } = useTranslation(NS);
   const { lessons, program } = useBelajar();
@@ -144,20 +147,19 @@ export function SurahPicker({ value, onChange }) {
       )}
     </label>
   );
-  if (program !== "anak") return <div className={styles.pickList}>{lessons.map(item)}</div>;
-  const groups = ANAK_BOOKS.map((b) => ({ book: b.no, list: lessons.filter((l) => bookOf(l) === b.no) })).filter((g) => g.list.length);
+  const groups = underBooks(lessons);
   return (
     <div>
       {groups.map((g) => {
         const all = g.list.every((l) => set.has(l.id));
         return (
-          <section key={g.book} className={styles.surahBook} style={{ "--book": bookColor(g.book) }}>
+          <section key={g.book ?? "other"} className={styles.surahBook} style={{ "--book": g.book ? bookColor(g.book) : "#64748b" }}>
             <div className={styles.surahBookHead}>
-              <b>{t("anak.book", { n: g.book })}</b>
+              <b>{bookName(t, program, g.book)}</b>
               <Button
                 size="compact-sm"
                 variant={all ? "filled" : "light"}
-                color={bookColor(g.book)}
+                color={g.book ? bookColor(g.book) : "gray"}
                 onClick={() => {
                   const ids = new Set(set);
                   g.list.forEach((l) => (all ? ids.delete(l.id) : ids.add(l.id)));
@@ -210,6 +212,11 @@ function ClassForm({ opened, onClose }) {
           <Text fw={600} size="sm" mb={6}>
             {t("classes.pickSurahs")}
           </Text>
+          {program !== "anak" && (
+            <Text size="xs" c="dimmed" mb={8}>
+              {t("classes.booksHint")}
+            </Text>
+          )}
           <SurahPicker value={lessonIds} onChange={setLessonIds} />
           <Text size="xs" c="dimmed" mt={6}>
             {t("classes.unpublishedHint")}

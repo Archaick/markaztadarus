@@ -1,15 +1,27 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Badge, Button, Group, Loader, Modal, NumberInput, Select, Stack, Text, TextInput } from "@mantine/core";
-import { IconPlus } from "@tabler/icons-react";
+import { IconBook2, IconPlus } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { useAccess } from "../Internal/accessContext";
 import { useBelajar } from "./BelajarData";
 import { createLessonWithSections, saveLesson } from "./actions";
-import { ANAK_BOOKS, BASE, NS, blankAyah, bookColor, bookOf, bookOfSurah, hasContent, issuesOfSection } from "./belajarSchema";
+import { ANAK_BOOKS, BASE, BOOK_SURAHS, NS, blankAyah, bookColor, bookOf, bookOfSurah, hasContent, issuesOfSection } from "./belajarSchema";
 import { draftIds } from "./sectionDraft";
-import { SURAHS, surahByNo } from "./surahs";
+import { surahByNo } from "./surahs";
 import styles from "./Belajar.module.css";
+
+/** What a new surah card starts with: its names, one empty card per ayah for the 5T material, and its book. */
+const newSurah = (surah, program, order) => ({
+  title: surah.name,
+  titleAr: surah.ar,
+  surah: surah.no,
+  order,
+  program,
+  // the children's surahs carry their book, from the list of the six books; Buku Guru is one book
+  book: `Jilid ${program === "anak" ? bookOfSurah(surah.no) || 1 : 1}`,
+  ayat: Array.from({ length: surah.ayat }, (_, i) => blankAyah(i + 1)),
+});
 
 /** Every surah of Buku Guru as a card, with how complete it is. */
 export default function LessonsPage() {
@@ -37,6 +49,8 @@ export default function LessonsPage() {
           {t("lessons.new")}
         </Button>
       </div>
+
+      {!anak && lessons.length > 0 && <RestOfBook lessons={lessons} />}
 
       {lessons.length === 0 ? (
         <div className={styles.drop}>
@@ -93,6 +107,54 @@ export default function LessonsPage() {
   );
 }
 
+/** The surahs of the Teacher's Book not made yet, all added at once as drafts, in the book's order. */
+function RestOfBook({ lessons }) {
+  const { t } = useTranslation(NS);
+  const { user } = useAccess();
+  const [at, setAt] = useState(null); // how many are made, while making them
+  const [total, setTotal] = useState(0);
+  const [failed, setFailed] = useState(false);
+  const have = new Set(lessons.map((l) => Number(l.surah)));
+  const missing = BOOK_SURAHS.filter((no) => !have.has(no)).map(surahByNo);
+  if (!missing.length && at === null) return null;
+
+  const add = async () => {
+    const list = missing;
+    let order = lessons.reduce((n, l) => Math.max(n, l.order || 0), 0);
+    setFailed(false);
+    setTotal(list.length);
+    setAt(0);
+    try {
+      for (let i = 0; i < list.length; i++) {
+        order += 1;
+        // one made meanwhile in another tab is left as it is
+        await createLessonWithSections(user, newSurah(list[i], "guru", order)).catch((err) => {
+          if (err?.code !== "surah-exists") throw err;
+        });
+        setAt(i + 1);
+      }
+    } catch (err) {
+      console.error("Could not add the surahs:", err);
+      setFailed(true);
+    } finally {
+      setAt(null);
+    }
+  };
+
+  return (
+    <div className={styles.restOfBook}>
+      <IconBook2 size={26} aria-hidden="true" />
+      <div>
+        <b>{at === null ? t("lessons.rest", { count: missing.length }) : t("lessons.restAdding", { at, total })}</b>
+        <span>{failed ? t("lessons.restFailed") : at === null ? missing.map((s) => s.name).join(" · ") : t("lessons.restWait")}</span>
+      </div>
+      <Button color="#003366" loading={at !== null} onClick={add}>
+        {t("lessons.restAdd")}
+      </Button>
+    </div>
+  );
+}
+
 /** A new surah card: pick the surah, its name, number and ayat come with it. */
 function NewLesson({ opened, onClose, taken, nextOrder, program }) {
   const { t } = useTranslation(NS);
@@ -109,17 +171,7 @@ function NewLesson({ opened, onClose, taken, nextOrder, program }) {
   const create = async () => {
     setBusy(true);
     try {
-      const id = await createLessonWithSections(user, {
-        title: surah.name,
-        titleAr: surah.ar,
-        surah: surah.no,
-        order: nextOrder,
-        program,
-        // the children's surahs carry their book, from the list of the six books
-        book: `Jilid ${program === "anak" ? bookOfSurah(surah.no) || 1 : 1}`,
-        // one empty card per ayah, for the 5T material
-        ayat: Array.from({ length: surah.ayat }, (_, i) => blankAyah(i + 1)),
-      });
+      const id = await createLessonWithSections(user, newSurah(surah, program, nextOrder));
       close();
       navigate(`${BASE}/surat/${id}`);
     } catch (err) {
@@ -150,7 +202,10 @@ function NewLesson({ opened, onClose, taken, nextOrder, program }) {
                     return { value: String(no), label: `${no}. ${x.name} · ${x.ar}`, disabled: taken.has(no) };
                   }),
                 }))
-              : SURAHS.map((s) => ({ value: String(s.no), label: `${s.no}. ${s.name} · ${s.ar}`, disabled: taken.has(s.no) }))
+              : BOOK_SURAHS.map((no) => {
+                  const x = surahByNo(no);
+                  return { value: String(no), label: `${no}. ${x.name} · ${x.ar}`, disabled: taken.has(no) };
+                })
           }
           value={pick}
           onChange={setPick}

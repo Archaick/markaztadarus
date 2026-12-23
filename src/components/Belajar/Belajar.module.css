@@ -2059,3 +2059,38 @@ a.row:hover {
 .bookCard {
   border-top: 5px solid var(--book);
 }
+
+/* the surahs of the Teacher's Book still to be made */
+.restOfBook {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 18px;
+  margin-bottom: 22px;
+  padding: 16px 20px;
+  border: 1px solid #ecd08a;
+  border-radius: 20px;
+  background: #fff9ea;
+}
+.restOfBook > svg {
+  flex: none;
+  color: #a77a12;
+}
+.restOfBook > div {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.restOfBook b {
+  display: block;
+  font-weight: 800;
+}
+.restOfBook span {
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+/* the button's own label keeps its colour */
+.restOfBook button span {
+  color: inherit;
+  font-size: inherit;
+}

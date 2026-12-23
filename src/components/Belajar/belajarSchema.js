@@ -160,6 +160,17 @@ export const bookOf = (lesson) => {
   const n = Number(String(lesson?.book ?? "").replace(/[^0-9]/g, ""));
   return n >= 1 && n <= 6 ? n : bookOfSurah(lesson?.surah) || 1;
 };
+/** Every surah of the books in order, al-Fatihah to ad-Duha: Buku Guru teaches the same ones, as one book. */
+export const BOOK_SURAHS = ANAK_BOOKS.flatMap((b) => b.surahs);
+/**
+ * Surah lessons under the children's books, `[{ book, list }]`. Buku Guru's go by the surah itself
+ * (it is one book, all tagged Jilid 1): a school's teachers are given the surahs of the children's
+ * books the school bought (owner, 23 Dec 2026). A surah in none of the books: `book: null`, last.
+ */
+export const underBooks = (lessons) => {
+  const of = (l) => (l.program === "anak" ? bookOf(l) : bookOfSurah(l.surah));
+  return [...ANAK_BOOKS.map((b) => b.no), null].map((book) => ({ book, list: lessons.filter((l) => of(l) === book) })).filter((g) => g.list.length);
+};
 /** Its place in the books: book first, then the surah's place in it. */
 export const anakOrder = (lesson) => {
   const book = bookOf(lesson);
@@ -377,7 +388,7 @@ export const byOrder = (a, b) => (a.order ?? 999) - (b.order ?? 999) || (a.title
  */
 const bookPlace = (l) => {
   if (programOf(l) === "anak") return anakOrder(l);
-  const at = ANAK_BOOKS.flatMap((b) => b.surahs).indexOf(Number(l?.surah));
+  const at = BOOK_SURAHS.indexOf(Number(l?.surah));
   return at < 0 ? 999 : at;
 };
 export const byBook = (a, b) => bookPlace(a) - bookPlace(b) || byOrder(a, b);

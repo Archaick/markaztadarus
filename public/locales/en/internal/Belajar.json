@@ -91,6 +91,12 @@
     "noText": "No text yet"
   },
   "lessons": {
+    "rest_one": "{{count}} surah of the Teacher's Book is not added yet",
+    "rest_other": "{{count}} surahs of the Teacher's Book are not added yet",
+    "restAdd": "Add them all as drafts",
+    "restAdding": "Adding {{at}} of {{total}}…",
+    "restWait": "Please wait and keep this page open.",
+    "restFailed": "Some could not be added. Check your internet, then try again.",
     "title": "Teacher's Book",
     "intro": "Each surah is one card. Fill in the questions of each section; teachers will see them as cards at /guru.",
     "new": "New surah",
@@ -252,6 +258,9 @@
     "listAnak_other": "Tadarus Anak admins ({{count}})"
   },
   "classes": {
+    "kidsBook": "Children's Book {{n}}",
+    "otherSurahs": "Other surahs",
+    "booksHint": "Turn on the children's books this school bought; its teachers get the same surahs.",
     "title": "Schools",
     "intro": "Create a school, choose the surahs it studies, then share its code. Teachers join at /guru with that code.",
     "new": "New school",
