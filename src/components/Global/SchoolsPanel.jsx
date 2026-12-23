@@ -8,15 +8,19 @@ import styles from "./GlobalPage.module.css";
 const SHOWN = 8;
 
 /**
- * /global's schools: each pinned school and how many of its teachers are
+ * /global's schools of one program (Tadarus Guru or Tadarus Anak, each its own card):
+ * each pinned school and how many of its teachers are
  * studying now, the busiest first; a tap flies the globe to its pin. An admin
  * of the teachers (Belajar) also sees who is studying, by name; visitors only
  * the counts. Nothing shows when no school is pinned.
  */
-export default function SchoolsPanel({ schools, onPick }) {
+export default function SchoolsPanel({ program, schools: every, onPick }) {
   const { t } = useTranslation("global/Global");
   const { hasFeature } = useAccess();
-  const admin = hasFeature("belajar") || hasFeature("anak");
+  const anak = program === "anak";
+  const admin = hasFeature(anak ? "anak" : "belajar");
+  const schools = every.filter((s) => s.program === program);
+  const title = t(anak ? "schoolsTitleAnak" : "schoolsTitle");
   const [all, setAll] = useState(false);
   const shown = all ? schools : schools.slice(0, SHOWN);
   const names = useTeacherNames(
@@ -27,10 +31,11 @@ export default function SchoolsPanel({ schools, onPick }) {
   const studying = schools.reduce((n, s) => n + s.active.length, 0);
 
   return (
-    <section className={styles.schoolPanel} aria-label={t("schoolsTitle")}>
+    <section className={`${styles.schoolPanel} ${anak ? styles.schoolPanelAnak : ""}`} aria-label={title}>
       <h3 className={styles.schoolHead}>
-        <IconSchool size={17} /> {t("schoolsTitle")}
-        {studying > 0 && <span className={styles.schoolHeadCount}>{t("studyingPin", { count: studying })}</span>}
+        <IconSchool size={17} /> {title}
+        {/* one school alone says its own count */}
+        {studying > 0 && schools.length > 1 && <span className={styles.schoolHeadCount}>{t("studyingPin", { count: studying })}</span>}
       </h3>
       <ul className={styles.liveList}>
         {shown.map((s) => (

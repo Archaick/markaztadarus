@@ -404,8 +404,8 @@ export const hasContent = (s) => !!s?.pdf?.url || questionsOf(s).length > 0 || (
 /** The sections a learner works through in one surah, in the order the admin set. */
 export const learnerSections = (sections, lessonId) => sections.filter((s) => s.lessonId === lessonId && hasContent(s)).sort(bySectionOrder);
 
-/** Items whose own text or tasks are a material too: Doaku, Al-Qur'an Akhlakku, Keterampilanku (owner, 23 Dec 2026). */
-export const MATERIAL_KEYS = ["doaku", "akhlakku", "keterampilan"];
+/** Items whose own text or tasks are a material too: Doaku, Rasulku Mengajariku, Al-Qur'an Akhlakku, Keterampilanku (owner, 23 Dec 2026). */
+export const MATERIAL_KEYS = ["doaku", "rasulku", "akhlakku", "keterampilan"];
 const materialOf = (s) => {
   if (s.pdf?.url) return { url: s.pdf.url };
   const blocks = cleanReading(s.reading);

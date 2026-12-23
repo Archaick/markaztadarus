@@ -207,41 +207,39 @@
 [dir="rtl"] .panel {
   margin: 0 0 20px 20px;
 }
-.kicker {
-  margin: 0 0 4px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #f2c94c;
-}
 .panelTitle {
   margin: 0 0 14px;
   font-size: 1.45rem;
   font-weight: 800;
 }
+/* the figures in one slim row */
 .totals {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
-  gap: 10px;
-  margin-bottom: 16px;
-}
-.totals div {
-  padding: 12px;
+  display: flex;
+  margin-bottom: 14px;
+  padding: 10px 0;
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
+.totals div {
+  flex: 1;
+  min-width: 0;
+  padding: 0 6px;
+  text-align: center;
+}
+.totals div + div {
+  border-inline-start: 1px solid rgba(255, 255, 255, 0.14);
+}
 .totals b {
   display: block;
-  font-size: 1.6rem;
+  font-size: 1.35rem;
   font-weight: 800;
   color: #f2c94c;
-  line-height: 1.1;
+  line-height: 1.15;
 }
 .totals span {
   font-size: 0.78rem;
-  color: rgba(255, 255, 255, 0.75);
+  color: rgba(255, 255, 255, 0.78);
 }
 .list {
   list-style: none;
@@ -282,16 +280,21 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 6px 14px;
   margin: 16px 0 0;
   font-size: 0.78rem;
   color: rgba(255, 255, 255, 0.7);
+}
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
 }
 .legend i {
   width: 12px;
   height: 12px;
   border-radius: 4px;
-  margin-inline-start: 8px;
 }
 .legendGold {
   background: #d4a912;
@@ -485,32 +488,6 @@
 }
 .legendOrigin {
   background: #1f8f6a;
-}
-.originCard {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  margin-bottom: 10px;
-  padding: 12px 14px;
-  border-radius: 16px;
-  border: 1px solid rgba(201, 242, 223, 0.35);
-  background: linear-gradient(135deg, rgba(31, 143, 106, 0.35), rgba(31, 143, 106, 0.1));
-  color: #fff;
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-}
-.originCard:hover {
-  border-color: #c9f2df;
-}
-.originCard span {
-  display: grid;
-  gap: 2px;
-}
-.originCard small {
-  color: rgba(255, 255, 255, 0.75);
-  font-size: 0.78rem;
 }
 
 /* the province tapped on the globe, under Indonesia's figures */
@@ -822,6 +799,7 @@ button.mapLink {
   color: #fff;
 }
 .schoolHeadCount {
+  flex: none;
   margin-inline-start: auto;
   padding: 1px 8px;
   border-radius: 999px;
@@ -829,6 +807,18 @@ button.mapLink {
   color: #d1fae5;
   font-size: 0.74rem;
   font-weight: 700;
+}
+/* Tadarus Anak's schools: a program of its own, in sky blue */
+.schoolPanelAnak {
+  border-color: rgba(56, 189, 248, 0.38);
+  background: linear-gradient(160deg, rgba(56, 189, 248, 0.15), rgba(15, 46, 102, 0.12));
+}
+.schoolPanelAnak .schoolHeadCount {
+  background: rgba(56, 189, 248, 0.28);
+  color: #e0f2fe;
+}
+.schoolPanelAnak .schoolMore {
+  color: #7dd3fc;
 }
 .schoolItem,
 .schoolItemOn {
@@ -840,6 +830,14 @@ button.mapLink {
 .schoolItemOn {
   border-color: rgba(52, 211, 153, 0.5);
   background: rgba(16, 185, 129, 0.12);
+}
+.schoolPanelAnak .schoolItemOn {
+  border-color: rgba(56, 189, 248, 0.5);
+  background: rgba(56, 189, 248, 0.12);
+}
+.schoolPanelAnak .studyingDot {
+  background: #38bdf8;
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.25);
 }
 .schoolIcon {
   flex: none;

@@ -200,16 +200,17 @@ export default function GlobalPage({ embedded = false }) {
         )}
       </main>
 
-      <aside ref={panel} className={styles.panel}>
+      <aside ref={panel} className={styles.panel} aria-label={t("where")}>
         {!sel ? (
           <>
-            <p className={styles.kicker}>{t("from")}</p>
-            <h2 className={styles.panelTitle}>{t("where")}</h2>
+            {/* one country alone is the globe's own gold land: counted and listed from the second on */}
             <div className={styles.totals}>
-              <div>
-                <b>{list.length}</b>
-                <span>{t("countries")}</span>
-              </div>
+              {list.length > 1 && (
+                <div>
+                  <b>{list.length}</b>
+                  <span>{t("countries")}</span>
+                </div>
+              )}
               <div>
                 <b>{total}</b>
                 <span>{t("programs")}</span>
@@ -217,40 +218,42 @@ export default function GlobalPage({ embedded = false }) {
               {teachers.total > 0 && (
                 <div>
                   <b>{teachers.total}</b>
-                  <span>{t("teachers")}</span>
+                  <span>{t("guruPin")}</span>
                 </div>
               )}
               {teachers.anakTotal > 0 && (
                 <div>
                   <b>{teachers.anakTotal}</b>
-                  <span>{t("children")}</span>
+                  <span>{t("anakPin")}</span>
                 </div>
               )}
             </div>
             <LivePanel live={sessions.live} next={sessions.next} onPick={pickSession} />
-            <SchoolsPanel schools={bySchool.schools} onPick={pickSchool} />
-            <button type="button" className={styles.originCard} onClick={() => pick(ORIGIN)}>
-              <Flag code={ORIGIN} size={22} />
-              <span>
-                <b>{t("origin.badge")}</b>
-                <small>{t("origin.short")}</small>
-              </span>
-            </button>
-            <ul className={styles.list}>
-              {list.map((c) => (
-                <li key={c.code}>
-                  <button type="button" onClick={() => pick(c.code)}>
-                    <Flag code={c.code} size={20} />
-                    <span className={styles.listName}>{c.name}</span>
-                    <span className={styles.listCount}>{c.programs} {t("programs")}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
+            <SchoolsPanel program="guru" schools={bySchool.schools} onPick={pickSchool} />
+            <SchoolsPanel program="anak" schools={bySchool.schools} onPick={pickSchool} />
+            {list.length > 1 && (
+              <ul className={styles.list}>
+                {list.map((c) => (
+                  <li key={c.code}>
+                    <button type="button" onClick={() => pick(c.code)}>
+                      <Flag code={c.code} size={20} />
+                      <span className={styles.listName}>{c.name}</span>
+                      <span className={styles.listCount}>{c.programs} {t("programs")}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
             <p className={styles.legend}>
-              <i className={styles.legendOrigin} /> {t("origin.badge")}
-              <i className={styles.legendGold} /> {t("legendPrograms")}
-              <i className={styles.legendNight} /> {t("legendNight")}
+              <span>
+                <i className={styles.legendOrigin} /> {t("origin.badge")}
+              </span>
+              <span>
+                <i className={styles.legendGold} /> {t("legendPrograms")}
+              </span>
+              <span>
+                <i className={styles.legendNight} /> {t("legendNight")}
+              </span>
             </p>
           </>
         ) : (
@@ -315,7 +318,8 @@ export default function GlobalPage({ embedded = false }) {
                   onPick={pickSession}
                   showCountry={false}
                 />
-                <SchoolsPanel schools={bySchool.schools.filter((s) => s.country === sel.code)} onPick={pickSchool} />
+                <SchoolsPanel program="guru" schools={bySchool.schools.filter((s) => s.country === sel.code)} onPick={pickSchool} />
+                <SchoolsPanel program="anak" schools={bySchool.schools.filter((s) => s.country === sel.code)} onPick={pickSchool} />
                 {(sel.data?.cities || []).length > 0 && (
                   <div className={styles.cities}>
                     {sel.data.cities.map((city, i) => (

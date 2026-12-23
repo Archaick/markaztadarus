@@ -4,7 +4,6 @@
   "live": "Live",
   "makkahTime": "Makkah {{time}}",
   "language": "Language",
-  "from": "Knowledge from Makkah, for the world",
   "where": "Where Tadarus is",
   "countries": "Countries",
   "programs": "Programs",
@@ -28,7 +27,6 @@
   },
   "origin": {
     "badge": "Where Tadarus began",
-    "short": "Tadarus began in Makkah al-Mukarramah",
     "text": "Tadarus began in Makkah al-Mukarramah. From here the knowledge flows, along the lines of light, to every country with Tadarus programs."
   },
   "liveNow": "Live now",
@@ -39,13 +37,13 @@
   "liveJoin": "Join",
   "liveZoom": "Zoom",
   "liveActivity": "Activity",
-  "teachers": "Tadarus teachers",
   "teachersIn_one": "{{count}} Tadarus teacher",
   "teachersIn_other": "{{count}} Tadarus teachers",
   "guruPin": "Teachers",
   "studyingPin": "{{count}} studying",
   "studyingNow": "{{count}} studying now",
   "schoolsTitle": "Tadarus Guru schools",
+  "schoolsTitleAnak": "Tadarus Anak schools",
   "schoolStudying_one": "{{count}} studying now",
   "schoolStudying_other": "{{count}} studying now",
   "schoolQuiet": "No one studying right now",
@@ -62,7 +60,6 @@
     "tazkiyah": "Tazkiyah"
   },
   "openFull": "Open full screen",
-  "children": "Tadarus children",
   "childrenIn_one": "{{count}} Tadarus child",
   "childrenIn_other": "{{count}} Tadarus children",
   "anakPin": "Children"

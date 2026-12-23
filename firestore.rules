@@ -706,7 +706,8 @@ service cloud.firestore {
         // existsAfter: a new pinned school and its copy are written in one batch
         && existsAfter(/databases/$(database)/documents/belajar_classes/$(schoolId))
         && canSide(getAfter(/databases/$(database)/documents/belajar_classes/$(schoolId)).data.get("program", "guru"))
-        && request.resource.data.keys().hasOnly(["name", "country", "province", "city", "lat", "lng", "scene", "auditId", "updatedAt"])
+        && request.resource.data.keys().hasOnly(["name", "country", "province", "city", "lat", "lng", "scene", "program", "auditId", "updatedAt"])
+        && request.resource.data.get("program", "guru") in ["guru", "anak"]
         && request.resource.data.name is string && request.resource.data.name.size() <= 120
         && request.resource.data.get("scene", "") is string && request.resource.data.get("scene", "").size() <= 30
         && validSchoolLocation({

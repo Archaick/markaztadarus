@@ -3,6 +3,7 @@ import { collection, doc, getDocs, onSnapshot, query, where } from "firebase/fir
 import { db } from "../../../firebaseConfig";
 import { useAccess } from "../Internal/accessContext";
 import { auditedWrite } from "../Internal/audit";
+import { SCHOOL_MAP } from "../Global/schoolMap";
 import { useProgramForRecords } from "./actions";
 import { CLASSES, CODES, INVITES, LEARNERS, LESSONS, SECTIONS, byBook, byOrder, bySectionOrder, programOf } from "./belajarSchema";
 
@@ -50,16 +51,18 @@ const readProgram = () => {
  */
 async function tagOldRecords(user) {
   try {
-    if (sessionStorage.getItem("mt.belajarTagged")) return;
+    if (sessionStorage.getItem("mt.belajarTagged2")) return;
   } catch {
     /* private mode */
   }
-  const [lessons, classes, codes] = await Promise.all([LESSONS, CLASSES, CODES].map((c) => getDocs(collection(db, c))));
+  const [lessons, classes, codes, pins] = await Promise.all([LESSONS, CLASSES, CODES, SCHOOL_MAP].map((c) => getDocs(collection(db, c))));
   const classProgram = Object.fromEntries(classes.docs.map((d) => [d.id, d.data().program === "anak" ? "anak" : "guru"]));
   const todo = [
     ...lessons.docs.filter((d) => !d.data().program).map((d) => [LESSONS, d.id, "guru"]),
     ...classes.docs.filter((d) => !d.data().program).map((d) => [CLASSES, d.id, "guru"]),
     ...codes.docs.filter((d) => !d.data().program).map((d) => [CODES, d.id, classProgram[d.data().classId] || "guru"]),
+    // the pins on Tadarus Global, which lists each program's schools apart
+    ...pins.docs.filter((d) => !d.data().program && classProgram[d.id]).map((d) => [SCHOOL_MAP, d.id, classProgram[d.id]]),
   ];
   for (let i = 0; i < todo.length; i += 400) {
     const part = todo.slice(i, i + 400);
@@ -68,7 +71,7 @@ async function tagOldRecords(user) {
     );
   }
   try {
-    sessionStorage.setItem("mt.belajarTagged", "1");
+    sessionStorage.setItem("mt.belajarTagged2", "1");
   } catch {
     /* private mode */
   }

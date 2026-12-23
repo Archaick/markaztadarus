@@ -40,6 +40,7 @@ export const schoolProjection = (school, location) => ({
   name: String(school.name || "").slice(0, 120),
   ...location,
   scene: String(school.scene || "").slice(0, 30),
+  program: school.program === "anak" ? "anak" : "guru",
 });
 
 /** Every pinned school, live (public). */
@@ -117,7 +118,8 @@ export function useGuruMap() {
 /**
  * The pinned schools with who of theirs is studying now (`active`: their
  * uids), and the active teachers left over (no school, or one with no pin),
- * who are shown by province or country.
+ * who are shown by province or country. Each school has its `program`; a pin saved before
+ * pins had one is told by its learners.
  */
 export function schoolGroups(teachers, schools) {
   const byId = new Map(schools.map((s) => [s.id, { ...s, at: [s.lng, s.lat], active: [] }]));
@@ -125,9 +127,11 @@ export function schoolGroups(teachers, schools) {
   teachers.forEach((x) => {
     const school = x.schoolId && byId.get(x.schoolId);
     if (school) {
+      school.program ||= x.kind === "anak" ? "anak" : "guru";
       if (x.active) school.active.push(x.uid || x.id);
     } else rest.push(x);
   });
+  byId.forEach((s) => (s.program ||= "guru"));
   const list = [...byId.values()].sort((a, b) => b.active.length - a.active.length || a.name.localeCompare(b.name));
   return { schools: list, rest };
 }

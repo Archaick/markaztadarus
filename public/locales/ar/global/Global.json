@@ -4,7 +4,6 @@
   "live": "مباشر",
   "makkahTime": "مكة {{time}}",
   "language": "اللغة",
-  "from": "علمٌ من مكة إلى العالم",
   "where": "أين يوجد تدارس",
   "countries": "الدول",
   "programs": "البرامج",
@@ -28,7 +27,6 @@
   },
   "origin": {
     "badge": "منطلق تدارس",
-    "short": "انطلق تدارس من مكة المكرمة",
     "text": "انطلق تدارس من مكة المكرمة. ومن هنا يسري العلم، عبر خطوط النور، إلى كل دولة فيها برامج تدارس."
   },
   "liveNow": "مباشر الآن",
@@ -39,12 +37,12 @@
   "liveJoin": "انضم",
   "liveZoom": "زوم",
   "liveActivity": "النشاط",
-  "teachers": "معلّمو تدارس",
   "teachersIn": "معلّمو تدارس: {{count}}",
   "guruPin": "معلّمون",
   "studyingPin": "{{count}} يتعلّم",
   "studyingNow": "يتعلّمون الآن: {{count}}",
   "schoolsTitle": "مدارس تدارس للمعلّمين",
+  "schoolsTitleAnak": "مدارس تدارس للأطفال",
   "schoolStudying_zero": "لا أحد يتعلّم الآن",
   "schoolStudying_one": "واحد يتعلّم الآن",
   "schoolStudying_two": "اثنان يتعلّمان الآن",
@@ -64,7 +62,6 @@
     "tazkiyah": "التزكية"
   },
   "openFull": "فتح بملء الشاشة",
-  "children": "أطفال تدارس",
   "childrenIn_zero": "{{count}} طفل",
   "childrenIn_one": "طفل واحد",
   "childrenIn_two": "طفلان",
