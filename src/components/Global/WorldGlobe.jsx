@@ -51,7 +51,7 @@ const wrapDelta = (a, b) => ((((b - a) % 360) + 540) % 360) - 180;
  * `.focusProvince(name)`.
  *
  * `teachers` / `teacherSchools` / `teacherWords` draw Tadarus Guru's teachers
- * studying now (see GuruLayer); `pin` ([lon, lat]) marks a place being pinned.
+ * and Tadarus Anak's children studying now (see GuruLayer); `pin` ([lon, lat]) marks a place being pinned.
  */
 const WorldGlobe = forwardRef(function WorldGlobe(
   {
@@ -518,7 +518,7 @@ const WorldGlobe = forwardRef(function WorldGlobe(
         {/* the program pins, above the line's landing at Jakarta */}
         {showProvinces && <ProvinceMarks projection={projection} scale={scale} marks={marks} selected={selectedProvince} visible={visible} />}
 
-        {/* Tadarus Guru teachers, counted per province or country */}
+        {/* teachers and children studying now, counted per school, province or country */}
         {teacherWords && <GuruLayer teachers={teachers} schools={teacherSchools} projection={projection} scale={scale} visible={visible} words={teacherWords} />}
 
         {/* a place being pinned ([lon, lat]) */}
@@ -614,10 +614,17 @@ function Sky({ view, size, sun, moon, globe, redraw, at, real }) {
   const beam = Math.sin(moon.phase * RAD);
   at.current = {
     sun: [sx, sy, r, clamp(1 - Math.max(0, sunDir.z) * 0.6, 0.35, 1)],
-    moon: [mx, my, r * 1.25, fade(moonDir.z)],
+    moon: [mx, my, r * 1.9, clamp(1 - Math.max(0, moonDir.z) * 0.25, 0.75, 1)],
     light: [Math.cos(turn) * beam, Math.sin(turn) * beam, -Math.cos(moon.phase * RAD)],
   };
-  if (real) return null;
+  // where they stand, for the five stars to keep clear of them (FiveStars)
+  if (real)
+    return (
+      <g fill="none" pointerEvents="none">
+        <circle data-sky="sun" cx={sx} cy={sy} r={r * 2.4} />
+        <circle data-sky="moon" cx={mx} cy={my} r={r * 1.9} />
+      </g>
+    );
 
   const k = Math.cos(moon.phase * RAD);
   const rx = Math.abs(k) * r;

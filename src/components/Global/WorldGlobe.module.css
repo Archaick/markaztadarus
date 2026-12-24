@@ -309,38 +309,49 @@
   }
 }
 
-/* Tadarus Guru teachers: green, apart from the gold programs and the red LIVE */
-.guruCore {
-  fill: #10b981;
-  stroke: #fff;
-  stroke-width: 1.8;
+/* who is studying now: teachers emerald, children blue, apart from the gold programs and the red LIVE */
+.studyGuru {
+  --study: #34d399;
+  --study-deep: #0c9268;
 }
-.guruRing {
-  fill: rgba(16, 185, 129, 0.35);
-  stroke: #34d399;
-  stroke-width: 1.5;
+.studyAnak {
+  --study: #56c2ff;
+  --study-deep: #0f7fc6;
+}
+.studyRing {
+  fill: var(--study);
+  fill-opacity: 0.22;
+  stroke: var(--study);
+  stroke-width: 1.2;
   transform-box: fill-box;
   transform-origin: center;
-  animation: guruPulse 1.8s ease-out infinite;
+  animation: studyRing 3.2s ease-out infinite;
 }
-.guruPillOn {
-  fill: #0f9f6e;
-  stroke: #fff;
-  stroke-width: 1.5;
-  filter: drop-shadow(0 2px 6px rgba(16, 185, 129, 0.55));
-}
-.guruPillDot {
-  fill: #d1fae5;
-}
-.guruPillText {
+.studySpot {
   fill: #fff;
-  font-size: 11px;
-  font-weight: 800;
-  text-anchor: middle;
+  stroke: var(--study);
+  stroke-width: 1.6;
 }
-.guruSchoolCount {
-  fill: #d1fae5;
-  font-size: 10px;
+.studyStem {
+  stroke: var(--study);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.studyMark {
+  fill: var(--study-deep);
+  stroke: #fff;
+  stroke-width: 1.6;
+  filter: drop-shadow(0 0 7px var(--study));
+}
+.studyCard {
+  fill: rgba(8, 12, 20, 0.86);
+  stroke: var(--study);
+  stroke-opacity: 0.7;
+  stroke-width: 1;
+}
+.studyText {
+  fill: var(--study, #fff);
+  font-size: 11.5px;
   font-weight: 700;
   text-anchor: middle;
 }
@@ -356,14 +367,20 @@
   stroke-width: 1.5;
   opacity: 0.6;
 }
-@keyframes guruPulse {
+@keyframes studyRing {
   from {
-    transform: scale(0.6);
-    opacity: 1;
+    transform: scale(0.35);
+    opacity: 0.9;
   }
+  70%,
   to {
-    transform: scale(1.6);
+    transform: scale(1.5);
     opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .studyRing {
+    animation: none;
   }
 }
 

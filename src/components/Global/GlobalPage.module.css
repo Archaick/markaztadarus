@@ -668,27 +668,81 @@
   font-weight: 800;
   font-size: 0.85rem;
 }
-.badgeStudying::before,
-.studyingDot {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #6ee7b7;
-  box-shadow: 0 0 0 3px rgba(110, 231, 183, 0.35);
-  animation: studyingBlink 1.4s ease-in-out infinite;
+.badgeAnak {
+  display: inline-flex;
+  align-items: center;
+  margin: 4px 6px 0 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #0b76b8;
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.85rem;
 }
-.studyingDot {
-  display: inline-block;
+.badgeStudying {
+  padding-inline-start: 5px;
+  background: rgba(16, 185, 129, 0.2);
+  box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.6);
+}
+.badgeStudyingAnak {
+  background: rgba(56, 189, 248, 0.2);
+  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.6);
+}
+/* a program's mark: a round book for teachers, a rounded school bag for children; filled with
+   light while someone studies */
+.mark {
+  display: inline-grid;
+  place-items: center;
   flex: none;
+  width: 24px;
+  height: 24px;
+  color: var(--mark);
+  background: color-mix(in srgb, var(--mark) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mark) 45%, transparent);
+}
+.markGuru {
+  --mark: #34d399;
+  --mark-deep: #0c9268;
+  border-radius: 50%;
+}
+.markAnak {
+  --mark: #56c2ff;
+  --mark-deep: #0f7fc6;
+  border-radius: 8px;
+}
+.markOn {
+  color: #fff;
+  background: var(--mark-deep);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.85), 0 0 14px color-mix(in srgb, var(--mark) 65%, transparent);
+}
+.totals .totalGuru b {
+  color: #5fe0b0;
+}
+.totals .totalAnak b {
+  color: #7fd0ff;
+}
+.totalGuru span,
+.totalAnak span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.totals .mark {
+  width: 20px;
+  height: 20px;
+}
+.anakText {
+  color: #7fd0ff;
+}
+.provinceLine .guruText {
+  color: #6ee7b7;
+}
+.provinceLine .anakText {
+  color: #7fd0ff;
 }
 .guruText {
   color: #6ee7b7;
-}
-@keyframes studyingBlink {
-  50% {
-    opacity: 0.35;
-  }
 }
 .provinceList {
   list-style: none;
@@ -835,18 +889,10 @@ button.mapLink {
   border-color: rgba(56, 189, 248, 0.5);
   background: rgba(56, 189, 248, 0.12);
 }
-.schoolPanelAnak .studyingDot {
-  background: #38bdf8;
-  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.25);
-}
-.schoolIcon {
-  flex: none;
-  color: rgba(255, 255, 255, 0.55);
-}
 .schoolNames {
   margin: 0;
   padding: 0 12px 10px 32px;
-  color: #d1fae5;
+  color: rgba(255, 255, 255, 0.88);
   font-size: 0.76rem;
   line-height: 1.45;
 }

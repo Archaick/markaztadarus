@@ -39,11 +39,8 @@
   "liveActivity": "Kegiatan",
   "teachersIn": "{{count}} guru Tadarus",
   "guruPin": "Guru",
-  "studyingPin": "{{count}} sedang belajar",
-  "studyingNow": "{{count}} sedang belajar sekarang",
   "schoolsTitle": "Sekolah Tadarus Guru",
   "schoolsTitleAnak": "Sekolah Tadarus Anak",
-  "schoolStudying": "{{count}} guru sedang belajar",
   "schoolQuiet": "Belum ada yang belajar saat ini",
   "schoolNames": "Sedang belajar:",
   "schoolsMore": "Tampilkan {{count}} sekolah lagi",
@@ -60,6 +57,6 @@
   "childrenIn_one": "{{count}} anak Tadarus",
   "childrenIn_other": "{{count}} anak Tadarus",
   "anakPin": "Anak",
-  "schoolStudying_one": "{{count}} sedang belajar",
-  "schoolStudying_other": "{{count}} sedang belajar"
+  "guruStudying": "{{count}} guru belajar",
+  "anakStudying": "{{count}} anak belajar"
 }

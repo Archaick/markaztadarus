@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { IconSchool } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { useAccess } from "../Internal/accessContext";
+import { ProgramMark } from "./programLook";
 import { useTeacherNames } from "./schoolMap";
 import styles from "./GlobalPage.module.css";
 
@@ -20,6 +20,7 @@ export default function SchoolsPanel({ program, schools: every, onPick }) {
   const anak = program === "anak";
   const admin = hasFeature(anak ? "anak" : "belajar");
   const schools = every.filter((s) => s.program === program);
+  const words = (count) => t(anak ? "anakStudying" : "guruStudying", { count });
   const title = t(anak ? "schoolsTitleAnak" : "schoolsTitle");
   const [all, setAll] = useState(false);
   const shown = all ? schools : schools.slice(0, SHOWN);
@@ -33,22 +34,22 @@ export default function SchoolsPanel({ program, schools: every, onPick }) {
   return (
     <section className={`${styles.schoolPanel} ${anak ? styles.schoolPanelAnak : ""}`} aria-label={title}>
       <h3 className={styles.schoolHead}>
-        <IconSchool size={17} /> {title}
+        <ProgramMark program={program} on={studying > 0} /> {title}
         {/* one school alone says its own count */}
-        {studying > 0 && schools.length > 1 && <span className={styles.schoolHeadCount}>{t("studyingPin", { count: studying })}</span>}
+        {studying > 0 && schools.length > 1 && <span className={styles.schoolHeadCount}>{words(studying)}</span>}
       </h3>
       <ul className={styles.liveList}>
         {shown.map((s) => (
           <li key={s.id} className={s.active.length ? styles.schoolItemOn : styles.schoolItem}>
             <button type="button" className={styles.liveMain} onClick={() => onPick(s)}>
-              {s.active.length ? <i className={styles.studyingDot} /> : <IconSchool size={15} className={styles.schoolIcon} />}
+              <ProgramMark program={program} on={s.active.length > 0} />
               <span className={styles.liveText}>
                 <b dir="auto">{s.name}</b>
                 <small dir="auto">
                   <span>
                     {[s.city, s.province].filter(Boolean).join(", ")}
                     {(s.city || s.province) && " · "}
-                    {s.active.length ? t("schoolStudying", { count: s.active.length }) : t("schoolQuiet")}
+                    {s.active.length ? words(s.active.length) : t("schoolQuiet")}
                   </span>
                 </small>
               </span>

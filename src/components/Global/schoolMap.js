@@ -68,7 +68,7 @@ const tagged = (snap, kind) => snap.docs.map((d) => ({ id: `${kind}:${d.id}`, ui
 /**
  * Teachers on Tadarus Guru and children on Tadarus Anak, counted by country, province and
  * school (no names are stored on the map). `byCountry`/`byProvince`/`total`: the teachers;
- * `anakByCountry`/`anakByProvince`/`anakTotal`: the children; who is studying now: both.
+ * `anakByCountry`/`anakByProvince`/`anakTotal`: the children; `active…` and `anakActive…`: who of each is studying now.
  */
 export function useGuruMap() {
   const [guru, setGuru] = useState([]);
@@ -94,6 +94,8 @@ export function useGuruMap() {
     const anakByProvince = {};
     const activeByCountry = {};
     const activeByProvince = {};
+    const anakActiveByCountry = {};
+    const anakActiveByProvince = {};
     const add = (o, k) => (o[k] = (o[k] || 0) + 1);
     const places = list
       .filter((x) => x.country)
@@ -110,12 +112,12 @@ export function useGuruMap() {
       add(x.kind === "anak" ? anakByCountry : byCountry, x.country);
       if (x.province) add(x.kind === "anak" ? anakByProvince : byProvince, x.province);
       if (x.active) {
-        add(activeByCountry, x.country);
-        if (x.province) add(activeByProvince, x.province);
+        add(x.kind === "anak" ? anakActiveByCountry : activeByCountry, x.country);
+        if (x.province) add(x.kind === "anak" ? anakActiveByProvince : activeByProvince, x.province);
       }
     });
     const anakTotal = places.filter((x) => x.kind === "anak").length;
-    return { total: places.length - anakTotal, anakTotal, list: places, byCountry, byProvince, anakByCountry, anakByProvince, activeByCountry, activeByProvince };
+    return { total: places.length - anakTotal, anakTotal, list: places, byCountry, byProvince, anakByCountry, anakByProvince, activeByCountry, activeByProvince, anakActiveByCountry, anakActiveByProvince };
   }, [list, now]);
 }
 

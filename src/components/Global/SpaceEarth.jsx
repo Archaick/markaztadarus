@@ -114,6 +114,29 @@ vec3 surface(vec3 n){
   return col + day + vec3(0.10, 0.17, 0.30) * pow(1.0 - n.z, 5.0) * 0.08;
 }
 
+// the Moon's near side: its dark seas where they are (Imbrium, Serenitatis, Tranquillitatis, Crisium,
+// Fecunditatis, Nectaris, Procellarum, Nubium, Humorum), and Tycho, Copernicus and Kepler with their rays
+float sea(vec2 q, vec2 at, vec2 size){ vec2 d = (q - at) / size; return exp(-dot(d, d) * 1.1); }
+float crater(vec2 q, vec2 at, float size, float rays){
+  vec2 d = q - at; float l = length(d) / size, a = atan(d.y, d.x);
+  float ray = pow(0.5 + 0.5 * sin(a * 9.0 + 2.0 * sin(a * 3.0)), 3.0);
+  return exp(-l * l * 5.0) + rays * ray * exp(-l * 0.75) * smoothstep(0.2, 0.7, l);
+}
+vec3 moonFace(vec3 n){
+  float rough = layers(n * 6.0 + 9.0, 4);
+  vec2 q = n.xy + 0.30 * (vec2(layers(n * 3.0 + 2.0, 4), layers(n * 3.0 + 17.0, 4)) - 0.5);
+  // added up, so neighbouring seas run into each other
+  float s = sea(q, vec2(-0.25, 0.50), vec2(0.33, 0.29)) + sea(q, vec2(0.27, 0.45), vec2(0.20, 0.19))
+    + sea(q, vec2(0.46, 0.14), vec2(0.25, 0.21)) + sea(q, vec2(0.80, 0.29), vec2(0.09, 0.13))
+    + sea(q, vec2(0.71, -0.10), vec2(0.14, 0.22)) + sea(q, vec2(0.52, -0.27), vec2(0.12, 0.12))
+    + sea(q, vec2(-0.70, 0.22), vec2(0.24, 0.42)) + sea(q, vec2(-0.45, -0.12), vec2(0.28, 0.20))
+    + sea(q, vec2(-0.22, -0.34), vec2(0.23, 0.20)) + sea(q, vec2(-0.58, -0.40), vec2(0.13, 0.13));
+  s = smoothstep(0.22, 0.78, s + 0.5 * (rough - 0.5));
+  float light = crater(n.xy, vec2(-0.14, -0.68), 0.10, 0.55) + 0.7 * crater(n.xy, vec2(-0.33, 0.17), 0.07, 0.5) + 0.5 * crater(n.xy, vec2(-0.60, 0.14), 0.05, 0.5);
+  vec3 land = vec3(0.62, 0.60, 0.56) * (0.45 + 1.1 * rough), seas = vec3(0.17, 0.175, 0.19) * (0.6 + 0.8 * rough);
+  return mix(land, seas, s * 0.9) + vec3(0.42, 0.41, 0.39) * light;
+}
+
 void main(){
   vec2 at = vec2(gl_FragCoord.x / uRatio, uSize.y - gl_FragCoord.y / uRatio); // as the svg counts: from the top left
   vec2 p = (at - uSize * 0.5) * vec2(1.0, -1.0) / uScale;
@@ -146,16 +169,19 @@ void main(){
     col = film(glow);
     alpha = clamp(max(col.r, max(col.g, col.b)), 0.0, 1.0);
 
-    // the Moon in its true phase
+    // the Moon in its true phase, its near side as we know it, in a faint light of its own
     if (uMoonAt.w > 0.0) {
       vec2 q = (at - uMoonAt.xy) * vec2(1.0, -1.0) / uMoonAt.z; float mr = length(q);
-      if (mr < 1.1) {
-        vec3 mn = vec3(q, sqrt(max(0.0, 1.0 - mr * mr)));
-        float seas = smoothstep(0.44, 0.60, layers(mn * 1.7 + 4.0, 4)), rough = layers(mn * 7.0 + 9.0, 3);
-        float lit = smoothstep(-0.02, 0.22, dot(mn, uMoonLight));
-        vec3 moon = film(vec3(0.86, 0.84, 0.80) * (1.0 - 0.45 * seas) * (0.65 + 0.7 * rough) * (lit * 0.95 + 0.012)) * uMoonAt.w;
-        float ma = clamp((1.0 - mr) * uMoonAt.z * uRatio + 0.5, 0.0, 1.0);
-        col = mix(col, moon, ma); alpha = mix(alpha, 1.0, ma);
+      if (mr < 3.0) {
+        float full = 0.25 + 0.75 * smoothstep(-0.8, 0.9, uMoonLight.z);
+        vec3 aura = vec3(0.62, 0.74, 1.0) * (0.10 * exp(-(max(mr, 1.0) - 1.0) * 2.6) + 0.10 * exp(-(max(mr, 1.0) - 1.0) * 9.0)) * full * smoothstep(3.0, 2.0, mr) * uMoonAt.w;
+        col += aura * (1.0 - col); alpha = max(alpha, clamp(max(col.r, max(col.g, col.b)), 0.0, 1.0));
+        if (mr < 1.1) {
+          vec3 mn = vec3(q, sqrt(max(0.0, 1.0 - mr * mr)));
+          vec3 moon = film(moonFace(mn) * (smoothstep(-0.03, 0.30, dot(mn, uMoonLight)) * 1.25 + 0.022) * (0.55 + 0.45 * mn.z)) * uMoonAt.w;
+          float ma = clamp((1.0 - mr) * uMoonAt.z * uRatio + 0.5, 0.0, 1.0);
+          col = mix(col, moon, ma); alpha = mix(alpha, 1.0, ma);
+        }
       }
     }
   }

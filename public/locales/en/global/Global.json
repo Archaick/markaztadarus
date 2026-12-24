@@ -40,12 +40,8 @@
   "teachersIn_one": "{{count}} Tadarus teacher",
   "teachersIn_other": "{{count}} Tadarus teachers",
   "guruPin": "Teachers",
-  "studyingPin": "{{count}} studying",
-  "studyingNow": "{{count}} studying now",
   "schoolsTitle": "Tadarus Guru schools",
   "schoolsTitleAnak": "Tadarus Anak schools",
-  "schoolStudying_one": "{{count}} studying now",
-  "schoolStudying_other": "{{count}} studying now",
   "schoolQuiet": "No one studying right now",
   "schoolNames": "Studying:",
   "schoolsMore_one": "Show {{count}} more school",
@@ -62,5 +58,9 @@
   "openFull": "Open full screen",
   "childrenIn_one": "{{count}} Tadarus child",
   "childrenIn_other": "{{count}} Tadarus children",
-  "anakPin": "Children"
+  "anakPin": "Children",
+  "guruStudying_one": "{{count}} teacher studying",
+  "guruStudying_other": "{{count}} teachers studying",
+  "anakStudying_one": "{{count}} child studying",
+  "anakStudying_other": "{{count}} children studying"
 }
