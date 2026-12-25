@@ -141,7 +141,7 @@ function Splash() {
   );
 }
 
-export function TopBar({ clear = false }) {
+export function TopBar({ clear = false, night = false }) {
   const { t, i18n } = useTranslation(NS);
   const { user, signOutUser } = useAccess();
   const offline = useLearner()?.offline;
@@ -154,7 +154,7 @@ export function TopBar({ clear = false }) {
   const { canInstall, ios, install } = useInstall();
   const [steps, setSteps] = useState(false);
   return (
-    <header className={`${g.topBar} ${a.topBar} ${clear ? a.topBarClear : ""}`}>
+    <header className={`${g.topBar} ${a.topBar} ${clear ? a.topBarClear : ""} ${night ? a.topBarNight : ""}`}>
       <IosSteps opened={steps} onClose={() => setSteps(false)} />
       <Link to={ANAK} className={a.brand}>
         <img src="/anak-app/icon-192.png" alt="" />

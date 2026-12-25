@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { SKIES } from "./skies";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 
 /*
@@ -6,6 +7,10 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
  * round mosque on its own floating island above a sea of soft clouds, and Bintang the
  * star flies from door to door along a path of stepping stones. Tap the door (or the
  * button) and it swings open onto warm light, the camera goes through, and the surah opens.
+ * The light, clouds and air follow the current prayer time (opts.sky, see skies.js); the book
+ * keeps its own colour (owner, 25 Dec 2026). Only what matters moves: Bintang and the island
+ * the child is on; the rest barely stirs. At rest it draws about 30 pictures a second, and on
+ * a device that struggles it draws a little less finely.
  * Cartoon shading in soft steps with a thin violet outline, a pink rim light, and a slow
  * warm glow at the surah the child is on. Bintang blinks, looks around, leans into its
  * flight with a soft golden trail, giggles and twirls when tapped. Nothing flashes; for a
@@ -13,7 +18,7 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
  * Only the home map: the surah and its items stay as they are. Plain three.js, no React.
  *
  * createWorld(canvas, { lessons: [{ name, state: "done"|"open"|"todo"|"locked", text }],
- *   color: the book's colour (its cover ribbon), at, labels: element for the names, font, calm, onMove(at), onEnter(i), onLocked(i) })
+ *   color: the book's colour (its cover ribbon), at, labels: element for the names, font, calm, sky, onMove(at), onEnter(i), onLocked(i) })
  *   → { go(i), enter(), setActive(on), resize(), dispose() }
  * Throws if WebGL cannot start: the caller shows the flat map instead.
  */
@@ -41,15 +46,19 @@ const spotOf = (i) => new THREE.Vector3((i % 2 ? 1 : -1) * 6, 0, -i * GAP);
 const standAt = (i) => spotOf(i).add(new THREE.Vector3(0, 0, STAND));
 
 export function createWorld(canvas, opts) {
-  const { lessons, color: book = "#6c5ce7", labels: labelBox, font = "system-ui", calm = false, full = false, onMove, onEnter, onLight, onOpen, onLocked } = opts;
+  const { lessons, color: book = "#6c5ce7", labels: labelBox, font = "system-ui", calm = false, full = false, onMove, onEnter, onLight, onOpen, onLocked, sky = SKIES.dhuha } = opts;
+  const tick = { value: 0 }; // time for the cloud shadows on the grass
+  const trees = [];
   let insetTop = 0;
   let insetBottom = 0;
   const count = lessons.length;
   let at = Math.min(Math.max(0, opts.at || 0), count - 1);
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "low-power" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  let ratio = Math.min(window.devicePixelRatio || 1, 2);
+  renderer.setPixelRatio(ratio);
   renderer.shadowMap.enabled = true;
+  renderer.shadowMap.autoUpdate = false; // redrawn only when something casting one moves
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene();
@@ -63,19 +72,19 @@ export function createWorld(canvas, opts) {
     locked: PALETTE_BASE.locked,
   };
   const PIN = { done: ["#0e7a5a", "#22c08f"], open: [mix(book, "#1a1030", 0.3), mix(book, "#ffffff", 0.12)], todo: [mix(book, "#ffffff", 0.2), mix(book, "#ffffff", 0.45)], locked: ["#8d89a3", "#c4c0d4"] };
-  scene.fog = new THREE.Fog(mix(book, "#fbeff4", 0.86), 38, 100);
+  scene.fog = new THREE.Fog(sky.fog, 34, 95);
   const camera = new THREE.PerspectiveCamera(56, 1, 0.1, 220);
   const disposables = [];
   const keep = (x) => (disposables.push(x), x);
 
-  scene.add(new THREE.HemisphereLight("#f7f2ff", mix(book, "#ffffff", 0.35), 1.05));
-  const sun = new THREE.DirectionalLight("#fff1da", 2.6);
+  scene.add(new THREE.HemisphereLight(...sky.hemi));
+  const sun = new THREE.DirectionalLight(sky.sun.color, sky.sun.power);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
   Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16 });
   sun.shadow.bias = -0.0015;
   scene.add(sun, sun.target);
-  const rim = new THREE.DirectionalLight("#ffb3e0", 1.6); // a soft pink edge on every round shape
+  const rim = new THREE.DirectionalLight(...sky.rim); // a soft pink edge on every round shape
   scene.add(rim, rim.target);
 
   // cartoon shading: four soft steps instead of a smooth plastic gradient
@@ -128,6 +137,17 @@ export function createWorld(canvas, opts) {
     const g = new THREE.Group();
     const top = solid(new THREE.CylinderGeometry(4.6, 4.4, 0.7, 48), c.top);
     top.position.y = -0.35;
+    // soft cloud shadows drifting slowly over the grass
+    top.material.onBeforeCompile = (sh) => {
+      sh.uniforms.uTick = tick;
+      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vGround;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvGround = (modelMatrix * vec4(position, 1.0)).xyz;");
+      sh.fragmentShader = sh.fragmentShader
+        .replace("#include <common>", "#include <common>\nvarying vec3 vGround;\nuniform float uTick;")
+        .replace("#include <color_fragment>", `#include <color_fragment>
+          vec2 q = vGround.xz * 0.42 + vec2(uTick * 0.16, uTick * 0.05);
+          float n = sin(q.x) + sin(q.y * 1.3 + 1.7) + 0.6 * sin(q.x * 1.9 + q.y * 1.4);
+          diffuseColor.rgb *= 1.0 - ${sky.dark ? "0.08" : "0.17"} * smoothstep(0.35, 1.1, n);`);
+    };
     const soil = solid(new THREE.CylinderGeometry(4.4, 4.1, 0.55, 48), c.soil, { cast: false });
     soil.position.y = -0.95;
     const rock = solid(new THREE.ConeGeometry(4.1, 4.4, 9, 1), state === "locked" ? c.rock : mix(book, "#ffffff", 0.42), { cast: false });
@@ -140,11 +160,16 @@ export function createWorld(canvas, opts) {
       [-3.5, 1.2, c.trees[2], 0.6],
     ].forEach(([x, z, c, s]) => {
       const trunk = solid(new THREE.CylinderGeometry(0.12 * s, 0.17 * s, 1.1 * s, 10), "#c39a7c");
-      trunk.position.set(x, 0.55 * s, z);
+      const tree = new THREE.Group();
+      tree.position.set(x, 0, z);
+      trunk.position.y = 0.55 * s;
       const crown = solid(new THREE.SphereGeometry(0.85 * s, 24, 18), c);
-      crown.position.set(x, 1.45 * s, z);
+      crown.position.y = 1.45 * s;
       crown.scale.y = 0.92;
-      g.add(trunk, crown);
+      tree.add(trunk, crown);
+      tree.userData.phase = where.z + x;
+      trees.push(tree);
+      g.add(tree);
     });
     // the surah the child is on: a soft purple ring around the island's edge
     if (state === "open") {
@@ -261,6 +286,28 @@ export function createWorld(canvas, opts) {
     hinge.add(leaf, knob);
     g.add(frame, glow, hinge);
 
+    // two small arched windows; from dusk to dawn a lamp is lit inside
+    const lit = lesson.state === "locked" ? 0 : sky.lamps;
+    [-1.18, 1.18].forEach((x) => {
+      const edge = new THREE.Mesh(keep(new THREE.ShapeGeometry(archShape(0.56, 0.86))), mat(p.trim));
+      edge.position.set(x, 0.93, front + 0.015);
+      const pane = new THREE.Mesh(keep(new THREE.ShapeGeometry(archShape(0.4, 0.7))), keep(new THREE.MeshBasicMaterial({ color: mix(mix(p.door, "#ffffff", 0.45), "#ffdf8a", lit) })));
+      pane.position.set(x, 1.0, front + 0.03);
+      g.add(edge, pane);
+      if (lit > 0.3) {
+        const shine = new THREE.Sprite(keep(new THREE.SpriteMaterial({ map: softDot("rgba(255,214,120,.8)", "rgba(255,200,90,0)"), depthWrite: false, transparent: true, opacity: lit * 0.75, blending: THREE.AdditiveBlending })));
+        shine.scale.setScalar(1.7);
+        shine.position.set(x, 1.32, front + 0.2);
+        g.add(shine);
+      }
+    });
+    if (lit > 0.3) {
+      const pool = new THREE.Mesh(keep(new THREE.PlaneGeometry(5.4, 3.2)), keep(new THREE.MeshBasicMaterial({ map: softDot("rgba(255,214,130,.75)", "rgba(255,190,90,0)"), transparent: true, depthWrite: false, opacity: lit * 0.7, blending: THREE.AdditiveBlending })));
+      pool.rotation.x = -Math.PI / 2;
+      pool.position.set(0, 0.03, front + 1.2);
+      g.add(pool);
+    }
+
     const text = String(lesson.text ?? i + 1);
     // the surah's number on a coin with a gold rim; a done surah gets a green medal with a check
     const badge = new THREE.Mesh(
@@ -374,8 +421,7 @@ export function createWorld(canvas, opts) {
   });
 
   // ── stepping stones and the flight paths ──────────────────
-  const stones = [];
-  const paths = [];
+    const paths = [];
   const stoneGeo = new THREE.CylinderGeometry(0.66, 0.5, 0.3, 24);
   for (let i = 0; i < count - 1; i += 1) {
     const a = standAt(i);
@@ -387,40 +433,43 @@ export function createWorld(canvas, opts) {
       if ([i, i + 1].some((j) => pt.distanceTo(spotOf(j)) < 4.3)) continue;
       const stone = solid(stoneGeo, lessons[i + 1].state === "locked" ? "#ddd7f2" : mix(book, "#ffffff", 0.88), { cast: false });
       stone.position.copy(pt).add(new THREE.Vector3(0, -0.2, 0));
-      stone.userData.base = stone.position.y;
-      stone.userData.phase = k + i * 3;
       world.add(stone);
-      stones.push(stone);
     }
     paths.push(curve);
   }
 
   // ── a sea of soft clouds below the islands ────────────────
-  const cloudMat = mat("#ffffff");
-  const cloudLine = lineMat("#d9cdf5");
-  const clouds = [];
-  const puffGeos = [1.6, 1.15, 1.2, 1.0].map((r) => keep(new THREE.SphereGeometry(r, 18, 14)));
+  // all puffs of a side are one shape drawn many times: a few drawing calls instead of 160
+  const cloudSteps = keep(new THREE.DataTexture(new Uint8Array([196, 226, 246, 255]), 4, 1, THREE.RedFormat));
+  cloudSteps.minFilter = cloudSteps.magFilter = THREE.NearestFilter;
+  cloudSteps.needsUpdate = true;
+  const cloudMat = mat(sky.cloud, { gradientMap: cloudSteps });
+  const cloudLine = lineMat(sky.line);
+  const puffGeo = keep(new THREE.SphereGeometry(1, 20, 14));
   const cloudCount = Math.max(10, count * 4 + 4);
-  for (let c = 0; c < cloudCount; c += 1) {
-    const cloud = new THREE.Group();
-    [
-      [0, 0],
-      [1.5, -0.25],
-      [-1.5, -0.3],
-      [0.6, 0.55],
-    ].forEach(([x, y], k) => {
-      const puff = new THREE.Mesh(puffGeos[k], cloudMat);
-      puff.add(new THREE.Mesh(puffGeos[k], cloudLine));
-      puff.position.set(x, y, 0);
-      cloud.add(puff);
+  const clouds = [-1, 1].map((lane) => {
+    const spots = [];
+    for (let c = lane > 0 ? 1 : 0; c < cloudCount; c += 2) {
+      const scale = 1.3 + (c % 4) * 0.35;
+      [
+        [0, 0, 1.6],
+        [1.5, -0.25, 1.15],
+        [-1.5, -0.3, 1.2],
+        [0.6, 0.55, 1.0],
+      ].forEach(([x, y, r]) => spots.push([lane * (6 + ((c * 7) % 13)) + x * scale, -9 - (c % 3) * 1.5 + y * scale, 14 - c * 3.6, r * scale]));
+    }
+    const side = new THREE.Group();
+    [cloudMat, cloudLine].forEach((m) => {
+      const puffs = new THREE.InstancedMesh(puffGeo, m, spots.length);
+      const place = new THREE.Matrix4();
+      spots.forEach(([x, y, z, r], k) => puffs.setMatrixAt(k, place.makeScale(r, r, r).setPosition(x, y, z)));
+      side.add(puffs);
+      disposables.push(puffs);
     });
-    const lane = c % 2 ? 1 : -1;
-    cloud.position.set(lane * (6 + ((c * 7) % 13)), -9 - (c % 3) * 1.5, 14 - c * 3.6);
-    cloud.scale.setScalar(1.3 + (c % 4) * 0.35);
-    cloud.userData.drift = c;
-    world.add(cloud);
-    clouds.push(cloud);
-  }
+    side.userData.lane = lane;
+    world.add(side);
+    return side;
+  });
 
   // ── Bintang ───────────────────────────────────────────────
   const face = (mode) =>
@@ -521,7 +570,7 @@ export function createWorld(canvas, opts) {
     const geo = keep(new THREE.ExtrudeGeometry(shape, { depth: 0.36, bevelEnabled: true, bevelThickness: 0.24, bevelSize: 0.16, bevelSegments: 8, curveSegments: 14 }));
     geo.center();
     geo.computeVertexNormals();
-    const body = new THREE.Mesh(geo, mat("#ffd84a", { emissive: "#ffae00", emissiveIntensity: 0.25 }));
+    const body = new THREE.Mesh(geo, mat("#ffd84a", { emissive: "#ffae00", emissiveIntensity: sky.dark ? 0.6 : 0.25 }));
     body.castShadow = true;
     body.add(new THREE.Mesh(geo, lineMat("#c97a00")));
     body.position.y = 1.0;
@@ -601,6 +650,35 @@ export function createWorld(canvas, opts) {
     }
   }
 
+  // ── in the air: a few petals by day, slow fireflies at night; mist at dawn ──
+  const air = [];
+  const petalTex = drawn(64, 64, (x) => {
+    x.fillStyle = "#ffffff";
+    x.beginPath();
+    x.moveTo(32, 6);
+    x.bezierCurveTo(58, 18, 54, 50, 32, 58);
+    x.bezierCurveTo(10, 50, 6, 18, 32, 6);
+    x.fill();
+  });
+  const flyTex = softDot("rgba(255,244,170,1)", "rgba(255,214,90,0)");
+  for (let k = 0; k < (calm ? 0 : 9); k += 1) {
+    const fly = sky.air === "fireflies";
+    const s = new THREE.Sprite(keep(new THREE.SpriteMaterial({ map: fly ? flyTex : petalTex, color: fly ? "#ffffff" : ["#ffb3cf", "#ffd0a0", "#fff0f6"][k % 3], transparent: true, depthWrite: false })));
+    s.scale.setScalar(fly ? 0.42 : 0.2);
+    s.userData = { a: k * 2.4, r: 2.6 + ((k * 7) % 5) * 0.55, p: k / 9 };
+    air.push(s);
+    scene.add(s);
+  }
+  if (sky.mist) {
+    const mistTex = softDot("rgba(255,246,236,.9)", "rgba(255,240,228,0)");
+    for (let k = 0; k < count * 2; k += 1) {
+      const s = new THREE.Sprite(keep(new THREE.SpriteMaterial({ map: mistTex, transparent: true, depthWrite: false, opacity: sky.mist * 0.7 })));
+      s.scale.set(24, 5.5, 1);
+      s.position.set((k % 2 ? 1 : -1) * (4 + ((k * 5) % 9)), -4.2 - (k % 3), 2 - k * 6.6);
+      world.add(s);
+    }
+  }
+
   // ── names above the domes ─────────────────────────────────
   const labelEls = lessons.map((l) => {
     const el = document.createElement("span");
@@ -635,6 +713,10 @@ export function createWorld(canvas, opts) {
       .clone()
       .add(new THREE.Vector3(nextSide * 1.2, portrait ? 0.6 : 1.4, -2))
       .lerp(pos, 0.2);
+    // on a low, wide screen the camera steps back until the pin and the island both fit
+    const tall = 2 * goalPos.distanceTo(goalLook) * Math.tan((camera.fov * Math.PI) / 360) * Math.max(0.2, (h - insetTop - insetBottom) / h);
+    const back = full ? Math.min(1.45, Math.max(1, 11 / tall)) : 1;
+    if (back > 1) goalPos.sub(goalLook).multiplyScalar(back).add(goalLook);
     return { goalPos, goalLook };
   }
 
@@ -646,7 +728,7 @@ export function createWorld(canvas, opts) {
   }
   function enter() {
     if (moving || entering) return;
-    if (lessons[at].state === "locked") {
+    if (lessons[at].state === "locked" || lessons[at].state === "soon") {
       doors[at].shake = 1;
       headShake = 1;
       feel("oops", 1.4);
@@ -731,17 +813,30 @@ export function createWorld(canvas, opts) {
       const far = tmp.distanceTo(camera.position);
       tmp.project(camera);
       const show = tmp.z < 1 && far < 48 && !entering && !moving && Math.abs(i - at) <= 1;
-      el.style.opacity = show ? String(Math.min(1, (48 - far) / 14)) : "0";
+      el.style.opacity = show && (-tmp.y * 0.5 + 0.5) * h > insetTop + 34 ? String(Math.min(1, (48 - far) / 14)) : "0";
       el.style.transform = `translate(${(tmp.x * 0.5 + 0.5) * w}px, ${(-tmp.y * 0.5 + 0.5) * h}px) translate(-50%, -100%)`;
     });
   }
 
   // ── every frame ───────────────────────────────────────────
   let raf = 0;
+  let lastDrawn = 0; // when the last picture was drawn
+  let lively = performance.now() + 1500; // full speed until then, half speed at rest
+  let slow = 0;
+  let frames = 0;
   let active = false;
   function frame() {
     raf = 0;
     if (!active) return;
+    const nowMs = performance.now();
+    const busy = moving || entering || twirl > 0 || headShake > 0 || bits.length > 0;
+    if (busy) lively = nowMs + 1200; // and while the camera settles
+    if (nowMs > lively && nowMs - lastDrawn < 30) {
+      raf = requestAnimationFrame(frame);
+      return;
+    }
+    const gap = nowMs - lastDrawn;
+    lastDrawn = nowMs;
     const dt = Math.min(clock.getDelta(), 0.25);
     const time = clock.elapsedTime;
 
@@ -752,7 +847,7 @@ export function createWorld(canvas, opts) {
     let bank = 0;
     let pitch = 0;
     if (moving) {
-      moving.t = Math.min(1, moving.t + dt / (calm ? 0.8 : 2.1));
+      moving.t = Math.min(1, moving.t + dt / (calm ? 0.8 : 1.35));
       const t = moving.t;
       const crouch = 0.12;
       const u = t < crouch ? 0 : (t - crouch) / (1 - crouch);
@@ -779,7 +874,7 @@ export function createWorld(canvas, opts) {
         moving = null;
         if (then !== at) go(then);
         else {
-          feel(lessons[at].state === "locked" ? "idle" : "happy", 1.0);
+          feel(lessons[at].state === "locked" || lessons[at].state === "soon" ? "idle" : "happy", 1.0);
           onMove?.(at, false);
         }
       }
@@ -873,7 +968,7 @@ export function createWorld(canvas, opts) {
     }
     doors.forEach((door) => {
       if (door.halo) door.halo.material.opacity = calm ? 0.7 : 0.55 + Math.sin(time * 1.3) * 0.2;
-      if (!calm) door.pin.position.y = door.pin.userData.base + Math.sin(time * 1.4 + door.group.position.z) * 0.12;
+      if (!calm && door === doors[at]) door.pin.position.y = door.pin.userData.base + Math.sin(time * 1.4 + door.group.position.z) * 0.12;
       if (!door.shake) return;
       door.shake = Math.max(0, door.shake - dt * 1.6);
       door.hinge.rotation.y = Math.sin(door.shake * 30) * 0.08 * door.shake;
@@ -891,15 +986,40 @@ export function createWorld(canvas, opts) {
     camLook.lerp(goalLook, entering ? 1 : follow);
     camera.position.copy(camPos);
     camera.lookAt(camLook);
-    sun.position.copy(starPos).add(new THREE.Vector3(12, 22, 10));
+    sun.position.copy(starPos).add(new THREE.Vector3(...sky.sun.at));
     sun.target.position.copy(starPos);
     rim.position.copy(starPos).add(new THREE.Vector3(-8, 10, -18));
     rim.target.position.copy(starPos);
 
     if (!calm) {
-      stones.forEach((o) => (o.position.y = o.userData.base + Math.sin(time * 0.9 + o.userData.phase) * 0.07));
-      clouds.forEach((o) => (o.position.x += Math.sin(time * 0.12 + o.userData.drift) * 0.004));
+      tick.value = time;
+      trees.forEach((o) => (o.rotation.z = Math.sin(time * 0.8 + o.userData.phase) * 0.028));
+      const here = spotOf(at);
+      air.forEach((s) => {
+        const d = s.userData;
+        const p = (time * 0.055 + d.p) % 1;
+        if (sky.air === "fireflies") {
+          s.position.set(here.x + Math.cos(d.a + time * 0.16) * d.r, 0.9 + Math.sin(time * 0.5 + d.a) * 0.45 + d.p * 1.6, here.z + Math.sin(d.a + time * 0.13) * d.r + 0.8);
+          s.material.opacity = 0.6 + Math.sin(time * 0.9 + d.a) * 0.3;
+        } else {
+          s.position.set(here.x + Math.cos(d.a) * d.r + Math.sin(time * 0.7 + d.a) * 0.5 + p * 1.2, 4.2 - p * 4.1, here.z + Math.sin(d.a) * d.r + 0.6);
+          s.material.rotation = time * 0.5 + d.a;
+          s.material.opacity = Math.min(1, p * 8, (1 - p) * 8) * 0.95;
+        }
+      });
+      clouds.forEach((o) => (o.position.x = Math.sin(time * 0.12 + o.userData.lane) * 0.35));
     }
+    // a device that cannot keep up while things move: a little less fine, never below 1
+    if (busy && gap < 250) {
+      slow = slow * 0.95 + gap * 0.05;
+      if (slow > 27 && ratio > 1) {
+        ratio = Math.max(1, ratio - 0.35);
+        slow = 0;
+        renderer.setPixelRatio(ratio);
+      }
+    }
+    frames += 1;
+    if (busy || frames < 4 || frames % 4 === 0) renderer.shadowMap.needsUpdate = true;
     renderer.render(scene, camera);
     placeLabels();
     raf = requestAnimationFrame(frame);

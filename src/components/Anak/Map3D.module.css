@@ -4,17 +4,20 @@
   position: fixed;
   inset: 0;
   z-index: 0;
-  /* the sky leans to the book's colour (owner, 14 Dec 2026) */
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--book, #6c5ce7) 55%, #ffffff) 0%,
-    color-mix(in srgb, var(--book, #6c5ce7) 30%, #ffffff) 30%,
-    color-mix(in srgb, var(--book, #6c5ce7) 12%, #ffe4ee) 68%,
-    #fff0db 100%
-  );
+  /* the sky of the current prayer time is painted inside (skies.js) */
+  background: #dcebf3;
+}
+
+/* the painted sky behind the canvas, and the soft beams over it */
+.air {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
 }
 
 .canvas {
+  position: relative;
   display: block;
   width: 100%;
   height: 100%;
@@ -355,13 +358,11 @@
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
-  gap: 8px 10px;
-  padding: 10px 10px 10px 16px;
+  gap: 6px 10px;
+  padding: 6px 8px 6px 16px;
   border-radius: 24px;
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.93);
   box-shadow: 0 6px 0 rgba(221, 215, 255, 0.9), 0 14px 30px rgba(60, 40, 140, 0.14);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
 }
 .helloWords {
   display: grid;
@@ -381,13 +382,36 @@
   font-size: 0.85rem;
 }
 .helloCard .ring {
-  width: 50px;
-  height: 50px;
+  width: 44px;
+  height: 44px;
 }
 .helloCard .ring b {
-  width: 38px;
-  height: 38px;
-  font-size: 0.8rem;
+  width: 34px;
+  height: 34px;
+  font-size: 0.72rem;
+}
+/* the time of day the sky shows */
+.time {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-end: 8px;
+  color: var(--ink);
+  vertical-align: bottom;
+}
+/* where there is room, the next step sits beside the greeting: a lower card, a freer sky */
+@media (min-width: 600px) {
+  .helloNext {
+    grid-template-columns: 1fr auto auto;
+  }
+  .helloNext .nextPill {
+    grid-column: auto;
+    order: 1;
+    max-width: 230px;
+  }
+  .helloNext .ring {
+    order: 2;
+  }
 }
 .nextPill {
   grid-column: 1 / -1;

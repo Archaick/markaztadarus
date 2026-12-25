@@ -243,3 +243,22 @@ export function DoorIcon({ size = 24, className }) {
     </>,
   );
 }
+
+/** Daytime, beside the name of the prayer time. */
+export function SunIcon({ size = 18, className }) {
+  return box(
+    size,
+    className,
+    <>
+      {Array.from({ length: 8 }, (_, i) => (
+        <path key={i} d="M24 3 V9" stroke="#f2a100" strokeWidth="4.4" transform={`rotate(${i * 45} 24 24)`} />
+      ))}
+      <circle cx="24" cy="24" r="11" fill="#ffc531" stroke="#f2a100" strokeWidth="2.6" />
+    </>,
+  );
+}
+
+/** Night, beside the name of the prayer time. */
+export function MoonIcon({ size = 18, className }) {
+  return box(size, className, <path d="M30 6 A19 19 0 1 0 42 32 A16 16 0 0 1 30 6 Z" fill="#ffd968" stroke="#8a6bd8" strokeWidth="2.8" />);
+}

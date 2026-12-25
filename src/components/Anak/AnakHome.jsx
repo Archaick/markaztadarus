@@ -1,4 +1,4 @@
-import { Component, Suspense, lazy, useState } from "react";
+import { Component, Suspense, lazy, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { IconArrowRight } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
@@ -9,10 +9,12 @@ import { Bintang } from "./Bintang";
 import { Picture } from "./pictures";
 import Trail from "./Trail";
 import { can3D, useMapChoice } from "./map3dChoice";
-import { BookIcon, IslandIcon, ListMapIcon, PlayIcon } from "./AnakIcons";
+import { BookIcon, IslandIcon, ListMapIcon, MoonIcon, PlayIcon, SunIcon } from "./AnakIcons";
 import m from "./Map3D.module.css";
 import a from "./Anak.module.css";
 import { useSaveAhead } from "./saveAhead";
+import { SKIES } from "./skies";
+import { usePrayer } from "./prayerTime";
 
 // the 3D map downloads only when it is shown (owner, 13 Dec 2026)
 const Map3D = lazy(() => import("./Map3D"));
@@ -25,23 +27,44 @@ const BOOK_PICTURE = ["art:bacaQuran", "art:belajarGuru", "art:salatJamaah", "ar
 /** Home: hello, the next step, and the child's surahs under their books. */
 export default function AnakHome() {
   const { t } = useTranslation(NS);
-  const { learner, surahs, sections, overall, next } = useLearner();
+  const { learner, classes, surahs, sections, overall, next } = useLearner();
   useSaveAhead(surahs, sections);
   const name = (learner?.name || "").split(" ")[0];
   const sorted = [...surahs].sort((x, y) => anakOrder(x.lesson) - anakOrder(y.lesson));
-  // the surah the child is on: the first one not finished, in the books' order
-  const current = sorted.find((x) => x.percent < 100) || null;
+  // the surah the child is on: the first one with items not finished, in the books' order
+  const current = sorted.find((x) => x.total && x.percent < 100) || null;
   const books = ANAK_BOOKS.map((b) => ({ ...b, list: sorted.filter((s) => bookOf(s.lesson) === b.no) })).filter((b) => b.list.length);
   const nodesOf = (b) =>
     b.list.map((x) => ({
       key: x.lesson.id,
       to: `${ANAK}/surat/${x.lesson.id}`,
-      state: x.percent === 100 ? "done" : x === current ? "open" : "todo",
+      // a surah whose items are still being written waits as "coming soon"
+      state: !x.total ? "soon" : x.percent === 100 ? "done" : x === current ? "open" : "todo",
       text: String(x.lesson.surah || ""),
       percent: x.percent,
       label: x.lesson.title,
-      sub: x.percent === 100 ? t("home.finished") : t("home.items", { done: x.done, total: x.total }),
+      sub: !x.total ? t("map.soon") : x.percent === 100 ? t("home.finished") : t("home.items", { done: x.done, total: x.total }),
     }));
+  // with surahs still to come, the ring counts surahs, so it is not full before the book is
+  const waiting = sorted.some((x) => !x.total);
+  const percent = waiting && sorted.length ? Math.round(sorted.reduce((n, x) => n + x.percent, 0) / sorted.length) : overall.percent;
+  const said = !overall.total
+    ? t("home.empty")
+    : waiting
+      ? t("home.progressSurahs", { done: sorted.filter((x) => x.percent === 100).length, total: sorted.length })
+      : t("home.progress", { done: overall.done, total: overall.total });
+  // the sky of the current prayer time; never changed while Bintang flies or a door opens
+  const prayer = usePrayer(classes.find((c) => c.location?.lat != null)?.location);
+  const [skyKey, setSkyKey] = useState(prayer);
+  const spot = useRef({ at: null, busy: false, book: null });
+  useEffect(() => {
+    if (skyKey === prayer) return undefined;
+    const change = () => !spot.current.busy && setSkyKey(prayer);
+    change();
+    const id = setInterval(change, 1000);
+    return () => clearInterval(id);
+  }, [prayer, skyKey]);
+  const sky = SKIES[skyKey];
   // the home map: 3D where the device runs it well, else the flat path; either can be chosen
   const [mapChoice, setMapChoice] = useMapChoice();
   const [failed, setFailed] = useState(false);
@@ -61,7 +84,7 @@ export default function AnakHome() {
             {b.list.filter((x) => x.percent === 100).length}/{b.list.length}
           </span>
         </header>
-        <Trail color={BOOK_COLORS[b.no - 1]} say={current?.done ? t("home.sayNext") : t("home.sayStart")} nodes={nodesOf(b)} />
+        <Trail color={BOOK_COLORS[b.no - 1]} say={current?.done ? t("home.sayNext") : t("home.sayStart")} nodes={nodesOf(b).map((n) => (n.state === "soon" ? { ...n, state: "locked" } : n))} />
       </section>
     ));
   const [sheet, setSheet] = useState(false);
@@ -71,24 +94,33 @@ export default function AnakHome() {
   if (show3D && book) {
     return (
       <>
-        <TopBar clear />
+        <TopBar clear night={sky.night} />
         <main style={{ "--book": BOOK_COLORS[book.no - 1] }}>
           <MapGuard onFail={() => setFailed(true)}>
-            <Suspense fallback={<div className={m.loading} />}>
+            <Suspense fallback={<div className={m.loading} style={{ background: `linear-gradient(180deg, ${sky.sky.join(", ")})` }} />}>
               <Map3D
-                key={book.no}
+                key={`${book.no}-${sky.key}`}
+                sky={sky}
+                startAt={spot.current.book === book.no ? spot.current.at : null}
+                onAt={(at, busy) => (spot.current = { at: at ?? spot.current.at, busy, book: book.no })}
                 nodes={nodesOf(book)}
                 color={BOOK_COLORS[book.no - 1]}
                 onFail={() => setFailed(true)}
                 top={
                   <>
-                    <section className={m.helloCard}>
+                    <section className={`${m.helloCard} ${nextTo ? m.helloNext : ""}`}>
                       <div className={m.helloWords}>
                         <b>{t("home.hello", { name })}</b>
-                        <small>{overall.total ? t("home.progress", { done: overall.done, total: overall.total }) : t("home.empty")}</small>
+                        <small>
+                          <span className={m.time}>
+                            {sky.dark ? <MoonIcon size={16} /> : <SunIcon size={16} />}
+                            {t(`sky.${sky.key}`)}
+                          </span>
+                          {said}
+                        </small>
                       </div>
-                      <div className={`${a.ring} ${m.ring}`} style={{ "--p": overall.percent }} aria-label={`${overall.percent}%`}>
-                        <b>{overall.percent}%</b>
+                      <div className={`${a.ring} ${m.ring}`} style={{ "--p": percent }} aria-label={`${percent}%`}>
+                        <b>{percent}%</b>
                       </div>
                       {nextTo && (
                         <Link to={nextTo} className={m.nextPill}>
@@ -161,10 +193,10 @@ export default function AnakHome() {
           <div className={a.helloWords}>
             <small>{t("home.greet")}</small>
             <h1 className={a.helloTitle}>{t("home.name", { name })}</h1>
-            <p className={a.helloText}>{overall.total ? t("home.progress", { done: overall.done, total: overall.total }) : t("home.empty")}</p>
+            <p className={a.helloText}>{said}</p>
           </div>
-          <div className={a.ring} style={{ "--p": overall.percent }} aria-label={`${overall.percent}%`}>
-            <b>{overall.percent}%</b>
+          <div className={a.ring} style={{ "--p": percent }} aria-label={`${percent}%`}>
+            <b>{percent}%</b>
           </div>
         </section>
 

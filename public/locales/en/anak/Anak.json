@@ -50,6 +50,7 @@
   "home": {
     "hello": "Assalamu'alaikum, {{name}}!",
     "progress": "{{done}} of {{total}} items done. Well done!",
+    "progressSurahs": "{{done}} of {{total}} surahs done. Well done!",
     "empty": "Surahs from your teacher will appear here.",
     "next": "Continue",
     "book": "Book {{n}}",
@@ -177,7 +178,17 @@
       "Boing!"
     ]
   },
+  "sky": {
+    "subuh": "Fajr",
+    "dhuha": "Duha",
+    "dzuhur": "Dhuhr",
+    "ashar": "Asr",
+    "maghrib": "Maghrib",
+    "isya": "Isha"
+  },
   "map": {
+    "soon": "Coming soon",
+    "soonToast": "This surah is coming soon!",
     "title": "Surah map",
     "toFlat": "Simple map",
     "to3d": "3D map",
