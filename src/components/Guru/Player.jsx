@@ -560,6 +560,8 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
               bigLabel={t("player.traceBig")}
               smallLabel={t("player.traceSmall")}
               hint={traced ? t("player.traceReady") : t("player.traceHint")}
+              againHint={t("player.traceAgain")}
+              marksHint={t("player.traceMarks")}
             />
           ) : (
             <p className={styles.traceHint}>…</p>

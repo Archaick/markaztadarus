@@ -127,7 +127,9 @@
     "circleHint": "Tap the right word to circle it.",
     "underlineHint": "Tap the right word to underline it.",
     "traceClear": "Clear",
-    "traceHint": "Follow the letters until the bar is full.",
+    "traceHint": "Start at the green dot and follow the letters, word by word.",
+    "traceAgain": "Slowly now. Follow the line of the letters, don’t rub over them. Try this word again.",
+    "traceMarks": "Now the dots and harakat: touch each dot and trace each haraka, one at a time.",
     "traceReady": "Well done! Now press Check.",
     "traceBig": "Full screen",
     "traceSmall": "Smaller"

@@ -2821,6 +2821,50 @@
 .traceKids .traceBar i {
   background: linear-gradient(90deg, #ffd84d, #ffb300);
 }
+/* where to put the finger next: a quiet dot, slowly breathing */
+.traceStart {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #12b886;
+  box-shadow: 0 2px 8px rgba(18, 90, 70, 0.4);
+  pointer-events: none;
+  animation: traceStart 2.4s ease-in-out infinite;
+}
+/* a dot or a haraka to write next: a ring around it, never over it */
+.traceStart.traceRing {
+  width: var(--ring);
+  height: var(--ring);
+  margin: calc(var(--ring) / -2) 0 0 calc(var(--ring) / -2);
+  border: 2.5px solid #12b886;
+  background: none;
+  box-shadow: none;
+  animation: none;
+}
+@keyframes traceStart {
+  50% {
+    box-shadow: 0 2px 8px rgba(18, 90, 70, 0.4), 0 0 0 9px rgba(18, 184, 134, 0.2);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .traceStart {
+    animation: none;
+  }
+}
+.traceCount {
+  color: var(--muted);
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+.traceHint.traceAgain {
+  color: #b4540a;
+}
+.traceBig .traceHint.traceAgain {
+  display: block;
+}
 .traceClear {
   display: inline-flex;
   align-items: center;

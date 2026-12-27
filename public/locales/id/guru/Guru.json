@@ -127,7 +127,9 @@
     "circleHint": "Ketuk kata yang benar untuk melingkarinya.",
     "underlineHint": "Ketuk kata yang benar untuk menggarisbawahinya.",
     "traceClear": "Hapus",
-    "traceHint": "Ikuti huruf-hurufnya sampai bilah penuh.",
+    "traceHint": "Mulai dari titik hijau, lalu ikuti garis hurufnya, kata demi kata.",
+    "traceAgain": "Pelan-pelan, ya. Ikuti garis hurufnya, jangan digosok. Ulangi kata ini.",
+    "traceMarks": "Sekarang titik dan harakatnya: sentuh titiknya, tebalkan harakatnya satu per satu.",
     "traceReady": "Bagus! Sekarang tekan Periksa.",
     "traceBig": "Layar penuh",
     "traceSmall": "Kecilkan"
