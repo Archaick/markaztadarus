@@ -48,14 +48,18 @@ export default function AnakSection() {
   const showTz = tz && (tzNow || (mine && !mine.done));
   const save = (r) => saveProgress(section, r).catch((err) => console.error("Could not save progress:", err));
 
-  const sendTz = async ({ blob, seconds, text }) => {
+  // one of the two sections; the item is finished with the last (`x` null: with what was sent before)
+  const sendTz = async (x, { key, last }) => {
+    const keep = (sent) => saveProgress(section, { tazkiyah: key === "amaliyah" ? { amaliyah: sent } : sent, pending: !last });
+    if (!x) return saveProgress(section, { tazkiyah: mine.tazkiyah });
+    const { blob, seconds, text } = x;
     const at = new Date().toISOString();
-    if (!blob) return saveProgress(section, { tazkiyah: { text, at } });
+    if (!blob) return keep({ text, at });
     const ext = blob.type.includes("mp4") ? "m4a" : blob.type.includes("ogg") ? "ogg" : "webm";
     const audioPath = `anak/${uid}/${section.id}/${Date.now()}.${ext}`;
     const file = ref(storage, audioPath);
     await uploadBytes(file, blob, { contentType: blob.type || "audio/webm" });
-    return saveProgress(section, { tazkiyah: { audioUrl: await getDownloadURL(file), audioPath, seconds, at } });
+    return keep({ audioUrl: await getDownloadURL(file), audioPath, seconds, at });
   };
   const tzProps = { section, mode: tazkiyahMode(book), title: sectionTitle(section, t), mine, send: sendTz, locked: watching };
 

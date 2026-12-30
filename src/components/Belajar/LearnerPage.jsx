@@ -8,7 +8,7 @@ import { formatDateTime, timeAgo } from "../Internal/timeAgo";
 import { useBelajar } from "./BelajarData";
 import MoveLearners from "./MoveLearners";
 import { removeLearner, saveNote } from "./actions";
-import { BASE, MAX_TRIES, NS, answerTasks, byBook, classLabel, fiveTOf, kindOf, learnerPath, sectionTitle, triesOf } from "./belajarSchema";
+import { answerTasks, BASE, byBook, classLabel, fiveTOf, kindOf, learnerPath, MAX_TRIES, NS, sectionTitle, TAZKIYAH_PARTS, tazkiyahSent, triesOf } from "./belajarSchema";
 import { reportOf, useProgressOf, waitsForNote } from "./learnerReport";
 import { DeleteTeacher } from "./TeachersPage";
 import shared from "./Belajar.module.css";
@@ -307,20 +307,20 @@ function Item({ no, step, learner, user, kids, begun }) {
       {open && more && (
         <div className={styles.itemMore}>
           {hasAnswers && <WrittenAnswers section={section} progress={p} learner={learner} user={user} />}
-          {p?.tazkiyah && <TazkiyahAnswer tazkiyah={p.tazkiyah} />}
+          {TAZKIYAH_PARTS.map((k) => tazkiyahSent(p?.tazkiyah, k) && <TazkiyahAnswer key={k} name={k} tazkiyah={tazkiyahSent(p.tazkiyah, k)} />)}
         </div>
       )}
     </li>
   );
 }
 
-/** A child's tazkiyah (the children's books): their recording, or what they wrote. */
-function TazkiyahAnswer({ tazkiyah }) {
+/** One section of a child's tazkiyah (the children's books): their recording, or what they wrote. */
+function TazkiyahAnswer({ name, tazkiyah }) {
   const { t } = useTranslation(NS);
   return (
     <div className={shared.answers}>
       <Text size="xs" fw={700} c="dimmed">
-        {t("tazkiyah.heading")}
+        {t(`tazkiyah.${name}`)}
       </Text>
       {tazkiyah.audioUrl && <audio controls preload="none" src={tazkiyah.audioUrl} style={{ width: "100%", marginTop: 4 }} />}
       {tazkiyah.text && (

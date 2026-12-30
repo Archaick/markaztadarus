@@ -214,6 +214,24 @@ export function tazkiyahParts(tz, mode) {
   const m = /^\s*([^\n]*[?؟])\s*\n\s*([\s\S]+)$/.exec(text);
   return m ? { question: m[1].trim(), words: m[2].trim() } : { question: "", words: text };
 }
+/**
+ * A tazkiyah's two sections (owner, 30 Dec 2026), each with its own question, words and
+ * answer: imaniyah ("Aku meyakini …") and amaliyah ("Aku akan …"). Imaniyah keeps the fields
+ * a tazkiyah had when it was one; amaliyah sits beside them under its own name, in the
+ * section and in the child's progress alike.
+ */
+export const TAZKIYAH_PARTS = ["imaniyah", "amaliyah"];
+export const tazkiyahOf = (tz, key, mode) => tazkiyahParts(key === "imaniyah" ? tz : tz?.amaliyah || { question: "" }, mode);
+/** What the child is asked, in order: the sections with something written; none at all: one, unnamed. */
+export function tazkiyahSteps(tz, mode) {
+  const steps = TAZKIYAH_PARTS.map((key) => ({ key, ...tazkiyahOf(tz, key, mode) })).filter((x) => x.question.trim() || (mode !== "write" && x.words.trim()));
+  return steps.length ? steps : [{ key: "imaniyah", unnamed: true, question: "", words: "" }];
+}
+/** What a child sent for one of the two, or null. */
+export const tazkiyahSent = (sent, key) => {
+  const x = key === "imaniyah" ? sent : sent?.amaliyah;
+  return x?.audioUrl || x?.text ? x : null;
+};
 /** Whether a children's section ends with a tazkiyah. */
 export const hasTazkiyah = (section) => TAZKIYAH_KEYS.includes(section?.key) || !!section?.tazkiyah;
 
@@ -249,7 +267,7 @@ export function surahReport(steps) {
       if (box.tazkiyah && hasTazkiyah(section)) {
         of += 1;
         if (progress?.tazkiyah) {
-          got += 1;
+          got += progress.done ? 1 : 0.5; // one of its two sections sent, the other still to come
           started = true;
         }
       }

@@ -102,6 +102,9 @@
   },
   "tz": {
     "badge": "Tazkiyah",
+    "imaniyah": "Tazkiyah Imaniyah",
+    "amaliyah": "Tazkiyah Amaliyah",
+    "sendNext": "Kirim & lanjut",
     "ask": {
       "read": "Ucapkan kata-kata ini dengan suaramu, lalu rekam.",
       "write": "Tuliskan idemu sendiri.",

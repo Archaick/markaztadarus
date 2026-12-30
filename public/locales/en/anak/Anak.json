@@ -103,6 +103,9 @@
   },
   "tz": {
     "badge": "Tazkiyah",
+    "imaniyah": "Tazkiyah Imaniyah",
+    "amaliyah": "Tazkiyah Amaliyah",
+    "sendNext": "Send and continue",
     "ask": {
       "read": "Say these words in your own voice, and record them.",
       "write": "Write your own idea.",

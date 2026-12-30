@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useAccess } from "../Internal/accessContext";
 import { useBelajar } from "./BelajarData";
 import { deleteSection, saveSectionContent } from "./actions";
-import { BASE, NS, blankQuestion, hasOwnReading, bookOf, cleanReading, fiveTOf, hasTazkiyah, isTilawah, kindOf, learnerSections, materialsFor, newId, questionIssues, sectionTitle, tazkiyahMode, tazkiyahParts } from "./belajarSchema";
+import { BASE, NS, blankQuestion, hasOwnReading, bookOf, cleanReading, fiveTOf, hasTazkiyah, isTilawah, kindOf, learnerSections, materialsFor, newId, questionIssues, sectionTitle, tazkiyahMode, tazkiyahOf, TAZKIYAH_PARTS } from "./belajarSchema";
 import { dropDraft, useSectionDraft } from "./sectionDraft";
 import PageEditor from "./PageEditor";
 import PdfSlot from "./PdfSlot";
@@ -103,7 +103,11 @@ export default function SectionPage() {
   // the children's items 4–9 end with the child's tazkiyah, done in the way their book asks
   const tazkiyah = lesson.program === "anak" && hasTazkiyah(section);
   const tzMode = tazkiyahMode(bookOf(lesson));
-  const tzParts = tazkiyahParts(value.tazkiyah, tzMode);
+  const tzParts = Object.fromEntries(TAZKIYAH_PARTS.map((k) => [k, tazkiyahOf(value.tazkiyah, k, tzMode)]));
+  // imaniyah in the fields it always had, amaliyah beside them
+  const tzStored = ({ imaniyah: i, amaliyah: m }) => ({ question: i.question, text: i.words, amaliyah: { question: m.question, text: m.words } });
+  const setTz = (k, patch) => set({ tazkiyah: tzStored({ ...tzParts, [k]: { ...tzParts[k], ...patch } }) });
+  const tzClean = ({ question, words }) => ({ question: question.trim().slice(0, 2000), words: words.trim().slice(0, 4000) });
   const tzStep = (go) => <Tazkiyah section={value} mode={tzMode} title={name} onDone={go} onSkip={go} />;
 
   // what a teacher can look back at from this item, with the changes not saved yet
@@ -122,7 +126,7 @@ export default function SectionPage() {
         reading: cleanReading(reading),
         parts,
         tasks: tasks.filter((x) => x.prompt.trim()).map((x) => (x.points ? { ...x, points: x.points.map((p) => p.trim()).filter(Boolean).slice(0, 10) } : x)),
-        ...(tazkiyah && { tazkiyah: { question: tzParts.question.trim().slice(0, 2000), text: tzParts.words.trim().slice(0, 4000) } }),
+        ...(tazkiyah && { tazkiyah: tzStored({ imaniyah: tzClean(tzParts.imaniyah), amaliyah: tzClean(tzParts.amaliyah) }) }),
       });
       saved();
     } catch (err) {
@@ -419,29 +423,41 @@ export default function SectionPage() {
               <Text size="sm" c="dimmed" mb="sm">
                 {t(`tazkiyah.mode.${tzMode}`, { n: bookOf(lesson) })} {t("tazkiyah.when")}
               </Text>
-              <Textarea
-                label={t("tazkiyah.question")}
-                description={t(tzMode === "write" ? "tazkiyah.textWriteHint" : "tazkiyah.questionHint")}
-                autosize
-                minRows={2}
-                maxLength={2000}
-                dir="auto"
-                value={tzParts.question}
-                onChange={(e) => set({ tazkiyah: { question: e.currentTarget.value, text: tzParts.words } })}
-              />
-              {tzMode !== "write" && (
-                <Textarea
-                  mt="md"
-                  label={t(tzMode === "read" ? "tazkiyah.words" : "tazkiyah.wordsFree")}
-                  description={t(tzMode === "read" ? "tazkiyah.wordsHint" : "tazkiyah.wordsFreeHint")}
-                  autosize
-                  minRows={2}
-                  maxLength={4000}
-                  dir="auto"
-                  value={tzParts.words}
-                  onChange={(e) => set({ tazkiyah: { question: tzParts.question, text: e.currentTarget.value } })}
-                />
-              )}
+              {TAZKIYAH_PARTS.map((k) => (
+                <div key={k} data-tz={k} style={{ marginTop: 14, padding: 16, border: "1px solid #e3e8ef", borderRadius: 14, background: "#fff" }}>
+                  <Text fw={800} c="#003366">
+                    {t(`tazkiyah.${k}`)}
+                  </Text>
+                  <Text size="sm" c="dimmed" mb="sm">
+                    {t(`tazkiyah.${k}Hint`)}
+                  </Text>
+                  <Textarea
+                    label={t("tazkiyah.question")}
+                    description={t(tzMode === "write" ? "tazkiyah.textWriteHint" : "tazkiyah.questionHint")}
+                    placeholder={t(`tazkiyah.${k}Example`)}
+                    autosize
+                    minRows={2}
+                    maxLength={2000}
+                    dir="auto"
+                    value={tzParts[k].question}
+                    onChange={(e) => setTz(k, { question: e.currentTarget.value })}
+                  />
+                  {tzMode !== "write" && (
+                    <Textarea
+                      mt="md"
+                      label={t(tzMode === "read" ? "tazkiyah.words" : "tazkiyah.wordsFree")}
+                      description={t(tzMode === "read" ? "tazkiyah.wordsHint" : "tazkiyah.wordsFreeHint")}
+                      placeholder={t(`tazkiyah.${k}Words`)}
+                      autosize
+                      minRows={2}
+                      maxLength={4000}
+                      dir="auto"
+                      value={tzParts[k].words}
+                      onChange={(e) => setTz(k, { words: e.currentTarget.value })}
+                    />
+                  )}
+                </div>
+              ))}
               <Button mt="md" size="xs" variant="light" color="#003366" leftSection={<IconPlayerPlayFilled size={14} />} onClick={() => setTryTz(true)}>
                 {t("tazkiyah.try")}
               </Button>

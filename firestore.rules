@@ -834,16 +834,23 @@ service cloud.firestore {
       allow delete: if isSuperAdmin() && marked("belajar_learners~" + uid); // whole items: the super admin only
     }
 
+    function validTazkiyah(tz) {
+      return tz.get("text", "") is string && tz.get("text", "").size() <= 4000
+        && tz.get("audioUrl", "") is string && tz.get("audioUrl", "").size() <= 1000
+        && tz.get("audioPath", "") is string && tz.get("audioPath", "").size() <= 300;
+    }
     function validProgress() {
       let data = request.resource.data;
       return data.keys().hasOnly(["uid", "lessonId", "sectionId", "sectionKey", "best", "last", "max", "attempts", "done", "doneAt", "answers", "submittedAt", "updatedAt", "note", "noteBy", "noteAt", "auditId", "tazkiyah", "first", "final"])
         && data.uid is string && data.sectionId is string && data.lessonId is string
         // the children's books: a child's tazkiyah, what they wrote and/or the link to their recording
+        // (imaniyah in the first fields, amaliyah under its own name)
         && (!("tazkiyah" in data) || (data.tazkiyah is map
-          && data.tazkiyah.keys().hasOnly(["text", "audioUrl", "audioPath", "seconds", "at"])
-          && data.tazkiyah.get("text", "") is string && data.tazkiyah.get("text", "").size() <= 4000
-          && data.tazkiyah.get("audioUrl", "") is string && data.tazkiyah.get("audioUrl", "").size() <= 1000
-          && data.tazkiyah.get("audioPath", "") is string && data.tazkiyah.get("audioPath", "").size() <= 300))
+          && data.tazkiyah.keys().hasOnly(["text", "audioUrl", "audioPath", "seconds", "at", "amaliyah"])
+          && validTazkiyah(data.tazkiyah)
+          && (!("amaliyah" in data.tazkiyah) || (data.tazkiyah.amaliyah is map
+            && data.tazkiyah.amaliyah.keys().hasOnly(["text", "audioUrl", "audioPath", "seconds", "at"])
+            && validTazkiyah(data.tazkiyah.amaliyah)))))
         && data.get("answers", {}) is map && data.get("answers", {}).size() <= 40
         && data.get("attempts", 0) is int && data.get("attempts", 0) <= 100000;
     }
