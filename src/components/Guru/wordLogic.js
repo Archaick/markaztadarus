@@ -1,6 +1,6 @@
 // The three word types (Fill in the Blanks, Word Ordering, Circle the Word):
 // marking and the answer in words, shared by the player and the admin pages.
-import { BLANK_RE, bankOf, keyOf } from "../Belajar/belajarSchema";
+import { bankOf, BLANK_RE, keyOf, matchFits } from "../Belajar/belajarSchema";
 
 /** The same shuffle for one question every time it shows. */
 export const shuffle = (n, seed) => {
@@ -34,3 +34,16 @@ export function wordsAnswer(q) {
   if (q.type === "circle") return (q.rows || []).map((r, i) => `${i + 1}. ${(r.options || [])[r.correct] ?? "?"}`).join("\n");
   return "";
 }
+
+/** Whether every answer stands straight across from its row. */
+export const isStraight = (q, order) => (q.left || []).every((_, k) => matchFits(q, k, order[k]));
+/**
+ * The order of the answers in a matching question: the admin's own (`q.order`), else
+ * shuffled, and then never by chance each one straight across from its row.
+ */
+export const matchOrder = (q) => {
+  const n = (q.right || []).length;
+  if (Array.isArray(q.order) && q.order.length === n && new Set(q.order).size === n && q.order.every((j) => Number.isInteger(j) && j >= 0 && j < n)) return q.order;
+  const order = shuffle(n, q.id);
+  return n > 1 && isStraight(q, order) ? [...order.slice(1), order[0]] : order;
+};

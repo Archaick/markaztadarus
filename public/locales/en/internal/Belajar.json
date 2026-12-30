@@ -193,10 +193,19 @@
   "question": {
     "stem": "Write the question…",
     "addOption": "Add option",
-    "matchHint": "For each row on the left, pick its correct match on the right. Teachers see the right-hand options shuffled.",
+    "matchHint": "Write each item with its answer beside it. Below, see the order teachers will get and change it if you like.",
     "left": "Left (e.g. Ayat 1-4)",
-    "right": "Right-hand options",
-    "pick": "Correct match",
+    "pick": "Its answer (e.g. Praise of Allah)",
+    "extras": "Extra wrong answers",
+    "addExtra": "Extra wrong answer (optional)",
+    "orderTitle": "The answers as they will be shown",
+    "orderAuto": "Automatic",
+    "orderOwn": "Your own order",
+    "orderShuffle": "Shuffle",
+    "orderStraight": "Straight lines",
+    "orderReset": "Back to automatic",
+    "orderUp": "Move up",
+    "orderDown": "Move down",
     "addPair": "Add pair",
     "explanation": "Explanation (optional)",
     "explanationHint": "Shown to the teacher after answering.",
@@ -638,6 +647,10 @@
     "choicePh": "Word…"
   },
   "listen": {
+    "showAs": "The choices show",
+    "asText": "The ayah's text",
+    "asNumber": "The ayah's number",
+    "inOrder": "The numbers are shown in order, smallest first.",
     "noSurah": "This surah has no surah number yet. Open the surah card, press the pencil (Edit surah) and fill in the Surah number.",
     "ayah": "Ayah to play",
     "ayahHint": "Its text and recitation come from AlQuran.cloud.",
@@ -829,7 +842,7 @@
     },
     "question": {
       "explanationHint": "Shown to the child after answering.",
-      "matchHint": "For each row on the left, pick its correct match on the right. Children see the right-hand options shuffled."
+      "matchHint": "Write each item with its answer beside it. Below, see the order children will get and change it if you like."
     },
     "recite": {
       "note": "Children see the full recitation: every ayah in Uthmani script, each with its own play button, above the PDF.",

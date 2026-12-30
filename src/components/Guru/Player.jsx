@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { IconBooks, IconCheck, IconClock, IconRefresh, IconStarFilled, IconTarget, IconVolume, IconVolumeOff, IconX } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
-import { AYAH_TYPES, STEM_OPTIONAL, audioRef, isArabic, keyOf, questionsOf, stripMarks, textDir, traceAyah, traceWords, MAX_TRIES } from "../Belajar/belajarSchema";
+import { AYAH_TYPES, STEM_OPTIONAL, asPlayed, audioRef, isArabic, keyOf, matchFits, questionsOf, stripMarks, textDir, traceAyah, traceWords, MAX_TRIES } from "../Belajar/belajarSchema";
 import { play, setSoundOn, soundOn } from "./sounds";
 import PdfFull from "./PdfFull";
 import { useScrollLock } from "./scrollLock";
@@ -9,7 +9,7 @@ import Sky, { FIVE_COLOR, fiveNames, quizShares, sharesOf } from "./Sky";
 import ArabicText from "./ArabicText";
 import TraceBoard from "./TraceBoard";
 import { CircleRows, WordBank } from "./WordQuestions";
-import { rowsRight, shuffle, wordsAnswer, wordsRight } from "./wordLogic";
+import { matchOrder, rowsRight, shuffle, wordsAnswer, wordsRight } from "./wordLogic";
 import { Picture } from "../Anak/pictures";
 import StarGuide, { Bintang } from "../Anak/Bintang";
 import { ANAK_DEFAULT, arabicDigits, knownReciter, useReciter, useSurah } from "./quranApi";
@@ -62,7 +62,7 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
   const { t } = useTranslation(NS);
   const { t: tr } = useTranslation("guru/Reading");
   const [looking, setLooking] = useState(false); // the surah's materials, open over the questions
-  const latest = useMemo(() => questionsOf(section), [section]);
+  const latest = useMemo(() => questionsOf(section).map(asPlayed), [section]);
   const [questions, setQuestions] = useState(latest); // the ones being played
   const [queue, setQueue] = useState(() => questions.map((_, i) => i));
   const [pos, setPos] = useState(0);
@@ -104,7 +104,7 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
               ? traced
               : false;
   const order = useMemo(
-    () => (q?.type === "match" ? shuffle(q.right.length, q.id) : q?.type === "listen" ? shuffle((q.options || []).length, q.id) : q?.type === "which" ? ascending(q.options || []) : []),
+    () => (q?.type === "match" ? matchOrder(q) : q?.type === "listen" ? shuffle((q.options || []).length, q.id) : q?.type === "which" ? ascending(q.options || []) : []),
     [q]
   );
   // the surah's text and recitation, in the teacher's reciter (else the item's): for
@@ -185,7 +185,7 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
   };
 
   const checkNow = () => {
-    if (q.type === "match") mark(q.left.every((_, k) => pairs[k] === q.answer[k]));
+    if (q.type === "match") mark(q.left.every((_, k) => matchFits(q, k, pairs[k])));
     else if (WORD_TYPES.includes(q.type)) mark(wordsRight(q, places));
     else if (q.type === "circle") mark(rowsRight(q, rowPicks));
     else if (q.type === "trace") mark(true);
@@ -710,7 +710,7 @@ function MatchBoard({ q, order, pairs, leftOn, verdict, onLeft, onRight }) {
   }, [measure]);
 
   const colorOf = (k) => PAIR_COLORS[k % PAIR_COLORS.length];
-  const judged = (k) => (verdict ? (pairs[k] === q.answer[k] ? "var(--ok)" : "var(--bad)") : colorOf(k));
+  const judged = (k) => (verdict ? (matchFits(q, k, pairs[k]) ? "var(--ok)" : "var(--bad)") : colorOf(k));
 
   return (
     <div className={styles.match} ref={box}>
@@ -718,7 +718,7 @@ function MatchBoard({ q, order, pairs, leftOn, verdict, onLeft, onRight }) {
         {lines.map((l) => (
           <g key={`${l.k}-${l.j}`}>
             <path d={l.d} className={styles.matchHalo} />
-            <path d={l.d} pathLength="1" className={`${styles.matchLine} ${verdict && pairs[l.k] !== q.answer[l.k] ? styles.matchLineWrong : ""}`} style={{ stroke: judged(l.k) }} />
+            <path d={l.d} pathLength="1" className={`${styles.matchLine} ${verdict && !matchFits(q, l.k, pairs[l.k]) ? styles.matchLineWrong : ""}`} style={{ stroke: judged(l.k) }} />
           </g>
         ))}
       </svg>

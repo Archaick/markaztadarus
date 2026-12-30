@@ -361,6 +361,7 @@ export function QuestionCard({ n, q, first, last, onView, onEdit, onRemove, onMo
             {[q.showText !== false && t("which.showText"), q.audio && t("which.audio")].filter(Boolean).join(" · ") || "…"}
           </span>
         )}
+        {q.type === "listen" && q.numbers && <span className={styles.qopt}>{t("listen.asNumber")}</span>}
         {AYAH_TYPES.includes(q.type) ? (
           (q.options || []).map((no) => (
             <span key={no} className={`${styles.qopt} ${no === q.answer ? styles.qoptRight : ""}`}>

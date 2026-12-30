@@ -253,6 +253,7 @@ export const FIVE_T = ["tamhid", "tilawah", "tafsir", "tadabbur", "tazkiyah"];
 // order: words put back in the order of the sentence; circle: rows of a
 // sentence and its words, the right one circled (or underlined), as in the book.
 // listen: an ayah of the surah is played; the teacher picks its text among a few ayat
+//   (or, with `numbers`, its number: the player then asks it as a "which" that is only heard)
 // which: an ayah is shown and/or played; the teacher picks its number
 // trace: a word, or words of an ayah, traced over with a finger (owner, 9 Dec 2026)
 export const QUESTION_TYPES = ["single", "truefalse", "multi", "match", "fillblank", "order", "circle", "listen", "which", "trace"];
@@ -306,15 +307,33 @@ export const newId = () => Math.random().toString(36).slice(2, 10);
 export const blankQuestion = (type = "single") => {
   const base = { id: newId(), type, stem: "", explanation: "" };
   if (type === "truefalse") return { ...base, options: ["Benar", "Salah"], correct: [] };
-  if (type === "match") return { ...base, left: ["", ""], right: ["", ""], answer: [null, null] };
+  if (type === "match") return { ...base, left: ["", ""], right: ["", ""], answer: [0, 1] };
   if (type === "fillblank") return { ...base, sentence: "", answers: [], decoys: [] };
   if (type === "order") return { ...base, words: ["", "", ""], decoys: [], dir: "rtl" };
-  if (type === "listen") return { ...base, surah: null, ayah: null, options: [], answer: null };
+  if (type === "listen") return { ...base, surah: null, ayah: null, options: [], answer: null, numbers: false };
   if (type === "which") return { ...base, surah: null, ayah: null, options: [], answer: null, showText: true, audio: true };
   if (type === "trace") return { ...base, source: "text", text: "", surah: null, ayah: null, from: null, to: null };
   if (type === "circle") return { ...base, mode: "circle", rows: [{ sentence: "", options: ["", ""], correct: null }] };
   return { ...base, options: ["", "", "", ""], correct: [] };
 };
+
+/**
+ * Matching as the admin edits it: each row with its own answer, then any extra wrong
+ * answers. `order` (optional): the admin's own order of the answers. Kept as `right` = the rows' answers in order + the extras, `answer[k]` = k.
+ * Older questions pointed at a separate list of options; they read the same way here.
+ */
+export function matchRows(q) {
+  const right = q.right || [];
+  const answer = q.answer || [];
+  const known = (a) => a !== null && a !== undefined && right[a] !== undefined;
+  const rows = (q.left || []).map((left, k) => ({ left, right: known(answer[k]) ? right[answer[k]] : "" }));
+  const old = rows.some((_, k) => !known(answer[k]));
+  const extras = right.filter((x, j) => !answer.includes(j) && (!old || (x || "").trim()));
+  return { rows, extras };
+}
+export const fromMatchRows = (rows, extras) => ({ left: rows.map((r) => r.left), right: [...rows.map((r) => r.right), ...extras], answer: rows.map((_, k) => k) });
+/** The option `j` is right for the row `k`: also when two options read the same. */
+export const matchFits = (q, k, j) => j !== undefined && (j === q.answer[k] || (q.right[j] || "").trim() === (q.right[q.answer[k]] || "").trim());
 
 /** The three word types say what to do on their own, so their question line may stay empty. */
 export const STEM_OPTIONAL = ["fillblank", "order", "circle", "listen", "which", "trace"];
@@ -393,6 +412,8 @@ export const traceWords = (ayahText, q) => {
 /** A trace question that takes its words from an ayah. */
 export const traceAyah = (q) => (q?.type === "trace" && q.source === "ayah" && Number(q.surah) > 0 && Number(q.ayah) > 0 ? { surah: Number(q.surah), ayah: Number(q.ayah) } : null);
 
+/** "Listen & choose" answered by the ayah's number: played exactly as a "which" that is only heard. */
+export const asPlayed = (q) => (q.type === "listen" && q.numbers ? { ...q, type: "which", showText: false, audio: true } : q);
 export const questionsOf = (section) => (section?.parts || []).flatMap((p) => p.questions || []);
 
 export const issuesOfSection = (section) => questionsOf(section).filter((q) => questionIssues(q).length).length;

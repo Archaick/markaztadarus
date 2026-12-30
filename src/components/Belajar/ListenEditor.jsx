@@ -1,4 +1,4 @@
-import { Alert, Button, Group, Loader, MultiSelect, Select, Switch, Text, Textarea } from "@mantine/core";
+import { Alert, Button, Group, Loader, MultiSelect, SegmentedControl, Select, Switch, Text, Textarea } from "@mantine/core";
 import { IconAlertTriangle, IconCheck, IconRefresh, IconWand } from "@tabler/icons-react";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -54,9 +54,24 @@ function SurahState({ n, error, retry }) {
   return <Loader size="sm" />;
 }
 
+/** The choices as ayah numbers, the right one ticked. */
+const NumberChoices = ({ options, ayah }) => (
+  <Group gap={8} data-which-choices>
+    {options.map((no) => (
+      <span key={no} className={`${styles.whichOpt} ${no === ayah ? styles.whichOptRight : ""}`} data-option={no}>
+        {no === ayah && <IconCheck size={14} color="teal" />}
+        <span className={rec.numAr} lang="ar">
+          {arabicDigits(no)}
+        </span>
+        <span>{no}</span>
+      </span>
+    ))}
+  </Group>
+);
+
 /**
  * "Dengarkan & pilih": the ayah to play, and the other ayat of the same surah
- * shown beside its text. The texts come from AlQuran.cloud, never typed here.
+ * shown beside its text; or, with `numbers`, only their numbers. The texts come from AlQuran.cloud, never typed here.
  * The surah is the lesson's (`surah`); a question keeps its own copy of it.
  */
 export function ListenEditor({ q, set, surah, autoFocus }) {
@@ -80,7 +95,7 @@ export function ListenEditor({ q, set, surah, autoFocus }) {
       <Group justify="flex-end" mb={4}>
         <AyahPicker surah={n} audioOption={false} onPick={(a) => set({ stem: insert(a) })} />
       </Group>
-      <Textarea autosize minRows={1} data-autofocus={autoFocus || undefined} placeholder={tg("player.do.listen")} value={q.stem || ""} onChange={(e) => set({ stem: e.currentTarget.value })} mb="sm" {...caret} />
+      <Textarea autosize minRows={1} data-autofocus={autoFocus || undefined} placeholder={tg(q.numbers ? "player.do.which" : "player.do.listen")} value={q.stem || ""} onChange={(e) => set({ stem: e.currentTarget.value })} mb="sm" {...caret} />
       <Select
         label={t("listen.ayah")}
         description={t("listen.ayahHint")}
@@ -95,6 +110,21 @@ export function ListenEditor({ q, set, surah, autoFocus }) {
         mb="sm"
       />
       {current && <ListenButton key={current.audio} ayah={current.n} audio={current.audio} fallback={current.fallback} t={tg} />}
+      <Text size="sm" fw={500} mb={4}>
+        {t("listen.showAs")}
+      </Text>
+      <SegmentedControl
+        size="sm"
+        color="#003366"
+        mb="sm"
+        aria-label={t("listen.showAs")}
+        value={q.numbers ? "number" : "text"}
+        onChange={(v) => set({ numbers: v === "number" })}
+        data={[
+          { value: "text", label: t("listen.asText") },
+          { value: "number", label: t("listen.asNumber") },
+        ]}
+      />
       <Group align="flex-end" gap="xs" wrap="nowrap">
         <MultiSelect
           style={{ flex: 1 }}
@@ -117,19 +147,23 @@ export function ListenEditor({ q, set, surah, autoFocus }) {
           <Text size="xs" fw={700} mt="md" mb={6}>
             {t("listen.choices")}
           </Text>
-          {(q.options || []).map((no) => (
-            <div key={no} className={`${styles.option} ${no === ayah ? styles.optionRight : ""}`}>
-              {no === ayah ? <IconCheck size={16} color="teal" /> : <span style={{ width: 16 }} />}
-              <Text size="xs" c="dimmed" w={64}>
-                {tg("recite.ayahNo", { n: no })}
-              </Text>
-              <span className={rec.choiceText} dir="rtl" lang="ar" style={{ flex: 1 }}>
-                {textOf(no)}
-              </span>
-            </div>
-          ))}
+          {q.numbers ? (
+            <NumberChoices options={[...(q.options || [])].sort((a, b) => a - b)} ayah={ayah} />
+          ) : (
+            (q.options || []).map((no) => (
+              <div key={no} className={`${styles.option} ${no === ayah ? styles.optionRight : ""}`}>
+                {no === ayah ? <IconCheck size={16} color="teal" /> : <span style={{ width: 16 }} />}
+                <Text size="xs" c="dimmed" w={64}>
+                  {tg("recite.ayahNo", { n: no })}
+                </Text>
+                <span className={rec.choiceText} dir="rtl" lang="ar" style={{ flex: 1 }}>
+                  {textOf(no)}
+                </span>
+              </div>
+            ))
+          )}
           <Text size="xs" c="dimmed" mt={6}>
-            {t("listen.shuffled")}
+            {t(q.numbers ? "listen.inOrder" : "listen.shuffled")}
           </Text>
         </>
       )}
@@ -208,17 +242,7 @@ export function WhichEditor({ q, set, surah, autoFocus }) {
           <Text size="xs" fw={700} mt="md" mb={6}>
             {t("listen.choices")}
           </Text>
-          <Group gap={8} data-which-choices>
-            {(q.options || []).map((no) => (
-              <span key={no} className={`${styles.whichOpt} ${no === ayah ? styles.whichOptRight : ""}`} data-option={no}>
-                {no === ayah && <IconCheck size={14} color="teal" />}
-                <span className={rec.numAr} lang="ar">
-                  {arabicDigits(no)}
-                </span>
-                <span>{no}</span>
-              </span>
-            ))}
-          </Group>
+          <NumberChoices options={q.options || []} ayah={ayah} />
         </>
       )}
     </>

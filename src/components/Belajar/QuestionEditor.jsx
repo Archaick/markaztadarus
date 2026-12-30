@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { AYAH_TYPES, NS, QUESTION_TYPES, STEM_OPTIONAL, audioRef, blankQuestion, questionIssues } from "./belajarSchema";
 import { CircleEditor, FillBlankEditor, OrderEditor } from "./WordEditors";
 import { ListenEditor, WhichEditor } from "./ListenEditor";
+import MatchEditor from "./MatchEditor";
 import TraceEditor from "./TraceEditor";
 import AyahPicker, { AudioTag, useAyahInsert } from "./AyahPicker";
 import { wrapRtl } from "./ayahTools";
@@ -151,75 +152,7 @@ export default function QuestionEditor({ n, q, onChange, onMove, onRemove, autoF
       ) : q.type === "circle" ? (
         <CircleEditor q={q} set={set} surah={surah} autoFocus={autoFocus} />
       ) : q.type === "match" ? (
-        <>
-          <Text size="xs" c="dimmed" mb={6}>
-            {t("question.matchHint")}
-          </Text>
-          {q.left.map((left, k) => (
-            <Group key={k} mb={8} wrap="nowrap" align="flex-start">
-              <TextInput style={{ flex: 1 }} value={left} data-opt dir="auto" onKeyDown={nextOnEnter} placeholder={t("question.left")} onChange={(e) => set({ left: q.left.map((x, j) => (j === k ? e.currentTarget.value : x)) })} />
-              <AyahPicker compact surah={surah} audioOption={false} onPick={(a) => set({ left: q.left.map((x, j) => (j === k ? wrapRtl(a.text) : x)) })} />
-              <Select
-                style={{ flex: 1.4 }}
-                placeholder={t("question.pick")}
-                data={q.right.map((r, j) => ({ value: String(j), label: `${String.fromCharCode(65 + j)}. ${r || "…"}` }))}
-                value={q.answer[k] === null || q.answer[k] === undefined ? null : String(q.answer[k])}
-                onChange={(v) => set({ answer: q.answer.map((x, j) => (j === k ? (v === null ? null : Number(v)) : x)) })}
-              />
-              {q.left.length > 2 && (
-                <ActionIcon variant="subtle" color="red" mt={6} aria-label={t("question.removePair")} title={t("question.removePair")} onClick={() => set({ left: q.left.filter((_, j) => j !== k), answer: q.answer.filter((_, j) => j !== k) })}>
-                  <IconTrash size={14} />
-                </ActionIcon>
-              )}
-            </Group>
-          ))}
-          <Text size="xs" fw={700} mt="sm" mb={6}>
-            {t("question.right")}
-          </Text>
-          {q.right.map((r, j) => (
-            <Group key={j} mb={6} wrap="nowrap">
-              <Text w={20} fw={700}>
-                {String.fromCharCode(65 + j)}
-              </Text>
-              <TextInput style={{ flex: 1 }} value={r} data-opt dir="auto" onKeyDown={nextOnEnter} onChange={(e) => set({ right: q.right.map((x, i) => (i === j ? e.currentTarget.value : x)) })} />
-              <AyahPicker compact surah={surah} audioOption={false} onPick={(a) => set({ right: q.right.map((x, i) => (i === j ? wrapRtl(a.text) : x)) })} />
-              {q.right.length > 2 && (
-                <ActionIcon
-                  variant="subtle"
-                  color="red"
-                  aria-label={t("question.removeOption")}
-                  title={t("question.removeOption")}
-                  // rows that pointed at it lose their answer; the later letters move up one
-                  onClick={() => set({ right: q.right.filter((_, i) => i !== j), answer: q.answer.map((x) => (x === j ? null : x !== null && x !== undefined && x > j ? x - 1 : x)) })}
-                >
-                  <IconTrash size={14} />
-                </ActionIcon>
-              )}
-            </Group>
-          ))}
-          <Group gap="xs" mt={4}>
-            <Button size="xs" variant="subtle" leftSection={<IconPlus size={14} />} onClick={() => set({ left: [...q.left, ""], right: [...q.right, ""], answer: [...q.answer, null] })}>
-              {t("question.addPair")}
-            </Button>
-            {/* the usual Tilawah match: each chosen ayah's text on the left, its number on the right */}
-            <AyahPicker
-              surah={surah}
-              audioOption={false}
-              label={t("question.matchAyahNumber")}
-              onPick={(a) => {
-                const filled = q.left.findIndex((x, j) => !(x || "").trim() && !(q.right[j] || "").trim());
-                const at = filled >= 0 ? filled : q.left.length;
-                const left = [...q.left];
-                const right = [...q.right];
-                const answer = [...q.answer];
-                left[at] = wrapRtl(a.text);
-                right[at] = `Ayat ${a.n}`;
-                answer[at] = at;
-                set({ left, right, answer });
-              }}
-            />
-          </Group>
-        </>
+        <MatchEditor q={q} set={set} surah={surah} onKeyDown={nextOnEnter} />
       ) : (
         <>
           {q.options.map((opt, k) => {

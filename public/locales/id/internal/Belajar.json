@@ -184,10 +184,19 @@
   "question": {
     "stem": "Tulis soalnya…",
     "addOption": "Tambah pilihan",
-    "matchHint": "Untuk setiap baris kiri, pilih pasangan yang benar di kanan. Guru akan melihat pilihan kanan diacak.",
+    "matchHint": "Tulis setiap soal dengan jawabannya di sebelahnya. Di bawah terlihat urutan yang akan dilihat guru; boleh diubah.",
     "left": "Kiri (mis. Ayat 1-4)",
-    "right": "Pilihan kanan",
-    "pick": "Pasangan yang benar",
+    "pick": "Jawabannya (mis. Pujian kepada Allah)",
+    "extras": "Jawaban pengecoh",
+    "addExtra": "Jawaban pengecoh (opsional)",
+    "orderTitle": "Urutan jawaban yang akan tampil",
+    "orderAuto": "Otomatis",
+    "orderOwn": "Urutan Anda sendiri",
+    "orderShuffle": "Acak",
+    "orderStraight": "Garis lurus",
+    "orderReset": "Kembali ke otomatis",
+    "orderUp": "Naikkan",
+    "orderDown": "Turunkan",
     "addPair": "Tambah pasangan",
     "explanation": "Penjelasan (opsional)",
     "explanationHint": "Ditampilkan kepada guru setelah menjawab.",
@@ -615,6 +624,10 @@
     "choicePh": "Kata…"
   },
   "listen": {
+    "showAs": "Pilihan jawaban berupa",
+    "asText": "Teks ayat",
+    "asNumber": "Nomor ayat",
+    "inOrder": "Nomor ditampilkan berurutan dari yang terkecil.",
     "noSurah": "Surat ini belum punya nomor surat. Buka kartu surat, tekan ikon pensil (Edit surat), lalu isi Nomor surat.",
     "ayah": "Ayat yang diperdengarkan",
     "ayahHint": "Teks dan bacaannya diambil dari AlQuran.cloud.",
@@ -802,7 +815,7 @@
     },
     "question": {
       "explanationHint": "Ditampilkan kepada anak setelah menjawab.",
-      "matchHint": "Untuk setiap baris kiri, pilih pasangan yang benar di kanan. Anak akan melihat pilihan kanan diacak."
+      "matchHint": "Tulis setiap soal dengan jawabannya di sebelahnya. Di bawah terlihat urutan yang akan dilihat anak; boleh diubah."
     },
     "recite": {
       "note": "Anak melihat bacaan lengkap: semua ayat dalam rasm Utsmani, masing-masing dengan tombol putar, di atas PDF.",
