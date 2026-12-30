@@ -534,6 +534,10 @@
 
 /* ---------- tazkiyah ---------- */
 .tzCard {
+  /* also shown outside the app's box (the admin's "Try"), so it carries the colours itself */
+  --mint: #6c5ce7;
+  --muted: #6d6a94;
+  color: #24224a;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -552,7 +556,7 @@
   padding: 18px;
   border-radius: 18px;
   background: #f6f4ff;
-  border: 2px dashed color-mix(in srgb, var(--book) 40%, #fff);
+  border: 2px dashed color-mix(in srgb, var(--book, #6c5ce7) 40%, #fff);
   font-size: 1.25rem;
   line-height: 1.8;
   white-space: pre-line;
@@ -560,7 +564,9 @@
 }
 .tzPrompt {
   margin: 0;
-  font-weight: 700;
+  font-weight: 800;
+  font-size: 1.2rem;
+  line-height: 1.5;
   white-space: pre-line;
 }
 .tzWrite {
@@ -589,14 +595,14 @@
   height: 92px;
   border: 0;
   border-radius: 50%;
-  background: var(--book);
+  background: var(--book, #6c5ce7);
   color: #fff;
-  box-shadow: 0 6px 0 color-mix(in srgb, var(--book) 70%, #000);
+  box-shadow: 0 6px 0 color-mix(in srgb, var(--book, #6c5ce7) 70%, #000);
   cursor: pointer;
 }
 .micButton:active {
   transform: translateY(4px);
-  box-shadow: 0 2px 0 color-mix(in srgb, var(--book) 70%, #000);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--book, #6c5ce7) 70%, #000);
 }
 .micOn {
   background: #e5484d;
@@ -690,11 +696,11 @@
   gap: 2px 12px;
   padding: 14px 18px;
   border-radius: 22px;
-  background: linear-gradient(150deg, color-mix(in srgb, var(--book) 85%, #fff), var(--book));
+  background: linear-gradient(150deg, color-mix(in srgb, var(--book, #6c5ce7) 85%, #fff), var(--book, #6c5ce7));
   color: #fff;
   box-shadow:
-    0 7px 0 color-mix(in srgb, var(--book) 70%, #1b1450),
-    0 18px 28px -18px color-mix(in srgb, var(--book) 70%, #000);
+    0 7px 0 color-mix(in srgb, var(--book, #6c5ce7) 70%, #1b1450),
+    0 18px 28px -18px color-mix(in srgb, var(--book, #6c5ce7) 70%, #000);
 }
 .bookBanner {
   grid-template-columns: 1fr auto;

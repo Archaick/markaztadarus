@@ -104,7 +104,7 @@
   "tz": {
     "badge": "Tazkiyah",
     "ask": {
-      "read": "Read the text below in your own voice, and record it.",
+      "read": "Say these words in your own voice, and record them.",
       "write": "Write your own idea.",
       "free": "Record yourself: tell it in your own words."
     },
@@ -116,6 +116,9 @@
     "denied": "The microphone is not allowed yet. Ask your mum or dad to allow it.",
     "unsupported": "This device cannot record yet.",
     "send": "Send",
+    "later": "Later, show my results",
+    "keep": "Keep the one I sent",
+    "preview": "Preview: nothing is sent or saved.",
     "sentBefore": "You sent one before; a new one replaces it.",
     "failed": "Not sent yet. Please try again."
   },

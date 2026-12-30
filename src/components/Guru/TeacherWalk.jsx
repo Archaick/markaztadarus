@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { IconArrowLeft } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
-import { fiveTOf, learnerSections, materialsFor, sectionTitle } from "../Belajar/belajarSchema";
+import { bookOf, fiveTOf, hasTazkiyah, learnerSections, materialsFor, sectionTitle, tazkiyahMode } from "../Belajar/belajarSchema";
+import Tazkiyah from "../Anak/Tazkiyah";
 import Player from "./Player";
 import SectionScreen from "./SectionScreen";
 import { useScrollLock } from "./scrollLock";
@@ -49,6 +50,7 @@ export default function TeacherWalk({ lesson, sections, onClose }) {
             finished.current = true;
           }}
           onExit={() => (finished.current ? next() : setPlaying(false))}
+          lastStep={lesson.program === "anak" && hasTazkiyah(section) ? (go) => <Tazkiyah section={section} mode={tazkiyahMode(bookOf(lesson))} title={sectionTitle(section, t)} onDone={go} onSkip={go} /> : undefined}
           preview
           skin={lesson.program === "anak" ? "anak" : undefined}
         />

@@ -201,6 +201,19 @@ export const anakOrder = (lesson) => {
  * admin wrote; 3–4 write it in their own words; 5–6 record themselves with no text.
  */
 export const tazkiyahMode = (book) => (book <= 2 ? "read" : book <= 4 ? "write" : "free");
+/**
+ * A tazkiyah's two boxes (owner, 30 Dec 2026): `question`, and the `words` the child repeats
+ * while recording (stored as `text`). Written before there were two, the single text is read
+ * as it was meant: "question?" on the first line and the words under it are taken apart;
+ * else it is the words in books 1–2, and the question in the others.
+ */
+export function tazkiyahParts(tz, mode) {
+  const text = tz?.text || "";
+  if (typeof tz?.question === "string") return { question: tz.question, words: text };
+  if (mode !== "read") return { question: text, words: "" };
+  const m = /^\s*([^\n]*[?؟])\s*\n\s*([\s\S]+)$/.exec(text);
+  return m ? { question: m[1].trim(), words: m[2].trim() } : { question: "", words: text };
+}
 /** Whether a children's section ends with a tazkiyah. */
 export const hasTazkiyah = (section) => TAZKIYAH_KEYS.includes(section?.key) || !!section?.tazkiyah;
 

@@ -103,7 +103,7 @@
   "tz": {
     "badge": "Tazkiyah",
     "ask": {
-      "read": "Baca teks di bawah ini dengan suaramu, lalu rekam.",
+      "read": "Ucapkan kata-kata ini dengan suaramu, lalu rekam.",
       "write": "Tuliskan idemu sendiri.",
       "free": "Rekam suaramu: ceritakan dengan kata-katamu sendiri."
     },
@@ -115,6 +115,9 @@
     "denied": "Mikrofon belum diizinkan. Minta ayah atau ibu mengizinkannya.",
     "unsupported": "Perangkat ini belum bisa merekam.",
     "send": "Kirim",
+    "later": "Nanti saja, lihat hasilku",
+    "keep": "Pakai kiriman yang lama",
+    "preview": "Pratinjau: tidak ada yang dikirim atau disimpan.",
     "sentBefore": "Kamu sudah pernah mengirim; kiriman baru menggantikannya.",
     "failed": "Belum terkirim. Coba lagi ya."
   },

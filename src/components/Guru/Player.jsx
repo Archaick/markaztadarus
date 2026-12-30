@@ -50,9 +50,11 @@ const AyahNo = ({ n }) => (
  * accuracy and time. `onFinish({ score, max })` saves it.
  * `used`: the tries a teacher has already finished; two in all, and the second is final.
  * Tadarus Anak differs: a question returns a little later until it is right, and first tries count.
+ * `lastStep(go)`: a last thing to do after the questions and before the results (a child's
+ * tazkiyah); it is shown in place of a question, and `go` opens the results.
  * `skin="anak"`: the children's look, with Bintang the star flying to each answer.
  */
-export default function Player({ section, title, guide, onFinish, onExit, preview = false, skin, materials = [], used }) {
+export default function Player({ section, title, guide, onFinish, onExit, preview = false, skin, materials = [], used, lastStep }) {
   const kids = skin === "anak";
   const [anchor, setAnchor] = useState(null); // Tadarus Anak: the answer Bintang sits on
   const [stemEl, setStemEl] = useState(null);
@@ -76,6 +78,7 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
   const [rowPicks, setRowPicks] = useState({}); // circle: row -> word index
   const [verdict, setVerdict] = useState(null); // null | { ok, praise }
   const [ended, setEnded] = useState(null);
+  const [closing, setClosing] = useState(null); // the result waiting while `lastStep` is on screen
   const [sound, setSound] = useState(soundOn);
   const [hold, setHold] = useState(false); // tapped the sheet: wait for "Lanjut"
   const [fired, setFired] = useState(null); // the question whose beam just went out
@@ -157,17 +160,24 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
     [qi, pos, praises, questions, again, kids]
   );
 
+  const showEnd = (result) => {
+    setClosing(null);
+    setEnded(result);
+    play(result.max && result.score / result.max >= 0.7 ? "great" : "done");
+  };
+
   const finish = useCallback(() => {
     const answered = Object.keys(first);
     const score = answered.filter((i) => (kids ? first[i] : !lost.has(Number(i)))).length;
     const result = { score, max: questions.filter((x) => x.type !== "task").length, seconds: Math.round((Date.now() - started.current) / 1000) };
-    setEnded(result);
-    play(result.max && result.score / result.max >= 0.7 ? "great" : "done");
+    // the answers are saved now, so leaving during the last step loses nothing
     if (!saved.current) {
       saved.current = true;
       onFinish?.(result);
     }
-  }, [first, lost, kids, questions, onFinish]);
+    if (lastStep) setClosing(result);
+    else showEnd(result);
+  }, [first, lost, kids, questions, onFinish, lastStep]);
 
   const next = useCallback(() => {
     reset();
@@ -232,6 +242,7 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
     const onKey = (e) => {
       if (ended || looking) return;
       if (e.key === "Escape") onExit?.();
+      if (closing) return; // typing or recording the last step
       if (e.key === "Enter") {
         if (verdict) next();
         else if (q && CHECKED.includes(q.type) && ready) checkNow();
@@ -272,6 +283,28 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
       celebrate={!!ended}
     />
   );
+
+  if (closing)
+    return (
+      <div className={`${styles.player} ${kids ? styles.skinAnak : styles.skyOn}`}>
+        {sky}
+        <div className={styles.playerTop}>
+          <button type="button" className={styles.close} onClick={onExit} aria-label={t("player.exit")}>
+            <IconX size={22} />
+          </button>
+          <div className={styles.bar}>
+            <span style={{ width: "100%" }} />
+          </div>
+          <span className={styles.count}>
+            {questions.length}/{questions.length}
+          </span>
+        </div>
+        <div className={styles.lastStep}>
+          {kids && <Bintang mood="happy" className={styles.lastStar} />}
+          {lastStep(() => showEnd(closing))}
+        </div>
+      </div>
+    );
 
   if (ended) {
     const pct = ended.max ? Math.round((ended.score / ended.max) * 100) : 100;

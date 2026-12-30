@@ -707,16 +707,19 @@
   "tazkiyah": {
     "heading": "Tazkiyah",
     "mode": {
-      "read": "Book {{n}}: the child reads this text aloud and records it.",
+      "read": "Book {{n}}: the child repeats the words aloud and records them.",
       "write": "Book {{n}}: the child writes their own tazkiyah idea.",
-      "free": "Book {{n}}: the child records their own tazkiyah, with no text."
+      "free": "Book {{n}}: the child records their own tazkiyah."
     },
-    "textRead": "Text the child reads",
-    "textReadHint": "Shown large; the child reads it while recording.",
-    "textWrite": "Question or prompt",
     "textWriteHint": "The child writes their own answer under this prompt.",
-    "textFree": "Short prompt (optional)",
-    "textFreeHint": "There is no text to read; the child speaks in their own words."
+    "question": "Question or instruction",
+    "questionHint": "Shown first, above the words. For example: What do you believe after learning that Allah protects you?",
+    "words": "Words the child repeats",
+    "wordsHint": "Shown large; the child reads them aloud while recording.",
+    "wordsFree": "Words the child repeats (optional)",
+    "wordsFreeHint": "Leave empty to let the child answer in their own words.",
+    "when": "It comes after the last question, before the results.",
+    "try": "See it as the child"
   },
   "brandAnak": "Anak",
   "picture": {

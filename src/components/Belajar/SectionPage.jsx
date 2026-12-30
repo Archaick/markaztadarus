@@ -6,12 +6,13 @@ import { useTranslation } from "react-i18next";
 import { useAccess } from "../Internal/accessContext";
 import { useBelajar } from "./BelajarData";
 import { deleteSection, saveSectionContent } from "./actions";
-import { BASE, NS, blankQuestion, hasOwnReading, bookOf, cleanReading, fiveTOf, hasTazkiyah, isTilawah, kindOf, learnerSections, materialsFor, newId, questionIssues, sectionTitle, tazkiyahMode } from "./belajarSchema";
+import { BASE, NS, blankQuestion, hasOwnReading, bookOf, cleanReading, fiveTOf, hasTazkiyah, isTilawah, kindOf, learnerSections, materialsFor, newId, questionIssues, sectionTitle, tazkiyahMode, tazkiyahParts } from "./belajarSchema";
 import { dropDraft, useSectionDraft } from "./sectionDraft";
 import PageEditor from "./PageEditor";
 import PdfSlot from "./PdfSlot";
 import { bare } from "./bareInput";
 import Player from "../Guru/Player";
+import Tazkiyah from "../Anak/Tazkiyah";
 import SectionScreen from "../Guru/SectionScreen";
 import RecitationPanel from "../Guru/Recitation";
 import { ANAK_DEFAULT, DEFAULT_RECITER, knownReciter, recitersFor } from "../Guru/quranApi";
@@ -46,6 +47,7 @@ export default function SectionPage() {
   const [busy, setBusy] = useState(false);
   const [removing, setRemoving] = useState(false);
   const [playing, setPlaying] = useState(false);
+  const [tryTz, setTryTz] = useState(false); // the tazkiyah alone, as the child sees it
   // the item as a teacher opens it: its reading (and the lock until it is read), its written tasks
   const [trying, setTrying] = useState(false);
   const [reciteView, setReciteView] = useState("editor");
@@ -101,6 +103,8 @@ export default function SectionPage() {
   // the children's items 4–9 end with the child's tazkiyah, done in the way their book asks
   const tazkiyah = lesson.program === "anak" && hasTazkiyah(section);
   const tzMode = tazkiyahMode(bookOf(lesson));
+  const tzParts = tazkiyahParts(value.tazkiyah, tzMode);
+  const tzStep = (go) => <Tazkiyah section={value} mode={tzMode} title={name} onDone={go} onSkip={go} />;
 
   // what a teacher can look back at from this item, with the changes not saved yet
   const materials = lesson.program === "anak" ? [] : materialsFor(learnerSections(sectionsOf(lesson.id).map((s) => (s.id === section.id ? { ...s, ...value } : s)), lesson.id), section, tg);
@@ -118,7 +122,7 @@ export default function SectionPage() {
         reading: cleanReading(reading),
         parts,
         tasks: tasks.filter((x) => x.prompt.trim()).map((x) => (x.points ? { ...x, points: x.points.map((p) => p.trim()).filter(Boolean).slice(0, 10) } : x)),
-        ...(tazkiyah && { tazkiyah: { text: String(value.tazkiyah?.text || "").slice(0, 4000) } }),
+        ...(tazkiyah && { tazkiyah: { question: tzParts.question.trim().slice(0, 2000), text: tzParts.words.trim().slice(0, 4000) } }),
       });
       saved();
     } catch (err) {
@@ -176,40 +180,6 @@ export default function SectionPage() {
       )}
 
       <>
-          {tazkiyah && (
-            <div className={styles.panel} style={{ marginBottom: 18 }}>
-              <h3 className={styles.canvasQuestions} style={{ marginTop: 0 }}>
-                <IconHeart size={18} style={{ verticalAlign: "-3px" }} /> {t("tazkiyah.heading")}
-              </h3>
-              <Text size="sm" c="dimmed" mb="sm">
-                {t(`tazkiyah.mode.${tzMode}`, { n: bookOf(lesson) })}
-              </Text>
-              {tzMode !== "free" ? (
-                <Textarea
-                  label={t(tzMode === "read" ? "tazkiyah.textRead" : "tazkiyah.textWrite")}
-                  description={t(tzMode === "read" ? "tazkiyah.textReadHint" : "tazkiyah.textWriteHint")}
-                  autosize
-                  minRows={3}
-                  maxLength={4000}
-                  dir="auto"
-                  value={value.tazkiyah?.text || ""}
-                  onChange={(e) => set({ tazkiyah: { ...(value.tazkiyah || {}), text: e.currentTarget.value } })}
-                />
-              ) : (
-                <Textarea
-                  label={t("tazkiyah.textFree")}
-                  description={t("tazkiyah.textFreeHint")}
-                  autosize
-                  minRows={2}
-                  maxLength={4000}
-                  dir="auto"
-                  value={value.tazkiyah?.text || ""}
-                  onChange={(e) => set({ tazkiyah: { ...(value.tazkiyah || {}), text: e.currentTarget.value } })}
-                />
-              )}
-            </div>
-          )}
-
           {bad > 0 && (
             <Alert color="orange" icon={<IconAlertTriangle size={18} />} mb="md">
               {t("sectionPage.bad", { count: bad })}
@@ -439,6 +409,44 @@ export default function SectionPage() {
               ))}
             </>
           )}
+
+          {/* the children's items 4–9: the last step, after the questions and before the results */}
+          {tazkiyah && (
+            <div className={styles.panel} style={{ marginTop: 18 }} data-tazkiyah-editor>
+              <h3 className={styles.canvasQuestions} style={{ marginTop: 0 }}>
+                <IconHeart size={18} style={{ verticalAlign: "-3px" }} /> {t("tazkiyah.heading")}
+              </h3>
+              <Text size="sm" c="dimmed" mb="sm">
+                {t(`tazkiyah.mode.${tzMode}`, { n: bookOf(lesson) })} {t("tazkiyah.when")}
+              </Text>
+              <Textarea
+                label={t("tazkiyah.question")}
+                description={t(tzMode === "write" ? "tazkiyah.textWriteHint" : "tazkiyah.questionHint")}
+                autosize
+                minRows={2}
+                maxLength={2000}
+                dir="auto"
+                value={tzParts.question}
+                onChange={(e) => set({ tazkiyah: { question: e.currentTarget.value, text: tzParts.words } })}
+              />
+              {tzMode !== "write" && (
+                <Textarea
+                  mt="md"
+                  label={t(tzMode === "read" ? "tazkiyah.words" : "tazkiyah.wordsFree")}
+                  description={t(tzMode === "read" ? "tazkiyah.wordsHint" : "tazkiyah.wordsFreeHint")}
+                  autosize
+                  minRows={2}
+                  maxLength={4000}
+                  dir="auto"
+                  value={tzParts.words}
+                  onChange={(e) => set({ tazkiyah: { question: tzParts.question, text: e.currentTarget.value } })}
+                />
+              )}
+              <Button mt="md" size="xs" variant="light" color="#003366" leftSection={<IconPlayerPlayFilled size={14} />} onClick={() => setTryTz(true)}>
+                {t("tazkiyah.try")}
+              </Button>
+            </div>
+          )}
         </>
 
       {/* one question, played as the teacher plays it */}
@@ -494,9 +502,17 @@ export default function SectionPage() {
       {/* the questions, played as the teacher plays them, with the answer key marked for the admin */}
       {playing && (
         <div className={guru.app} style={{ display: "contents" }}>
-          <Player section={value} title={`${lesson.title} · ${name}`} materials={materials} onFinish={() => {}} onExit={() => setPlaying(false)} preview skin={lesson.program === "anak" ? "anak" : undefined} />
+          <Player section={value} title={`${lesson.title} · ${name}`} materials={materials} onFinish={() => {}} onExit={() => setPlaying(false)} lastStep={tazkiyah ? tzStep : undefined} preview skin={lesson.program === "anak" ? "anak" : undefined} />
         </div>
       )}
+
+      <Modal opened={tryTz} onClose={() => setTryTz(false)} size="lg" centered title={<b className={styles.modalTitle}>{t("tazkiyah.try")}</b>}>
+        {tryTz && (
+          <div className={`${guru.app} ${guru.skinAnak}`} style={{ height: "auto", minHeight: 0, background: "none" }}>
+            {tzStep(() => setTryTz(false))}
+          </div>
+        )}
+      </Modal>
 
       {draft.data && (
         <div className={styles.sticky}>

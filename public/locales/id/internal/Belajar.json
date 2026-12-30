@@ -684,16 +684,19 @@
   "tazkiyah": {
     "heading": "Tazkiyah",
     "mode": {
-      "read": "Jilid {{n}}: anak membaca teks ini dengan suaranya sendiri dan merekamnya.",
+      "read": "Jilid {{n}}: anak menirukan kata-katanya dengan suara dan merekamnya.",
       "write": "Jilid {{n}}: anak menuliskan ide tazkiyahnya sendiri.",
-      "free": "Jilid {{n}}: anak merekam tazkiyahnya sendiri tanpa teks."
+      "free": "Jilid {{n}}: anak merekam tazkiyahnya sendiri."
     },
-    "textRead": "Teks yang dibaca anak",
-    "textReadHint": "Ditampilkan besar; anak membacanya sambil merekam.",
-    "textWrite": "Pertanyaan atau arahan",
     "textWriteHint": "Anak menulis jawabannya sendiri di bawah arahan ini.",
-    "textFree": "Arahan singkat (boleh kosong)",
-    "textFreeHint": "Tidak ada teks untuk dibaca; anak berbicara dengan kata-katanya sendiri."
+    "question": "Pertanyaan atau arahan",
+    "questionHint": "Tampil lebih dulu, di atas kata-katanya. Contoh: Apa yang kamu yakini setelah memahami bahwa Allah melindungimu?",
+    "words": "Kata-kata yang ditirukan anak",
+    "wordsHint": "Ditampilkan besar; anak membacanya dengan suara sambil merekam.",
+    "wordsFree": "Kata-kata yang ditirukan anak (boleh kosong)",
+    "wordsFreeHint": "Kosongkan bila anak menjawab dengan kata-katanya sendiri.",
+    "when": "Muncul setelah soal terakhir, sebelum hasil.",
+    "try": "Lihat sebagai anak"
   },
   "brandAnak": "Anak",
   "picture": {
