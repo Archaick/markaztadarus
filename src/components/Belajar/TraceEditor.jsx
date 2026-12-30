@@ -3,7 +3,8 @@ import { IconAlertTriangle } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { NS, traceWords } from "./belajarSchema";
 import AyahPicker from "./AyahPicker";
-import { DEFAULT_RECITER, useSurah } from "../Guru/quranApi";
+import { useSurah } from "../Guru/quranApi";
+import { useItemReciter } from "./reciterContext";
 import styles from "./Belajar.module.css";
 
 const LONG = 8; // more words than this and the letters get small on a phone
@@ -17,7 +18,8 @@ export default function TraceEditor({ q, set, surah }) {
   const { t } = useTranslation(NS);
   const fromAyah = q.source === "ayah";
   const n = Number(q.surah || surah) || 0;
-  const { data, error, retry } = useSurah(fromAyah && q.ayah ? n : 0, DEFAULT_RECITER);
+  const reciter = useItemReciter();
+  const { data, error, retry } = useSurah(fromAyah && q.ayah ? n : 0, reciter);
   const ayahText = data?.ayahs.find((a) => a.n === Number(q.ayah))?.text || "";
   const words = ayahText.split(/\s+/).filter(Boolean);
   const from = Number(q.from) || 0;

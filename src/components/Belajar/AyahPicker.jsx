@@ -4,7 +4,8 @@ import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NS, audioRef } from "./belajarSchema";
 import { insertAt, wrapRtl } from "./ayahTools";
-import { DEFAULT_RECITER, useSurah } from "../Guru/quranApi";
+import { useSurah } from "../Guru/quranApi";
+import { useItemReciter } from "./reciterContext";
 import { AyahPlayButton } from "../Guru/Recitation";
 import styles from "./Belajar.module.css";
 
@@ -53,7 +54,8 @@ export default function AyahPicker({ surah, onPick, label, audioOption = true, a
 function AyahList({ surah, audioOption, audioDefault, tooLong, onChoose }) {
   const { t } = useTranslation(NS);
   const { t: tg } = useTranslation("guru/Guru");
-  const { data, error, loading, retry } = useSurah(surah, DEFAULT_RECITER);
+  const reciter = useItemReciter();
+  const { data, error, loading, retry } = useSurah(surah, reciter);
   const [withAudio, setWithAudio] = useState(audioDefault);
   const [query, setQuery] = useState("");
 
@@ -134,7 +136,8 @@ export function AudioTag({ q, set }) {
   const { t } = useTranslation(NS);
   const { t: tg } = useTranslation("guru/Guru");
   const ref = audioRef(q);
-  const { data } = useSurah(ref ? ref.surah : 0, DEFAULT_RECITER);
+  const reciter = useItemReciter();
+  const { data } = useSurah(ref ? ref.surah : 0, reciter);
   if (!ref) return null;
   const a = data?.ayahs.find((x) => x.n === ref.ayah);
   return (

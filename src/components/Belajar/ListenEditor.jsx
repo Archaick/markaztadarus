@@ -3,7 +3,8 @@ import { IconAlertTriangle, IconCheck, IconRefresh, IconWand } from "@tabler/ico
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { NS } from "./belajarSchema";
-import { DEFAULT_RECITER, arabicDigits, useSurah } from "../Guru/quranApi";
+import { arabicDigits, useSurah } from "../Guru/quranApi";
+import { useItemReciter } from "./reciterContext";
 import { pickOthers } from "./ayahTools";
 import AyahPicker, { useAyahInsert } from "./AyahPicker";
 import { StemField } from "./WordEditors";
@@ -23,7 +24,7 @@ const autoPick = (count, ayah) => pickOthers(count, ayah, MAX_OTHERS);
 /** The lesson's surah for the two ayah types, kept on the question too (the player needs no lesson). */
 function useQuestionSurah(q, set, surah) {
   const n = Number(surah) || Number(q.surah) || 0;
-  const loaded = useSurah(n, DEFAULT_RECITER);
+  const loaded = useSurah(n, useItemReciter());
   useEffect(() => {
     if (Number(surah) > 0 && Number(q.surah) !== Number(surah)) set({ surah: Number(surah) });
   }, [surah, q.surah, set]);

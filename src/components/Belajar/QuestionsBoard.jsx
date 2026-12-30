@@ -20,6 +20,7 @@ import guru from "../Guru/Guru.module.css";
 import { saveSectionContent } from "./actions";
 import { AYAH_TYPES, BASE, answerTasks, NS, STEM_OPTIONAL, audioRef, blankCount, blankQuestion, fiveTOf, kindOf, learnerSections, newId, questionIssues, questionsOf, sectionTitle } from "./belajarSchema";
 import QuestionEditor from "./QuestionEditor";
+import { ReciterContext } from "./reciterContext";
 import { TypeCards } from "./QuestionTypes";
 import { ICON } from "./questionTypeList";
 import styles from "./Belajar.module.css";
@@ -483,7 +484,9 @@ function EditForm({ editing, targets, busy, failed, onCancel, onSave, surah }) {
           <NumberInput mt="sm" w={200} label={t("sectionPage.lines")} min={1} max={20} value={item.lines} onChange={(v) => setItem({ ...item, lines: Number(v) || 3 })} />
         </>
       ) : (
-        <QuestionEditor q={item} onChange={setItem} autoFocus bare surah={surah} />
+        <ReciterContext.Provider value={targets.find((s) => s.id === sectionId)?.reciter || ""}>
+          <QuestionEditor q={item} onChange={setItem} autoFocus bare surah={surah} />
+        </ReciterContext.Provider>
       )}
       {failed && (
         <Text c="red" size="sm" mt="sm">

@@ -17,6 +17,7 @@ import RecitationPanel from "../Guru/Recitation";
 import { ANAK_DEFAULT, DEFAULT_RECITER, knownReciter, recitersFor } from "../Guru/quranApi";
 import guru from "../Guru/Guru.module.css";
 import QuestionEditor from "./QuestionEditor";
+import { ReciterContext } from "./reciterContext";
 import { QuestionCard } from "./QuestionsBoard";
 import { TypeCards } from "./QuestionTypes";
 import styles from "./Belajar.module.css";
@@ -130,7 +131,7 @@ export default function SectionPage() {
   };
 
   return (
-    <>
+    <ReciterContext.Provider value={reciter}>
       <Link to={`${BASE}/surat/${lesson.id}`} className={styles.crumb}>
         <IconArrowLeft size={16} /> {lesson.title}
       </Link>
@@ -567,6 +568,6 @@ export default function SectionPage() {
           </Button>
         </Group>
       </Modal>
-    </>
+    </ReciterContext.Provider>
   );
 }

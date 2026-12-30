@@ -11,7 +11,7 @@ const TEXT_EDITION = "quran-uthmani";
 // /v1/edition?format=audio). `key` names them in guru/Guru.json (recite.reciter.*).
 // Husary's teaching recitation (muallim: slow and clear, made for learners) is not on
 // AlQuran.cloud; its audio comes from EveryAyah.com by its file pattern, its text still
-// from AlQuran.cloud (owner, 16 Nov 2026: the default).
+// from AlQuran.cloud.
 const EVERYAYAH = "https://everyayah.com/data";
 // Alafasy too (the same recitation as AlQuran.cloud's): EveryAyah lets a phone keep its files,
 // so Tadarus Anak plays it with no signal; AlQuran.cloud's file stays as the fallback
@@ -24,19 +24,19 @@ const FALLBACKS = { "ar.alafasy": (a) => `https://cdn.islamic.network/quran/audi
 const QDC = "https://api.qurancdn.com/api/qdc/audio/reciters";
 const QDC_IDS = { "qdc.minshawi-kids": 168 };
 export const ANAK_RECITER = "qdc.minshawi-kids";
-// what Tadarus Anak plays when the admin set no reciter on the item: Mishary Alafasy
-// (owner, 14 Dec 2026; was the children's recitation above)
-export const ANAK_DEFAULT = "ar.alafasy";
+// Mishary Alafasy, the default of both sides wherever no reciter was chosen
+// (owner, 14 Dec 2026 for Tadarus Anak, 30 Dec 2026 for Tadarus Guru too)
+export const DEFAULT_RECITER = "ar.alafasy";
+export const ANAK_DEFAULT = DEFAULT_RECITER;
 
 export const RECITERS = [
+  { id: DEFAULT_RECITER, key: "alafasy" },
   { id: "everyayah.husary-muallim", key: "husaryMuallim" },
   { id: ANAK_RECITER, key: "minshawiKids", anak: true },
   { id: "ar.husary", key: "husary" },
-  { id: "ar.alafasy", key: "alafasy" },
   { id: "ar.abdurrahmaansudais", key: "sudais" },
   { id: "ar.minshawi", key: "minshawi" },
 ];
-export const DEFAULT_RECITER = RECITERS[0].id;
 /** The reciters a side may pick: Tadarus Anak has every one, Tadarus Guru not the children's. */
 export const recitersFor = (program) => RECITERS.filter((r) => program === "anak" || !r.anak);
 
@@ -220,7 +220,7 @@ const readChoice = () => {
   }
 };
 
-/** [reciter in use, choose]: the teacher's choice, else the item's default, else al-Husary. */
+/** [reciter in use, choose]: the teacher's choice, else the item's default, else Mishary Alafasy. */
 export function useReciter(itemDefault) {
   const [own, setOwn] = useState(readChoice);
   const choose = useCallback((id) => {
