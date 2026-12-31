@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { createWorld } from "./world3d";
 import { paintSky } from "./skies";
-import { AgainIcon, ArrowIcon, DoneIcon, LockIcon, PlayIcon } from "./AnakIcons";
+import { AgainIcon, ArrowIcon, LockIcon, PlayIcon, TapIcon } from "./AnakIcons";
 import s from "./Map3D.module.css";
 
 /*
@@ -22,7 +22,7 @@ export default function Map3D({ nodes, color, sky, startAt, onFail, onAt, top })
   const canvas = useRef(null);
   const skyBox = useRef(null);
   const beams = useRef(null);
-  const labels = useRef(null);
+  const guide = useRef(null);
   const topBox = useRef(null);
   const bottomBox = useRef(null);
   const world = useRef(null);
@@ -41,12 +41,12 @@ export default function Map3D({ nodes, color, sky, startAt, onFail, onAt, top })
     let w;
     try {
       w = createWorld(el, {
-        lessons: nodes.map((n) => ({ name: n.label, state: n.state, text: n.text })),
+        lessons: nodes.map((n) => ({ name: n.label, state: n.state })),
         color,
         sky,
         at: start,
         full: true,
-        labels: labels.current,
+        guide: guide.current,
         font: getComputedStyle(el).fontFamily || "system-ui",
         calm: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
         onMove: (i, isMoving) => {
@@ -133,6 +133,7 @@ export default function Map3D({ nodes, color, sky, startAt, onFail, onAt, top })
   const button =
     n.state === "done" ? t("map.again") : n.state === "soon" ? t("map.soon") : n.state === "locked" ? t("map.lockedButton") : n.state === "open" && n.percent > 0 ? t("home.next") : t("home.start");
   const ButtonIcon = n.state === "done" ? AgainIcon : n.state === "locked" ? LockIcon : n.state === "soon" ? null : PlayIcon;
+  const canEnter = n.state !== "locked" && n.state !== "soon";
   const step = (d) => world.current?.go(at + d);
 
   return (
@@ -141,7 +142,12 @@ export default function Map3D({ nodes, color, sky, startAt, onFail, onAt, top })
         <div ref={skyBox} className={s.air} aria-hidden="true" />
         <canvas ref={canvas} className={s.canvas} aria-label={t("map.label")} />
         <div ref={beams} className={s.air} aria-hidden="true" />
-        <div ref={labels} className={s.labels} aria-hidden="true" />
+        {/* a hand that taps the door: the way into the surah, also for a child who cannot read yet */}
+        <div ref={guide} className={`${s.guide} ${canEnter && !moving && !going ? s.guideOn : ""}`} aria-hidden="true">
+          <i className={s.ripple} />
+          <TapIcon size={46} className={s.hand} />
+          <b className={s.tapWord}>{t("map.tap")}</b>
+        </div>
       </div>
       <div ref={topBox} className={`${s.top} ${going ? s.away : ""}`}>
         {top}
@@ -159,7 +165,6 @@ export default function Map3D({ nodes, color, sky, startAt, onFail, onAt, top })
           <div className={s.card}>
             <span className={`${s.num} ${s[n.state] || ""}`}>
               {n.text || at + 1}
-              {n.state === "done" && <DoneIcon size={20} className={s.numMark} />}
             </span>
             <span className={s.words}>
               <small>{n.sub}</small>

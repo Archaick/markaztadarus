@@ -2,7 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useImperativeHandle, useLayoutE
 import { geoBounds, geoCircle, geoContains, geoDistance, geoGraticule10, geoOrthographic, geoPath, geoRotation } from "d3-geo";
 import HolyPlaces from "../Common/HolyPlaces";
 import { provinceList, provinceTotals } from "../../data/mtiProvinceData";
-import { COUNTRIES, ORIGIN, anchorOf, countryByCode, moonNow, subsolarPoint } from "./globalData";
+import { COUNTRIES, ORIGIN, anchorOf, countryByCode, subsolarPoint } from "./globalData";
 import { CENTROIDS, ProvinceMarks, ProvinceShapes, SHOW_PINS, SHOW_PROVINCES, provinceAt, provinceMarks } from "./ProvinceLayer";
 import LiveLayer from "./LiveLayer";
 import GuruLayer from "./GuruLayer";
@@ -84,7 +84,7 @@ const WorldGlobe = forwardRef(function WorldGlobe(
   const [real, setReal] = useState(false);
   const skyAt = useRef(null);
   const [size, setSize] = useState({ w: 600, h: 600 });
-  // on a tall, narrow phone screen a little smaller, so the Sun and Moon have room beside it
+  // on a tall, narrow phone screen a little smaller, so the Sun has room beside it
   const base = sky && size.h > size.w * 1.15 ? Math.min(size.w * 0.34, size.h * 0.42) : Math.min(size.w, size.h) * 0.42;
 
   // the view lives in a ref (it changes every frame); `tick` re-renders
@@ -99,7 +99,6 @@ const WorldGlobe = forwardRef(function WorldGlobe(
   const [hover, setHover] = useState(null);
   const [hoverProvince, setHoverProvince] = useState(null);
   const [sun, setSun] = useState(() => subsolarPoint());
-  const [moon, setMoon] = useState(() => moonNow());
 
   // keep the drawing the size of its box
   useEffect(() => {
@@ -116,10 +115,7 @@ const WorldGlobe = forwardRef(function WorldGlobe(
   // day and night move on: once a minute
   useEffect(() => {
     if (day) return undefined;
-    const id = setInterval(() => {
-      setSun(subsolarPoint());
-      setMoon(moonNow());
-    }, 60000);
+    const id = setInterval(() => setSun(subsolarPoint()), 60000);
     return () => clearInterval(id);
   }, [day]);
 
@@ -454,8 +450,8 @@ const WorldGlobe = forwardRef(function WorldGlobe(
           </radialGradient>
         </defs>
 
-        {/* the real Sun and Moon, far off in the direction they truly are */}
-        {sky && !day && <Sky view={view.current} size={size} sun={sun} moon={moon} globe={base} redraw={redraw} at={skyAt} real={real} />}
+        {/* the real Sun, far off in the direction it truly is */}
+        {sky && !day && <Sky view={view.current} size={size} sun={sun} globe={base} redraw={redraw} at={skyAt} real={real} />}
 
         {/* the thin glowing air around the Earth */}
         {!day && !real && <circle cx={size.w / 2} cy={size.h / 2} r={scale * 1.15} fill="url(#wg-air)" />}
@@ -566,21 +562,22 @@ function useGlide(target) {
 }
 
 /**
- * The Sun and the Moon near the edge of the view, each in the direction it
- * really is from the Earth now (so the Sun is on the side of the globe that
- * is in daylight), the Moon in its true phase with its lit edge towards the
- * Sun. Small and soft, behind the globe, so they never get in the way.
- * Over the real Earth they are drawn by SpaceEarth, told through `at` where they stand.
+ * The Sun near the edge of the view, in the direction it really is from the Earth
+ * now (so it is on the side of the globe that is in daylight): small and far away,
+ * behind the globe (owner, 31 Dec 2026; the Moon was taken out then).
+ * Over the real Earth it is drawn by SpaceEarth, told through `at` where it stands.
  */
-function Sky({ view, size, sun, moon, globe, redraw, at, real }) {
-  // smaller on phones; the glow scales with it
-  const r = clamp(Math.min(size.w, size.h) / 55, 5, 11);
-  const margin = r * (real ? 6 : 3.2);
+function Sky({ view, size, sun, globe, redraw, at, real }) {
+  // far away: a small point; its glow scales with it
+  const r = clamp(Math.min(size.w, size.h) / 130, 2.6, 4.8);
+  const margin = r * 6;
   const cx = size.w / 2;
   const cy = size.h / 2;
   // along its true direction to the edge of the view; where that edge is too
-  // close to the globe (a narrow phone screen), lift it above or below the
-  // globe on the same side, so it never sits on the Earth's rim
+  // close to the globe, out to the open sky on the same side, so it never sits
+  // on the Earth's rim. Changing sides, it passes behind the Earth.
+  const side = useRef(0);
+  const spot = useRef(null);
   const place = (dir) => {
     // the bottom strip holds the hint and the zoom buttons
     const roomY = dir.y > 0 ? cy - margin - 64 : cy - margin;
@@ -588,49 +585,44 @@ function Sky({ view, size, sun, moon, globe, redraw, at, real }) {
     const t = Math.min(roomX / Math.max(Math.abs(dir.x), 1e-6), roomY / Math.max(Math.abs(dir.y), 1e-6));
     let x = cx + dir.x * t;
     let y = cy + dir.y * t;
-    const need = globe * 1.12 + r * 2.4;
+    const need = globe * 1.24 + r * 5;
     if (Math.hypot(x - cx, y - cy) < need) {
-      const dy = dir.y >= 0 ? 1 : -1;
-      y = cy + dy * Math.min(roomY, need);
-      x = cx + dir.x * Math.min(roomX, Math.sqrt(Math.max(0, need * need - (y - cy) * (y - cy))) + r);
+      if (!side.current || Math.abs(dir.x) > 0.12) side.current = dir.x >= 0 ? 1 : -1;
+      y = cy + clamp(dir.y * need, -(cy - margin), cy - margin - 64);
+      x = cx + side.current * Math.min(roomX, Math.sqrt(Math.max(0, need * need - (y - cy) * (y - cy))));
+      // no room beside it either (a phone): straight above or below the globe
+      if (Math.hypot(x - cx, y - cy) < globe * 1.1) y = cy + (dir.y >= 0 ? 1 : -1) * roomY;
     }
     return [x, y];
   };
   const sunDir = useGlide(skyDirection(sun, view));
-  const moonDir = useGlide(skyDirection(moon.at, view));
-  // still gliding after the globe stopped: draw again until they settle
-  const settling = sunDir.settling || moonDir.settling;
+  const [tx, ty] = place(sunDir);
+  // a new size is taken at once, everything else slowly
+  const shape = `${size.w}x${size.h}`;
+  if (spot.current?.shape !== shape) spot.current = { shape, x: tx, y: ty };
+  spot.current.x += (tx - spot.current.x) * 0.06;
+  spot.current.y += (ty - spot.current.y) * 0.06;
+  const { x: sx, y: sy } = spot.current;
+  // still gliding after the globe stopped: draw again until it settles
+  const settling = sunDir.settling || Math.hypot(tx - sx, ty - sy) > 0.5;
   useEffect(() => {
     if (!settling) return undefined;
     const id = requestAnimationFrame(redraw);
     return () => cancelAnimationFrame(id);
   });
-  const [sx, sy] = place(sunDir);
-  const [mx, my] = place(moonDir);
-  // behind the camera they are only a soft hint
+  // behind the camera it is only a soft hint
   const fade = (z) => clamp(1 - Math.max(0, z) * 0.55, 0.35, 1);
 
-  const turn = Math.atan2(my - sy, sx - mx); // from the Moon towards the Sun, y up
-  const beam = Math.sin(moon.phase * RAD);
   at.current = {
     sun: [sx, sy, r, clamp(1 - Math.max(0, sunDir.z) * 0.6, 0.35, 1)],
-    moon: [mx, my, r * 1.9, clamp(1 - Math.max(0, moonDir.z) * 0.25, 0.75, 1)],
-    light: [Math.cos(turn) * beam, Math.sin(turn) * beam, -Math.cos(moon.phase * RAD)],
   };
-  // where they stand, for the five stars to keep clear of them (FiveStars)
+  // where it stands, for the five stars to keep clear of it (FiveStars)
   if (real)
     return (
       <g fill="none" pointerEvents="none">
         <circle data-sky="sun" cx={sx} cy={sy} r={r * 2.4} />
-        <circle data-sky="moon" cx={mx} cy={my} r={r * 1.9} />
       </g>
     );
-
-  const k = Math.cos(moon.phase * RAD);
-  const rx = Math.abs(k) * r;
-  // lit half towards the Sun, closed by the terminator: inside it for a crescent, outside for a gibbous moon
-  const lit = `M0 ${-r} A${r} ${r} 0 0 1 0 ${r} A${rx} ${r} 0 0 ${k > 0 ? 0 : 1} 0 ${-r} Z`;
-  const towardsSun = (Math.atan2(sy - my, sx - mx) * 180) / Math.PI;
 
   return (
     <g className={styles.sky} pointerEvents="none">
@@ -641,28 +633,10 @@ function Sky({ view, size, sun, moon, globe, redraw, at, real }) {
           <stop offset="0.5" stopColor="#ffb84a" stopOpacity="0.14" />
           <stop offset="1" stopColor="#ffb84a" stopOpacity="0" />
         </radialGradient>
-        <radialGradient id="wg-moonglow">
-          <stop offset="0.4" stopColor="#dfe8ff" stopOpacity="0.25" />
-          <stop offset="1" stopColor="#dfe8ff" stopOpacity="0" />
-        </radialGradient>
       </defs>
       <g transform={`translate(${sx} ${sy})`} opacity={fade(sunDir.z)}>
         <circle r={r * 5.5} fill="url(#wg-sun)" className={styles.sunGlow} />
-        <g className={styles.sunRays}>
-          {Array.from({ length: 12 }, (_, i) => (
-            <rect key={i} x={r * 1.6} y={-0.6} width={r * (i % 2 ? 1.1 : 1.8)} height={1.2} rx={0.6} fill="#ffe7a3" opacity="0.55" transform={`rotate(${i * 30})`} />
-          ))}
-        </g>
         <circle r={r * 1.15} fill="#fff4cf" />
-      </g>
-      <g transform={`translate(${mx} ${my})`} opacity={fade(moonDir.z)}>
-        <circle r={r * 2.6} fill="url(#wg-moonglow)" />
-        <circle r={r * 0.85} fill="#2a3552" />
-        <g transform={`rotate(${towardsSun}) scale(0.85)`}>
-          <path d={lit} fill="#eef2ff" />
-          <circle cx={-r * 0.2} cy={r * 0.25} r={r * 0.16} fill="#c9d2ea" opacity="0.6" />
-          <circle cx={r * 0.35} cy={-r * 0.3} r={r * 0.11} fill="#c9d2ea" opacity="0.6" />
-        </g>
       </g>
     </g>
   );

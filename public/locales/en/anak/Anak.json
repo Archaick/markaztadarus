@@ -199,7 +199,7 @@
     "toFlat": "Simple map",
     "to3d": "3D map",
     "label": "3D surah map",
-    "hint": "Swipe to move · tap the door to go in",
+    "hint": "Swipe to move",
     "prev": "Previous surah",
     "next": "Next surah",
     "again": "Again",
@@ -207,6 +207,7 @@
     "locked": "Finish the surah before this one first!",
     "list": "Surah list",
     "close": "Close",
+    "tap": "Tap the door!",
     "alwaysFlat": "Always use the simple map"
   }
 }

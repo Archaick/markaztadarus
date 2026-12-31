@@ -100,6 +100,21 @@ export function PlayIcon({ size = 20, className }) {
   );
 }
 
+/** Tap here: a hand pointing up, its fingertip at the top (22, 5 of 48). */
+export function TapIcon({ size = 44, className }) {
+  return box(
+    size,
+    className,
+    <path
+      d="M18 27 V9 a4 4 0 0 1 8 0 V20.5 a3.7 3.7 0 0 1 6.8 -1 a3.7 3.7 0 0 1 6.2 2.7 V31 c0 8 -5 13 -12.4 13 c-6 0 -9 -2.6 -11.6 -6.8 L9.4 30.6 a3.6 3.6 0 0 1 5.6 -4.5 Z M26 20.5 V26 M32.8 20 V26"
+      fill="#fff"
+      stroke="#4a3a9a"
+      strokeWidth="2.6"
+      strokeLinejoin="round"
+    />,
+  );
+}
+
 /** Ulangi: a round arrow going back to its start. */
 export function AgainIcon({ size = 20, className }) {
   return box(

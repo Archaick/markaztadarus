@@ -2,7 +2,6 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { geoEquirectangular, geoPath } from "d3-geo";
 import { COUNTRIES } from "./globalData";
-import { NOISE } from "../Common/earthNoise";
 import { bakeClouds } from "../Common/spaceShaders";
 import earthWhole from "../../assets/imgs/homepage/tour/earth-night.webp";
 import earthTour from "../../assets/imgs/homepage/tour/earth-night-tour.webp";
@@ -11,7 +10,7 @@ import styles from "./WorldGlobe.module.css";
 /*
  * The real Earth under Tadarus Global's map (22 Dec 2026), in the hero's look: day and night
  * where they truly are this minute, NASA's city lights (Black Marble 2016, public domain) on the
- * dark side, clouds, a thin air, the Sun and the Moon. The map itself (countries, pins, LIVE)
+ * dark side, clouds, a thin air and the far Sun. The map itself (countries, pins, LIVE)
  * stays an svg above it, drawn with the same projection, so taps and labels work as before.
  */
 
@@ -70,8 +69,7 @@ function groundTexture(width) {
 const FRAGMENT = `
 uniform sampler2D uNight; uniform sampler2D uNear; uniform sampler2D uGround; uniform sampler2D uClouds;
 uniform vec4 uPatch; uniform mat3 uTurn; uniform vec2 uSize; uniform float uRatio; uniform float uScale; uniform float uClear;
-uniform vec3 uSun; uniform vec4 uSunAt; uniform vec4 uMoonAt; uniform vec3 uMoonLight;
-${NOISE}
+uniform vec3 uSun; uniform vec4 uSunAt;
 vec3 film(vec3 x){ x = 1.0 - exp(-max(x, 0.0)); return pow(x, vec3(1.0 / 2.2)) + (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0; }
 
 vec3 surface(vec3 n){
@@ -114,29 +112,6 @@ vec3 surface(vec3 n){
   return col + day + vec3(0.10, 0.17, 0.30) * pow(1.0 - n.z, 5.0) * 0.08;
 }
 
-// the Moon's near side: its dark seas where they are (Imbrium, Serenitatis, Tranquillitatis, Crisium,
-// Fecunditatis, Nectaris, Procellarum, Nubium, Humorum), and Tycho, Copernicus and Kepler with their rays
-float sea(vec2 q, vec2 at, vec2 size){ vec2 d = (q - at) / size; return exp(-dot(d, d) * 1.1); }
-float crater(vec2 q, vec2 at, float size, float rays){
-  vec2 d = q - at; float l = length(d) / size, a = atan(d.y, d.x);
-  float ray = pow(0.5 + 0.5 * sin(a * 9.0 + 2.0 * sin(a * 3.0)), 3.0);
-  return exp(-l * l * 5.0) + rays * ray * exp(-l * 0.75) * smoothstep(0.2, 0.7, l);
-}
-vec3 moonFace(vec3 n){
-  float rough = layers(n * 6.0 + 9.0, 4);
-  vec2 q = n.xy + 0.30 * (vec2(layers(n * 3.0 + 2.0, 4), layers(n * 3.0 + 17.0, 4)) - 0.5);
-  // added up, so neighbouring seas run into each other
-  float s = sea(q, vec2(-0.25, 0.50), vec2(0.33, 0.29)) + sea(q, vec2(0.27, 0.45), vec2(0.20, 0.19))
-    + sea(q, vec2(0.46, 0.14), vec2(0.25, 0.21)) + sea(q, vec2(0.80, 0.29), vec2(0.09, 0.13))
-    + sea(q, vec2(0.71, -0.10), vec2(0.14, 0.22)) + sea(q, vec2(0.52, -0.27), vec2(0.12, 0.12))
-    + sea(q, vec2(-0.70, 0.22), vec2(0.24, 0.42)) + sea(q, vec2(-0.45, -0.12), vec2(0.28, 0.20))
-    + sea(q, vec2(-0.22, -0.34), vec2(0.23, 0.20)) + sea(q, vec2(-0.58, -0.40), vec2(0.13, 0.13));
-  s = smoothstep(0.22, 0.78, s + 0.5 * (rough - 0.5));
-  float light = crater(n.xy, vec2(-0.14, -0.68), 0.10, 0.55) + 0.7 * crater(n.xy, vec2(-0.33, 0.17), 0.07, 0.5) + 0.5 * crater(n.xy, vec2(-0.60, 0.14), 0.05, 0.5);
-  vec3 land = vec3(0.62, 0.60, 0.56) * (0.45 + 1.1 * rough), seas = vec3(0.17, 0.175, 0.19) * (0.6 + 0.8 * rough);
-  return mix(land, seas, s * 0.9) + vec3(0.42, 0.41, 0.39) * light;
-}
-
 void main(){
   vec2 at = vec2(gl_FragCoord.x / uRatio, uSize.y - gl_FragCoord.y / uRatio); // as the svg counts: from the top left
   vec2 p = (at - uSize * 0.5) * vec2(1.0, -1.0) / uScale;
@@ -168,22 +143,6 @@ void main(){
     }
     col = film(glow);
     alpha = clamp(max(col.r, max(col.g, col.b)), 0.0, 1.0);
-
-    // the Moon in its true phase, its near side as we know it, in a faint light of its own
-    if (uMoonAt.w > 0.0) {
-      vec2 q = (at - uMoonAt.xy) * vec2(1.0, -1.0) / uMoonAt.z; float mr = length(q);
-      if (mr < 3.0) {
-        float full = 0.25 + 0.75 * smoothstep(-0.8, 0.9, uMoonLight.z);
-        vec3 aura = vec3(0.62, 0.74, 1.0) * (0.10 * exp(-(max(mr, 1.0) - 1.0) * 2.6) + 0.10 * exp(-(max(mr, 1.0) - 1.0) * 9.0)) * full * smoothstep(3.0, 2.0, mr) * uMoonAt.w;
-        col += aura * (1.0 - col); alpha = max(alpha, clamp(max(col.r, max(col.g, col.b)), 0.0, 1.0));
-        if (mr < 1.1) {
-          vec3 mn = vec3(q, sqrt(max(0.0, 1.0 - mr * mr)));
-          vec3 moon = film(moonFace(mn) * (smoothstep(-0.03, 0.30, dot(mn, uMoonLight)) * 1.25 + 0.022) * (0.55 + 0.45 * mn.z)) * uMoonAt.w;
-          float ma = clamp((1.0 - mr) * uMoonAt.z * uRatio + 0.5, 0.0, 1.0);
-          col = mix(col, moon, ma); alpha = mix(alpha, 1.0, ma);
-        }
-      }
-    }
   }
   if (disc > 0.0) {
     vec2 q = p / max(r, 1.0);
@@ -200,7 +159,7 @@ const direction = ([lon, lat]) => new THREE.Vector3(Math.cos(lon * RAD) * Math.c
 
 /**
  * `view` { lambda, phi, zoom } and `scale` (pixels per radian) as the map's projection has them;
- * `sun` [lon, lat] overhead now; `skyAt` a ref to where the Sun and Moon stand on screen (null
+ * `sun` [lon, lat] overhead now; `skyAt` a ref to where the Sun stands on screen (null
  * without a sky). `onReady` once it is drawn; if it never comes, the map keeps its own look.
  */
 export default function SpaceEarth({ view, size, scale, sun, skyAt, onReady }) {
@@ -254,8 +213,6 @@ export default function SpaceEarth({ view, size, scale, sun, skyAt, onReady }) {
       uClear: { value: 0 },
       uSun: { value: new THREE.Vector3(1, 0, 0) },
       uSunAt: { value: new THREE.Vector4() },
-      uMoonAt: { value: new THREE.Vector4() },
-      uMoonLight: { value: new THREE.Vector3(0, 0, 1) },
     };
     const quad = new THREE.Mesh(
       new THREE.PlaneGeometry(2, 2),
@@ -286,11 +243,8 @@ export default function SpaceEarth({ view, size, scale, sun, skyAt, onReady }) {
       uniforms.uSun.value.copy(direction(at));
       if (sky) {
         uniforms.uSunAt.value.set(...sky.sun);
-        uniforms.uMoonAt.value.set(...sky.moon);
-        uniforms.uMoonLight.value.set(...sky.light);
       } else {
         uniforms.uSunAt.value.w = 0;
-        uniforms.uMoonAt.value.w = 0;
       }
       renderer.render(scene, camera);
     };

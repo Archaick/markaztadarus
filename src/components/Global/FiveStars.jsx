@@ -6,14 +6,17 @@ import styles from "./GlobalPage.module.css";
 const STEP_MS = 620;
 // each star's own colour, Tamhid to Tazkiyah: the tints of Tadarus Guru, deeper against black space
 const COLOUR = ["120,168,255", "84,224,208", "126,232,146", "255,205,96", "255,146,124"];
-const SPRITE = 220;
+const SPRITE = 160;
+// not all alike, as in a real sky
+const BRIGHT = [1, 0.86, 0.92, 1.08, 0.88];
 const TOP = 52; // no higher, so a star's name is never cut off
 
 /**
- * One star as the eye sees a bright one: a white-hot point in its own colour, with fine rays of
- * uneven length (like the Sun's here), no drawn cross. Painted once; the page only moves it.
+ * One star as the eye sees a real one: a tiny white point that takes its colour only in the
+ * thin glow around it, no rays (owner, 31 Dec 2026: smaller, more real). Painted once; the
+ * page only moves it.
  */
-function paintStar(colour, seed) {
+function paintStar(colour) {
   const el = document.createElement("canvas");
   el.width = SPRITE;
   el.height = SPRITE;
@@ -29,27 +32,8 @@ function paintStar(colour, seed) {
     c.arc(0, 0, radius, 0, 7);
     c.fill();
   };
-  light(R, [[0, colour, 0.5], [0.12, colour, 0.26], [0.35, colour, 0.08], [1, colour, 0]]);
-  let n = seed * 7919 + 13;
-  const rnd = () => (n = (n * 16807) % 2147483647) / 2147483647;
-  for (let k = 0; k < 22; k++) {
-    const angle = ((k + 0.8 * rnd()) / 22) * Math.PI * 2;
-    const long = R * (0.2 + 0.62 * rnd() ** 2.2);
-    const g = c.createLinearGradient(0, 0, long, 0);
-    g.addColorStop(0, "rgba(255,255,255,0.6)");
-    g.addColorStop(0.3, `rgba(${colour},0.4)`);
-    g.addColorStop(1, `rgba(${colour},0)`);
-    c.save();
-    c.rotate(angle);
-    c.fillStyle = g;
-    c.beginPath();
-    c.moveTo(0, -1.7);
-    c.lineTo(long, 0);
-    c.lineTo(0, 1.7);
-    c.fill();
-    c.restore();
-  }
-  light(R * 0.2, [[0, "255,255,255", 1], [0.36, "255,255,255", 0.95], [0.6, colour, 0.5], [1, colour, 0]]);
+  light(R, [[0, colour, 0.5], [0.1, colour, 0.24], [0.25, colour, 0.08], [0.55, colour, 0.02], [1, colour, 0]]);
+  light(R * 0.17, [[0, "255,255,255", 1], [0.4, "255,255,255", 0.95], [0.68, colour, 0.5], [1, colour, 0]]);
   return el;
 }
 // scattered in the two upper corners, clear of the globe: Tamhid and Tilawah on one side,
@@ -89,8 +73,8 @@ export default function FiveStars({ hidden = false }) {
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const start = performance.now();
     const shares = FIVE.map(() => (still ? 1 : 0));
-    const sprites = COLOUR.map(paintStar);
-    const spots = []; // where each star stands now; it glides aside when the Moon or Sun comes near
+    const sprites = COLOUR.map((rgb) => paintStar(rgb));
+    const spots = []; // where each star stands now; it glides aside when the Sun comes near
     let id;
     let last = 0;
     const draw = (now) => {
@@ -110,7 +94,7 @@ export default function FiveStars({ hidden = false }) {
       const rtl = getComputedStyle(el).direction === "rtl";
       const phone = W < 700;
       // small and quiet: background stars, the globe stays the main thing
-      const scale = phone ? 0.36 : 0.6;
+      const scale = phone ? 0.28 : 0.42;
       const { cx, cy, r } = discOf(el, W, H);
       const edge = phone ? 30 : 40;
       // the open sky on each side of the globe
@@ -138,7 +122,7 @@ export default function FiveStars({ hidden = false }) {
       });
       at.forEach((p, i) => {
         bodies.forEach(([bx, by, br]) => {
-          const room = br + (phone ? 26 : 62);
+          const room = br + (phone ? 22 : 48);
           const far = Math.hypot(p[0] - bx, p[1] - by);
           if (far >= room) return;
           const [ux, uy] = far > 1 ? [(p[0] - bx) / far, (p[1] - by) / far] : [0, 1];
@@ -158,19 +142,19 @@ export default function FiveStars({ hidden = false }) {
         const time = now / 1000;
         // a slow, uneven shimmer, never a blink
         const shimmer = still ? 1 : 1 + 0.05 * Math.sin(time * 1.3 + i * 1.7) + 0.03 * Math.sin(time * 2.9 + i * 4.1);
-        const size = SPRITE * scale * (0.45 + 0.55 * shares[i]) * shimmer;
+        const size = SPRITE * scale * BRIGHT[i] * (0.45 + 0.55 * shares[i]) * shimmer;
         c.globalAlpha = 0.2 + 0.8 * shares[i];
         c.drawImage(sprites[i], x - size / 2, y - size / 2, size, size);
       });
       c.globalAlpha = 1;
       c.globalCompositeOperation = "source-over";
-      c.font = `600 ${phone ? 9.5 : 12.5}px Inter, system-ui, sans-serif`;
+      c.font = `500 ${phone ? 9.5 : 12}px Inter, system-ui, sans-serif`;
       c.textAlign = "center";
       c.textBaseline = "bottom";
       spots.forEach(([x, y], i) => {
-        c.fillStyle = `rgba(236,241,250,${0.2 + 0.62 * shares[i]})`;
+        c.fillStyle = `rgba(236,241,250,${0.15 + 0.6 * shares[i]})`;
         // above the star, so the globe never covers the name
-        c.fillText(names.current[i], x, y - (phone ? 12 : 22));
+        c.fillText(names.current[i], x, y - (phone ? 8 : 12));
       });
       if (still) cancelAnimationFrame(id);
     };

@@ -198,7 +198,7 @@
     "toFlat": "Peta biasa",
     "to3d": "Peta 3D",
     "label": "Peta surat 3D",
-    "hint": "Geser untuk pindah · ketuk pintu untuk masuk",
+    "hint": "Geser untuk pindah",
     "prev": "Surat sebelumnya",
     "next": "Surat berikutnya",
     "again": "Ulangi",
@@ -206,6 +206,7 @@
     "locked": "Selesaikan surat sebelumnya dulu, ya!",
     "list": "Daftar surat",
     "close": "Tutup",
+    "tap": "Ketuk pintunya!",
     "alwaysFlat": "Selalu pakai peta biasa"
   }
 }

@@ -17,8 +17,9 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
  * device that asks for less motion, it glides low and nothing bobs.
  * Only the home map: the surah and its items stay as they are. Plain three.js, no React.
  *
- * createWorld(canvas, { lessons: [{ name, state: "done"|"open"|"todo"|"locked", text }],
- *   color: the book's colour (its cover ribbon), at, labels: element for the names, font, calm, sky, onMove(at), onEnter(i), onLocked(i) })
+ * createWorld(canvas, { lessons: [{ name, state: "done"|"open"|"todo"|"locked" }],
+ *   color: the book's colour (its cover ribbon), at, font, calm, sky, onMove(at), onEnter(i), onLocked(i) })
+ *   guide: an element kept at the door of the surah the child is on (the tapping hand)
  *   → { go(i), enter(), setActive(on), resize(), dispose() }
  * Throws if WebGL cannot start: the caller shows the flat map instead.
  */
@@ -28,10 +29,10 @@ const STAND = 3.6;
 const LINE = "#4a3a9a";
 const SIDE = new THREE.Vector3(-1.7, 0, 0.4); // Bintang stands beside the door, never in front of it
 const PALETTE_BASE = {
-  done: { wall: "#fff4dc", dome: "#ffc93d", door: "#7b6cf0", trim: "#ffb21f", badge: "#18a37a" },
-  open: { wall: "#fffaf2", dome: "#7a68f5", door: "#6c5ce7", trim: "#ffc531", badge: "#6c5ce7" },
-  todo: { wall: "#fbf8ff", dome: "#b4a8f4", door: "#9a8ef0", trim: "#ece6ff", badge: "#9a8ef0" },
-  locked: { wall: "#ebe9f0", dome: "#c9c6d6", door: "#aba7bd", trim: "#d8d5e2", badge: "#b9b4d6" },
+  done: { wall: "#fff4dc", dome: "#ffc93d", door: "#7b6cf0", trim: "#ffb21f" },
+  open: { wall: "#fffaf2", dome: "#7a68f5", door: "#6c5ce7", trim: "#ffc531" },
+  todo: { wall: "#fbf8ff", dome: "#b4a8f4", door: "#9a8ef0", trim: "#ece6ff" },
+  locked: { wall: "#ebe9f0", dome: "#c9c6d6", door: "#aba7bd", trim: "#d8d5e2" },
 };
 // the island under a surah shows how far the child is: gold-green when done, its usual green
 // while on it or next, grey-lilac while locked
@@ -46,7 +47,7 @@ const spotOf = (i) => new THREE.Vector3((i % 2 ? 1 : -1) * 6, 0, -i * GAP);
 const standAt = (i) => spotOf(i).add(new THREE.Vector3(0, 0, STAND));
 
 export function createWorld(canvas, opts) {
-  const { lessons, color: book = "#6c5ce7", labels: labelBox, font = "system-ui", calm = false, full = false, onMove, onEnter, onLight, onOpen, onLocked, sky = SKIES.dhuha } = opts;
+  const { lessons, color: book = "#6c5ce7", guide, font = "system-ui", calm = false, full = false, onMove, onEnter, onLight, onOpen, onLocked, sky = SKIES.dhuha } = opts;
   const tick = { value: 0 }; // time for the cloud shadows on the grass
   const trees = [];
   let insetTop = 0;
@@ -67,8 +68,8 @@ export function createWorld(canvas, opts) {
   const mix = (a, b, t) => `#${new THREE.Color(a).lerp(new THREE.Color(b), t).getHexString()}`;
   const PALETTE = {
     done: PALETTE_BASE.done,
-    open: { wall: "#fffaf2", dome: mix(book, "#ffffff", 0.12), door: book, trim: "#ffc531", badge: book },
-    todo: { wall: mix(book, "#ffffff", 0.96), dome: mix(book, "#ffffff", 0.45), door: mix(book, "#ffffff", 0.3), trim: mix(book, "#ffffff", 0.82), badge: mix(book, "#ffffff", 0.3) },
+    open: { wall: "#fffaf2", dome: mix(book, "#ffffff", 0.12), door: book, trim: "#ffc531" },
+    todo: { wall: mix(book, "#ffffff", 0.96), dome: mix(book, "#ffffff", 0.45), door: mix(book, "#ffffff", 0.3), trim: mix(book, "#ffffff", 0.82) },
     locked: PALETTE_BASE.locked,
   };
   const PIN = { done: ["#0e7a5a", "#22c08f"], open: [mix(book, "#1a1030", 0.3), mix(book, "#ffffff", 0.12)], todo: [mix(book, "#ffffff", 0.2), mix(book, "#ffffff", 0.45)], locked: ["#8d89a3", "#c4c0d4"] };
@@ -182,69 +183,88 @@ export function createWorld(canvas, opts) {
     return g;
   }
 
-  // a big pin floating over the dome, readable from afar: a green check when done,
-  // the number on purple for the surah the child is on (and lilac for the next ones), a lock when locked
-  function pinOf(lesson, i) {
-    const text = String(lesson.text ?? i + 1);
+  // the surah's name on a sign floating over the dome, in its state's colour (owner, 1 Jan 2027:
+  // the name, not the number, which the card below already shows); a finished surah has its one
+  // check here, a locked one a lock
+  function pinOf(lesson) {
     const fill = PIN[lesson.state] || PIN.todo;
+    const marked = lesson.state === "done" || lesson.state === "locked";
+    const H = 132; // the sign's body; under it a small tail that points at the dome
+    const pen = document.createElement("canvas").getContext("2d");
+    let px = 74;
+    const measure = () => {
+      pen.font = `800 ${px}px ${font}`;
+      return pen.measureText(lesson.name).width;
+    };
+    let wide = measure();
+    while (wide > 620 && px > 40) {
+      px -= 4;
+      wide = measure();
+    }
+    const W = Math.ceil(Math.max(190, wide + (marked ? 172 : 100)));
     const sprite = new THREE.Sprite(
       keep(
         new THREE.SpriteMaterial({
           depthWrite: false,
           transparent: true,
-          map: drawn(256, 320, (x) => {
-            const drop = (r, color) => {
-              x.beginPath();
-              x.arc(128, 120, r, Math.PI * 0.8, Math.PI * 0.2);
-              x.lineTo(128, 120 + r * 1.75);
-              x.closePath();
+          map: drawn(W, H + 44, (x) => {
+            const body = (inset, color) => {
               x.fillStyle = color;
+              x.beginPath();
+              x.roundRect(inset, inset, W - inset * 2, H - inset * 2, (H - inset * 2) / 2);
+              x.fill();
+              x.beginPath();
+              x.moveTo(W / 2 - 34 + inset, H - inset - 3);
+              x.lineTo(W / 2 + 34 - inset, H - inset - 3);
+              x.lineTo(W / 2, H + 42 - inset * 1.6);
+              x.closePath();
               x.fill();
             };
-            drop(104, "#ffffff");
-            drop(92, fill[0]);
-            x.beginPath();
-            x.arc(128, 120, 80, 0, Math.PI * 2);
+            body(0, "#ffffff");
+            body(9, fill[0]);
             x.fillStyle = fill[1];
-            x.fill();
-            x.fillStyle = "rgba(255,255,255,.3)";
             x.beginPath();
-            x.ellipse(100, 86, 34, 18, -0.5, 0, Math.PI * 2);
+            x.roundRect(17, 15, W - 34, H - 42, (H - 42) / 2);
             x.fill();
             x.strokeStyle = "#fff";
             x.fillStyle = "#fff";
             x.lineCap = "round";
             x.lineJoin = "round";
+            x.font = `800 ${px}px ${font}`;
+            x.textAlign = "center";
+            x.textBaseline = "middle";
+            x.fillText(lesson.name, W / 2 + (marked ? 36 : 0), H / 2 + 5);
+            const cx = 70;
+            const cy = H / 2;
             if (lesson.state === "done") {
-              x.lineWidth = 22;
               x.beginPath();
-              x.moveTo(90, 124);
-              x.lineTo(118, 152);
-              x.lineTo(168, 96);
+              x.arc(cx, cy, 36, 0, Math.PI * 2);
+              x.fill();
+              x.strokeStyle = fill[0];
+              x.lineWidth = 13;
+              x.beginPath();
+              x.moveTo(cx - 17, cy + 2);
+              x.lineTo(cx - 4, cy + 15);
+              x.lineTo(cx + 18, cy - 12);
               x.stroke();
             } else if (lesson.state === "locked") {
-              x.lineWidth = 14;
+              x.lineWidth = 9;
               x.beginPath();
-              x.moveTo(104, 116);
-              x.lineTo(104, 96);
-              x.arc(128, 96, 24, Math.PI, 0);
-              x.lineTo(152, 116);
+              x.moveTo(cx - 15, cy - 2);
+              x.lineTo(cx - 15, cy - 14);
+              x.arc(cx, cy - 14, 15, Math.PI, 0);
+              x.lineTo(cx + 15, cy - 2);
               x.stroke();
               x.beginPath();
-              x.roundRect(88, 112, 80, 60, 12);
+              x.roundRect(cx - 25, cy - 4, 50, 36, 8);
               x.fill();
-            } else {
-              x.font = `800 ${text.length > 2 ? 78 : 104}px ${font}`;
-              x.textAlign = "center";
-              x.textBaseline = "middle";
-              x.fillText(text, 128, 130);
             }
           }),
         }),
       ),
     );
-    const size = lesson.state === "open" ? 2.3 : 1.95;
-    sprite.scale.set(size, size * 1.25, 1);
+    const tall = lesson.state === "open" ? 1.5 : 1.35;
+    sprite.scale.set((tall * W) / (H + 44), tall, 1);
     sprite.center.set(0.5, 0);
     sprite.renderOrder = 3;
     return sprite;
@@ -308,60 +328,6 @@ export function createWorld(canvas, opts) {
       g.add(pool);
     }
 
-    const text = String(lesson.text ?? i + 1);
-    // the surah's number on a coin with a gold rim; a done surah gets a green medal with a check
-    const badge = new THREE.Mesh(
-      keep(new THREE.PlaneGeometry(0.98, 0.98)),
-      keep(
-        new THREE.MeshBasicMaterial({
-          transparent: true,
-          map: drawn(256, 256, (x) => {
-            const ring = (r, fill) => {
-              x.beginPath();
-              x.arc(118, 128, r, 0, Math.PI * 2);
-              x.fillStyle = fill;
-              x.fill();
-            };
-            ring(84, LINE);
-            ring(77, lesson.state === "locked" ? "#dcd7ef" : "#ffc531");
-            ring(64, p.badge);
-            x.fillStyle = "rgba(255,255,255,.28)";
-            x.beginPath();
-            x.ellipse(104, 96, 34, 18, -0.5, 0, Math.PI * 2);
-            x.fill();
-            x.fillStyle = "#fff";
-            x.font = `800 ${text.length > 2 ? 62 : 84}px ${font}`;
-            x.textAlign = "center";
-            x.textBaseline = "middle";
-            x.fillText(text, 118, 138);
-            if (lesson.state === "done") {
-              x.beginPath();
-              x.arc(198, 196, 42, 0, Math.PI * 2);
-              x.fillStyle = "#0e7a5a";
-              x.fill();
-              x.beginPath();
-              x.arc(198, 196, 35, 0, Math.PI * 2);
-              x.fillStyle = "#22c08f";
-              x.fill();
-              x.strokeStyle = "#fff";
-              x.lineWidth = 12;
-              x.lineCap = "round";
-              x.lineJoin = "round";
-              x.beginPath();
-              x.moveTo(180, 197);
-              x.lineTo(193, 210);
-              x.lineTo(216, 184);
-              x.stroke();
-            }
-          }),
-        }),
-      ),
-    );
-    // it sits on top of the door's arch, a little in front of the wall, so no edge covers it
-    badge.position.set(0.05, 2.1, front + 0.3);
-    badge.renderOrder = 2;
-    g.add(badge);
-
     const drum = solid(new THREE.CylinderGeometry(1.05, 1.12, 0.4, 40), p.wall);
     drum.position.y = 2.7;
     const dome = solid(new THREE.SphereGeometry(1.08, 40, 24, 0, Math.PI * 2, 0, Math.PI / 2), p.dome);
@@ -401,14 +367,14 @@ export function createWorld(canvas, opts) {
       halo.position.set(0, 1.0, front + 0.35);
       g.add(halo);
     }
-    const pin = pinOf(lesson, i);
+    const pin = pinOf(lesson);
     pin.position.set(0, 4.6, 0.3);
     pin.userData.base = 4.6;
     g.add(pin);
 
     g.position.copy(spotOf(i));
     g.traverse((o) => (o.userData.lesson = i));
-    return { group: g, hinge, halo, glow, badge, pin, shake: 0 };
+    return { group: g, hinge, halo, glow, pin, shake: 0 };
   }
 
   const world = new THREE.Group();
@@ -679,15 +645,6 @@ export function createWorld(canvas, opts) {
     }
   }
 
-  // ── names above the domes ─────────────────────────────────
-  const labelEls = lessons.map((l) => {
-    const el = document.createElement("span");
-    el.dataset.state = l.state;
-    el.textContent = l.name;
-    labelBox?.appendChild(el);
-    return el;
-  });
-
   // ── state ─────────────────────────────────────────────────
   const clock = new THREE.Clock();
   let moving = null;
@@ -806,16 +763,12 @@ export function createWorld(canvas, opts) {
   }
 
   const tmp = new THREE.Vector3();
-  const lift3 = new THREE.Vector3(0, 7.7, 0); // above the floating pin
-  function placeLabels() {
-    labelEls.forEach((el, i) => {
-      tmp.copy(spotOf(i)).add(lift3);
-      const far = tmp.distanceTo(camera.position);
-      tmp.project(camera);
-      const show = tmp.z < 1 && far < 48 && !entering && !moving && Math.abs(i - at) <= 1;
-      el.style.opacity = show && (-tmp.y * 0.5 + 0.5) * h > insetTop + 34 ? String(Math.min(1, (48 - far) / 14)) : "0";
-      el.style.transform = `translate(${(tmp.x * 0.5 + 0.5) * w}px, ${(-tmp.y * 0.5 + 0.5) * h}px) translate(-50%, -100%)`;
-    });
+  const handle = new THREE.Vector3(0.36, 0.62, 1.75); // on the door, right of its middle: Bintang stands on the left
+  function placeGuide() {
+    if (guide && !moving && !entering) {
+      tmp.copy(spotOf(at)).add(handle).project(camera);
+      guide.style.transform = `translate(${((tmp.x * 0.5 + 0.5) * w).toFixed(1)}px, ${((-tmp.y * 0.5 + 0.5) * h).toFixed(1)}px)`;
+    }
   }
 
   // ── every frame ───────────────────────────────────────────
@@ -940,7 +893,6 @@ export function createWorld(canvas, opts) {
       d.hinge.rotation.y = -ease(Math.min(1, t * 2.2)) * 1.9;
       const shine = Math.min(1, Math.max(0, (t - 0.08) / 0.42));
       d.glow.material.color.copy(glowFrom).lerp(glowTo, shine);
-      d.badge.material.opacity = Math.max(0, 1 - shine * 2.5); // the coin steps aside as the camera comes in
       d.pin.material.opacity = Math.max(0, 1 - shine * 2.5);
       doorLamp.position.copy(doorway).add(new THREE.Vector3(0, 0.1, 0.9));
       doorLamp.intensity = ease(shine) * 14;
@@ -1021,7 +973,7 @@ export function createWorld(canvas, opts) {
     frames += 1;
     if (busy || frames < 4 || frames % 4 === 0) renderer.shadowMap.needsUpdate = true;
     renderer.render(scene, camera);
-    placeLabels();
+    placeGuide();
     raf = requestAnimationFrame(frame);
   }
 
@@ -1044,7 +996,6 @@ export function createWorld(canvas, opts) {
     canvas.removeEventListener("pointerdown", onDown);
     canvas.removeEventListener("pointerup", onUp);
     canvas.removeEventListener("pointercancel", onCancel);
-    labelEls.forEach((el) => el.remove());
     bits.forEach((s) => s.material.dispose());
     disposables.forEach((x) => x.dispose?.());
     renderer.dispose();

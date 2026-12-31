@@ -206,9 +206,6 @@
   transform-origin: center;
   animation: breathe 5s ease-in-out infinite;
 }
-.sunRays {
-  animation: spin 60s linear infinite;
-}
 
 @keyframes breathe {
   0%,
@@ -217,11 +214,6 @@
   }
   50% {
     transform: scale(1.12);
-  }
-}
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
   }
 }
 @keyframes glow {
@@ -303,8 +295,7 @@
   .pinPulse,
   .liveRing,
   .livePillDot,
-  .sunGlow,
-  .sunRays {
+  .sunGlow {
     animation: none;
   }
 }

@@ -53,44 +53,78 @@
 .bar {
   width: 100%;
 }
-.labels {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-}
-.labels span {
+/* the hand at the door: its corner is the point it taps; taps go through it to the door */
+.guide {
   position: absolute;
   left: 0;
   top: 0;
-  max-width: 70%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  padding: 2px 12px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 4px 14px rgba(60, 40, 140, 0.18);
-  font-weight: 800;
-  font-size: 15px;
-  white-space: nowrap;
+  width: 0;
+  height: 0;
+  pointer-events: none;
   opacity: 0;
-  transition: opacity 0.3s;
-  will-change: transform;
+  transition: opacity 0.25s;
 }
-.labels span[data-state="done"] {
-  background: #18a37a;
-  color: #fff;
+.guideOn {
+  opacity: 1;
+  transition: opacity 0.5s 0.5s;
 }
-.labels span[data-state="done"]::after {
-  content: " ✓";
+.hand {
+  position: absolute;
+  left: -21px;
+  top: -4px;
+  filter: drop-shadow(0 4px 5px rgba(40, 26, 110, 0.35));
+  transform-origin: 46% 100%;
+  animation: tapDoor 2.4s ease-in-out infinite;
 }
-.labels span[data-state="open"] {
-  background: var(--book, #6c5ce7);
-  color: #fff;
+.ripple {
+  position: absolute;
+  left: -24px;
+  top: -24px;
+  width: 48px;
+  height: 48px;
+  border: 4px solid #ffc531;
+  border-radius: 50%;
+  opacity: 0;
+  animation: tapRipple 2.4s ease-out infinite;
 }
-.labels span[data-state="locked"] {
-  background: rgba(236, 234, 242, 0.95);
-  color: var(--muted);
+.tapWord {
+  position: absolute;
+  left: 0;
+  top: 50px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 3px 0 #ddd7ff, 0 6px 14px rgba(40, 26, 110, 0.25);
+  transform: translateX(-50%);
+}
+@keyframes tapDoor {
+  0%,
+  55%,
+  100% {
+    transform: translate(7px, 11px);
+  }
+  28% {
+    transform: translate(0, 0) scale(0.92);
+  }
+}
+@keyframes tapRipple {
+  0%,
+  26% {
+    transform: scale(0.35);
+    opacity: 0;
+  }
+  32% {
+    opacity: 0.95;
+  }
+  75%,
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
 }
 
 .hint,
@@ -145,11 +179,6 @@
   font-size: 20px;
   font-weight: 800;
   box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.15);
-}
-.numMark {
-  position: absolute;
-  right: -6px;
-  bottom: -4px;
 }
 .num.open {
   background: var(--mint);
@@ -525,7 +554,12 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .sheet,
-  .sheetBack {
+  .sheetBack,
+  .hand {
+    animation: none;
+  }
+  .ripple {
+    opacity: 0.9;
     animation: none;
   }
 }
