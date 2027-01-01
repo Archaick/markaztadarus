@@ -2381,6 +2381,75 @@
   color: #9f1239;
 }
 
+/* Tadarus Anak: the words are cards (WordTile); what is right or wrong is a ring round them */
+.wordTiled.slotRight,
+.wordTiled.slotWrong,
+.wordTiled.wordKey {
+  outline: 3px solid var(--ok, #0f9f6e);
+  outline-offset: 3px;
+}
+.wordTiled.slotWrong {
+  outline-color: var(--bad, #d63c4a);
+}
+.wordTiled.wordKey {
+  outline-width: 2px;
+  outline-style: dashed;
+}
+/* Circle the Word: a thick pen line round the card, in a colour no card has */
+.wordTiled {
+  --pen: #ff9f1c;
+}
+.wordTiled.c_right {
+  --pen: var(--ok, #0f9f6e);
+}
+.wordTiled.c_wrong {
+  --pen: var(--bad, #d63c4a);
+}
+.wordTiled.c_missed {
+  --pen: var(--ok, #0f9f6e);
+}
+.wordTiled .pen {
+  inset: -9px -11px;
+  width: calc(100% + 22px);
+  height: calc(100% + 22px);
+}
+.wordTiled .pen path {
+  stroke: var(--pen);
+  stroke-width: 4;
+}
+.crowWords:has(.wordTiled) {
+  gap: 16px 24px;
+  padding: 10px 12px;
+}
+.cword.wordTiled.wordTiled,
+.uword.wordTiled.wordTiled {
+  text-decoration: none;
+}
+.inlineChoices .wordTiled {
+  margin: 2px 4px 14px;
+}
+.uword.wordTiled::after {
+  position: absolute;
+  right: 8px;
+  bottom: -13px;
+  left: 8px;
+  height: 5px;
+  border-radius: 999px;
+  content: "";
+}
+.uword.wordTiled.c_on::after,
+.uword.wordTiled.c_right::after,
+.uword.wordTiled.c_wrong::after,
+.uword.wordTiled.c_missed::after {
+  background: var(--pen);
+}
+.sheetTiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+
 /* ── Circle the Word: numbered rows, as in the book ── */
 .rows {
   display: flex;
@@ -2428,6 +2497,16 @@
   align-items: center;
   gap: 6px 10px;
   margin-inline-start: auto;
+}
+/* a row may be an ayah's or a word's card in place of a sentence */
+.crowCard {
+  flex: none;
+  width: 108px;
+}
+.crowCardWide {
+  flex: 1 1 55%;
+  width: auto;
+  min-width: 0;
 }
 .marked {
   padding: 0 2px;
@@ -2624,6 +2703,16 @@
   flex: 1;
   min-width: 0;
   max-width: 108px;
+  margin-inline: auto;
+}
+/* an ayah to choose, or to read above its question: its card, over the whole line */
+.ayahChoiceBox {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+.ayahChoice {
+  max-width: none;
 }
 .numberOptions {
   display: grid;

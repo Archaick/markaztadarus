@@ -1345,6 +1345,13 @@ a.row:hover {
   align-items: center;
   gap: 8px;
 }
+/* the words as the children's cards */
+.previewTiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 6px;
+}
 .chipInput {
   display: inline-flex;
   align-items: center;

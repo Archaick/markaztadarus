@@ -94,7 +94,7 @@ export function ListenEditor({ q, set, surah, autoFocus }) {
   return (
     <>
       <Group justify="flex-end" mb={4}>
-        <AyahPicker surah={n} audioOption={false} onPick={(a) => set({ stem: insert(a) })} />
+        <AyahPicker surah={n} give audioOption={false} onPick={(a) => set(a.picture ? { image: a.put } : { stem: insert(a) })} />
       </Group>
       <Textarea autosize minRows={1} data-autofocus={autoFocus || undefined} placeholder={tg(q.numbers ? "player.do.which" : "player.do.listen")} value={q.stem || ""} onChange={(e) => set({ stem: e.currentTarget.value })} mb="sm" {...caret} />
       <Select

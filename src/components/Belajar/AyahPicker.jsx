@@ -10,7 +10,7 @@ import { AyahPlayButton } from "../Guru/Recitation";
 import { DataContext } from "./BelajarData";
 import AyahRows, { MeaningLang } from "./AyahRows";
 import { useMeaningLang, useMeanings } from "./meanings";
-import { ayahRef, numberRef } from "../Anak/ayahArt";
+import { ayahRef, meaningRef, numberRef } from "../Anak/ayahArt";
 import styles from "./Belajar.module.css";
 
 /**
@@ -62,7 +62,8 @@ export default function AyahPicker({ surah, onPick, label, audioOption = true, a
   );
 }
 
-const GIVES = ["text", "meaning", "picture", "number"];
+const GIVES = ["text", "meaning", "picture", "meaningCard", "number"];
+const NEEDS_MEANING = ["meaning", "meaningCard"];
 
 function AyahList({ surah, audioOption, audioDefault, tooLong, kids, give, onChoose }) {
   const { t } = useTranslation(NS);
@@ -94,8 +95,8 @@ function AyahList({ surah, audioOption, audioDefault, tooLong, kids, give, onCho
   const audio = { withAudio: audioOption && withAudio };
   const choose = (a, w) => {
     const from = w || a;
-    const put = what === "meaning" ? from.meaning : what === "picture" ? ayahRef(surah, a.n, from.text, w?.w || 0) : what === "number" ? numberRef(a.n) : wrapRtl(from.text);
-    onChoose({ n: a.n, text: from.text, put, picture: what === "picture" || what === "number" }, audio);
+    const put = what === "meaning" ? from.meaning : what === "picture" ? ayahRef(surah, a.n, from.text, w?.w || 0) : what === "meaningCard" ? meaningRef(surah, a.n, from.meaning, w?.w || 0) : what === "number" ? numberRef(a.n) : wrapRtl(from.text);
+    onChoose({ n: a.n, text: from.text, put, picture: ["picture", "meaningCard", "number"].includes(what) }, audio);
   };
   // the same ayat with their meanings; until those arrive, the ayat alone
   const rich = list.map((a) => meanings.ayahs.find((m) => m.n === a.n) || { ...a, meaning: "", words: [] });
@@ -133,7 +134,7 @@ function AyahList({ surah, audioOption, audioDefault, tooLong, kids, give, onCho
           ayahs={rich}
           onAyah={(a) => (give ? choose(a) : onChoose({ n: a.n, text: a.text }, audio))}
           onWord={give && byWord && what !== "number" ? choose : undefined}
-          blocked={(a, w) => (w ? what === "meaning" && !w.meaning : !!tooLong?.(a) || (give && what === "meaning" && !a.meaning))}
+          blocked={(a, w) => (w ? NEEDS_MEANING.includes(what) && !w.meaning : !!tooLong?.(a) || (give && NEEDS_MEANING.includes(what) && !a.meaning))}
           note={tooLong}
         />
       ) : (

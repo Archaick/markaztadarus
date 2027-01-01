@@ -12,6 +12,7 @@ import { wrapRtl } from "./ayahTools";
 import { ICON } from "./questionTypeList";
 import { DataContext } from "./BelajarData";
 import { PictureSlot } from "../Anak/pictures";
+import { itemText } from "../Anak/ayahArt";
 import { TranslationMaker } from "./MeaningTools";
 import styles from "./Belajar.module.css";
 
@@ -26,7 +27,7 @@ const nextOnEnter = (e) => {
 
 // the first words of a question, for its folded one-line view
 const firstWords = (q, t) => {
-  const text = q.stem || (AYAH_TYPES.includes(q.type) && q.ayah ? t("listen.folded", { n: q.ayah }) : "") || (q.type === "fillblank" ? q.sentence : q.type === "order" ? (q.words || []).join(" ") : q.type === "circle" ? q.rows?.[0]?.sentence : q.type === "trace" ? (q.source === "ayah" ? (q.ayah ? t("trace.folded", { n: q.ayah }) : "") : q.text) : "") || "";
+  const text = q.stem || (AYAH_TYPES.includes(q.type) && q.ayah ? t("listen.folded", { n: q.ayah }) : "") || (q.type === "fillblank" ? q.sentence : q.type === "order" ? (q.words || []).map(itemText).join(" ") : q.type === "circle" ? itemText(q.rows?.[0]?.sentence) : q.type === "trace" ? (q.source === "ayah" ? (q.ayah ? t("trace.folded", { n: q.ayah }) : "") : q.text) : "") || "";
   const words = text.replace(/\*/g, "").trim().split(/\s+/);
   return words.length > 12 ? `${words.slice(0, 12).join(" ")}…` : words.join(" ");
 };

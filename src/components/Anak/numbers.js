@@ -1,5 +1,5 @@
-// The numbers 1 to 20 for answer choices (owner, 1 Jan 2027): a thick round button in the
-// colours of the children's books, a dotted ring inside its edge and a big white number.
+// The numbers 1 to 20 for answer choices (owner, 1 Jan 2027): a soft button like coloured
+// clay, with a lit rim, faint bubbles, a thick edge and a big white number. AyahCard.jsx is its twin.
 // A drawing is shown as an <img>, where the page's own typeface is out of reach, so the
 // digits are drawn here as strokes: round, like the platform's own letters.
 
@@ -17,23 +17,24 @@ const DIGITS = {
   9: ["M9 52c3 3 6 4 10 4 12 0 17-12 17-30C36 12 30 4 20 4 11 4 4 10 4 20s7 15 15 15c9 0 15-5 17-12", 40],
 };
 
-// the button's face (the six books' own covers, then gold and teal), its edge, the ground behind
+// the light at the top of the button, its colour, its edge: the order of the six books' covers
+// (green, blue, orange, violet), then amber, pink, teal and magenta
 export const NUMBER_COLORS = [
-  ["#2e9a4b", "#1c6a31", "#e6f6ea"],
-  ["#1f7fd1", "#135590", "#e3f1fd"],
-  ["#ea5a2e", "#a93812", "#ffece5"],
-  ["#7b3fa8", "#532677", "#f3eafa"],
-  ["#dd9a14", "#9a6806", "#fff5dc"],
-  ["#e2456f", "#a12848", "#ffeaf0"],
-  ["#10a08c", "#086b5d", "#def6f2"],
-  ["#c2338f", "#871e61", "#fce8f5"],
+  ["#3fd07a", "#14954a", "#0d6b34"],
+  ["#4cb0ff", "#1a71e0", "#1150a6"],
+  ["#ff8d5f", "#e54c25", "#a93113"],
+  ["#a87bff", "#6f3bd8", "#4d249e"],
+  ["#ffb938", "#dd7c00", "#9d5700"],
+  ["#ff80a9", "#e23a70", "#a3214c"],
+  ["#2fd0bb", "#0b8f80", "#06655a"],
+  ["#ea72d0", "#b52e96", "#7e1c68"],
 ];
 
 const GAP = 11;
 const number = (n, edge) => {
   const digits = [...String(n)].map((d) => DIGITS[d]);
   const wide = digits.reduce((sum, [, w]) => sum + w, 0) + GAP * (digits.length - 1);
-  const scale = [1.5, 1.12, 0.84][digits.length - 1];
+  const scale = [1.62, 1.24, 0.92][digits.length - 1];
   let x = -wide / 2;
   const marks = digits
     .map(([d, w]) => {
@@ -42,8 +43,8 @@ const number = (n, edge) => {
       return mark;
     })
     .join("");
-  const line = (color, dy) => `<g transform="translate(100 ${94 + dy}) scale(${scale})" fill="none" stroke="${color}" stroke-width="${digits.length > 1 ? 12 : 11}" stroke-linecap="round" stroke-linejoin="round">${marks}</g>`;
-  return line(edge, 5) + line("#ffffff", 0);
+  const line = (color, dy) => `<g transform="translate(100 ${92 + dy}) scale(${scale})" fill="none" stroke="${color}" stroke-width="${digits.length > 1 ? 13 : 12.5}" stroke-linecap="round" stroke-linejoin="round">${marks}</g>`;
+  return line(edge, 6) + line("#ffffff", 0);
 };
 
 const WORDS = {
@@ -53,14 +54,14 @@ const WORDS = {
 };
 
 /** The button of any number: a surah may have more than twenty ayat. */
-export function numberArt(n) {
+export function numberArt(n, colors) {
   const i = n - 1;
-  const [face, edge, ground] = NUMBER_COLORS[i % NUMBER_COLORS.length];
+  const [light, face, edge] = colors || NUMBER_COLORS[i % NUMBER_COLORS.length];
   return {
     id: `angka-${n}`,
     cat: "angka",
     name: Object.fromEntries(Object.entries(WORDS).map(([lang, words]) => [lang, words[i] ? `${n} · ${words[i]}` : String(n)])),
-    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="34" fill="${ground}"/><ellipse cx="100" cy="182" rx="62" ry="9" fill="${edge}" opacity="0.16"/><circle cx="100" cy="106" r="78" fill="${edge}"/><circle cx="100" cy="95" r="78" fill="${face}"/><circle cx="100" cy="95" r="68" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 10.68"/>${number(n, edge)}</svg>`,
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><linearGradient id="f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${light}"/><stop offset=".75" stop-color="${face}"/></linearGradient><clipPath id="c"><rect x="8" y="6" width="184" height="172" rx="58"/></clipPath></defs><rect x="8" y="22" width="184" height="172" rx="58" fill="${edge}"/><g clip-path="url(#c)"><path d="M8 6h184v172H8z" fill="url(#f)"/><g fill="#fff"><circle cx="34" cy="20" r="62" opacity=".13"/><circle cx="176" cy="160" r="40" opacity=".1"/><circle cx="128" cy="172" r="15" opacity=".1"/></g></g><rect x="11" y="9" width="178" height="166" rx="55" fill="none" stroke="#fff" stroke-width="6" opacity=".28"/>${number(n, edge)}</svg>`,
   };
 }
 

@@ -378,12 +378,12 @@ export function QuestionCard({ n, q, first, last, onView, onEdit, onRemove, onMo
             </span>
             {(q.answers || []).slice(0, blankCount(q.sentence)).map((a, k) => (
               <span key={k} className={`${styles.qopt} ${styles.qoptRight}`} dir="auto">
-                {k + 1}. {a || "…"}
+                {k + 1}. <ItemMini value={a} />
               </span>
             ))}
             {(q.decoys || []).filter((x) => (x || "").trim()).map((d, k) => (
               <span key={`d${k}`} className={styles.qopt} dir="auto">
-                {d}
+                <ItemMini value={d} />
               </span>
             ))}
           </>
@@ -393,20 +393,20 @@ export function QuestionCard({ n, q, first, last, onView, onEdit, onRemove, onMo
             <span className={styles.qwords} dir={q.dir === "ltr" ? "ltr" : "rtl"}>
               {(q.words || []).filter((x) => (x || "").trim()).map((w, k) => (
                 <span key={k} className={`${styles.qopt} ${styles.qoptRight}`}>
-                  <small>{k + 1}</small> {w}
+                  <small>{k + 1}</small> <ItemMini value={w} />
                 </span>
               ))}
             </span>
             {(q.decoys || []).filter((x) => (x || "").trim()).map((d, k) => (
               <span key={k} className={styles.qopt} dir="auto">
-                {d}
+                <ItemMini value={d} />
               </span>
             ))}
           </>
         ) : q.type === "circle" ? (
           (q.rows || []).map((r, k) => (
             <span key={k} className={styles.qopt} dir="auto">
-              {k + 1}. {(r.sentence || "…").replace(/\*/g, "")} <b>→</b> {(r.options || [])[r.correct] ?? "?"}
+              {k + 1}. <ItemMini value={(r.sentence || "").replace(/\*/g, "")} /> <b>→</b> <ItemMini value={(r.options || [])[r.correct] ?? "?"} />
             </span>
           ))
         ) : q.type === "match"

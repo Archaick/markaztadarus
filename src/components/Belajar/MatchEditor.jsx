@@ -1,14 +1,14 @@
-import { ActionIcon, Button, Group, Text, TextInput } from "@mantine/core";
+import { ActionIcon, Button, Group, Text } from "@mantine/core";
 import { IconArrowDown, IconArrowRight, IconArrowUp, IconArrowsShuffle, IconPlus, IconTrash } from "@tabler/icons-react";
 import { useContext } from "react";
 import { useTranslation } from "react-i18next";
 import { NS, fromMatchRows, matchRows } from "./belajarSchema";
 import { isStraight, matchOrder } from "../Guru/wordLogic";
 import AyahPicker from "./AyahPicker";
+import ItemField from "./ItemField";
 import { PairMaker } from "./MeaningTools";
 import { DataContext } from "./BelajarData";
-import { ItemMini, PictureSlot } from "../Anak/pictures";
-import { isPicture } from "../Anak/ayahArt";
+import { ItemMini } from "../Anak/pictures";
 import { wrapRtl } from "./ayahTools";
 
 // side by side; on a phone the answer goes under its item
@@ -106,24 +106,6 @@ function OrderPreview({ q, set, rtl }) {
   );
 }
 
-/** One side of a pair: typed, or (Tadarus Anak) a picture in place of the words. */
-function Item({ value, onChange, surah, kids, ...input }) {
-  const picture = isPicture(value);
-  return (
-    <>
-      {picture ? (
-        <div style={{ ...field, display: "flex" }}>
-          <PictureSlot compact value={value} onChange={(ref) => onChange(ref || "")} surah={surah} />
-        </div>
-      ) : (
-        <TextInput style={field} value={value} data-opt dir="auto" onChange={(e) => onChange(e.currentTarget.value)} {...input} />
-      )}
-      {kids && !picture && <PictureSlot compact value={null} onChange={(ref) => onChange(ref || "")} surah={surah} />}
-      <AyahPicker compact give surah={surah} audioOption={false} onPick={(a) => onChange(a.put ?? wrapRtl(a.text))} />
-    </>
-  );
-}
-
 /**
  * Matching (owner, 30 Dec 2026): each row is an item and its own answer, side by side; the
  * answers are shuffled, or stand in the order the admin gives them (OrderPreview). Extra wrong
@@ -162,11 +144,11 @@ export default function MatchEditor({ q, set, surah, onKeyDown }) {
           </Text>
           <Group gap={8} style={field}>
             <Group gap={8} wrap="nowrap" style={half}>
-              <Item value={r.left} kids={kids} surah={surah} onKeyDown={onKeyDown} aria-label={`${k + 1}. ${t("question.left")}`} placeholder={t("question.left")} onChange={(left) => setRow(k, { left })} />
+              <ItemField data-opt value={r.left} kids={kids} surah={surah} onKeyDown={onKeyDown} aria-label={`${k + 1}. ${t("question.left")}`} placeholder={t("question.left")} onChange={(left) => setRow(k, { left })} />
             </Group>
             <Group gap={8} wrap="nowrap" style={half}>
               <IconArrowRight size={16} color="#8a94a6" style={arrow} aria-hidden="true" />
-              <Item value={r.right} kids={kids} surah={surah} onKeyDown={onKeyDown} aria-label={`${k + 1}. ${t("question.pick")}`} placeholder={t("question.pick")} onChange={(right) => setRow(k, { right })} />
+              <ItemField data-opt value={r.right} kids={kids} surah={surah} onKeyDown={onKeyDown} aria-label={`${k + 1}. ${t("question.pick")}`} placeholder={t("question.pick")} onChange={(right) => setRow(k, { right })} />
             </Group>
           </Group>
           {rows.length > 2 && (
@@ -183,7 +165,7 @@ export default function MatchEditor({ q, set, surah, onKeyDown }) {
       )}
       {extras.map((x, k) => (
         <Group key={k} mb={6} gap={8} wrap="nowrap" data-match-extra>
-          <Item value={x.text} kids={kids} surah={surah} onKeyDown={onKeyDown} aria-label={t("question.extras")} onChange={(text) => setExtra(k, text)} />
+          <ItemField data-opt value={x.text} kids={kids} surah={surah} onKeyDown={onKeyDown} aria-label={t("question.extras")} onChange={(text) => setExtra(k, text)} />
           <ActionIcon variant="subtle" color="red" aria-label={t("question.removeOption")} title={t("question.removeOption")} onClick={() => save(rows, extras.filter((_, j) => j !== k))}>
             <IconTrash size={14} />
           </ActionIcon>

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { collection, doc, getDoc, onSnapshot, orderBy, query, serverTimestamp } from "firebase/firestore";
 import { ActionIcon, Button, Group, Loader, Modal, SegmentedControl, Text, TextInput, Tooltip } from "@mantine/core";
 import { IconPhoto, IconPhotoPlus, IconTrash, IconUpload, IconX } from "@tabler/icons-react";
@@ -7,12 +7,15 @@ import { db } from "../../../firebaseConfig";
 import { auditedWrite } from "../Internal/audit";
 import { useAccess } from "../Internal/accessContext";
 import { compressImage } from "../Internal/images";
-import { ayahWords } from "../Belajar/ayahTools";
 import { useAyahRange } from "../Guru/quranApi";
 import { ART, ART_GROUPS, artSrc, findArt } from "./art";
 import AyahCard from "./AyahCard";
-import { ayahRef, isPicture, numberRef, parseAyahRef, pictureText } from "./ayahArt";
+import { ONE_COLOR, isPicture, numberRef, parseAyahRef, pictureText } from "./ayahArt";
+import { numberArt } from "./numbers";
 import styles from "./pictures.module.css";
+
+// only the editor opens it: a child's phone never loads it
+const SurahCards = lazy(() => import("../Belajar/SurahCards"));
 
 // Pictures for the children's questions (Tadarus Anak only). A question keeps a reference:
 //   "art:<id>"  one of the platform's own drawings (art.js), or
@@ -48,12 +51,14 @@ export function usePictureSrc(ref) {
   return src;
 }
 
-/** A picture by its reference, as the learner sees it. */
-export function Picture({ value, className, alt, mini }) {
-  const src = usePictureSrc(value);
+/** A picture by its reference, as the learner sees it. `plain`: an ayah or number without its own colour. */
+export function Picture({ value, className, alt, mini, plain }) {
+  const own = usePictureSrc(value);
+  const number = plain && /^art:angka-(\d+)$/.exec(value || "");
+  const src = number ? artSrc(numberArt(Number(number[1]), ONE_COLOR)) : own;
   if (!value) return null;
   const ayah = parseAyahRef(value);
-  if (ayah) return <AyahCard {...ayah} className={className} mini={mini} />;
+  if (ayah) return <AyahCard {...ayah} className={className} mini={mini} plain={plain} />;
   return src ? <img src={src} alt={alt ?? pictureText(value)} className={className} draggable={false} /> : <span className={`${className} ${styles.loading}`} />;
 }
 
@@ -114,7 +119,7 @@ function PictureLibrary({ onClose, onPick, surah }) {
   const [group, setGroup] = useState("akhlak");
   const [search, setSearch] = useState("");
   const q = search.trim().toLowerCase();
-  const { ayahs, loading, error, retry } = useAyahRange(surah, 1, 999, "");
+  const { ayahs } = useAyahRange(surah, 1, 999, "");
   const groups = [...ART_GROUPS, ...(surah ? ["ayat"] : []), "upload"];
   // as many numbers as the surah has ayat
   const more = group === "angka" && !q ? ayahs.slice(20).map((a) => findArt(numberRef(a.n).slice(4))) : [];
@@ -132,43 +137,9 @@ function PictureLibrary({ onClose, onPick, surah }) {
       {group === "upload" && !q ? (
         <Uploads onPick={onPick} />
       ) : group === "ayat" && !q ? (
-        error ? (
-          <Button size="xs" variant="light" color="red" onClick={retry}>
-            {t("picture.ayatFailed")}
-          </Button>
-        ) : loading ? (
-          <Loader size="sm" />
-        ) : (
-          <div className={styles.ayat}>
-            <Text size="xs" c="dimmed">
-              {t("picture.ayatHint")}
-            </Text>
-            {ayahs.map((a) => {
-              const words = ayahWords(a.text);
-              return (
-                <section key={a.n} className={styles.ayatRow} data-ayat-row={a.n}>
-                  <button type="button" className={styles.ayatPick} onClick={() => onPick(numberRef(a.n))} aria-label={t("picture.pickNumber", { n: a.n })} title={t("picture.pickNumber", { n: a.n })}>
-                    <Picture value={numberRef(a.n)} className={styles.fill} />
-                  </button>
-                  <div className={styles.ayatCards}>
-                    <button type="button" className={styles.ayatPick} onClick={() => onPick(ayahRef(surah, a.n, a.text))} title={t("picture.pickAyah", { n: a.n })}>
-                      <Picture value={ayahRef(surah, a.n, a.text)} />
-                    </button>
-                    {words.length > 1 && (
-                      <div className={styles.wordGrid} dir="rtl">
-                        {words.map((w, k) => (
-                          <button key={k} type="button" className={styles.ayatPick} onClick={() => onPick(ayahRef(surah, a.n, w, k + 1))}>
-                            <Picture value={ayahRef(surah, a.n, w, k + 1)} />
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </section>
-              );
-            })}
-          </div>
-        )
+        <Suspense fallback={<Loader size="sm" />}>
+          <SurahCards surah={surah} onPick={onPick} />
+        </Suspense>
       ) : (
         <div className={styles.grid}>
           {shown.map((a) => (

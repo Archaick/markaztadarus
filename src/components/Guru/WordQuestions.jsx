@@ -1,6 +1,9 @@
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef } from "react";
-import { GAP_RE, BLANK_RE, bankOf, isArabic, keyOf, markedParts, textDir } from "../Belajar/belajarSchema";
+import { GAP_RE, BLANK_RE, bankOf, isArabic, keyOf, markedParts, readAs, textDir } from "../Belajar/belajarSchema";
 import { shuffle } from "./wordLogic";
+import { coloursTell, isPicture, itemText, parseAyahRef, WORD_COLOR, wordLook } from "../Anak/ayahArt";
+import { Picture } from "../Anak/pictures";
+import { TileBody, tileClass, tileStyle } from "../Anak/WordTile";
 import styles from "./Guru.module.css";
 
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)"; // ease-out: quick start, soft landing
@@ -107,9 +110,9 @@ function useFlights(slots) {
  * Ordering (the words go into a row of numbered slots). Tap a word in the
  * bank: it flies to the first empty place; tap a placed word: it flies back.
  * The bank keeps an outline where a word was, so nothing in it jumps.
- * `slots`: one bank index (or null) per place.
+ * `slots`: one bank index (or null) per place. `kids`: the words are the soft coloured cards.
  */
-export function WordBank({ q, slots, onChange, verdict, preview, t }) {
+export function WordBank({ q, slots, onChange, verdict, preview, kids, t }) {
   const bank = useMemo(() => bankOf(q), [q]);
   const key = useMemo(() => keyOf(q), [q]);
   const order = useMemo(() => {
@@ -137,24 +140,28 @@ export function WordBank({ q, slots, onChange, verdict, preview, t }) {
     onChange(slots.map((x, j) => (j === i ? null : x)));
   };
 
-  const wordClass = (w) => `${styles.word} ${isArabic(w) ? styles.wordArabic : ""}`;
+  const look = kids ? wordLook(bank) : null;
+  const plain = coloursTell([q.image], bank);
+  const wordClass = (w, gone) => `${styles.word} ${kids ? `${styles.wordTiled} ${tileClass(w, look, gone)}` : isArabic(w) ? styles.wordArabic : ""}`;
+  const body = (w) => (kids ? <TileBody value={w} plain={plain} /> : w);
   const slot = (i) => {
     const b = slots[i];
     const has = b !== null && b !== undefined;
     const w = has ? bank[b] : "";
-    const judged = verdict ? (w === key[i] ? styles.slotRight : styles.slotWrong) : "";
+    const judged = verdict ? (readAs(w) === readAs(key[i]) ? styles.slotRight : styles.slotWrong) : "";
     return (
       <button
         key={i}
         type="button"
         ref={reg(`s${i}`)}
-        dir={has ? textDir(w) : undefined}
+        dir={has ? textDir(itemText(w)) : undefined}
+        style={has && kids ? tileStyle(look) : undefined}
         className={has ? `${wordClass(w)} ${styles.slotFilled} ${judged}` : `${styles.slot} ${verdict ? styles.slotWrong : ""}`}
         onClick={() => takeBack(i)}
         disabled={locked || !has}
-        aria-label={has ? t("player.slotFilled", { n: i + 1, word: w }) : t("player.slotEmpty", { n: i + 1 })}
+        aria-label={has ? t("player.slotFilled", { n: i + 1, word: itemText(w) }) : t("player.slotEmpty", { n: i + 1 })}
       >
-        {has ? w : <span className={styles.slotNo}>{i + 1}</span>}
+        {has ? body(w) : <span className={styles.slotNo}>{i + 1}</span>}
       </button>
     );
   };
@@ -185,14 +192,15 @@ export function WordBank({ q, slots, onChange, verdict, preview, t }) {
               key={b}
               type="button"
               ref={reg(`b${b}`)}
-              dir={textDir(bank[b])}
-              className={`${wordClass(bank[b])} ${gone ? styles.wordGap : ""} ${preview && !verdict && !gone && b < key.length ? styles.wordKey : ""}`}
+              dir={textDir(itemText(bank[b]))}
+              style={kids ? tileStyle(look) : undefined}
+              className={`${wordClass(bank[b], gone)} ${gone ? styles.wordGap : ""} ${preview && !verdict && !gone && b < key.length ? styles.wordKey : ""}`}
               onClick={() => place(b)}
               disabled={locked || gone}
               aria-hidden={gone || undefined}
               tabIndex={gone ? -1 : undefined}
             >
-              {bank[b]}
+              {body(bank[b])}
             </button>
           );
         })}
@@ -214,9 +222,10 @@ function Marked({ text }) {
  * Circle the Word: numbered rows, each a sentence with a gap and two to four
  * words. "circle": the words beside the sentence, a pen circle round the one
  * tapped. "underline": the words inside the sentence, "( a / b )", the one
- * tapped underlined. `picks`: row → word index.
+ * tapped underlined. `picks`: row → word index. `kids`: the words are the soft coloured cards, and
+ * a row may be an ayah's card in place of a sentence.
  */
-export function CircleRows({ q, picks, onPick, verdict, preview, readOnly, t }) {
+export function CircleRows({ q, picks, onPick, verdict, preview, readOnly, kids, t }) {
   const underline = q.mode === "underline";
   const locked = readOnly || !!verdict;
   return (
@@ -224,8 +233,11 @@ export function CircleRows({ q, picks, onPick, verdict, preview, readOnly, t }) 
       {(q.rows || []).map((r, row) => {
         const chosen = picks?.[row];
         const options = r.options || [];
-        const rtl = textDir(r.sentence || options.join(" ")) === "rtl";
-        const parts = (r.sentence || "").split(GAP_RE);
+        const card = isPicture(r.sentence) ? r.sentence : null;
+        const rtl = textDir(itemText(r.sentence) || options.map(itemText).join(" ")) === "rtl";
+        const parts = card ? [] : (r.sentence || "").split(GAP_RE);
+        const look = kids ? wordLook(options) : null;
+        const plain = coloursTell([q.image, r.sentence], options);
         const inside = underline && parts.length > 1;
         const state = (k) => {
           if (verdict) {
@@ -241,13 +253,14 @@ export function CircleRows({ q, picks, onPick, verdict, preview, readOnly, t }) 
             <button
               key={k}
               type="button"
-              dir={textDir(opt)}
-              className={`${underline ? styles.uword : styles.cword} ${isArabic(opt) ? styles.cwordArabic : ""} ${st ? styles[`c_${st}`] : ""}`}
+              dir={textDir(itemText(opt))}
+              style={kids ? tileStyle(plain && look[0] !== "#ffffff" ? WORD_COLOR : look) : undefined}
+              className={`${underline ? styles.uword : styles.cword} ${kids ? `${styles.wordTiled} ${tileClass(opt, look)}` : isArabic(opt) ? styles.cwordArabic : ""} ${st ? styles[`c_${st}`] : ""}`}
               onClick={() => !locked && onPick(row, k)}
               disabled={locked}
               aria-pressed={chosen === k}
             >
-              {opt || "…"}
+              {opt ? kids ? <TileBody value={opt} plain={plain} /> : opt : "…"}
               {!underline && st && (
                 <svg className={styles.pen} viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true">
                   <path d={PEN} pathLength="1" className={st === "missed" ? styles.penDashed : styles.penDraw} />
@@ -268,19 +281,24 @@ export function CircleRows({ q, picks, onPick, verdict, preview, readOnly, t }) 
             <span aria-hidden="true">)</span>
           </span>
         );
-        const gap = verdict && options[r.correct] ? <span className={styles.gapRight}>{options[r.correct]}</span> : <span className={styles.gapDots}>……</span>;
+        const gap = verdict && itemText(options[r.correct]) ? <span className={styles.gapRight}>{itemText(options[r.correct])}</span> : <span className={styles.gapDots}>……</span>;
         const wrongRow = verdict && chosen !== r.correct;
         return (
           <div key={row} className={`${styles.crow} ${wrongRow ? styles.crowWrong : ""}`} dir={rtl ? "rtl" : "ltr"}>
             <span className={styles.crowNo}>{rtl ? toArabicDigits(row + 1) : row + 1}</span>
-            <p className={`${styles.crowText} ${rtl ? styles.crowArabic : ""}`}>
+            {card && (
+              <div className={`${styles.crowCard} ${parseAyahRef(card)?.word === 0 ? styles.crowCardWide : ""}`}>
+                <Picture value={card} />
+              </div>
+            )}
+            {!card && <p className={`${styles.crowText} ${rtl ? styles.crowArabic : ""}`}>
               {parts.map((part, k) => (
                 <Fragment key={k}>
                   <Marked text={part} />
                   {k < parts.length - 1 && (inside && k === 0 ? choices : gap)}
                 </Fragment>
               ))}
-            </p>
+            </p>}
             {!inside && <div className={styles.crowWords}>{options.map((opt, k) => word(opt, k))}</div>}
           </div>
         );

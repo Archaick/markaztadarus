@@ -1,17 +1,24 @@
 import { ActionIcon, Button, Group, SegmentedControl, Text, TextInput, Textarea } from "@mantine/core";
 import { IconArrowDown, IconArrowUp, IconBulb, IconCheck, IconPlus, IconTrash } from "@tabler/icons-react";
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { BLANK_RE, LIMITS, NS, bankOf, blankCount, isArabic, keyOf } from "./belajarSchema";
 import { ayahTokens, ayahWords, blanksOf, fillFrom, isMarkOnly } from "./ayahTools";
 import AyahPicker, { useAyahInsert } from "./AyahPicker";
 import { CircleRows } from "../Guru/WordQuestions";
+import ItemField from "./ItemField";
+import { DataContext } from "./BelajarData";
+import WordTile from "../Anak/WordTile";
+import { ayahRef, itemText, wordLook } from "../Anak/ayahArt";
 import styles from "./Belajar.module.css";
 
 // Arabic typed in a field is shown large, in a typeface made for harakat
 const AR_INPUT = { input: { fontFamily: '"Scheherazade New", "Amiri", "Traditional Arabic", serif', fontSize: "1.35rem", lineHeight: 1.6 } };
 const arStyles = (v) => (isArabic(v) ? AR_INPUT : undefined);
 const dirOf = (v) => (isArabic(v) ? "rtl" : "auto");
+
+// Tadarus Anak: every word may also be a card or a picture
+const useKids = () => useContext(DataContext)?.program === "anak";
 
 /** The short "how to fill it in" box, with an example. */
 function HowTo({ steps, example, exampleDir = "rtl" }) {
@@ -54,7 +61,7 @@ export function StemField({ q, set, fallback, autoFocus, surah, audioOption = tr
         <Text size="sm" fw={500}>
           {t("words.stem")}
         </Text>
-        <AyahPicker surah={surah} audioOption={audioOption} onPick={(a, opts) => set({ stem: insert(a), ...audioPatch(surah, a, opts) })} />
+        <AyahPicker surah={surah} give audioOption={audioOption} onPick={(a, opts) => set({ ...(a.picture ? { image: a.put } : { stem: insert(a) }), ...audioPatch(surah, a, opts) })} />
       </div>
       <TextInput
         description={t("words.stemHint", { fallback })}
@@ -70,8 +77,9 @@ export function StemField({ q, set, fallback, autoFocus, surah, audioOption = tr
 }
 
 /** Extra words in the bank that are not answers. */
-function Decoys({ q, set }) {
+function Decoys({ q, set, surah }) {
   const { t } = useTranslation(NS);
+  const kids = useKids();
   const list = q.decoys || [];
   const bank = bankOf(q).length;
   const places = keyOf(q).length;
@@ -84,7 +92,16 @@ function Decoys({ q, set }) {
         {t("words.decoysHint")}
       </Text>
       <div className={styles.chipInputs}>
-        {list.map((w, i) => (
+        {kids &&
+          list.map((w, i) => (
+            <Group key={i} wrap="nowrap" gap="xs" style={{ flex: "1 1 100%" }} data-decoy>
+              <ItemField value={w} kids bare surah={surah} styles={arStyles(w)} placeholder={t("words.decoyPh")} onChange={(v) => set({ decoys: list.map((x, j) => (j === i ? v : x)) })} />
+              <ActionIcon variant="subtle" color="red" onClick={() => set({ decoys: list.filter((_, j) => j !== i) })} aria-label={t("words.remove")}>
+                <IconTrash size={15} />
+              </ActionIcon>
+            </Group>
+          ))}
+        {!kids && list.map((w, i) => (
           <div key={i} className={styles.chipInput}>
             <input value={w} dir={dirOf(w)} placeholder={t("words.decoyPh")} className={isArabic(w) ? styles.chipInputAr : undefined} onChange={(e) => set({ decoys: list.map((x, j) => (j === i ? e.currentTarget.value : x)) })} />
             <button type="button" aria-label={t("words.remove")} onClick={() => set({ decoys: list.filter((_, j) => j !== i) })}>
@@ -149,6 +166,7 @@ function AyahBlanks({ ayah, q, set }) {
 export function FillBlankEditor({ q, set, autoFocus, surah }) {
   const { t } = useTranslation(NS);
   const { t: tg } = useTranslation("guru/Guru");
+  const kids = useKids();
   const [source, setSource] = useState(null); // the ayah chosen with "Dari ayat…"
   const [caret, insert] = useAyahInsert(q.sentence);
   const n = blankCount(q.sentence);
@@ -178,7 +196,10 @@ export function FillBlankEditor({ q, set, autoFocus, surah }) {
           />
           <AyahPicker
             surah={surah}
+            give
             onPick={(a, opts) => {
+              // a card cannot stand inside a sentence: it becomes the question's picture
+              if (a.picture) return set({ image: a.put, ...audioPatch(surah, a, opts) });
               const sentence = insert(a);
               set({ sentence, answers: sized(blankCount(sentence)), ...audioPatch(surah, a, opts) });
             }}
@@ -214,19 +235,22 @@ export function FillBlankEditor({ q, set, autoFocus, surah }) {
           {sized(n).map((a, i) => (
             <Group key={i} mb={6} wrap="nowrap" gap="xs">
               <span className={styles.wordNo}>{t("words.blankN", { n: i + 1 })}</span>
-              <TextInput
-                style={{ flex: 1 }}
+              <ItemField
                 value={a}
+                kids={kids}
+                bare
+                ayat={kids}
+                surah={surah}
                 dir={dirOf(a || q.sentence)}
                 styles={arStyles(a || q.sentence)}
                 classNames={{ input: a.trim() ? styles.inputRight : undefined }}
-                onChange={(e) => set({ answers: sized(n).map((x, j) => (j === i ? e.currentTarget.value : x)) })}
+                onChange={(v) => set({ answers: sized(n).map((x, j) => (j === i ? v : x)) })}
               />
             </Group>
           ))}
         </div>
       )}
-      <Decoys q={q} set={set} />
+      <Decoys q={q} set={set} surah={surah} />
       {n > 0 && (
         <div className={styles.wordPreview}>
           <span className={styles.howToLabel}>{t("words.preview")}</span>
@@ -234,7 +258,7 @@ export function FillBlankEditor({ q, set, autoFocus, surah }) {
             {parts.map((part, i) => (
               <span key={i}>
                 {part}
-                {i < parts.length - 1 && <span className={styles.previewBlank}>{answers[i] || "…"}</span>}
+                {i < parts.length - 1 && (kids && answers[i] ? <WordTile value={answers[i]} look={wordLook(bankOf(q))} /> : <span className={styles.previewBlank}>{answers[i] || "…"}</span>)}
               </span>
             ))}
           </p>
@@ -248,9 +272,14 @@ export function FillBlankEditor({ q, set, autoFocus, surah }) {
 export function OrderEditor({ q, set, autoFocus, surah }) {
   const { t } = useTranslation(NS);
   const { t: tg } = useTranslation("guru/Guru");
+  const kids = useKids();
   const [source, setSource] = useState(null); // the ayah the words came from
   const words = q.words || [];
   const dir = q.dir === "ltr" ? "ltr" : "rtl";
+  const tooLong = (a) => {
+    const count = ayahWords(a.text).length;
+    return count > LIMITS.words ? t("ayah.tooLong", { count, max: LIMITS.words }) : "";
+  };
   const setWord = (i, v) => set({ words: words.map((x, j) => (j === i ? v : x)) });
   const moveWord = (i, d) => {
     const j = i + d;
@@ -266,8 +295,8 @@ export function OrderEditor({ q, set, autoFocus, surah }) {
     const box = e.currentTarget.closest("[data-words]");
     if (i === words.length - 1 && words.length < LIMITS.words) {
       set({ words: [...words, ""] });
-      setTimeout(() => box?.querySelectorAll("input")[i + 1]?.focus(), 0);
-    } else box?.querySelectorAll("input")[i + 1]?.focus();
+      setTimeout(() => box?.querySelectorAll("[data-word-row]")[i + 1]?.querySelector("input")?.focus(), 0);
+    } else box?.querySelectorAll("[data-word-row]")[i + 1]?.querySelector("input")?.focus();
   };
   return (
     <>
@@ -278,16 +307,24 @@ export function OrderEditor({ q, set, autoFocus, surah }) {
           <AyahPicker
             surah={surah}
             label={t("ayah.fromAyah")}
-            tooLong={(a) => {
-              const count = ayahWords(a.text).length;
-              return count > LIMITS.words ? t("ayah.tooLong", { count, max: LIMITS.words }) : "";
-            }}
+            tooLong={tooLong}
             onPick={(a, opts) => {
               setSource(a.n);
               // the words are the ayah's own, in order; the decoys stay
               set({ words: ayahWords(a.text), dir: "rtl", ...audioPatch(surah, a, opts) });
             }}
           />
+          {kids && (
+            <AyahPicker
+              surah={surah}
+              label={t("ayah.fromAyahCards")}
+              tooLong={tooLong}
+              onPick={(a, opts) => {
+                setSource(a.n);
+                set({ words: ayahWords(a.text).map((w, k) => ayahRef(surah, a.n, w, k + 1)), dir: "rtl", ...audioPatch(surah, a, opts) });
+              }}
+            />
+          )}
           {source && (
             <Text size="xs" c="dimmed" data-order-filled>
               {t("ayah.orderFilled", { n: source })}
@@ -313,9 +350,9 @@ export function OrderEditor({ q, set, autoFocus, surah }) {
       </Text>
       <div data-words>
         {words.map((w, i) => (
-          <Group key={i} mb={6} wrap="nowrap" gap="xs">
+          <Group key={i} mb={6} wrap="nowrap" gap="xs" data-word-row>
             <span className={styles.wordNo}>#{i + 1}</span>
-            <TextInput style={{ flex: 1 }} value={w} dir={dir} placeholder={t("words.wordPh")} styles={dir === "rtl" ? AR_INPUT : undefined} onKeyDown={(e) => onEnter(e, i)} onChange={(e) => setWord(i, e.currentTarget.value)} />
+            <ItemField value={w} kids={kids} bare ayat={kids} surah={surah} dir={dir} placeholder={t("words.wordPh")} styles={dir === "rtl" ? AR_INPUT : undefined} onKeyDown={(e) => onEnter(e, i)} onChange={(v) => setWord(i, v)} />
             <ActionIcon variant="subtle" disabled={i === 0} onClick={() => moveWord(i, -1)} aria-label="↑">
               <IconArrowUp size={15} />
             </ActionIcon>
@@ -335,13 +372,21 @@ export function OrderEditor({ q, set, autoFocus, surah }) {
           {t("words.addWord")}
         </Button>
       )}
-      <Decoys q={q} set={set} />
+      <Decoys q={q} set={set} surah={surah} />
       {keyOf(q).length > 0 && (
         <div className={styles.wordPreview}>
           <span className={styles.howToLabel}>{t("words.preview")}</span>
-          <p dir={dir} className={dir === "rtl" ? styles.previewAr : undefined}>
-            {keyOf(q).join(" ")}
-          </p>
+          {kids ? (
+            <div className={styles.previewTiles} dir={dir}>
+              {keyOf(q).map((w, i) => (
+                <WordTile key={i} value={w} look={wordLook(bankOf(q))} />
+              ))}
+            </div>
+          ) : (
+            <p dir={dir} className={dir === "rtl" ? styles.previewAr : undefined}>
+              {keyOf(q).join(" ")}
+            </p>
+          )}
         </div>
       )}
     </>
@@ -352,6 +397,7 @@ export function OrderEditor({ q, set, autoFocus, surah }) {
 export function CircleEditor({ q, set, autoFocus, surah }) {
   const { t } = useTranslation(NS);
   const { t: tg } = useTranslation("guru/Guru");
+  const kids = useKids();
   const rows = q.rows || [];
   const mode = q.mode === "underline" ? "underline" : "circle";
   const setRow = (r, patch) => set({ rows: rows.map((x, j) => (j === r ? { ...x, ...patch } : x)) });
@@ -397,14 +443,14 @@ export function CircleEditor({ q, set, autoFocus, surah }) {
         <div key={r} className={styles.circleRow}>
           <Group wrap="nowrap" gap="xs" mb={8}>
             <span className={styles.wordNo}>{r + 1}.</span>
-            <TextInput style={{ flex: 1 }} value={row.sentence || ""} dir={dirOf(row.sentence)} styles={arStyles(row.sentence)} placeholder={t("words.rowPh")} onChange={(e) => setRow(r, { sentence: e.currentTarget.value })} />
+            <ItemField value={row.sentence || ""} kids={kids} ayat={kids} surah={surah} dir={dirOf(row.sentence)} styles={arStyles(row.sentence)} placeholder={t("words.rowPh")} onChange={(v) => setRow(r, { sentence: v })} />
             {rows.length > 1 && (
               <ActionIcon variant="subtle" color="red" onClick={() => set({ rows: rows.filter((_, j) => j !== r) })} aria-label={t("words.remove")}>
                 <IconTrash size={15} />
               </ActionIcon>
             )}
           </Group>
-          <div className={styles.choiceList} dir={isArabic(row.sentence || row.options.join("")) ? "rtl" : "ltr"}>
+          <div className={styles.choiceList} dir={isArabic(itemText(row.sentence) || row.options.map(itemText).join("")) ? "rtl" : "ltr"}>
             {row.options.map((opt, k) => {
               const right = row.correct === k;
               return (
@@ -412,7 +458,11 @@ export function CircleEditor({ q, set, autoFocus, surah }) {
                   <button type="button" className={`${styles.choiceMark} ${right ? styles.choiceMarkOn : ""}`} title={t("words.markRight")} aria-label={t("words.markRight")} aria-pressed={right} onClick={() => setRow(r, { correct: k })}>
                     {right ? <IconCheck size={14} stroke={3} /> : null}
                   </button>
-                  <input value={opt} dir={dirOf(opt)} placeholder={t("words.choicePh")} className={isArabic(opt) ? styles.chipInputAr : undefined} onChange={(e) => setChoice(r, k, e.currentTarget.value)} />
+                  {kids ? (
+                    <ItemField value={opt} kids bare surah={surah} dir={dirOf(opt)} styles={arStyles(opt)} placeholder={t("words.choicePh")} onChange={(v) => setChoice(r, k, v)} />
+                  ) : (
+                    <input value={opt} dir={dirOf(opt)} placeholder={t("words.choicePh")} className={isArabic(opt) ? styles.chipInputAr : undefined} onChange={(e) => setChoice(r, k, e.currentTarget.value)} />
+                  )}
                   {row.options.length > 2 && (
                     <button type="button" className={styles.choiceDel} aria-label={t("words.remove")} onClick={() => removeChoice(r, k)}>
                       ×
@@ -437,7 +487,7 @@ export function CircleEditor({ q, set, autoFocus, surah }) {
       {rows.some((x) => (x.sentence || "").trim()) && (
         <div className={styles.wordPreview}>
           <span className={styles.howToLabel}>{t("words.preview")}</span>
-          <CircleRows q={{ ...q, rows: rows.filter((x) => (x.sentence || "").trim()) }} picks={{}} onPick={() => {}} preview readOnly t={tg} />
+          <CircleRows q={{ ...q, rows: rows.filter((x) => (x.sentence || "").trim()) }} picks={{}} onPick={() => {}} preview readOnly kids={kids} t={tg} />
         </div>
       )}
     </>

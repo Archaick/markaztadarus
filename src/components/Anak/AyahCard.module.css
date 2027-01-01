@@ -1,64 +1,121 @@
 @import url("https://fonts.googleapis.com/css2?family=Scheherazade+New:wght@400;700&display=swap");
-/* .card twice: these win over the picture classes a page gives (square, width, corners) */
+/* .card twice: these win over the picture classes a page gives (square, width, corners, ground) */
 .card.card {
   display: flex;
   box-sizing: border-box;
   container-type: inline-size;
   width: 100%;
-  border-radius: 18px;
-  background: var(--ground);
+  border: 0;
+  background: none;
+  box-shadow: none;
 }
+/* the same button as the numbers (numbers.js): clean colour, a lit rim, faint bubbles, an edge */
 .face {
+  position: relative;
   display: grid;
   flex: 1;
   min-width: 0;
   place-items: center;
   box-sizing: border-box;
-  border-radius: 16px;
-  background: var(--face);
-  box-shadow: 0 5px 0 var(--edge);
-  /* the dotted ring of the numbers */
-  outline: 3px dotted rgba(255, 255, 255, 0.9);
-  outline-offset: -9px;
+  border-radius: 26px;
+  background:
+    radial-gradient(circle at 18px 4px, rgba(255, 255, 255, 0.13) 58px, transparent 58.7px),
+    radial-gradient(circle at calc(100% - 14px) calc(100% - 8px), rgba(255, 255, 255, 0.1) 40px, transparent 40.7px),
+    radial-gradient(circle at calc(100% - 68px) calc(100% - 2px), rgba(255, 255, 255, 0.1) 14px, transparent 14.7px),
+    linear-gradient(135deg, var(--light), var(--face) 75%);
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.28), 0 7px 0 var(--edge);
 }
 .text {
+  position: relative;
   display: block;
   color: #fff;
   font-family: "Scheherazade New", "Amiri Quran", "Amiri", serif;
   font-weight: 700;
   text-align: center;
-  text-shadow: 0 2px 0 var(--edge), 0 0 3px var(--edge);
+  hyphens: none;
+  overflow-wrap: normal;
+  word-break: normal;
+  text-shadow: 0 2px 0 var(--edge), 0 0 4px var(--edge);
 }
 .card.word {
   aspect-ratio: 1;
-  padding: 7% 7% 11%;
+  padding: 3% 4% 11%;
+}
+.word .face {
+  border-radius: 29cqw;
+  background:
+    radial-gradient(circle at 14cqw 7cqw, rgba(255, 255, 255, 0.13) 31cqw, transparent 31.5cqw),
+    radial-gradient(circle at 84cqw 77cqw, rgba(255, 255, 255, 0.1) 20cqw, transparent 20.5cqw),
+    radial-gradient(circle at 60cqw 83cqw, rgba(255, 255, 255, 0.1) 7.5cqw, transparent 8cqw),
+    linear-gradient(135deg, var(--light), var(--face) 75%);
+  box-shadow: inset 0 0 0 3cqw rgba(255, 255, 255, 0.28), 0 8cqw 0 var(--edge);
 }
 .word .text {
   font-size: calc(var(--size) * 1cqw);
-  line-height: 1.75;
+  line-height: 1.7;
   white-space: nowrap;
 }
 .card.ayah {
   max-width: none;
   height: auto;
   aspect-ratio: auto;
-  padding: 7px 7px 12px;
+  padding: 2px 2px 9px;
 }
 .ayah .text {
-  padding: 12px 20px 14px;
-  font-size: clamp(1.35rem, 8cqw, 2.1rem);
+  padding: 12px min(22px, 7cqw) 16px;
+  font-size: min(clamp(1.45rem, 8.5cqw, 2.3rem), var(--size) * 1cqw);
   line-height: 1.85;
 }
+/* a translation: a white speech bubble in the page's own letters, as high as its words need */
+.card.meaning {
+  max-width: none;
+  height: auto;
+  aspect-ratio: auto;
+  padding: var(--tail-room, 2px) 2px 7px;
+}
+.meaning .face {
+  border: 2.5px solid var(--edge);
+  border-radius: 20px;
+  background: linear-gradient(var(--light), var(--face));
+  box-shadow: 0 4px 0 var(--edge);
+}
+/* in the library its little tail points up, to the card above it */
+.meaning .face::before {
+  position: absolute;
+  inset: -8.5px auto auto calc(50% - 7px);
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border: solid var(--edge);
+  border-width: 2.5px 0 0 2.5px;
+  border-radius: 4px 0 0;
+  background: var(--light);
+  display: var(--tail, none);
+  content: "";
+  transform: rotate(45deg);
+}
+.meaning .text {
+  padding: 10px min(12px, 6cqw);
+  color: #37307a;
+  font-family: "Baloo 2", system-ui, sans-serif;
+  font-size: min(clamp(0.95rem, 7.5cqw, 1.3rem), var(--size) * 1cqw);
+  line-height: 1.25;
+  text-shadow: none;
+}
 .card.mini {
+  container-type: normal;
   aspect-ratio: auto;
   height: 100%;
   padding: 2px 2px 5px;
-  border-radius: 10px;
 }
 .mini .face {
-  border-radius: 8px;
+  border-width: 1.5px;
+  border-radius: 11px;
+  background: linear-gradient(var(--light), var(--face));
   box-shadow: 0 3px 0 var(--edge);
-  outline: 0;
+}
+.mini .face::before {
+  content: none;
 }
 .mini .text {
   overflow: hidden;
@@ -68,6 +125,12 @@
   font-size: 1.05rem;
   line-height: 1.8;
   text-overflow: ellipsis;
-  text-shadow: none;
+  text-shadow: 0 1px 1px var(--edge);
   white-space: nowrap;
+}
+.meaning.mini .text {
+  padding: 0 8px;
+  font-size: 0.9rem;
+  line-height: 1.9;
+  text-shadow: none;
 }

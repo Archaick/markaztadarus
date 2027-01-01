@@ -9,9 +9,10 @@ import Sky, { FIVE_COLOR, fiveNames, quizShares, sharesOf } from "./Sky";
 import ArabicText from "./ArabicText";
 import TraceBoard from "./TraceBoard";
 import { CircleRows, WordBank } from "./WordQuestions";
-import { matchOrder, rowsRight, shuffle, wordsAnswer, wordsRight } from "./wordLogic";
+import WordTile from "../Anak/WordTile";
+import { drawnAnswer, matchOrder, rowsRight, shuffle, wordsAnswer, wordsRight } from "./wordLogic";
 import { Picture } from "../Anak/pictures";
-import { isPicture, itemText, numberRef, parseAyahRef, pictureText } from "../Anak/ayahArt";
+import { ayahRef, coloursTell, isPicture, wordLook, itemText, numberRef, parseAyahRef, pictureText } from "../Anak/ayahArt";
 import StarGuide, { Bintang } from "../Anak/Bintang";
 import { ANAK_DEFAULT, arabicDigits, knownReciter, useReciter, useSurah } from "./quranApi";
 import { AyahPlayButton, ListenButton } from "./Recitation";
@@ -497,7 +498,7 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
           </>
         ) : WORD_TYPES.includes(q.type) ? (
           <>
-            <WordBank q={q} slots={places} onChange={setSlots} verdict={verdict} preview={preview} t={t} />
+            <WordBank q={q} slots={places} onChange={setSlots} verdict={verdict} preview={preview} kids={kids} t={t} />
             {preview && !verdict && (
               <p className={styles.keyList} dir={textDir(rightText)}>
                 <em className={styles.keyTag}>{t("player.key")}</em> <ArabicText text={rightText} />
@@ -521,11 +522,16 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
               <div className={styles.options}>
                 {order.map((k, shown) => (
                   <button key={k} type="button" className={optionClass(k)} onClick={() => tap(k)} disabled={!heard.data} dir="rtl">
-                    <span className={styles.letter}>{shown + 1}</span>
-                    <span>
-                      <span className={rec.choiceText} lang="ar">
-                        {heard.data ? ayahText(q.options[k]) : "…"}
-                      </span>
+                    {/* the children's ayat are cards without a number beside them: it could be taken for the ayah's own */}
+                    {!kids && <span className={styles.letter}>{shown + 1}</span>}
+                    <span className={kids ? styles.ayahChoiceBox : undefined}>
+                      {kids && heard.data ? (
+                        <Picture value={ayahRef(q.surah, q.options[k], ayahText(q.options[k]))} className={styles.ayahChoice} />
+                      ) : (
+                        <span className={rec.choiceText} lang="ar">
+                          {heard.data ? ayahText(q.options[k]) : "…"}
+                        </span>
+                      )}
                       {preview && !verdict && correctOf(q).includes(k) && (
                         <em className={styles.keyTag} dir="auto">
                           {t("player.key")}
@@ -552,7 +558,13 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
             ) : (
               <>
                 {/* the ayah without its number: that is what the teacher names */}
-                {q.showText !== false && (
+                {q.showText !== false && kids && heardAyah && (
+                  // without its own colour, which is its number's: the child reads it
+                  <div data-which-shown>
+                    <Picture value={ayahRef(q.surah, q.ayah, heardAyah.text)} className={styles.ayahChoice} plain />
+                  </div>
+                )}
+                {q.showText !== false && !(kids && heardAyah) && (
                   <p className={rec.whichText} dir="rtl" lang="ar" data-which-shown>
                     {heardAyah ? heardAyah.text : "…"}
                   </p>
@@ -602,12 +614,12 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
             <p className={styles.traceHint}>…</p>
           )
         ) : q.type === "circle" ? (
-          <CircleRows q={q} picks={rowPicks} onPick={(row, k) => setRowPicks((p) => ({ ...p, [row]: p[row] === k ? undefined : k }))} verdict={verdict} preview={preview} t={t} />
+          <CircleRows q={q} picks={rowPicks} onPick={(row, k) => setRowPicks((p) => ({ ...p, [row]: p[row] === k ? undefined : k }))} verdict={verdict} preview={preview} kids={kids} t={t} />
         ) : (
           <div className={q.type === "truefalse" ? styles.twoUp : (q.optionImages || []).some(Boolean) ? `${styles.pictureOptions} ${q.optionImages.some((x) => parseAyahRef(x)?.word === 0) ? styles.ayahOptions : ""}` : styles.options}>
             {q.options.map((opt, k) => (
               <button key={k} type="button" className={`${optionClass(k)} ${q.optionImages?.[k] ? styles.optionWithPicture : ""}`} onClick={() => tap(k)} dir={textDir(opt)}>
-                {q.optionImages?.[k] && <Picture value={q.optionImages[k]} className={styles.optionPicture} />}
+                {q.optionImages?.[k] && <Picture value={q.optionImages[k]} className={styles.optionPicture} plain={coloursTell([q.image], q.optionImages)} />}
                 {q.type !== "truefalse" && <span className={`${styles.letter} ${q.type === "multi" ? styles.letterBox : ""}`}>{q.type === "multi" ? (picked.includes(k) || (verdict && q.correct.includes(k)) ? "✓" : "") : String.fromCharCode(65 + k)}</span>}
                 <span>
                   <ArabicText text={opt} />
@@ -653,9 +665,17 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
           {!verdict.ok && (
             <div className={styles.sheetBody}>
               <span>{t("player.correctIs")}</span>
-              <p className={isArabic(rightText) ? styles.arabicSmall : undefined} dir={textDir(rightText)}>
-                <ArabicText text={rightText} />
-              </p>
+              {drawnAnswer(q) ? (
+                <div className={styles.sheetTiles} dir={q.type === "order" && q.dir !== "ltr" ? "rtl" : undefined}>
+                  {drawnAnswer(q).map((x, k, all) => (
+                    <WordTile key={k} value={x} look={wordLook(all)} />
+                  ))}
+                </div>
+              ) : (
+                <p className={isArabic(rightText) ? styles.arabicSmall : undefined} dir={textDir(rightText)}>
+                  <ArabicText text={rightText} />
+                </p>
+              )}
             </div>
           )}
           {q.explanation && <p className={styles.sheetNote}>{q.explanation}</p>}
@@ -707,7 +727,7 @@ function ScrollCard({ className, children, onClickCapture }) {
 const PAIR_COLORS = ["#3b82f6", "#f59e0b", "#ec4899", "#10b981", "#8b5cf6", "#f97316"];
 
 // a matching item: its words, or (Tadarus Anak) the picture in their place
-const MatchItem = ({ value }) => (isPicture(value) ? <Picture value={value} className={parseAyahRef(value) ? styles.chipAyah : styles.chipPicture} /> : <ArabicText text={value} />);
+const MatchItem = ({ value, plain }) => (isPicture(value) ? <Picture value={value} plain={plain} className={parseAyahRef(value) ? styles.chipAyah : styles.chipPicture} /> : <ArabicText text={value} />);
 
 /**
  * Matching: tap a left item, then its match on the right. Each pair takes its
@@ -719,6 +739,8 @@ function MatchBoard({ q, order, pairs, leftOn, verdict, onLeft, onRight }) {
   const lefts = useRef([]);
   const rights = useRef([]);
   const [lines, setLines] = useState([]);
+  // an ayah and its number have the same colour: the answers then take one colour for all
+  const plain = coloursTell(q.left, q.right);
 
   const measure = useCallback(() => {
     const root = box.current;
@@ -794,7 +816,7 @@ function MatchBoard({ q, order, pairs, leftOn, verdict, onLeft, onRight }) {
               onClick={() => onRight(j)}
             >
               <span className={`${styles.pairNo} ${k === null ? styles.pairNoEmpty : ""}`}>{k === null ? "" : k + 1}</span>
-              <MatchItem value={q.right[j]} />
+              <MatchItem value={q.right[j]} plain={plain} />
             </button>
           );
         })}

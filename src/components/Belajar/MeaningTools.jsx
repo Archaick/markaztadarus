@@ -6,7 +6,7 @@ import { NS } from "./belajarSchema";
 import { wrapRtl } from "./ayahTools";
 import AyahRows, { MeaningLang } from "./AyahRows";
 import { askOf, choicesFor, useMeaningLang, useMeanings } from "./meanings";
-import { ayahRef, numberRef } from "../Anak/ayahArt";
+import { ayahRef, meaningRef, numberRef } from "../Anak/ayahArt";
 import styles from "./Belajar.module.css";
 
 // Two quick ways to build questions from the surah (Tadarus Anak, owner 1 Jan 2027).
@@ -80,9 +80,9 @@ function Pairs({ surah, onAdd }) {
         const a = data.ayahs.find((x) => x.n === n);
         const from = k ? a?.words[k - 1] : a;
         if (!from) return [];
-        // only one side is a picture: two in the same colour would give the answer away
+        // a number in its colour beside plain text; a translation's card is white whatever its ayah
         if (kind === "number") return [{ left: wrapRtl(from.text), right: pictures ? numberRef(n) : `Ayat ${n}` }];
-        return [{ left: pictures ? ayahRef(surah, n, from.text, k || 0) : wrapRtl(from.text), right: from.meaning }];
+        return [{ left: pictures ? ayahRef(surah, n, from.text, k || 0) : wrapRtl(from.text), right: pictures ? meaningRef(surah, n, from.meaning, k || 0) : from.meaning }];
       })
     );
 

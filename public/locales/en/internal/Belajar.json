@@ -692,10 +692,12 @@
       "text": "Arabic text",
       "meaning": "Translation",
       "picture": "Ayah card",
-      "number": "Number picture"
+      "number": "Number picture",
+      "meaningCard": "Translation card"
     },
     "byWord": "Word by word",
-    "meaningSource": "Translation: Indonesian Ministry of Religious Affairs / Saheeh International. Word meanings: Quran.com."
+    "meaningSource": "Translation: Indonesian Ministry of Religious Affairs / Saheeh International. Word meanings: Quran.com.",
+    "fromAyahCards": "From an ayah, as cards…"
   },
   "which": {
     "ayah": "The ayah asked about",
@@ -766,10 +768,11 @@
       "upload": "Uploads",
       "ayat": "This surah's ayat"
     },
-    "ayatHint": "Tap a number, an ayah card or a word card. Each has the colour of its ayah's number.",
+    "ayatHint": "Tap a number, an Arabic card or a translation card. Arabic cards have their ayah's colour; all translations share one colour, so colour never gives the answer away.",
     "ayatFailed": "The ayat did not load. Try again.",
     "pickNumber": "Number {{n}}",
-    "pickAyah": "Ayah {{n}}"
+    "pickAyah": "Ayah {{n}}",
+    "pickMeaning": "Translation of ayah {{n}}"
   },
   "trace": {
     "fromText": "My own word",

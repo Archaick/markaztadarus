@@ -669,10 +669,12 @@
       "text": "Teks Arab",
       "meaning": "Terjemahan",
       "picture": "Kartu ayat",
-      "number": "Gambar nomor"
+      "number": "Gambar nomor",
+      "meaningCard": "Kartu terjemahan"
     },
     "byWord": "Kata per kata",
-    "meaningSource": "Terjemahan: Kemenag RI / Saheeh International. Arti kata: Quran.com."
+    "meaningSource": "Terjemahan: Kemenag RI / Saheeh International. Arti kata: Quran.com.",
+    "fromAyahCards": "Dari ayat, sebagai kartu…"
   },
   "which": {
     "ayah": "Ayat yang ditanyakan",
@@ -743,10 +745,11 @@
       "upload": "Unggahan",
       "ayat": "Ayat surat ini"
     },
-    "ayatHint": "Ketuk nomor, kartu ayat, atau kartu kata. Warnanya sama dengan nomor ayatnya.",
+    "ayatHint": "Ketuk nomor, kartu Arab, atau kartu terjemahan. Kartu Arab berwarna sesuai nomor ayatnya; semua terjemahan berwarna sama supaya warna tidak membocorkan jawaban.",
     "ayatFailed": "Ayat belum termuat. Coba lagi.",
     "pickNumber": "Nomor {{n}}",
-    "pickAyah": "Ayat {{n}}"
+    "pickAyah": "Ayat {{n}}",
+    "pickMeaning": "Terjemahan ayat {{n}}"
   },
   "trace": {
     "fromText": "Kata sendiri",

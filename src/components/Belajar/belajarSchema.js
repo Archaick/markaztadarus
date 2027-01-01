@@ -4,6 +4,8 @@
 // it in /internal/belajar; teachers will study it at /guru (and children at
 // /anak later), so everything here is kept program-neutral.
 
+import { itemText } from "../Anak/ayahArt.js";
+
 export const BASE = "/belajar";
 /** One learner's page, within one of their schools. */
 export const learnerPath = (classId, uid) => `${BASE}/kelas/${classId}/guru/${uid}`;
@@ -363,8 +365,10 @@ export function matchRows(q) {
   return { rows, extras };
 }
 export const fromMatchRows = (rows, extras) => ({ left: rows.map((r) => r.left), right: [...rows.map((r) => r.right), ...extras], answer: rows.map((_, k) => k) });
+// two cards of the same word, from two places in the surah, read the same
+export const readAs = (x) => (itemText(x) || x || "").replace(/[\u2067\u2069]/g, "").trim();
 /** The option `j` is right for the row `k`: also when two options read the same. */
-export const matchFits = (q, k, j) => j !== undefined && (j === q.answer[k] || (q.right[j] || "").trim() === (q.right[q.answer[k]] || "").trim());
+export const matchFits = (q, k, j) => j !== undefined && (j === q.answer[k] || readAs(q.right[j]) === readAs(q.right[q.answer[k]]));
 
 /** The three word types say what to do on their own, so their question line may stay empty. */
 export const STEM_OPTIONAL = ["fillblank", "order", "circle", "listen", "which", "trace"];
