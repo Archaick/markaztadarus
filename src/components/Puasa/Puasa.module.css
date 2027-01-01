@@ -1,9 +1,9 @@
 /* Tadarus Ayat Puasa: a Ramadan night, moonlight, and warm paper to read on */
 .app {
   --night: #0c1a33;
-  --gold: #e0b968;
+  --gold: #e9bf62;
   --gold-deep: #b98425;
-  --paper: #fdfcf9;
+  --paper: #fffaf0;
   --ink: #1b2740;
   --soft: #5f6980;
   --edge: rgba(122, 92, 32, 0.16);
@@ -28,36 +28,26 @@
   inset: 0;
   z-index: -1;
   overflow: hidden;
-  background: linear-gradient(180deg, #081328 0%, #0c1a33 55%, #122344 100%);
+  background: linear-gradient(180deg, #071126 0%, #0c1b38 38%, #1a2f55 66%, #3a4468 83%, #7a5f63 95%, #93695c 100%);
 }
 .stars {
   position: absolute;
   inset: 0 0 auto;
   width: 100%;
-  height: 86%;
-  opacity: 0.6;
+  height: 74%;
 }
-/* the mosque, a hint in the blue of the night: no colour of its own, and the page comes first */
-.farMosque {
+.town {
   position: absolute;
-  bottom: 0;
-  left: 50%;
-  width: max(128%, 480px);
-  max-width: 900px;
-  height: auto;
-  transform: translateX(-50%);
-  -webkit-mask-image: linear-gradient(90deg, transparent 1%, #000 19%, #000 81%, transparent 99%);
-  mask-image: linear-gradient(90deg, transparent 1%, #000 19%, #000 81%, transparent 99%);
-  filter: grayscale(1);
-  mix-blend-mode: luminosity;
-  opacity: 0.3;
+  inset: auto 0 0;
+  width: 100%;
+  height: clamp(90px, 17vh, 170px);
 }
-@media (min-width: 1000px) {
-  /* wide enough for its minarets to stand on either side of the page */
-  .farMosque {
-    width: 1260px;
-    max-width: none;
-  }
+.townFar {
+  fill: #2a3354;
+  opacity: 0.75;
+}
+.townNear {
+  fill: #0b1529;
 }
 /* a shooting star: a fine line that brightens, runs and is gone */
 .meteor {
@@ -90,11 +80,11 @@
   position: absolute;
   top: clamp(34px, 7vh, 80px);
   left: 50%;
-  width: clamp(86px, 15vh, 130px);
+  width: clamp(54px, 9vh, 74px);
   aspect-ratio: 1;
   transform: translateX(-50%);
   border-radius: 50%;
-  filter: drop-shadow(0 0 26px rgba(246, 228, 180, 0.35));
+  filter: drop-shadow(0 0 18px rgba(246, 228, 180, 0.35));
 }
 .farMoon canvas {
   display: block;
@@ -234,7 +224,8 @@
   padding: 8px 22px;
   border: 0;
   border-radius: 16px;
-  background: var(--gold);
+  background: linear-gradient(180deg, #f4d48a, #e2b04e);
+  box-shadow: 0 14px 30px -16px rgba(226, 176, 78, 0.9);
   color: #2a1d04;
   font: inherit;
   font-size: 1.05rem;
@@ -323,34 +314,25 @@
 
 /* ── home ── */
 .hero {
-  display: grid;
-  grid-template-columns: 1fr auto;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 16px;
-  padding: 18px 2px 12px;
+  gap: 8px;
+  padding: 4px 0 10px;
+  text-align: center;
   color: #fff;
 }
-.hero > * {
-  grid-column: 1 / -1;
-}
-.hero > .moon {
-  grid-column: 2;
-  grid-row: 1;
-  width: clamp(76px, 22vw, 104px);
+.moon {
+  width: 68px;
   height: auto;
+  margin: 14px 0 6px;
   border-radius: 50%;
-}
-.hero > .heroWords {
-  display: grid;
-  grid-column: 1;
-  grid-row: 1;
-  gap: 5px;
-  min-width: 0;
+  filter: drop-shadow(0 0 18px rgba(246, 228, 180, 0.35));
 }
 .group {
   margin: 0;
-  color: #b9c5da;
-  font-weight: 600;
+  color: var(--gold);
+  font-weight: 700;
 }
 .hello {
   margin: 0;
@@ -362,11 +344,12 @@
 .sub {
   margin: 0;
   max-width: 44ch;
-  color: #b9c5da;
+  color: #d5deee;
   line-height: 1.5;
 }
 .heroButton {
-  margin-top: 2px;
+  max-width: 380px;
+  margin-top: 10px;
 }
 .ayat,
 .steps {
@@ -389,11 +372,12 @@
   text-decoration: none;
 }
 .ayahNow {
-  box-shadow: none;
+  box-shadow: 0 0 0 3px var(--gold), 0 18px 40px -22px rgba(233, 191, 98, 0.9);
 }
 .ayahShut {
-  background: rgba(24, 41, 76, 0.86);
-  color: #e6ebf5;
+  background: rgba(46, 62, 102, 0.9);
+  color: #eef2fa;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
 }
 .ayahNo {
   display: grid;
@@ -402,8 +386,8 @@
   width: 54px;
   height: 54px;
   border-radius: 50%;
-  background: #eceff5;
-  color: var(--ink);
+  background: #f5e7c4;
+  color: #5d430d;
   font-family: "Scheherazade New", "Amiri", serif;
   font-size: 1.35rem;
   font-weight: 700;
@@ -413,7 +397,7 @@
   color: #fff;
 }
 .ayahNo.ayahDone {
-  background: #1e3a68;
+  background: #1f7a57;
   color: #fff;
 }
 .ayahText {
@@ -453,7 +437,7 @@
   background: rgba(255, 255, 255, 0.2);
 }
 .dots .dotOn {
-  background: #1e3a68;
+  background: #1f7a57;
 }
 
 /* ── an ayah and its steps ── */
@@ -498,15 +482,15 @@
   width: 46px;
   height: 46px;
   border-radius: 14px;
-  background: #eceff5;
-  color: #1e3a68;
+  background: #f5e7c4;
+  color: #6b4d10;
 }
 .ayahShut .stepIcon {
   background: rgba(255, 255, 255, 0.13);
   color: #fff;
 }
 .stepIcon.stepDone {
-  background: #1e3a68;
+  background: #1f7a57;
   color: #fff;
 }
 .stepHead {
@@ -828,8 +812,8 @@
 }
 .progress {
   display: block;
-  width: 100%;
-  height: 6px;
+  width: min(300px, 80%);
+  height: 8px;
   margin-top: 4px;
   overflow: hidden;
   border-radius: 99px;
@@ -843,11 +827,11 @@
 }
 .count {
   box-sizing: border-box;
-  width: 100%;
+  width: min(400px, 100%);
   margin: 10px auto 4px;
   padding: 16px 14px;
   border-radius: 20px;
-  background: #172848;
+  background: #0f2145;
   color: #fff;
   text-align: center;
 }

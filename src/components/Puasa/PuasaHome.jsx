@@ -19,14 +19,12 @@ export default function PuasaHome() {
     <>
       <section className={styles.hero}>
         <Moon {...moon} className={styles.moon} label={t("home.moon")} />
-        <div className={styles.heroWords}>
-          {during && <p className={styles.nightNo}>{t("home.night", { n: night, year: HIJRI_YEAR })}</p>}
-          <p className={styles.group}>
-            <bdi>{group.name}</bdi>
-          </p>
-          <h1 className={styles.hello}>{t(trip.finished ? "home.finished" : open && trip.done ? "home.again" : "home.hello", { name: member.name.split(" ")[0] })}</h1>
-          <p className={styles.sub}>{trip.finished ? t("home.finishedText") : open ? t("home.progress", { done: trip.done, total: trip.total, range: rangeText(audience) }) : t("teaser.joined")}</p>
-        </div>
+        {during && <p className={styles.nightNo}>{t("home.night", { n: night, year: HIJRI_YEAR })}</p>}
+        <p className={styles.group} dir="auto">
+          {group.name}
+        </p>
+        <h1 className={styles.hello}>{t(trip.finished ? "home.finished" : open && trip.done ? "home.again" : "home.hello", { name: member.name.split(" ")[0] })}</h1>
+        <p className={styles.sub}>{trip.finished ? t("home.finishedText") : open ? t("home.progress", { done: trip.done, total: trip.total, range: rangeText(audience) }) : t("teaser.joined")}</p>
         {open && !trip.finished && (
           <span className={styles.progress} aria-hidden="true">
             <i style={{ width: `${trip.part * 100}%` }} />
@@ -59,13 +57,11 @@ export default function PuasaHome() {
               <span className={styles.ayahText}>
                 <b>{t("home.ayah", { n: a.n })}</b>
                 <small>{!open ? t("teaser.ayah") : loading ? "…" : soon ? t("home.soon") : !a.open ? t("home.locked") : a.finished ? t("home.done") : t("home.steps", { done: a.done, total: a.total })}</small>
-                {!shut && (
-                  <span className={styles.dots} aria-hidden="true">
-                    {a.steps.map((s) => (
-                      <i key={s.key} className={s.done ? styles.dotOn : ""} />
-                    ))}
-                  </span>
-                )}
+                <span className={styles.dots} aria-hidden="true">
+                  {a.steps.map((s) => (
+                    <i key={s.key} className={s.done ? styles.dotOn : ""} />
+                  ))}
+                </span>
               </span>
               {shut ? <IconLock size={19} className={styles.end} /> : <IconChevronRight size={21} className={`${styles.end} ${styles.flip}`} />}
             </>

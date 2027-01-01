@@ -87,7 +87,7 @@ export default function StepPage() {
   };
 
   // an admin trying the program sees the right answers marked; participants never do
-  if (playing) return <Player preview={!!preview} section={section} title={title} onFinish={finish} onExit={leave} backdrop={<Night meteors />} />;
+  if (playing) return <Player preview={!!preview} section={section} title={title} onFinish={finish} onExit={leave} backdrop={<Night />} />;
 
   return (
     <>

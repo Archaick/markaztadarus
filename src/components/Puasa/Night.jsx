@@ -1,62 +1,42 @@
 import { useEffect, useRef, useState } from "react";
-import mosqueNight from "../../assets/imgs/puasa/mosque-night.webp";
 import Moon from "./Moon";
 import styles from "./Puasa.module.css";
 
-// the sky of a clear night: thousands of faint stars and a few bright ones, scattered as they
-// really are (never a pattern), thicker along the Milky Way, and all of them still
-function Stars({ moonlit = false }) {
+// a few faint stars, scattered as in a real sky (never a pattern), still
+function Stars() {
   const ref = useRef(null);
   useEffect(() => {
     const c = ref.current;
     if (!c) return undefined;
     const paint = () => {
       const ratio = Math.min(2, window.devicePixelRatio || 1);
-      const w = (c.width = Math.round(c.clientWidth * ratio));
-      const h = (c.height = Math.round(c.clientHeight * ratio));
-      if (!w || !h) return;
+      const w = (c.width = c.clientWidth * ratio);
+      const h = (c.height = c.clientHeight * ratio);
       const ctx = c.getContext("2d");
+      ctx.clearRect(0, 0, w, h);
       let seed = 41;
       const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
-      const bell = () => (rnd() + rnd() + rnd() + rnd() - 2) / 2;
-      // the Milky Way climbs from the lower left to the upper right
-      const long = Math.hypot(w, h);
-      const lean = -Math.PI / 3.1;
-      const along = (s, off) => [w * 0.5 + Math.cos(lean) * s - Math.sin(lean) * off, h * 0.42 + Math.sin(lean) * s + Math.cos(lean) * off];
-      ctx.globalCompositeOperation = "lighter";
-      const area = (w * h) / (ratio * ratio);
-      const count = Math.min(3200, Math.round(area / 260));
+      const count = Math.round((w * h) / (ratio * ratio) / 5200);
       for (let i = 0; i < count; i++) {
-        const way = rnd() < 0.5;
-        const [x, y] = way ? along((rnd() - 0.5) * long * 1.1, bell() * long * 0.15) : [rnd() * w, rnd() * h];
-        // many faint ones for each bright one
-        const m = Math.pow(rnd(), 14);
-        const size = (0.28 + m * 1.15) * ratio;
-        const tone = rnd();
-        // the air near the ground, and the Moon's own light, hide the faint ones
-        const low = Math.max(0, 1 - (y / h) * 0.95);
-        const near = moonlit ? Math.min(1, Math.max(0, (Math.hypot(x - w / 2, y - h * 0.13) / ratio - 105) / 150)) : 1;
-        ctx.globalAlpha = Math.min(1, (0.14 + rnd() * 0.3 + m * 0.9) * low * near);
-        ctx.fillStyle = tone > 0.86 ? "#ffd9b0" : tone > 0.7 ? "#fff1dc" : tone > 0.3 ? "#eef3ff" : "#c9dbff";
+        const y = Math.pow(rnd(), 1.5);
+        const x = rnd();
+        const size = (0.35 + Math.pow(rnd(), 5) * 0.95) * ratio;
+        const warm = rnd() > 0.75;
+        const bright = rnd();
+        // none beside the Moon: its light hides them, and nothing shines through it
+        if (y < 0.5 && Math.abs(x * w - w / 2) < Math.max(w * 0.1, 125 * ratio)) continue;
+        ctx.globalAlpha = (0.2 + bright * 0.55) * (1 - y * 0.85);
+        ctx.fillStyle = warm ? "#ffe9c9" : "#dfe9ff";
         ctx.beginPath();
-        ctx.arc(x, y, size, 0, 7);
+        ctx.arc(x * w, y * h, size, 0, 7);
         ctx.fill();
-        if (m > 0.5) {
-          // the glow around a bright one
-          const r = size * 4;
-          const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-          g.addColorStop(0, "rgba(200,220,255,0.22)");
-          g.addColorStop(1, "rgba(200,220,255,0)");
-          ctx.fillStyle = g;
-          ctx.fillRect(x - r, y - r, r * 2, r * 2);
-        }
       }
     };
     paint();
     const ro = new ResizeObserver(paint);
     ro.observe(c);
     return () => ro.disconnect();
-  }, [moonlit]);
+  }, []);
   return <canvas ref={ref} className={styles.stars} aria-hidden="true" />;
 }
 
@@ -68,7 +48,7 @@ const newMeteor = (id) => {
     id,
     wait: id ? between(4200, 9000) : 1200,
     style: {
-      top: `${between(0, 17)}%`,
+      top: `${between(4, 12)}%`,
       left: `${left ? between(-4, 38) : between(62, 104)}%`,
       "--turn": `${left ? angle : 180 - angle}deg`,
       "--tail": `${Math.round(between(90, 190))}px`,
@@ -103,21 +83,27 @@ function Meteors() {
   );
 }
 
-/**
- * The Ramadan night behind everything, all in one blue: the stars, and the mosque as a hint only
- * (owner, 1 Jan 2027: fewer colours, never in the way of the content). `meteors`: shooting stars, while questions are answered.
- */
-export default function Night({ moon = null, meteors = false }) {
+/** The Ramadan night behind everything: dark blue, the last warm light low down, a quiet town, now and then a shooting star. */
+export default function Night({ moon = null }) {
   return (
     <div className={styles.night} aria-hidden="true">
-      <Stars moonlit={!!moon} />
-      {meteors && <Meteors />}
+      <Stars />
+      <Meteors />
       {moon && (
         <div className={styles.farMoon}>
           <Moon {...moon} />
         </div>
       )}
-      <img src={mosqueNight} alt="" width="1600" height="1120" className={styles.farMosque} draggable="false" />
+      <svg className={styles.town} viewBox="0 0 1200 190" preserveAspectRatio="xMidYMax slice">
+        <path
+          className={styles.townFar}
+          d="M0 190V140h70v-14h50v20h84v-26h46v12h60v-24h54v36h92v-14h60v-22h44v30h120v-18h58v18h74v-30h50v22h92v-16h56v24h80v-20h66v34h94v40z"
+        />
+        <path
+          className={styles.townNear}
+          d="M0 190v-22h150v-10h60v10h180v-16h24V72c0-4 3-7 6-9l2-13 2 13c3 2 6 5 6 9v80h34v-24h26c2-31 24-46 52-60l3-17 3 17c28 14 50 29 52 60h26v24h34V72c0-4 3-7 6-9l2-13 2 13c3 2 6 5 6 9v80h24v16h170v-12h70v12h260v22z"
+        />
+      </svg>
     </div>
   );
 }
