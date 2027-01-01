@@ -8,6 +8,7 @@ import Player from "../Guru/Player";
 import { NS, STEPS, SURAH, asSection, ayahAudio, phraseOf } from "./puasa";
 import { usePuasa } from "./puasaData";
 import CardStep from "./CardStep";
+import BookText from "./BookText";
 import Night from "./Night";
 import { STEP_ICON } from "./AyahPage";
 import styles from "./Puasa.module.css";
@@ -25,7 +26,7 @@ export function StepReading({ step, content, ayahText }) {
           </p>
         )}
         <h3>{p.q}</h3>
-        <p>{p.a}</p>
+        <BookText text={p.a} />
       </article>
     ));
   const blocks = content?.reading || [];

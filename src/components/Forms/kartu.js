@@ -85,6 +85,14 @@ export const cleanKartu = (f, value, answers) => {
   };
 };
 
+/** A text numbered "1) … 2) …", line by line, as its points without the numbers; null for any other text. */
+export const pointsOf = (text) => {
+  const parts = String(text || "").trim().split(/(?:^|\n)\s*(\d+)[).]\s+/);
+  const numbers = parts.filter((_, i) => i % 2);
+  if (parts[0].trim() || numbers.length < 2 || numbers.some((n, i) => Number(n) !== i + 1)) return null;
+  return parts.filter((_, i) => i && i % 2 === 0).map((p) => p.trim());
+};
+
 /** A card as one line of text (lists, Excel). */
 export const kartuText = (value) => {
   const { tadabbur, tazkiyah } = kartuTexts(value);
@@ -193,11 +201,11 @@ const download = (blob, fileName) => {
 export const kartuFileName = (name, episode) =>
   `Kartu Tadarus ${episodeText(episode)}${name ? ` ${String(name).replace(/[\\/:*?"<>|]+/g, " ").trim()}` : ""}.png`;
 
-/** The card (the 1080 × 1920 node) as a PNG file. */
+/** The card (the 1080 × 1920 node, or taller for a long ayah) as a PNG file. */
 export async function kartuFile(node, fileName) {
   const { toBlob } = await import("html-to-image");
   await document.fonts?.ready;
-  const opts = { width: KARTU_W, height: KARTU_H, pixelRatio: 1, cacheBust: true, style: { transform: "none", margin: "0" } };
+  const opts = { width: KARTU_W, height: node.offsetHeight || KARTU_H, pixelRatio: 1, cacheBust: true, style: { transform: "none", margin: "0" } };
   // the first pass loads the fonts and pictures into the copy; the second is the one to keep
   await toBlob(node, opts).catch(() => null);
   const blob = await toBlob(node, opts);

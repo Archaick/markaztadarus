@@ -26,6 +26,24 @@
   pointer-events: none;
 }
 
+/* a piece of the background, when a long ayah opens the white band */
+.slice {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  overflow: hidden;
+}
+.slice img {
+  position: absolute;
+  left: 0;
+  width: 1080px;
+  height: 1920px;
+  max-width: none;
+  display: block;
+  user-select: none;
+  pointer-events: none;
+}
+
 .card p {
   margin: 0;
 }
@@ -51,7 +69,7 @@
   left: 70px;
   top: 236px;
   width: 940px;
-  height: 328px;
+  height: calc(328px + var(--extra, 0px));
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -86,7 +104,7 @@
 .name {
   position: absolute;
   left: 196px;
-  top: 632px;
+  top: calc(632px + var(--extra, 0px));
   width: 570px;
   height: 112px;
   display: flex;
@@ -112,12 +130,22 @@
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
+/* a tadabbur of several points: each on its own paper with a gold line */
+.card .point {
+  padding: calc(9px * var(--k, 1)) calc(18px * var(--k, 1)) calc(9px * var(--k, 1)) calc(22px * var(--k, 1));
+  border-left: 7px solid #cfa24a;
+  border-radius: 8px 16px 16px 8px;
+  background: #fbf4e2;
+}
+.card .point + .point {
+  margin-top: calc(14px * var(--k, 1));
+}
 .tadabbur {
-  top: 900px;
+  top: calc(900px + var(--extra, 0px));
   height: 326px;
 }
 .tazkiyah {
-  top: 1406px;
+  top: calc(1406px + var(--extra, 0px));
   height: 326px;
 }
 

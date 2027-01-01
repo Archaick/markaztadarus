@@ -6,35 +6,32 @@ import { KartuButtons, KartuFrame } from "../Forms/KartuCard";
 import { kartuFileName, useAyat } from "../Forms/kartu";
 import { NS, SURAH, cardTadabbur, phraseOf } from "./puasa";
 import { usePuasa } from "./puasaData";
+import BookText from "./BookText";
 import styles from "./Puasa.module.css";
 
 const MAX = 600;
 
-/** The ayah (or the part of it that was chosen) as the card shows it. */
-export function useCardAyat(n, card) {
+/** The ayah as the card shows it: always the whole of it, whichever part was chosen (owner, 1 Jan 2027). */
+function useCardAyat(n) {
   const { ayat, failed } = useAyat(SURAH, n, n);
-  const shown = useMemo(() => {
-    if (!ayat) return null;
-    const whole = { ...ayat, reference: `QS. Al-Baqarah [${SURAH}]: ${n}` };
-    return card?.from ? { ...whole, arabic: phraseOf(ayat.arabic, card.from, card.to), meaning: card.meaning || ayat.meaning } : whole;
-  }, [n, ayat, card?.from, card?.to, card?.meaning]);
+  const shown = useMemo(() => ayat && { ...ayat, reference: `QS. Al-Baqarah [${SURAH}]: ${n}` }, [n, ayat]);
   return { ayat: shown, failed };
 }
 
 /** A finished card with its download and share buttons. */
 export function FinishedCard({ n, card, name, unit, maxWidth = 300 }) {
   const ref = useRef(null);
-  const { ayat, failed } = useCardAyat(n, card);
+  const { ayat, failed } = useCardAyat(n);
   return (
     <>
-      <KartuFrame ref={ref} maxWidth={maxWidth} ayat={ayat} failed={failed} episode={unit} name={name} tadabbur={card.tadabbur} tazkiyah={card.tazkiyah} />
+      <KartuFrame ref={ref} tall arabicOnly points maxWidth={maxWidth} ayat={ayat} failed={failed} episode={unit} name={name} tadabbur={card.tadabbur} tazkiyah={card.tazkiyah} />
       {ayat && <KartuButtons cardRef={ref} fileName={kartuFileName(name, unit)} />}
     </>
   );
 }
 
 /**
- * The Kartu Tadarus that ends an ayah: the participant chooses a part of the ayah, its
+ * The Kartu Tadarus that ends an ayah: the participant chooses a part of the ayah (the card carries all of it), its
  * tadabbur comes from the booklet by itself, and they write only their tazkiyah.
  */
 export default function CardStep({ n, content, ayahText, unit }) {
@@ -127,9 +124,7 @@ export default function CardStep({ n, content, ayahText, unit }) {
         </span>
         <small>{t(chosen ? "card.tadabburHint" : "card.tadabburWait")}</small>
         {chosen && (
-          <p className={styles.fromBook} dir="ltr" lang="id">
-            {tadabbur}
-          </p>
+          <BookText className={styles.fromBook} dir="ltr" lang="id" text={tadabbur} />
         )}
       </div>
       <label className={styles.field}>

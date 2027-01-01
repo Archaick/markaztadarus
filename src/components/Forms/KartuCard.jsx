@@ -3,19 +3,23 @@ import { Textarea } from "@mantine/core";
 import { IconDownload, IconShare } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import background from "../../assets/kartu/kartu-tadarus.webp";
-import { KARTU_H, KARTU_MAX, KARTU_W, canShareFiles, episodeText, kartuFileName, kartuSettings, kartuTexts, saveKartu, useAyat } from "./kartu";
+import { KARTU_H, KARTU_MAX, KARTU_W, canShareFiles, episodeText, kartuFileName, kartuSettings, kartuTexts, pointsOf, saveKartu, useAyat } from "./kartu";
 import styles from "./KartuCard.module.css";
 
 const NS = "internal/Forms";
 
 // Fonts settle after the first paint: boxes measure again once they have.
 function useFontsReady() {
-  const [ready, setReady] = useState(false);
+  const [ready, setReady] = useState(0);
   useEffect(() => {
     let alive = true;
-    document.fonts?.ready.then(() => alive && setReady(true));
+    const again = () => alive && setReady((n) => n + 1);
+    document.fonts?.ready.then(again);
+    // a font asked for later (the ayah arrives after the first paint) measures again too
+    document.fonts?.addEventListener?.("loadingdone", again);
     return () => {
       alive = false;
+      document.fonts?.removeEventListener?.("loadingdone", again);
     };
   }, []);
   return ready;
@@ -52,25 +56,65 @@ function Fit({ className, min = 0.5, children, deps = [] }) {
   );
 }
 
+const AYAH_H = 328; // the ayah's box (.ayah)
+const READABLE = 0.8; // a `tall` card's ayah is never smaller than this
+const CUT = 564; // where the white band is opened, just above its gold line
+
+/**
+ * The card's picture, its white band `extra` taller: the band's own paper, mirrored and back
+ * again, fills the opening, so no seam shows.
+ */
+function Background({ extra }) {
+  if (!extra) return <img src={background} alt="" className={styles.background} draggable={false} />;
+  const pairs = Math.ceil(extra / 440);
+  const h = extra / pairs / 2;
+  const piece = (key, top, height, style) => (
+    <div key={key} className={styles.slice} style={{ top, height }}>
+      <img src={background} alt="" draggable={false} style={style} />
+    </div>
+  );
+  return (
+    <>
+      {piece("top", 0, CUT, { top: 0 })}
+      {Array.from({ length: pairs * 2 }, (_, i) => piece(i, CUT + i * h, h + 1, i % 2 ? { top: h - CUT } : { top: CUT - KARTU_H, transform: "scaleY(-1)" }))}
+      {piece("bottom", CUT + extra, KARTU_H - CUT, { top: -CUT })}
+    </>
+  );
+}
+
 /**
  * The card itself, at its real size (1080 × 1920): the Kartu Tadarus design as
  * its background, and on it the ayat, the episode, the name and the two texts.
  * `hints` shows grey words where nothing is written yet (previews only).
+ * With `onExtra` it says how much taller it must be for a long ayah to stay readable,
+ * and `extra` makes it so. `arabicOnly` leaves out the meaning; `points` shows a numbered
+ * tadabbur as separate points.
  */
-export const KartuCard = forwardRef(function KartuCard({ ayat, failed, noAyah, episode, name, tadabbur, tazkiyah, hints, scale = 1 }, ref) {
+export const KartuCard = forwardRef(function KartuCard({ ayat, failed, noAyah, episode, name, tadabbur, tazkiyah, hints, scale = 1, extra = 0, onExtra, arabicOnly, points }, ref) {
   const { t } = useTranslation(NS);
+  const words = useRef(null);
+  const list = points && pointsOf(tadabbur);
+  const fonts = useFontsReady();
+  useLayoutEffect(() => {
+    const el = words.current?.parentElement?.parentElement;
+    if (!onExtra || !el) return;
+    const now = el.style.getPropertyValue("--k");
+    el.style.setProperty("--k", String(READABLE));
+    onExtra(Math.max(0, Math.ceil(words.current.parentElement.offsetHeight - AYAH_H)));
+    el.style.setProperty("--k", now);
+  }, [fonts, onExtra, ayat?.arabic, ayat?.meaning]);
   return (
-    <div ref={ref} className={styles.card} dir="ltr" style={{ transform: scale === 1 ? undefined : `scale(${scale})` }}>
-      <img src={background} alt="" className={styles.background} draggable={false} />
+    <div ref={ref} className={styles.card} dir="ltr" style={{ transform: scale === 1 ? undefined : `scale(${scale})`, height: KARTU_H + extra, "--extra": `${extra}px` }}>
+      <Background extra={extra} />
       <div className={styles.episode}>{episodeText(episode)}</div>
 
-      <Fit className={styles.ayah} min={0.4} deps={[ayat?.arabic, ayat?.meaning]}>
+      <Fit className={styles.ayah} min={0.4} deps={[ayat?.arabic, ayat?.meaning, extra]}>
         {ayat ? (
           <>
-            <p className={styles.arabic} dir="rtl" lang="ar">
+            <p ref={words} className={styles.arabic} dir="rtl" lang="ar">
               {ayat.arabic}
             </p>
-            <p className={styles.meaning}>{ayat.meaning}</p>
+            {!arabicOnly && <p className={styles.meaning}>{ayat.meaning}</p>}
             <p className={styles.reference}>{ayat.reference}</p>
           </>
         ) : (
@@ -83,7 +127,15 @@ export const KartuCard = forwardRef(function KartuCard({ ayat, failed, noAyah, e
       </Fit>
 
       <Fit className={`${styles.text} ${styles.tadabbur}`} min={0.5} deps={[tadabbur]}>
-        {tadabbur ? <p>{tadabbur}</p> : hints ? <p className={styles.hint}>{t("kartu.textHint")}</p> : null}
+        {list ? (
+          list.map((p, i) => (
+            <p key={i} className={styles.point}>
+              {p}
+            </p>
+          ))
+        ) : tadabbur ? (
+          <p>{tadabbur}</p>
+        ) : hints ? <p className={styles.hint}>{t("kartu.textHint")}</p> : null}
       </Fit>
       <Fit className={`${styles.text} ${styles.tazkiyah}`} min={0.5} deps={[tazkiyah]}>
         {tazkiyah ? <p>{tazkiyah}</p> : hints ? <p className={styles.hint}>{t("kartu.textHint")}</p> : null}
@@ -92,8 +144,9 @@ export const KartuCard = forwardRef(function KartuCard({ ayat, failed, noAyah, e
   );
 });
 
-/** A card scaled down to the width it is given (never wider than `maxWidth`). */
-export const KartuFrame = forwardRef(function KartuFrame({ maxWidth = 360, className = "", ...card }, ref) {
+/** A card scaled down to the width it is given (never wider than `maxWidth`); `tall` lets it grow for a long ayah. */
+export const KartuFrame = forwardRef(function KartuFrame({ maxWidth = 360, className = "", tall = false, ...card }, ref) {
+  const [extra, setExtra] = useState(0);
   const box = useRef(null);
   const [scale, setScale] = useState(maxWidth / KARTU_W);
   useLayoutEffect(() => {
@@ -106,8 +159,8 @@ export const KartuFrame = forwardRef(function KartuFrame({ maxWidth = 360, class
     return () => watch.disconnect();
   }, []);
   return (
-    <div ref={box} className={`${styles.frame} ${className}`} style={{ maxWidth, aspectRatio: `${KARTU_W} / ${KARTU_H}` }}>
-      <KartuCard ref={ref} scale={scale} {...card} />
+    <div ref={box} className={`${styles.frame} ${className}`} style={{ maxWidth, aspectRatio: `${KARTU_W} / ${KARTU_H + extra}` }}>
+      <KartuCard ref={ref} scale={scale} extra={extra} onExtra={tall ? setExtra : undefined} {...card} />
     </div>
   );
 });
