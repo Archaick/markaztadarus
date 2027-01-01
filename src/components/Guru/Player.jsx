@@ -29,8 +29,10 @@ const WORD_TYPES = ["fillblank", "order"];
 const CHECKED = ["multi", "match", "fillblank", "order", "circle", "trace"];
 
 const sameSet = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
+// "None of these is right", below every checklist of the children
+const NONE = -1;
 // the options that are right: "Listen & choose" and "Which ayah?" keep the ayah's number, the others their places
-const correctOf = (q) => (AYAH_TYPES.includes(q?.type) ? [(q.options || []).indexOf(q.answer)].filter((k) => k >= 0) : q?.correct || []);
+const correctOf = (q) => (AYAH_TYPES.includes(q?.type) ? [(q.options || []).indexOf(q.answer)].filter((k) => k >= 0) : q?.type === "multi" && q.none ? [NONE] : q?.correct || []);
 // "Which ayah?": the numbers in ascending order (an index into q.options each)
 const ascending = (options) => options.map((_, k) => k).sort((a, b) => Number(options[a]) - Number(options[b]));
 /** An ayah number as the teacher reads it: ٣ with 3 beside it. */
@@ -190,7 +192,7 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
 
   const tap = (k) => {
     if (verdict) return;
-    if (q.type === "multi") setPicked((p) => (p.includes(k) ? p.filter((x) => x !== k) : [...p, k]));
+    if (q.type === "multi") setPicked((p) => (p.includes(k) ? p.filter((x) => x !== k) : k === NONE ? [NONE] : [...p.filter((x) => x !== NONE), k]));
     else {
       setPicked([k]);
       mark(sameSet([k], correctOf(q)));
@@ -202,7 +204,7 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
     else if (WORD_TYPES.includes(q.type)) mark(wordsRight(q, places));
     else if (q.type === "circle") mark(rowsRight(q, rowPicks));
     else if (q.type === "trace") mark(true);
-    else mark(sameSet(picked, q.correct || []));
+    else mark(sameSet(picked, correctOf(q)));
   };
 
   const without = (k) => Object.fromEntries(Object.entries(pairs).filter(([left]) => Number(left) !== k));
@@ -380,7 +382,7 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
 
   const optionClass = (k) => {
     const c = [styles.option];
-    if (!AYAH_TYPES.includes(q.type) && isArabic(q.options[k])) c.push(styles.optionArabic);
+    if (!AYAH_TYPES.includes(q.type) && isArabic(q.options[k] || "")) c.push(styles.optionArabic);
     if (!verdict) {
       if (picked.includes(k)) c.push(styles.optionPicked);
       else if (preview && correctOf(q).includes(k)) c.push(styles.optionKey);
@@ -400,6 +402,7 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
         ? `${arabicDigits(q.answer)} (${q.answer})`
       : q.type === "trace"
         ? traceText
+      : q.type === "multi" && q.none ? t("player.none")
       : q.type === "match" ? q.left.map((l, k) => `${itemText(l)} → ${itemText(q.right[q.answer[k]]) || "?"}`).join("\n") : q.options ? (q.correct || []).map((k) => q.options[k] || pictureText(q.optionImages?.[k])).join("\n") : stripMarks(wordsAnswer(q));
 
   return (
@@ -616,6 +619,7 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
         ) : q.type === "circle" ? (
           <CircleRows q={q} picks={rowPicks} onPick={(row, k) => setRowPicks((p) => ({ ...p, [row]: p[row] === k ? undefined : k }))} verdict={verdict} preview={preview} kids={kids} t={t} />
         ) : (
+          <>
           <div className={q.type === "truefalse" ? styles.twoUp : (q.optionImages || []).some(Boolean) ? `${styles.pictureOptions} ${q.optionImages.some((x) => parseAyahRef(x)?.word === 0) ? styles.ayahOptions : ""}` : styles.options}>
             {q.options.map((opt, k) => (
               <button key={k} type="button" className={`${optionClass(k)} ${q.optionImages?.[k] ? styles.optionWithPicture : ""}`} onClick={() => tap(k)} dir={textDir(opt)}>
@@ -628,6 +632,17 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
               </button>
             ))}
           </div>
+          {/* on every checklist, so that its being there gives nothing away */}
+          {q.type === "multi" && (kids || q.none) && (
+            <button type="button" className={`${optionClass(NONE)} ${styles.optionNone}`} onClick={() => tap(NONE)}>
+              <span className={`${styles.letter} ${styles.letterBox}`}>{picked.includes(NONE) || (verdict && q.none) ? "✓" : ""}</span>
+              <span>
+                {t("player.none")}
+                {preview && !verdict && q.none && <em className={styles.keyTag}>{t("player.key")}</em>}
+              </span>
+            </button>
+          )}
+          </>
         )}
       </ScrollCard>
 

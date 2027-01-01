@@ -4,6 +4,7 @@ import { auditedWrite } from "../Internal/audit";
 import { newCode, questionIssues } from "../Belajar/belajarSchema";
 import { cleanLocation } from "../Global/schoolMap";
 import { AYAT, CODES, GROUPS, MEMBERS, PLACES, SETTINGS, STEPS, ayahDocId } from "./puasa";
+import { fixSymbols } from "../Internal/symbols";
 
 // What an admin of Tadarus Ayat Puasa changes: every write goes into the history, and what
 // is deleted goes to the recycle bin (see Internal/audit.js).
@@ -99,7 +100,7 @@ export async function loadBooklet(user, docs) {
 
 export async function saveAyah(user, item, changes, action = "puasa.content.update") {
   const id = ayahDocId(item.audience, item.ayah);
-  const next = { audience: item.audience, ayah: item.ayah, steps: item.steps, published: item.published, ...plain(changes) };
+  const next = { audience: item.audience, ayah: item.ayah, steps: item.steps, published: item.published, ...fixSymbols(plain(changes)) };
   await auditedWrite(user, entry(action, id, {}, id), (batch, auditId) => batch.set(doc(db, AYAT, id), { ...next, auditId, updatedAt: serverTimestamp() }));
 }
 

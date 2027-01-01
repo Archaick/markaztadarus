@@ -4,6 +4,7 @@ import { db } from "../../../firebaseConfig";
 import { useAccess } from "../Internal/accessContext";
 import { CLASSES, CODES, INVITES, LEARNERS, LESSONS, PROGRESS, SECTIONS, byBook, normalizeCode, programOf, surahState, MAX_TRIES, triesOf } from "../Belajar/belajarSchema";
 import { GURU_MAP } from "./places";
+import { fixSymbols } from "../Internal/symbols";
 
 // What a learner sees at /guru: the classes they joined, the surahs those
 // classes were given (published ones only), their sections and the
@@ -152,7 +153,7 @@ export function LearnerProvider({ children, program = "guru" }) {
       onSnapshot(
         query(collection(db, SECTIONS), where("lessonId", "in", part)),
         (snap) => {
-          found[n] = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          found[n] = snap.docs.map((d) => ({ id: d.id, ...fixSymbols(d.data()) }));
           setSections(found.flat());
         },
         (err) => {

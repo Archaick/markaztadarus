@@ -430,7 +430,8 @@ export function questionIssues(q) {
   // a choice may be a picture alone (Tadarus Anak)
   if ((q.options || []).some((x, k) => !x.trim() && !q.optionImages?.[k])) issues.push("emptyOption");
   const n = (q.correct || []).length;
-  if (n === 0) issues.push("noAnswer");
+  // a checklist whose admin says that none of its answers is right (Tadarus Anak)
+  if (n === 0 && !(q.type === "multi" && q.none)) issues.push("noAnswer");
   if ((q.type === "single" || q.type === "truefalse") && n > 1) issues.push("tooMany");
   if (q.type === "multi" && n === 1) issues.push("onlyOne");
   return issues;

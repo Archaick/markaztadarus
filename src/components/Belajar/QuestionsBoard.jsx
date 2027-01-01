@@ -424,6 +424,7 @@ export function QuestionCard({ n, q, first, last, onView, onEdit, onRemove, onMo
                 </span>
               );
             })}
+        {q.type === "multi" && q.none && <span className={`${styles.qopt} ${styles.qoptRight}`}>✓ {t("question.none")}</span>}
       </div>
     </div>
   );

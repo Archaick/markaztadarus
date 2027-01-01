@@ -3,6 +3,7 @@ import { collection, doc, getDocs, onSnapshot, query, where } from "firebase/fir
 import { db } from "../../../firebaseConfig";
 import { useAccess } from "../Internal/accessContext";
 import { auditedWrite } from "../Internal/audit";
+import { fixSymbols } from "../Internal/symbols";
 import { SCHOOL_MAP } from "../Global/schoolMap";
 import { useProgramForRecords } from "./actions";
 import { CLASSES, CODES, INVITES, LEARNERS, LESSONS, SECTIONS, byBook, byOrder, bySectionOrder, programOf, schoolIdOf, schoolsOf } from "./belajarSchema";
@@ -15,7 +16,7 @@ const live = (name, setter, program) =>
   onSnapshot(
     // surahs, schools and codes: only this side's (the rules allow an admin only their own)
     program ? query(collection(db, name), where("program", "==", program)) : collection(db, name),
-    (snap) => setter(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+    (snap) => setter(snap.docs.map((d) => ({ id: d.id, ...(name === SECTIONS ? fixSymbols(d.data()) : d.data()) }))),
     (err) => {
       console.error(`Could not load ${name}:`, err);
       setter([]);

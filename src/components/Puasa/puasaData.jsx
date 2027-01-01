@@ -5,6 +5,7 @@ import { useAccess } from "../Internal/accessContext";
 import { normalizeCode } from "../Belajar/belajarSchema";
 import { CERTS, PUBLIC, publicFields } from "../Certify/certSchema";
 import { AYAT, CODES, GROUPS, MAP, MEMBERS, PUASA, ayahDocId, ayatOf, certificateDetails, certificateNo, journey, newCertificate, stepKey } from "./puasa";
+import { fixSymbols } from "../Internal/symbols";
 
 // A participant's own side of /puasa: their one record (group, progress, cards), their group,
 // and the ayat of their kind of group. The server gives a school only the school's ayat.
@@ -59,7 +60,7 @@ export function PuasaProvider({ children }) {
     const offs = ayatOf(audience).map((n) =>
       onSnapshot(
         doc(db, AYAT, ayahDocId(audience, n)),
-        (snap) => setAyat((a) => ({ ...a, [n]: snap.exists() ? snap.data() : false })),
+        (snap) => setAyat((a) => ({ ...a, [n]: snap.exists() ? fixSymbols(snap.data()) : false })),
         // not published yet: the server refuses it
         () => setAyat((a) => ({ ...a, [n]: false }))
       )

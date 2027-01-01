@@ -4,6 +4,7 @@ import { setWordsSide } from "./sideWords";
 import { auditedWrite } from "../Internal/audit";
 import { SCHOOL_MAP, cleanLocation, schoolProjection } from "../Global/schoolMap";
 import { ANAK_SECTION_TYPES, CLASSES, CODES, INVITES, LEARNERS, LESSONS, PROGRESS, SECTIONS, SECTION_TYPES, classLabel, newCode, schoolIdOf, templateSections } from "./belajarSchema";
+import { fixSymbols } from "../Internal/symbols";
 
 // Every write of the learning platform's admin, each recorded in the
 // activity history and deletes kept in the recycle bin (see Internal/audit.js).
@@ -149,7 +150,8 @@ export async function reorderSections(user, lesson, ordered) {
 }
 
 /** What a section holds: its reading, question parts, tasks and instructions. */
-export async function saveSectionContent(user, lesson, section, data) {
+export async function saveSectionContent(user, lesson, section, typed) {
+  const data = fixSymbols(typed);
   await auditedWrite(user, entry("bel.section.update", `${lesson.title} · ${section.title || section.key}`, {}, section.id), (batch, auditId) =>
     batch.update(doc(db, SECTIONS, section.id), { ...plain(data), auditId, updatedAt: serverTimestamp() })
   );

@@ -184,6 +184,8 @@
   "question": {
     "stem": "Tulis soalnya…",
     "addOption": "Tambah pilihan",
+    "none": "Tidak ada yang benar",
+    "noneHint": "Semua pilihan di atas salah. Anak selalu melihat tombol ini di bawah daftar pilihan. Kalau semuanya benar, centang semua.",
     "matchHint": "Tulis setiap soal dengan jawabannya di sebelahnya. Di bawah terlihat urutan yang akan dilihat guru; boleh diubah.",
     "left": "Kiri (mis. Ayat 1-4)",
     "pick": "Jawabannya (mis. Pujian kepada Allah)",

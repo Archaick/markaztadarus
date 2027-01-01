@@ -22,6 +22,7 @@ import PuasaPreview from "./PuasaPreview";
 import SchoolScene from "../Supervisi/SchoolScene";
 import { lazy, Suspense } from "react";
 import styles from "./PuasaAdmin.module.css";
+import { fixSymbols, usePasteSymbols } from "../Internal/symbols";
 
 // the globe to pin a group on, loaded when it is opened
 const SchoolLocation = lazy(() => import("../Belajar/SchoolLocation"));
@@ -34,7 +35,7 @@ function useLive(source, deps) {
     setList(undefined);
     return onSnapshot(
       source(),
-      (snap) => setList(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+      (snap) => setList(snap.docs.map((d) => ({ id: d.id, ...fixSymbols(d.data()) }))),
       (err) => {
         console.error("Could not load:", err);
         setList("error");
@@ -47,6 +48,7 @@ function useLive(source, deps) {
 
 /** /internal/puasa: the groups that are invited, their participants, and the booklet's content. */
 export default function PuasaAdmin() {
+  usePasteSymbols();
   const { t } = useTranslation(NS);
   const { isSuperAdmin } = useAccess();
   const groups = useLive(() => collection(db, GROUPS), []);

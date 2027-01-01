@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { stableKey } from "../Internal/stableKey";
+import { fixSymbols } from "../Internal/symbols";
 
 // What an admin types in a section is kept on their device with every change (owner,
 // 23 Dec 2026: a section typed and never saved was lost). It is a draft only: teachers and
@@ -17,7 +18,7 @@ const same = (a, b) => stableKey(contentOf(a)) === stableKey(contentOf(b));
 const read = (uid, sectionId) => {
   try {
     const d = JSON.parse(localStorage.getItem(keyOf(uid, sectionId)));
-    return d?.data ? d : null;
+    return d?.data ? fixSymbols(d) : null;
   } catch {
     return null;
   }

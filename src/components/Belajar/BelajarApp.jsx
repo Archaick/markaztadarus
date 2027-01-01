@@ -19,6 +19,7 @@ import LearnerPage from "./LearnerPage";
 import TeachersPage from "./TeachersPage";
 import ProgressPage from "./ProgressPage";
 import { BASE, NS } from "./belajarSchema";
+import { usePasteSymbols } from "../Internal/symbols";
 
 // the super admin's pages, the same as the site's, for this platform's records only
 const AccessPage = lazy(() => import("./AccessPage"));
@@ -57,6 +58,7 @@ function Shell({ children }) {
         ]
       : []),
   ];
+  usePasteSymbols();
   return (
     <AppShell
       // two separate dashboards, opened from their own tiles in the portal: Belajar 5T (teachers) and Tadarus Anak

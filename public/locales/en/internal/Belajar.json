@@ -193,6 +193,8 @@
   "question": {
     "stem": "Write the question…",
     "addOption": "Add option",
+    "none": "None of these is right",
+    "noneHint": "Every choice above is wrong. Children always see this button under the choices. If all are right, tick them all.",
     "matchHint": "Write each item with its answer beside it. Below, see the order teachers will get and change it if you like.",
     "left": "Left (e.g. Ayat 1-4)",
     "pick": "Its answer (e.g. Praise of Allah)",

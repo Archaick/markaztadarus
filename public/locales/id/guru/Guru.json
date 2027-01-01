@@ -84,6 +84,7 @@
   "player": {
     "preview": "Pratinjau admin",
     "key": "Kunci jawaban",
+    "none": "Tidak ada yang benar",
     "exit": "Keluar",
     "check": "Periksa",
     "continue": "Lanjut",

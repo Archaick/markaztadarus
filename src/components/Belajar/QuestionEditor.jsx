@@ -51,7 +51,7 @@ export default function QuestionEditor({ n, q, onChange, onMove, onRemove, autoF
   const withAudio = (a, opts) => (opts?.withAudio ? { audio: { surah: Number(surah), ayah: a.n } } : {});
   const toggle = (k) => {
     const on = (q.correct || []).includes(k);
-    if (q.type === "multi") set({ correct: on ? q.correct.filter((x) => x !== k) : [...q.correct, k].sort() });
+    if (q.type === "multi") set({ correct: on ? q.correct.filter((x) => x !== k) : [...(q.correct || []), k].sort(), ...(q.none ? { none: false } : {}) });
     else set({ correct: [k] });
   };
   const changeType = (type) => {
@@ -60,7 +60,7 @@ export default function QuestionEditor({ n, q, onChange, onMove, onRemove, autoF
     // the ayah it plays stays with it (not in the two ayah types, whose `audio` is their own)
     const keep = audioRef(q) && !AYAH_TYPES.includes(type) ? { audio: q.audio } : {};
     if (own(type) || own(q.type) || type === "truefalse") return onChange({ ...blankQuestion(type), id: q.id, stem: q.stem, explanation: q.explanation, ...keep });
-    set({ type, correct: type === "single" ? (q.correct || []).slice(0, 1) : q.correct });
+    set({ type, ...(q.none ? { none: false } : {}), correct: type === "single" ? (q.correct || []).slice(0, 1) : q.correct });
   };
 
   const TypeIcon = ICON[q.type] || IconCircleDot;
@@ -197,6 +197,10 @@ export default function QuestionEditor({ n, q, onChange, onMove, onRemove, autoF
             <Button mt={6} size="xs" variant="subtle" leftSection={<IconPlus size={14} />} onClick={() => set({ options: [...q.options, ""] })}>
               {t("question.addOption")}
             </Button>
+          )}
+          {/* children always see "None of these is right" below a checklist; here it is made the answer */}
+          {pictures && q.type === "multi" && (
+            <Checkbox mt="sm" color="teal" label={t("question.none")} description={t("question.noneHint")} checked={!!q.none} onChange={(e) => set(e.currentTarget.checked ? { none: true, correct: [] } : { none: false })} />
           )}
         </>
       )}

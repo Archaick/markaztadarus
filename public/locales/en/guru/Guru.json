@@ -84,6 +84,7 @@
   "player": {
     "preview": "Admin preview",
     "key": "Answer key",
+    "none": "None of these is right",
     "exit": "Leave",
     "check": "Check",
     "continue": "Continue",
