@@ -46,7 +46,7 @@ export default function StepPage() {
   const { n: raw, step } = useParams();
   const { t, i18n } = useTranslation(NS);
   const { t: tg } = useTranslation("guru/Guru");
-  const { trip, ayat, saveStep, base } = usePuasa();
+  const { trip, ayat, saveStep, base, preview } = usePuasa();
   const navigate = useNavigate();
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -84,7 +84,8 @@ export default function StepPage() {
     else setTimeout(() => (document.getElementById("kartu") || document.body).scrollIntoView({ block: "start" }), 60);
   };
 
-  if (playing) return <Player section={section} title={title} onFinish={finish} onExit={leave} backdrop={<Night />} />;
+  // an admin trying the program sees the right answers marked; participants never do
+  if (playing) return <Player preview={!!preview} section={section} title={title} onFinish={finish} onExit={leave} backdrop={<Night />} />;
 
   return (
     <>
