@@ -752,6 +752,7 @@
       "ibadah": "Worship",
       "kisah": "Surah stories",
       "benda": "Objects & symbols",
+      "angka": "Numbers",
       "upload": "Uploads"
     }
   },
@@ -857,7 +858,7 @@
     },
     "recite": {
       "note": "Children see the full recitation: every ayah in Uthmani script, each with its own play button, above the PDF.",
-      "reciterHint": "The reciter children hear in this item; they cannot change it. (Left unset: Al-Minshawi with children.)",
+      "reciterHint": "The reciter children hear in this item; they cannot change it. (Left unset: Mishary Alafasy.)",
       "viewTeacher": "Child's view"
     },
     "schoolLocation": {

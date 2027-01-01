@@ -42,6 +42,8 @@ const SupervisiApp = lazy(() => import("./components/Supervisi/SupervisiApp"));
 const BelajarApp = lazy(() => import("./components/Belajar/BelajarApp"));
 const GuruApp = lazy(() => import("./components/Guru/GuruApp"));
 const AnakApp = lazy(() => import("./components/Anak/AnakApp"));
+const PuasaApp = lazy(() => import("./components/Puasa/PuasaApp"));
+const PuasaAdmin = lazy(() => import("./components/Puasa/PuasaAdmin"));
 const RedirectAdmin = lazy(() => import("./components/RedirectManager/RedirectAdmin"));
 const FormsAdmin = lazy(() => import("./components/Forms/FormsAdmin"));
 const FormDetail = lazy(() => import("./components/Forms/FormDetail"));
@@ -89,6 +91,11 @@ const App = () => {
               <Route path="/belajar/*" element={<BelajarApp />} />
               <Route path="/guru/*" element={<GuruApp />} />
               <Route path="/anak/*" element={<AnakApp />} />
+              <Route path="/puasa/*" element={<PuasaApp />} />
+              <Route
+                path="/internal/puasa/*"
+                element={<RequireFeature feature="puasa"><PuasaAdmin /></RequireFeature>}
+              />
               <Route
                 path="/internal/history"
                 element={<RequireFeature feature="super"><History /></RequireFeature>}

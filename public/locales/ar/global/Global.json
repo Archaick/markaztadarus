@@ -62,5 +62,8 @@
   "childrenIn_other": "{{count}} طفل",
   "anakPin": "أطفال",
   "guruStudying": "معلّمون الآن: {{count}}",
-  "anakStudying": "أطفال الآن: {{count}}"
+  "anakStudying": "أطفال الآن: {{count}}",
+  "puasaPin": "مشاركو الصيام",
+  "schoolsTitlePuasa": "تدارس آيات الصيام",
+  "puasaStudying": "{{count}} مشارك يتعلم الآن"
 }

@@ -729,6 +729,7 @@
       "ibadah": "Ibadah",
       "kisah": "Kisah surat",
       "benda": "Benda & simbol",
+      "angka": "Angka",
       "upload": "Unggahan"
     }
   },
@@ -830,7 +831,7 @@
     },
     "recite": {
       "note": "Anak melihat bacaan lengkap: semua ayat dalam rasm Utsmani, masing-masing dengan tombol putar, di atas PDF.",
-      "reciterHint": "Qari yang didengar anak di item ini; anak tidak bisa menggantinya. (Tanpa pilihan: Al-Minsyawi bersama anak-anak.)",
+      "reciterHint": "Qari yang didengar anak di item ini; anak tidak bisa menggantinya. (Tanpa pilihan: Misyari Rasyid al-Afasi.)",
       "viewTeacher": "Tampilan anak"
     },
     "schoolLocation": {

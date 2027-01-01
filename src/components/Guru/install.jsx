@@ -12,6 +12,7 @@ export const useInstall = () => useContext(InstallContext);
 export const APPS = {
   guru: { dir: "/guru-app", name: "Tadarus Guru", theme: "#0f2a4a", sw: "/guru-sw.js", scope: "/guru" },
   anak: { dir: "/anak-app", name: "Tadarus Anak", theme: "#6c5ce7", sw: "/anak-sw.js", scope: "/anak" },
+  puasa: { dir: "/puasa-app", name: "Tadarus Ayat Puasa", theme: "#0c1a33", sw: "/puasa-sw.js", scope: "/puasa" },
 };
 const headOf = (app) => [
   ["link", { rel: "manifest", href: `${app.dir}/manifest.webmanifest` }],

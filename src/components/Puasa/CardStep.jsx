@@ -1,0 +1,137 @@
+import { useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { IconCheck, IconPencil } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
+import { KartuButtons, KartuFrame } from "../Forms/KartuCard";
+import { kartuFileName, useAyat } from "../Forms/kartu";
+import { NS, PUASA, SURAH, phraseOf } from "./puasa";
+import { usePuasa } from "./puasaData";
+import styles from "./Puasa.module.css";
+
+const MAX = 600;
+
+/** The ayah (or the part of it that was chosen) as the card shows it. */
+export function useCardAyat(n, card) {
+  const { ayat, failed } = useAyat(SURAH, n, n);
+  const shown = useMemo(() => {
+    if (!ayat) return null;
+    const whole = { ...ayat, reference: `QS. Al-Baqarah [${SURAH}]: ${n}` };
+    return card?.from ? { ...whole, arabic: phraseOf(ayat.arabic, card.from, card.to), meaning: card.meaning || ayat.meaning } : whole;
+  }, [n, ayat, card?.from, card?.to, card?.meaning]);
+  return { ayat: shown, failed };
+}
+
+/** A finished card with its download and share buttons. */
+export function FinishedCard({ n, card, name, unit, maxWidth = 300 }) {
+  const ref = useRef(null);
+  const { ayat, failed } = useCardAyat(n, card);
+  return (
+    <>
+      <KartuFrame ref={ref} maxWidth={maxWidth} ayat={ayat} failed={failed} episode={unit} name={name} tadabbur={card.tadabbur} tazkiyah={card.tazkiyah} />
+      {ayat && <KartuButtons cardRef={ref} fileName={kartuFileName(name, unit)} />}
+    </>
+  );
+}
+
+/**
+ * The Kartu Tadarus that ends an ayah: one part of the ayah with its tadabbur from the
+ * booklet, written in the participant's own words, and what they will do.
+ */
+export default function CardStep({ n, content, ayahText, unit }) {
+  const { t } = useTranslation(NS);
+  const { member, saveCard, trip, ayat } = usePuasa();
+  const saved = member.cards?.[n];
+  const points = content.steps?.tadabbur?.points || [];
+  const [editing, setEditing] = useState(!saved);
+  const [f, setF] = useState(() => {
+    const at = saved ? points.findIndex((p) => (p.from || 0) === saved.from && (p.to || 0) === saved.to) : -1;
+    return { point: at, tadabbur: saved?.tadabbur || "", tazkiyah: saved?.tazkiyah || "" };
+  });
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const chosen = points[f.point];
+  const ready = chosen && f.tadabbur.trim() && f.tazkiyah.trim();
+  const nextAyah = trip.ayat.find((a) => a.n === n + 1);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (!ready) return;
+    setBusy(true);
+    setFailed(false);
+    try {
+      await saveCard(n, { from: chosen.from || 0, to: chosen.to || 0, meaning: chosen.meaning || "", tadabbur: f.tadabbur.trim(), tazkiyah: f.tazkiyah.trim() });
+      setEditing(false);
+    } catch (err) {
+      console.error("Could not save the card:", err);
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!editing && saved)
+    return (
+      <section id="kartu" className={`${styles.card} ${styles.kartu}`}>
+        <h2>
+          <IconCheck size={22} stroke={3} /> {t("card.done")}
+        </h2>
+        <FinishedCard n={n} card={saved} name={member.name} unit={unit} />
+        <button type="button" className={styles.plain} onClick={() => setEditing(true)}>
+          <IconPencil size={16} /> {t("card.edit")}
+        </button>
+        {trip.finished ? (
+          <Link to={`${PUASA}/sertifikat`} className={styles.gold}>
+            {t("certificate.open")}
+          </Link>
+        ) : (
+          <Link to={nextAyah && ayat[nextAyah.n] ? `${PUASA}/ayat/${nextAyah.n}` : PUASA} className={styles.gold}>
+            {nextAyah && ayat[nextAyah.n] ? t("nextAyah", { n: nextAyah.n }) : t("toHome")}
+          </Link>
+        )}
+      </section>
+    );
+
+  return (
+    <form id="kartu" className={`${styles.card} ${styles.kartu}`} onSubmit={submit}>
+      <h2>{t("card.title")}</h2>
+      <p className={styles.lead}>{t("card.text")}</p>
+      <fieldset className={styles.parts}>
+        <legend>
+          <b>1.</b> {t("card.pick")}
+        </legend>
+        {points.map((p, i) => (
+          <label key={i} className={`${styles.partRow} ${f.point === i ? styles.partOn : ""}`}>
+            <input type="radio" name="part" checked={f.point === i} onChange={() => setF({ ...f, point: i })} />
+            <span className={styles.partArabic} lang="ar" dir="rtl">
+              {p.from ? phraseOf(ayahText, p.from, p.to) || "…" : t("card.whole")}
+            </span>
+            {f.point === i && (
+              <span className={styles.partBook} dir="ltr" lang="id">
+                <small>{t("card.book")}</small>
+                <b>{p.q}</b> {p.a}
+              </span>
+            )}
+          </label>
+        ))}
+      </fieldset>
+      <label className={styles.field}>
+        <span>
+          <b>2.</b> {t("card.tadabbur")}
+        </span>
+        <small>{t("card.tadabburHint")}</small>
+        <textarea rows={4} dir="auto" maxLength={MAX} value={f.tadabbur} onChange={(e) => setF({ ...f, tadabbur: e.currentTarget.value })} />
+      </label>
+      <label className={styles.field}>
+        <span>
+          <b>3.</b> {t("card.tazkiyah")}
+        </span>
+        <small>{t("card.tazkiyahHint")}</small>
+        <textarea rows={4} dir="auto" maxLength={MAX} value={f.tazkiyah} onChange={(e) => setF({ ...f, tazkiyah: e.currentTarget.value })} />
+      </label>
+      {failed && <p className={styles.error}>{t("saveFailed")}</p>}
+      <button type="submit" className={styles.gold} disabled={!ready || busy}>
+        {busy ? "…" : t("card.make")}
+      </button>
+    </form>
+  );
+}

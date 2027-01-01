@@ -1,4 +1,4 @@
-import { AnakIcon, BelajarIcon, CertificatesIcon, FormsIcon, GlobalIcon, RedirectsIcon, SiteIcon, SupervisiIcon } from "./portalIcons";
+import { AnakIcon, BelajarIcon, CertificatesIcon, FormsIcon, GlobalIcon, PuasaIcon, RedirectsIcon, SiteIcon, SupervisiIcon } from "./portalIcons";
 
 // The one account that can invite admins. Mirrored in firestore.rules.
 export const SUPER_ADMIN_EMAIL = "saeedhareez@gmail.com";
@@ -58,6 +58,13 @@ export const FEATURES = [
     href: "/belajar?program=anak",
     icon: AnakIcon,
     color: "#1d8a6b",
+  },
+  // Tadarus Ayat Puasa: the Ramadan booklet, for communities and schools
+  {
+    key: "puasa",
+    href: "/internal/puasa",
+    icon: PuasaIcon,
+    color: "#1d2f5c",
   },
 ];
 

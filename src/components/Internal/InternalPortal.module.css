@@ -513,84 +513,6 @@
   margin-top: 1.1rem;
   max-width: 360px;
 }
-.tiles {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 14px;
-  margin-top: 1.1rem;
-}
-.tile {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-height: 168px;
-  padding: 18px 18px 16px;
-  border-radius: 18px;
-  border: 1px solid #e5e9f0;
-  background: #fff;
-  color: inherit;
-  text-decoration: none;
-  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s;
-}
-.tile:hover,
-.tile:focus-visible {
-  transform: translateY(-3px);
-  border-color: #c7d2fe;
-  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.1);
-}
-.tileIcon {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
-  color: #fff;
-  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.15);
-}
-.tileText {
-  display: grid;
-  gap: 4px;
-}
-.tileTitle {
-  font-weight: 800;
-  font-size: 1.02rem;
-  color: #0f172a;
-}
-.tileDesc {
-  font-size: 0.84rem;
-  line-height: 1.45;
-  color: #64748b;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.tileArrow {
-  position: absolute;
-  top: 18px;
-  inset-inline-end: 16px;
-  color: #94a3b8;
-  transition: transform 0.18s, color 0.18s;
-}
-.tile:hover .tileArrow {
-  color: #2563eb;
-  transform: translateX(3px);
-}
-[dir="rtl"] .tile:hover .tileArrow {
-  transform: scaleX(-1) translateX(3px);
-}
-.tileRecent {
-  position: absolute;
-  top: 16px;
-  inset-inline-end: 40px;
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: #fef3c7;
-  color: #92400e;
-  font-size: 0.7rem;
-  font-weight: 700;
-}
 .hubEmpty {
   grid-column: 1 / -1;
   margin: 10px 0;
@@ -598,34 +520,9 @@
   text-align: center;
 }
 
-/* phones: two compact tiles a row */
 @media (max-width: 560px) {
   .hubCard {
     padding: 1.25rem;
-  }
-  .tiles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-  .tile {
-    min-height: 0;
-    padding: 14px;
-    gap: 10px;
-  }
-  .tileIcon {
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
-  }
-  .tileTitle {
-    font-size: 0.92rem;
-  }
-  .tileDesc {
-    font-size: 0.76rem;
-  }
-  .tileArrow,
-  .tileRecent {
-    display: none;
   }
   .hubSearch {
     max-width: none;
@@ -842,133 +739,7 @@
   backdrop-filter: blur(22px) saturate(150%);
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 30px 70px -34px rgba(8, 26, 53, 0.55);
 }
-.tiles {
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  grid-auto-rows: 1fr;
-  gap: 16px;
-}
-.tile {
-  gap: 10px;
-  min-height: 178px;
-  padding: 20px 18px 18px;
-  border-radius: 24px;
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  background: rgba(255, 255, 255, 0.78);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 16px 34px -24px rgba(8, 26, 53, 0.45);
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.tile:hover,
-.tile:focus-visible {
-  transform: translateY(-4px);
-  border-color: rgba(255, 255, 255, 0.95);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 28px 54px -26px rgba(8, 26, 53, 0.55);
-}
-.tile:focus-visible {
-  outline: 3px solid #c9a227;
-  outline-offset: 3px;
-}
-/* each portal's icon in a mihrab arch of its own colour, ringed in gold like the stats panel */
-.tileIcon {
-  position: relative;
-  width: 54px;
-  height: 62px;
-  margin-bottom: 4px;
-  border-radius: 27px 27px 9px 9px;
-  color: #fbf3df;
-  box-shadow: 0 10px 20px -12px rgba(8, 26, 53, 0.6);
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.tileIcon::after {
-  content: "";
-  position: absolute;
-  inset: 4px;
-  border: 1px solid rgba(232, 196, 110, 0.6);
-  border-radius: 23px 23px 6px 6px;
-  pointer-events: none;
-}
-.tile:hover .tileIcon {
-  transform: translateY(-2px);
-}
-.tileTitle {
-  color: #12233d;
-}
-.tileDesc {
-  color: #5b6b80;
-}
-/* the arrow in a navy circle, gold when the tile is pointed at */
-.tileArrow {
-  top: 16px;
-  inset-inline-end: 16px;
-  box-sizing: content-box;
-  padding: 6px;
-  border-radius: 50%;
-  background: #12305e;
-  color: #fff;
-}
-.tile:hover .tileArrow {
-  background: #c9a227;
-  color: #12233d;
-}
-.tileRecent {
-  top: 18px;
-  inset-inline-end: 58px;
-  background: #f4e6bd;
-  color: #6b5214;
-}
 
-/* ── platforms (15 Nov 2026): Belajar 5T and Supervisi first, same size as the rest ── */
-.tileCover {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  border-radius: inherit;
-}
-.tile:focus-within {
-  border-color: #c7d2fe;
-}
-.tilePlatform {
-  border-color: rgba(201, 162, 39, 0.45);
-  background:
-    radial-gradient(120% 140% at 100% 0%, rgba(201, 162, 39, 0.12), transparent 55%),
-    #ffffff;
-}
-.platformBadge {
-  align-self: flex-start;
-  justify-self: start;
-  width: max-content;
-  margin-bottom: 4px;
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: #12305e;
-  color: #f3d27a;
-  font-size: 0.66rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-.platformTools {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: auto;
-}
-.platformTool {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
-  border: 1px solid #e5e9f0;
-  background: #f7f9fc;
-  color: #1a4970;
-  text-decoration: none;
-}
-.platformTool:hover {
-  border-color: #c9a227;
-  background: #fffaf0;
-}
 
 /* ---------- owner, 9 Dec 2026: the portal with the homepage's Earth ----------
    The night Earth fills a dark band across the top, where the title and account sit in
@@ -1059,7 +830,7 @@
   padding: 20px;
   border-radius: 22px;
   border: 1px solid #dfe4ec;
-  background: #ffffff;
+  background: #f4f6fa;
   box-shadow: 0 24px 50px -30px rgba(8, 26, 53, 0.45);
 }
 .night .hubSearch {
@@ -1077,82 +848,6 @@
 }
 .night .hubSearch :global(.mantine-Input-input::placeholder) {
   color: #6b7a90;
-}
-.night .tiles {
-  position: relative;
-  z-index: 1;
-  gap: 0;
-  margin-top: 0;
-  border-radius: 14px;
-  overflow: hidden;
-  border: 1px solid #e1e6ee;
-  border-right: 0;
-  border-bottom: 0;
-  background: #ffffff;
-  box-shadow: inset -1px -1px 0 #e1e6ee;
-}
-.night .tile {
-  min-height: 196px;
-  padding: 22px 20px 20px;
-  border: 0;
-  border-radius: 0;
-  background: #ffffff;
-  /* a hairline on the right and below each cell; the grid's own border draws the top and left */
-  box-shadow: inset -1px 0 0 #e1e6ee, inset 0 -1px 0 #e1e6ee;
-  transition: background 0.25s ease;
-}
-.night .tile:hover,
-.night .tile:focus-within {
-  transform: none;
-  background: #f8f5ec;
-  box-shadow: inset -1px 0 0 #e1e6ee, inset 0 -1px 0 #e1e6ee, inset 0 3px 0 #c9a227;
-}
-.night .tilePlatform {
-  background: #fdfbf5;
-}
-.night .tileIcon {
-  box-shadow: none;
-}
-.night .tileTitle {
-  color: #12233d;
-  font-size: 1.12rem;
-}
-.night .tileDesc {
-  color: #44546b;
-  font-size: 0.92rem;
-  line-height: 1.5;
-}
-.night .tileArrow {
-  border: 0;
-  padding: 6px;
-  background: #12305e;
-  color: #ffffff;
-}
-.night .tile:hover .tileArrow {
-  background: #c9a227;
-  color: #12233d;
-}
-.night .tileRecent {
-  border: 0;
-  background: #f4e6bd;
-  color: #5a4410;
-  font-size: 0.76rem;
-}
-.night .platformBadge {
-  border: 0;
-  background: #12305e;
-  color: #f3d27a;
-}
-.night .platformTool {
-  width: 36px;
-  height: 36px;
-  border-color: #d6dce6;
-  background: #f7f9fc;
-  color: #12305e;
-}
-.night .platformTool:hover {
-  border-color: #c9a227;
-  background: #fff8e6;
 }
 .night .hubEmpty {
   padding: 24px 0;
@@ -1177,40 +872,5 @@
   }
   .nightPanel {
     padding: 10px;
-  }
-  .night .tiles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-rows: auto;
-  }
-  .night .tile {
-    min-height: 0;
-    padding: 16px 12px 14px;
-    gap: 8px;
-  }
-  .night .tileIcon {
-    width: 42px;
-    height: 48px;
-    border-radius: 21px 21px 7px 7px;
-  }
-  .night .tileIcon::after {
-    inset: 3px;
-    border-radius: 18px 18px 5px 5px;
-  }
-  .night .tileIcon svg {
-    width: 26px;
-    height: 26px;
-  }
-  .night .tileTitle {
-    font-size: 0.95rem;
-  }
-  .night .tileDesc {
-    font-size: 0.8rem;
-  }
-  .night .tileArrow,
-  .night .tileRecent {
-    display: none;
-  }
-  .night .platformBadge {
-    font-size: 0.6rem;
   }
 }

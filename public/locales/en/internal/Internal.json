@@ -65,6 +65,10 @@
     "anak": {
       "title": "Tadarus Anak",
       "description": "The children's platform: 6 books from Al-Fatihah to Ad-Duha, questions per surah, tazkiyah and an automatic Apa Kata Guruku."
+    },
+    "puasa": {
+      "title": "Tadarus Ayat Puasa",
+      "description": "The fasting ayat in Ramadan: community and school invitations, material, questions, cards and certificates."
     }
   },
   "hub": {
@@ -77,7 +81,7 @@
     "previewMissing": "No admin {{email}} was found.",
     "exitPreview": "Exit preview",
     "previewNone": "This admin has no dashboards ticked, so they see the \"no access\" page.",
-    "platform": "Platform",
+    "platform": "Platforms",
     "tools": {
       "history": "History",
       "trash": "Recently deleted",
@@ -319,6 +323,22 @@
         "create": "Created a form folder",
         "rename": "Renamed a form folder",
         "delete": "Deleted a form folder"
+      },
+      "puasa": {
+        "group": {
+          "create": "Created a Tadarus Ayat Puasa group",
+          "update": "Edited a group",
+          "delete": "Deleted a group"
+        },
+        "member": {
+          "delete": "Removed a participant"
+        },
+        "content": {
+          "load": "Loaded the fasting booklet",
+          "update": "Edited material or questions",
+          "publish": "Opened an ayah to participants",
+          "unpublish": "Closed an ayah"
+        }
       }
     },
     "fields": {
@@ -535,7 +555,17 @@
       "school_map_one": "{{count}} school pin on Tadarus Global",
       "school_map_other": "{{count}} school pins on Tadarus Global",
       "form_folders_one": "{{count}} folder",
-      "form_folders_other": "{{count}} folders"
+      "form_folders_other": "{{count}} folders",
+      "puasa_groups_one": "{{count}} group",
+      "puasa_groups_other": "{{count}} groups",
+      "puasa_codes_one": "{{count}} code",
+      "puasa_codes_other": "{{count}} codes",
+      "puasa_ayat_one": "{{count}} ayah",
+      "puasa_ayat_other": "{{count}} ayat",
+      "puasa_members_one": "{{count}} participant",
+      "puasa_members_other": "{{count}} participants",
+      "puasa_places_one": "{{count}} place",
+      "puasa_places_other": "{{count}} places"
     }
   },
   "backup": {
@@ -593,7 +623,8 @@
       "site": "Website and map",
       "admins": "Admins and settings",
       "history": "History and recycle bin",
-      "learning": "Learning platform (surahs and questions)"
+      "learning": "Learning platform (surahs and questions)",
+      "puasa": "Tadarus Ayat Puasa"
     },
     "introBelajar": "One file with every record of Belajar 5T (Teacher's Book): surahs, sections, questions, schools and teachers. Keep it somewhere private, such as your own Google Drive.",
     "introAnak": "One file with every record of Tadarus Anak: surahs, sections, questions, pictures, schools and children. Keep it somewhere private, such as your own Google Drive."

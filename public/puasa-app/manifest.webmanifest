@@ -1,0 +1,36 @@
+{
+  "id": "/puasa",
+  "name": "Tadarus Ayat Puasa",
+  "short_name": "Tadarus Ayat Puasa",
+  "description": "Tadarus ayat-ayat puasa, Al-Baqarah 183-187, dengan Metode Tadarus 5T.",
+  "lang": "id",
+  "start_url": "/puasa",
+  "scope": "/puasa",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0c1a33",
+  "theme_color": "#0c1a33",
+  "categories": [
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "/puasa-app/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/puasa-app/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/puasa-app/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

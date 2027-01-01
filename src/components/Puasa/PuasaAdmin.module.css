@@ -1,0 +1,272 @@
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.head h1 {
+  margin: 0;
+  color: #14213a;
+  font-size: 1.6rem;
+  line-height: 1.25;
+}
+.head p {
+  margin: 6px 0 0;
+  max-width: 62ch;
+  color: #5b6678;
+}
+.sticky {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding: 12px 0;
+  background: #f5f7fa;
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  color: #1d2f5c;
+  font-weight: 700;
+  text-decoration: none;
+}
+.back svg:dir(rtl) {
+  transform: scaleX(-1);
+}
+.notice {
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #fff4d9;
+  color: #5d430d;
+}
+.notice a {
+  color: inherit;
+  font-weight: 700;
+}
+.empty {
+  margin: 0;
+  padding: 26px 18px;
+  border: 1.5px dashed #cdd5e1;
+  border-radius: 14px;
+  color: #5b6678;
+  text-align: center;
+}
+.groups,
+.people {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.group,
+.ayahRow {
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr) auto auto;
+  align-items: center;
+  gap: 10px 22px;
+  padding: 14px 18px;
+  border: 1px solid #e1e6ee;
+  border-radius: 14px;
+  background: #fff;
+}
+.ayahRow {
+  grid-template-columns: 90px 1fr auto;
+}
+.groupName,
+.ayahRow a {
+  color: #1d2f5c;
+  font-size: 1.05rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.figure {
+  color: #5b6678;
+  white-space: nowrap;
+}
+.figure b {
+  color: #14213a;
+}
+.code,
+.bigCode {
+  font-family: Consolas, "SFMono-Regular", monospace;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.invite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 28px;
+  margin-bottom: 26px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: #eaeffa;
+}
+.invite small {
+  display: block;
+  color: #4b5a78;
+}
+.bigCode {
+  color: #1d2f5c;
+  font-size: 1.7rem;
+}
+.listHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.listHead h2,
+.audience h2,
+.panel h2 {
+  margin: 0;
+  color: #14213a;
+  font-size: 1.15rem;
+}
+.listHead small,
+.audience small {
+  color: #5b6678;
+  font-weight: 500;
+}
+.audience {
+  margin-top: 26px;
+}
+.audience h2 {
+  margin-bottom: 10px;
+}
+.people > li > button {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) minmax(120px, 220px) 56px 100px;
+  align-items: center;
+  gap: 8px 18px;
+  width: 100%;
+  padding: 12px 18px;
+  border: 1px solid #e1e6ee;
+  border-radius: 14px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.people > li > button:hover {
+  border-color: #1d2f5c;
+}
+.person,
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.person small,
+.progress small {
+  color: #5b6678;
+  overflow-wrap: anywhere;
+}
+.score {
+  font-weight: 800;
+}
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.faint {
+  color: #6b7486;
+}
+.tableWrap {
+  overflow-x: auto;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+.table th,
+.table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid #e6eaf1;
+  text-align: center;
+  white-space: nowrap;
+}
+.cardView {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+}
+.verse {
+  margin: 0 0 16px;
+  font-family: "Scheherazade New", "Amiri", serif;
+  font-size: 1.5rem;
+  line-height: 2;
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.tabs button {
+  min-height: 42px;
+  padding: 6px 16px;
+  border: 1px solid #cdd5e1;
+  border-radius: 999px;
+  background: #fff;
+  color: #14213a;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.tabs .tabOn {
+  border-color: #1d2f5c;
+  background: #1d2f5c;
+  color: #fff;
+}
+.panel {
+  margin-bottom: 16px;
+  padding: 18px 20px;
+  border: 1px solid #e1e6ee;
+  border-radius: 16px;
+  background: #fff;
+}
+.panel > h2 {
+  margin-bottom: 12px;
+}
+.pointEdit {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+@media (max-width: 860px) {
+  .group,
+  .ayahRow {
+    grid-template-columns: 1fr;
+  }
+  .people > li > button {
+    grid-template-columns: 1fr auto;
+  }
+  .progress {
+    grid-row: 2;
+  }
+}
+.badge {
+  flex: none;
+  overflow: visible;
+}

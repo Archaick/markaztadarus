@@ -6,9 +6,16 @@ import { useTeacherNames } from "./schoolMap";
 import styles from "./GlobalPage.module.css";
 
 const SHOWN = 8;
+// each program's own words, colour and the dashboard whose admins see names
+const SIDE = {
+  guru: { words: "guruStudying", title: "schoolsTitle", feature: "belajar", look: "" },
+  anak: { words: "anakStudying", title: "schoolsTitleAnak", feature: "anak", look: styles.schoolPanelAnak },
+  // names stay with its own dashboard
+  puasa: { words: "puasaStudying", title: "schoolsTitlePuasa", feature: "", look: styles.schoolPanelPuasa },
+};
 
 /**
- * /global's schools of one program (Tadarus Guru or Tadarus Anak, each its own card):
+ * /global's schools of one program (Tadarus Guru, Tadarus Anak or Tadarus Puasa, each its own card):
  * each pinned school and how many of its teachers are
  * studying now, the busiest first; a tap flies the globe to its pin. An admin
  * of the teachers (Belajar) also sees who is studying, by name; visitors only
@@ -17,11 +24,11 @@ const SHOWN = 8;
 export default function SchoolsPanel({ program, schools: every, onPick }) {
   const { t } = useTranslation("global/Global");
   const { hasFeature } = useAccess();
-  const anak = program === "anak";
-  const admin = hasFeature(anak ? "anak" : "belajar");
+  const side = SIDE[program];
+  const admin = !!side.feature && hasFeature(side.feature);
   const schools = every.filter((s) => s.program === program);
-  const words = (count) => t(anak ? "anakStudying" : "guruStudying", { count });
-  const title = t(anak ? "schoolsTitleAnak" : "schoolsTitle");
+  const words = (count) => t(side.words, { count });
+  const title = t(side.title);
   const [all, setAll] = useState(false);
   const shown = all ? schools : schools.slice(0, SHOWN);
   const names = useTeacherNames(
@@ -32,7 +39,7 @@ export default function SchoolsPanel({ program, schools: every, onPick }) {
   const studying = schools.reduce((n, s) => n + s.active.length, 0);
 
   return (
-    <section className={`${styles.schoolPanel} ${anak ? styles.schoolPanelAnak : ""}`} aria-label={title}>
+    <section className={`${styles.schoolPanel} ${side.look}`} aria-label={title}>
       <h3 className={styles.schoolHead}>
         <ProgramMark program={program} on={studying > 0} /> {title}
         {/* one school alone says its own count */}

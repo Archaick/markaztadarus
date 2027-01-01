@@ -442,3 +442,8 @@
     fill-opacity: 0.78;
   }
 }
+
+.studyPuasa {
+  --study: #f3cf7a;
+  --study-deep: #a8761a;
+}

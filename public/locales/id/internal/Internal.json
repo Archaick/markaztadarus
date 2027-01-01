@@ -65,6 +65,10 @@
     "anak": {
       "title": "Tadarus Anak",
       "description": "Platform anak: 6 jilid dari Al-Fatihah sampai Ad-Duha, soal per surat, tazkiyah, dan Apa Kata Guruku otomatis."
+    },
+    "puasa": {
+      "title": "Tadarus Ayat Puasa",
+      "description": "Belajar ayat-ayat puasa di bulan Ramadhan: undangan masyarakat dan sekolah, materi, soal, kartu dan sertifikat."
     }
   },
   "hub": {
@@ -319,6 +323,22 @@
         "create": "Membuat folder formulir",
         "rename": "Mengganti nama folder formulir",
         "delete": "Menghapus folder formulir"
+      },
+      "puasa": {
+        "group": {
+          "create": "Membuat kelompok Tadarus Ayat Puasa",
+          "update": "Mengubah kelompok",
+          "delete": "Menghapus kelompok"
+        },
+        "member": {
+          "delete": "Menghapus peserta"
+        },
+        "content": {
+          "load": "Memuat isi buku Ayat-Ayat Puasa",
+          "update": "Mengubah materi atau soal",
+          "publish": "Membuka ayat untuk peserta",
+          "unpublish": "Menutup ayat"
+        }
       }
     },
     "fields": {
@@ -510,7 +530,12 @@
       "school_map": "{{count}} lokasi sekolah di Tadarus Global",
       "form_folders_one": "{{count}} folder",
       "form_folders_other": "{{count}} folder",
-      "form_folders": "{{count}} folder"
+      "form_folders": "{{count}} folder",
+      "puasa_groups": "{{count}} kelompok",
+      "puasa_codes": "{{count}} kode",
+      "puasa_ayat": "{{count}} ayat",
+      "puasa_members": "{{count}} peserta",
+      "puasa_places": "{{count}} lokasi"
     }
   },
   "backup": {
@@ -568,7 +593,8 @@
       "site": "Situs dan peta",
       "admins": "Admin dan pengaturan",
       "history": "Riwayat dan keranjang sampah",
-      "learning": "Platform belajar (surat dan soal)"
+      "learning": "Platform belajar (surat dan soal)",
+      "puasa": "Tadarus Ayat Puasa"
     },
     "introBelajar": "Satu file berisi semua data Belajar 5T (Buku Guru): surat, bagian, soal, sekolah dan guru. Simpan di tempat pribadi, misalnya Google Drive Anda.",
     "introAnak": "Satu file berisi semua data Tadarus Anak: surat, bagian, soal, gambar, sekolah dan anak-anak. Simpan di tempat pribadi, misalnya Google Drive Anda."

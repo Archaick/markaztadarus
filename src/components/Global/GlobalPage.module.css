@@ -913,3 +913,39 @@ button.mapLink {
   font-weight: 700;
   cursor: pointer;
 }
+
+/* Tadarus Puasa: the golden moon of Ramadan */
+.markPuasa {
+  --mark: #f3cf7a;
+  --mark-deep: #a8761a;
+  border-radius: 50%;
+}
+.badgeStudyingPuasa {
+  background: rgba(243, 207, 122, 0.2);
+  box-shadow: inset 0 0 0 1px rgba(243, 207, 122, 0.6);
+}
+.totals .totalPuasa b,
+.provinceLine .puasaText {
+  color: #f6dc9c;
+}
+.totalPuasa span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.schoolPanelPuasa {
+  border-color: rgba(243, 207, 122, 0.4);
+  background: linear-gradient(160deg, rgba(243, 207, 122, 0.15), rgba(60, 44, 12, 0.12));
+}
+.schoolPanelPuasa .schoolHeadCount {
+  background: rgba(243, 207, 122, 0.26);
+  color: #fff3d6;
+}
+.schoolPanelPuasa .schoolMore {
+  color: #f6dc9c;
+}
+.schoolPanelPuasa .schoolItemOn {
+  border-color: rgba(243, 207, 122, 0.5);
+  background: rgba(243, 207, 122, 0.12);
+}

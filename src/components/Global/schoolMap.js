@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { collection, doc, getDoc, onSnapshot } from "firebase/firestore";
+import { Timestamp, collection, doc, getCountFromServer, getDoc, onSnapshot, query, where } from "firebase/firestore";
 import { db } from "../../../firebaseConfig";
 import { GURU_MAP } from "../Guru/places";
 
@@ -47,9 +47,22 @@ export const schoolProjection = (school, location, classIds) => ({
   ...(classIds?.length ? { classIds: classIds.slice(0, 60) } : {}),
 });
 
-/** Every pinned school, live (public). */
-export function useSchoolMap() {
+// Tadarus Puasa's groups (communities and schools), and who of them is studying
+const PUASA_PLACES = "puasa_places";
+const PUASA_MAP = "puasa_map";
+
+/** Every pinned school, live (public); `withPuasa`: and every Tadarus Puasa group. */
+export function useSchoolMap(withPuasa = false) {
   const [list, setList] = useState([]);
+  const [puasa, setPuasa] = useState([]);
+  useEffect(() => {
+    if (!withPuasa) return undefined;
+    return onSnapshot(
+      collection(db, PUASA_PLACES),
+      (snap) => setPuasa(snap.docs.map((d) => ({ ...d.data(), id: d.id, program: "puasa" })).filter((s) => cleanLocation(s))),
+      () => setPuasa([])
+    );
+  }, [withPuasa]);
   useEffect(
     () =>
       onSnapshot(
@@ -59,7 +72,7 @@ export function useSchoolMap() {
       ),
     []
   );
-  return list;
+  return useMemo(() => (puasa.length ? [...list, ...puasa] : list), [list, puasa]);
 }
 
 const ANAK_MAP = "anak_map";
@@ -69,11 +82,15 @@ const tagged = (snap, kind) => snap.docs.map((d) => ({ id: `${kind}:${d.id}`, ui
  * Teachers on Tadarus Guru and children on Tadarus Anak, counted by country, province and
  * school (no names are stored on the map). `byCountry`/`byProvince`/`total`: the teachers;
  * `anakByCountry`/`anakByProvince`/`anakTotal`: the children; `active…` and `anakActive…`: who of each is studying now.
+ * `puasa…`: the same for Tadarus Puasa, except that only those active lately are read (never
+ * one record per participant) and the server counts the total.
  */
 export function useGuruMap() {
   const [guru, setGuru] = useState([]);
   const [anak, setAnak] = useState([]);
-  const list = useMemo(() => [...guru, ...anak], [guru, anak]);
+  const [puasa, setPuasa] = useState([]);
+  const [puasaTotal, setPuasaTotal] = useState(0);
+  const list = useMemo(() => [...guru, ...anak, ...puasa], [guru, anak, puasa]);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 60 * 1000);
@@ -84,10 +101,18 @@ export function useGuruMap() {
       [
         onSnapshot(collection(db, GURU_MAP), (snap) => setGuru(tagged(snap, "guru")), () => setGuru([])),
         onSnapshot(collection(db, ANAK_MAP), (snap) => setAnak(tagged(snap, "anak")), () => setAnak([])),
+        onSnapshot(query(collection(db, PUASA_MAP), where("updatedAt", ">", Timestamp.fromMillis(Date.now() - ACTIVE_MS))), (snap) => setPuasa(tagged(snap, "puasa")), () => setPuasa([])),
       ].reduce((a, b) => () => (a(), b())),
     []
   );
+  useEffect(() => {
+    getCountFromServer(collection(db, PUASA_MAP))
+      .then((snap) => setPuasaTotal(snap.data().count))
+      .catch(() => {});
+  }, []);
   return useMemo(() => {
+    const puasaActiveByCountry = {};
+    const puasaActiveByProvince = {};
     const byCountry = {};
     const byProvince = {};
     const anakByCountry = {};
@@ -109,6 +134,12 @@ export function useGuruMap() {
         active: x.online !== false && now - (x.updatedAt?.toMillis?.() || 0) < ACTIVE_MS,
       }));
     places.forEach((x) => {
+      if (x.kind === "puasa") {
+        if (!x.active) return;
+        add(puasaActiveByCountry, x.country);
+        if (x.province) add(puasaActiveByProvince, x.province);
+        return;
+      }
       add(x.kind === "anak" ? anakByCountry : byCountry, x.country);
       if (x.province) add(x.kind === "anak" ? anakByProvince : byProvince, x.province);
       if (x.active) {
@@ -117,8 +148,8 @@ export function useGuruMap() {
       }
     });
     const anakTotal = places.filter((x) => x.kind === "anak").length;
-    return { total: places.length - anakTotal, anakTotal, list: places, byCountry, byProvince, anakByCountry, anakByProvince, activeByCountry, activeByProvince, anakActiveByCountry, anakActiveByProvince };
-  }, [list, now]);
+    return { total: places.filter((x) => x.kind === "guru").length, anakTotal, puasaTotal: Math.max(puasaTotal, puasa.length), puasaActiveByCountry, puasaActiveByProvince, list: places, byCountry, byProvince, anakByCountry, anakByProvince, activeByCountry, activeByProvince, anakActiveByCountry, anakActiveByProvince };
+  }, [list, now, puasa, puasaTotal]);
 }
 
 /**
@@ -135,7 +166,7 @@ export function schoolGroups(teachers, schools) {
   teachers.forEach((x) => {
     const school = x.schoolId && (ofClass.get(x.schoolId) || byId.get(x.schoolId));
     if (school) {
-      school.program ||= x.kind === "anak" ? "anak" : "guru";
+      school.program ||= x.kind || "guru";
       if (x.active) school.active.push(x.uid || x.id);
     } else rest.push(x);
   });

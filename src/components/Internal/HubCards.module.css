@@ -1,0 +1,160 @@
+/* The portal's cards (owner, 1 Jan 2027): each one on its own, with an app-like icon,
+   the platforms first and the dashboards below them. Plain and large for older eyes. */
+.group + .group {
+  margin-top: 28px;
+}
+.groupTitle {
+  margin: 0 4px 12px;
+  color: #12233d;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.platforms {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 20px;
+  border: 1px solid #e3e8f0;
+  border-radius: 20px;
+  background: #ffffff;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.card:hover {
+  transform: translateY(-3px);
+  border-color: #d3b866;
+  box-shadow: 0 20px 36px -24px rgba(8, 26, 53, 0.5);
+}
+.cover {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+.cover:focus-visible,
+.tool:focus-visible {
+  outline: 3px solid #c9a227;
+  outline-offset: 2px;
+}
+.art {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 16px;
+  border-radius: 18px;
+}
+.platforms .art {
+  width: 76px;
+  height: 76px;
+  border-radius: 21px;
+}
+.title {
+  color: #12233d;
+  font-size: 1.1rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+.platforms .title {
+  font-size: 1.2rem;
+}
+.text {
+  margin-top: 5px;
+  color: #44546b;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+.recent {
+  position: absolute;
+  top: 18px;
+  inset-inline-end: 18px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: #f4e6bd;
+  color: #5a4410;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+/* history, recycle bin, backup and access: quiet, along the bottom */
+.tools {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  gap: 4px;
+  margin-top: auto;
+  padding-top: 14px;
+  margin-inline-start: -9px;
+}
+.tool {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  color: #3d4f6b;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.tool:hover {
+  background: #edf1f7;
+  color: #12305e;
+}
+
+@media (min-width: 1000px) {
+  .grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .platforms {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* phones: two a row */
+@media (max-width: 760px) {
+  .grid,
+  .platforms {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .card {
+    padding: 14px;
+    border-radius: 18px;
+  }
+  .art,
+  .platforms .art {
+    width: 56px;
+    height: 56px;
+    margin-bottom: 12px;
+    border-radius: 16px;
+  }
+  .title,
+  .platforms .title {
+    font-size: 1rem;
+  }
+  .text {
+    font-size: 0.84rem;
+  }
+  .recent {
+    display: none;
+  }
+  .tools {
+    gap: 0;
+  }
+  .tool {
+    width: 34px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+  .card:hover {
+    transform: none;
+  }
+}

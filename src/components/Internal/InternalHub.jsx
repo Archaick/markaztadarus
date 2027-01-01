@@ -2,16 +2,18 @@ import { useEffect, useMemo, useState } from "react";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "../../../firebaseConfig";
 import { Avatar, Card, TextInput } from "@mantine/core";
-import { IconArrowRight, IconDatabase, IconEye, IconHistory, IconSearch, IconTrash, IconUserCog, IconUsersGroup, IconX } from "@tabler/icons-react";
+import { IconDatabase, IconEye, IconHistory, IconSearch, IconTrash, IconUserCog, IconUsersGroup, IconX } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { useAccess } from "./accessContext";
 import { ADMINS_COLLECTION, FEATURES, normalizeEmail } from "./access";
 import { AccessGate, AccountBar, FullPageLoader, InternalLayout } from "./InternalUI";
+import PortalArt from "./PortalArt";
 import styles from "./InternalPortal.module.css";
+import cards from "./HubCards.module.css";
 
 // The platforms (owner, 15 Nov 2026): whole apps rather than single dashboards, shown first
-// with a tag; Belajar keeps its own history, recycle bin, backup and access.
-const PLATFORMS = ["belajar", "anak", "supervisi"];
+// in their own group; Belajar keeps its own history, recycle bin, backup and access.
+const PLATFORMS = ["belajar", "anak", "puasa", "supervisi"];
 // Belajar 5T and the children's books: one dashboard app, two permissions, each side with its
 // own history, recycle bin, backup and access
 const toolsOf = (program) => [
@@ -64,8 +66,7 @@ function usePreview(isSuperAdmin) {
 }
 
 /**
- * /internal: every dashboard the admin may open, as a grid of tiles that stays
- * compact however many there are. The ones used last come first, and a search
+ * /internal: every dashboard the admin may open, as cards in two groups, the platforms first. The ones used last come first, and a search
  * appears once there are enough to need it.
  */
 export default function InternalHub() {
@@ -180,38 +181,41 @@ export default function InternalHub() {
             />
           )}
 
-          <div className={styles.tiles}>
-            {[...shown.filter((f) => PLATFORMS.includes(f.key)), ...shown.filter((f) => !PLATFORMS.includes(f.key))].map((f) => {
-              const platform = PLATFORMS.includes(f.key);
-              const tools = platform && isSuperAdmin ? PLATFORM_TOOLS[f.key] || [] : [];
-              return (
-                <div key={f.key} className={`${styles.tile} ${platform ? styles.tilePlatform : ""}`}>
-                  {/* the whole card opens the dashboard; the tool links sit above it */}
-                  <a href={f.href} className={styles.tileCover} onClick={() => remember(f.key)} aria-label={t(`features.${f.key}.title`)} />
-                  <span className={styles.tileIcon} style={{ background: f.color }}>
-                    <f.icon size={32} />
-                  </span>
-                  <span className={styles.tileText}>
-                    {platform && <span className={styles.platformBadge}>{t("hub.platform")}</span>}
-                    <span className={styles.tileTitle}>{t(`features.${f.key}.title`)}</span>
-                    <span className={styles.tileDesc}>{t(`features.${f.key}.description`)}</span>
-                  </span>
-                  {tools.length > 0 && (
-                    <span className={styles.platformTools}>
-                      {tools.map((tool) => (
-                        <a key={tool.key} href={tool.href} className={styles.platformTool} title={t(`hub.tools.${tool.key}`)} aria-label={t(`hub.tools.${tool.key}`)}>
-                          <tool.icon size={16} />
-                        </a>
-                      ))}
-                    </span>
-                  )}
-                  {recent[0] === f.key && !q && <span className={styles.tileRecent}>{t("hub.recent")}</span>}
-                  <IconArrowRight size={18} className={`${styles.tileArrow} ${styles.flipRtl}`} />
+          {[
+            { key: "platforms", title: t("hub.platform"), list: shown.filter((f) => PLATFORMS.includes(f.key)) },
+            { key: "dashboards", title: t("access.dashboards"), list: shown.filter((f) => !PLATFORMS.includes(f.key)) },
+          ]
+            .filter((group) => group.list.length > 0)
+            .map((group) => (
+              <div key={group.key} className={cards.group}>
+                {tiles.length > 1 && <h2 className={cards.groupTitle}>{group.title}</h2>}
+                <div className={`${cards.grid} ${group.key === "platforms" ? cards.platforms : ""}`}>
+                  {group.list.map((f) => {
+                    const tools = isSuperAdmin ? PLATFORM_TOOLS[f.key] || [] : [];
+                    return (
+                      <div key={f.key} className={cards.card}>
+                        {/* the whole card opens the dashboard; the tool links sit above it */}
+                        <a href={f.href} className={cards.cover} onClick={() => remember(f.key)} aria-label={t(`features.${f.key}.title`)} />
+                        <PortalArt name={f.key} fallback={f.icon} color={f.color} className={cards.art} />
+                        {recent[0] === f.key && !q && <span className={cards.recent}>{t("hub.recent")}</span>}
+                        <span className={cards.title}>{t(`features.${f.key}.title`)}</span>
+                        <span className={cards.text}>{t(`features.${f.key}.description`)}</span>
+                        {tools.length > 0 && (
+                          <span className={cards.tools}>
+                            {tools.map((tool) => (
+                              <a key={tool.key} href={tool.href} className={cards.tool} title={t(`hub.tools.${tool.key}`)} aria-label={t(`hub.tools.${tool.key}`)}>
+                                <tool.icon size={18} stroke={1.8} />
+                              </a>
+                            ))}
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
-              );
-            })}
-            {shown.length === 0 && <p className={styles.hubEmpty}>{t("hub.noMatch")}</p>}
-          </div>
+              </div>
+            ))}
+          {shown.length === 0 && <p className={styles.hubEmpty}>{t("hub.noMatch")}</p>}
         </section>
       </div>
     </InternalLayout>

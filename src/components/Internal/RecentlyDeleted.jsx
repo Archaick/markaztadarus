@@ -23,7 +23,7 @@ const HIDDEN_KINDS = new Set(["thumbs", "certificate_public"]);
 // The deleted thing itself first, then what went with it.
 const MAIN_KINDS = [
   "supervisi_schools", "forms", "form_folders", "posts", "redirect_manager_links", "certificates", "certificate_designs",
-  "certificate_signers", "supervisi_teachers", "supervisi_sessions", "supervisi_instruments", "internal_admins",
+  "certificate_signers", "supervisi_teachers", "supervisi_sessions", "supervisi_instruments", "internal_admins", "puasa_groups", "puasa_members",
 ];
 const rank = (kind) => (MAIN_KINDS.includes(kind) ? MAIN_KINDS.indexOf(kind) : MAIN_KINDS.length);
 

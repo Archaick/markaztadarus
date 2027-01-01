@@ -58,5 +58,8 @@
   "childrenIn_other": "{{count}} anak Tadarus",
   "anakPin": "Anak",
   "guruStudying": "{{count}} guru belajar",
-  "anakStudying": "{{count}} anak belajar"
+  "anakStudying": "{{count}} anak belajar",
+  "puasaPin": "Peserta Puasa",
+  "schoolsTitlePuasa": "Tadarus Puasa",
+  "puasaStudying": "{{count}} peserta puasa belajar"
 }

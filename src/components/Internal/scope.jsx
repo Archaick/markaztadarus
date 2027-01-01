@@ -18,8 +18,8 @@ export const SITE_SCOPE = {
   restoreAction: "backup.restore",
   fileName: "markaztadarus-backup",
   introKey: "backup.intro",
-  areaOrder: ["news", "forms", "certificates", "supervision", "links", "site", "admins", "history"],
-  restoreOrder: ["certificates", "forms", "news", "supervision", "links", "site", "admins"],
+  areaOrder: ["news", "forms", "certificates", "supervision", "puasa", "links", "site", "admins", "history"],
+  restoreOrder: ["certificates", "forms", "news", "supervision", "puasa", "links", "site", "admins"],
   restoreOff: ["admins"], // a removed admin must not come back unnoticed
 };
 

@@ -28,6 +28,11 @@ export const TREE = [
   ["supervisi_sessions", ["signatures"]],
   ["forms", ["media", "private", "responses"]],
   ["form_folders"],
+  ["puasa_groups"],
+  ["puasa_codes"],
+  ["puasa_ayat"],
+  ["puasa_members"],
+  ["puasa_places"],
 ];
 
 // The learning platform (/belajar) is backed up apart, from its own page.
@@ -98,6 +103,7 @@ export const areaOfPath = (path) => {
   if (top === "posts") return "news";
   if (top.startsWith("supervisi")) return "supervision";
   if (top.startsWith("belajar") || top === "school_map" || top.startsWith("anak_")) return "learning";
+  if (top.startsWith("puasa_")) return "puasa";
   if (top.startsWith("redirect")) return "links";
   if (top.startsWith("site_")) return "site";
   if (top === "internal_admins" || top === "internal_settings") return "admins";

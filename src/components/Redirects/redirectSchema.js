@@ -44,6 +44,11 @@ export const RESERVED_PATHS = [
   "berita",
   "assets",
   "locales",
+  "guru",
+  "anak",
+  "belajar",
+  "global",
+  "puasa",
   "og",
 ];
 

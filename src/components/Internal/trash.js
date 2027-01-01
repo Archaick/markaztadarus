@@ -106,6 +106,7 @@ async function galleryUpdates(items) {
  */
 const AREA_COLLECTIONS = {
   belajar: ["belajar_lessons", "belajar_sections", "belajar_classes", "belajar_codes", "belajar_invites", "belajar_learners", "belajar_progress", "school_map"],
+  puasa: ["puasa_groups", "puasa_codes", "puasa_ayat", "puasa_members", "puasa_places"],
   supervisi: ["supervisi_schools", "supervisi_teachers", "supervisi_instruments", "supervisi_sessions"],
   forms: ["forms", "form_folders"],
   certificates: ["certificates", "certificate_public", "certificate_meta", "certificate_designs", "certificate_design_public", "certificate_signers"],

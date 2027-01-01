@@ -148,7 +148,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(["at", "actor", "actorName", "area", "action", "target", "label", "details"])
         && request.resource.data.at == request.time
         && request.resource.data.actor == adminEmail()
-        && request.resource.data.area in ["certificates", "redirects", "forms", "site", "access", "supervisi", "global", "belajar"]
+        && request.resource.data.area in ["certificates", "redirects", "forms", "site", "access", "supervisi", "global", "belajar", "puasa"]
         && request.resource.data.action is string && request.resource.data.action.size() <= 60
         && request.resource.data.target is string && request.resource.data.target.size() <= 200
         && request.resource.data.label is string && request.resource.data.label.size() <= 200
@@ -196,7 +196,7 @@ service cloud.firestore {
       return data.email == email
         && email == email.lower()
         && data.features is list
-        && data.features.hasOnly(["certificates", "redirects", "forms", "site", "supervisi", "global", "belajar", "anak"]);
+        && data.features.hasOnly(["certificates", "redirects", "forms", "site", "supervisi", "global", "belajar", "anak", "puasa"]);
     }
 
     match /internal_admins/{email} {
@@ -882,6 +882,135 @@ service cloud.firestore {
       allow update: if canLearning() && audited()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["note", "noteBy", "noteAt", "auditId"]);
       allow delete: if isSuperAdmin() && marked("belajar_progress~" + progressId); // whole items: the super admin only
+    }
+
+    // ---------- Tadarus Ayat Puasa (/puasa, Ramadan 2027) ----------
+    // A group (community or school) has one join code; a participant is one record, with
+    // their progress and cards in it. The content is kept apart for each kind of group,
+    // and the server only gives a participant their own group's: a school never gets ayah 187.
+
+    function puasaMemberPath(uid) {
+      return /databases/$(database)/documents/puasa_members/$(uid);
+    }
+    function puasaGroup(id) {
+      return get(/databases/$(database)/documents/puasa_groups/$(id)).data;
+    }
+    function puasaPlace(loc) {
+      return loc == null || validSchoolLocation(loc);
+    }
+
+    match /puasa_groups/{groupId} {
+      allow get: if hasFeature("puasa")
+        || (isSignedIn() && exists(puasaMemberPath(request.auth.uid)) && get(puasaMemberPath(request.auth.uid)).data.groupId == groupId);
+      allow list: if hasFeature("puasa");
+      allow create, update: if hasFeature("puasa") && audited()
+        && request.resource.data.keys().hasOnly(["name", "audience", "code", "active", "location", "auditId", "createdAt", "updatedAt"])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 120
+        && request.resource.data.audience in ["community", "school"]
+        // a school never becomes a community: its students would be given ayah 187
+        && (resource == null || resource.data.audience == request.resource.data.audience)
+        && request.resource.data.code is string && request.resource.data.code.size() <= 12
+        && request.resource.data.active is bool
+        && puasaPlace(request.resource.data.get("location", null));
+      allow delete: if isSuperAdmin() && marked("puasa_groups~" + groupId); // whole items: the super admin only
+    }
+
+    // CODE -> group, looked up by someone joining
+    match /puasa_codes/{code} {
+      allow get: if isSignedIn();
+      allow list: if hasFeature("puasa");
+      allow create, update: if hasFeature("puasa") && audited()
+        && request.resource.data.keys().hasOnly(["groupId", "name", "active", "auditId", "updatedAt"])
+        && request.resource.data.groupId is string
+        && request.resource.data.name is string && request.resource.data.name.size() <= 120
+        && request.resource.data.active is bool;
+      allow delete: if isSuperAdmin() && marked("puasa_codes~" + code);
+    }
+
+    // one ayah's material and questions, for one kind of group: "school-183", "community-187"
+    match /puasa_ayat/{ayahId} {
+      allow get: if hasFeature("puasa")
+        || (hasVerifiedEmail() && exists(puasaMemberPath(request.auth.uid))
+          && resource.data.published == true
+          && resource.data.audience == puasaGroup(get(puasaMemberPath(request.auth.uid)).data.groupId).audience);
+      allow list: if hasFeature("puasa");
+      allow create, update: if hasFeature("puasa") && audited()
+        && request.resource.data.keys().hasOnly(["audience", "ayah", "steps", "published", "auditId", "updatedAt"])
+        && request.resource.data.audience in ["community", "school"]
+        && request.resource.data.ayah is int && request.resource.data.ayah >= 183
+        && request.resource.data.ayah <= (request.resource.data.audience == "school" ? 186 : 187)
+        && ayahId == request.resource.data.audience + "-" + string(request.resource.data.ayah)
+        && request.resource.data.steps is map
+        && request.resource.data.published is bool;
+      allow delete: if isSuperAdmin() && marked("puasa_ayat~" + ayahId);
+    }
+
+    function validPuasaCard(card) {
+      return card == null || (card is map
+        && card.keys().hasOnly(["from", "to", "meaning", "tadabbur", "tazkiyah", "at"])
+        && card.from is int && card.to is int
+        && card.get("meaning", "") is string && card.get("meaning", "").size() <= 400
+        && card.tadabbur is string && card.tadabbur.size() <= 1000
+        && card.tazkiyah is string && card.tazkiyah.size() <= 1000
+        && card.at is string && card.at.size() <= 40);
+    }
+    function validPuasaMember(uid) {
+      let data = request.resource.data;
+      return data.keys().hasOnly(["uid", "email", "name", "groupId", "code", "steps", "cards", "finishedAt", "joinedAt", "updatedAt", "auditId"])
+        && data.uid == uid && data.email == signedInEmail()
+        && data.name is string && data.name.size() <= 120
+        && data.groupId is string && data.code is string && data.code.size() > 0 && data.code.size() <= 12
+        && data.get("steps", {}) is map && data.get("steps", {}).size() <= 25
+        && data.get("cards", {}) is map && data.get("cards", {}).keys().hasOnly(["183", "184", "185", "186", "187"])
+        && validPuasaCard(data.get("cards", {}).get("183", null))
+        && validPuasaCard(data.get("cards", {}).get("184", null))
+        && validPuasaCard(data.get("cards", {}).get("185", null))
+        && validPuasaCard(data.get("cards", {}).get("186", null))
+        && validPuasaCard(data.get("cards", {}).get("187", null))
+        && (resource == null || data.get("auditId", "") == resource.data.get("auditId", ""));
+    }
+    // the group is the one this open code belongs to
+    function puasaJoins() {
+      let path = /databases/$(database)/documents/puasa_codes/$(request.resource.data.code);
+      return exists(path) && get(path).data.active == true && get(path).data.groupId == request.resource.data.groupId;
+    }
+
+    match /puasa_members/{uid} {
+      allow read: if (isSignedIn() && request.auth.uid == uid) || hasFeature("puasa");
+      allow create: if hasVerifiedEmail() && request.auth.uid == uid && validPuasaMember(uid) && puasaJoins();
+      allow update: if hasVerifiedEmail() && request.auth.uid == uid && validPuasaMember(uid)
+        && ((request.resource.data.groupId == resource.data.groupId && request.resource.data.code == resource.data.code) || puasaJoins());
+      // put back from the recycle bin
+      allow create, update: if isSuperAdmin() && audited() && request.resource.data.uid == uid;
+      allow delete: if isSuperAdmin() && marked("puasa_members~" + uid);
+    }
+
+    // Tadarus Global, "Tadarus Puasa": each group's name and place, public. Never its code.
+    match /puasa_places/{groupId} {
+      allow read: if true;
+      allow create, update: if hasFeature("puasa") && audited()
+        && request.resource.data.keys().hasOnly(["name", "country", "province", "city", "lat", "lng", "auditId", "updatedAt"])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 120
+        && validSchoolLocation({
+             "country": request.resource.data.country,
+             "province": request.resource.data.get("province", ""),
+             "city": request.resource.data.get("city", ""),
+             "lat": request.resource.data.lat,
+             "lng": request.resource.data.lng
+           });
+      allow delete: if hasFeature("puasa") && marked("puasa_places~" + groupId);
+    }
+    // who is studying now, by group only: no name, and only their own group
+    match /puasa_map/{uid} {
+      allow read: if true;
+      allow create, update: if hasVerifiedEmail() && request.auth.uid == uid && exists(puasaMemberPath(uid))
+        && request.resource.data.keys().hasOnly(["country", "province", "schoolId", "online", "updatedAt"])
+        && request.resource.data.country is string && request.resource.data.country.size() == 2
+        && request.resource.data.province is string && request.resource.data.province.size() <= 60
+        && request.resource.data.schoolId == get(puasaMemberPath(uid)).data.groupId
+        && request.resource.data.online is bool
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if (isSignedIn() && request.auth.uid == uid) || isSuperAdmin();
     }
 
     match /{document=**} {

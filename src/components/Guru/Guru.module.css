@@ -3055,3 +3055,10 @@
   font-weight: 700;
   color: var(--navy-2, #1a4970);
 }
+
+/* with a backdrop of its own (Tadarus Ayat Puasa): the question on warm, solid paper */
+.skyOn.paperCard {
+  --card: #fffaf0;
+  --glass-fill: #fbf2de;
+  --glass-edge: rgba(122, 92, 32, 0.2);
+}

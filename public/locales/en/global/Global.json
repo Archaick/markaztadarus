@@ -62,5 +62,9 @@
   "guruStudying_one": "{{count}} teacher studying",
   "guruStudying_other": "{{count}} teachers studying",
   "anakStudying_one": "{{count}} child studying",
-  "anakStudying_other": "{{count}} children studying"
+  "anakStudying_other": "{{count}} children studying",
+  "puasaPin": "Ramadan learners",
+  "schoolsTitlePuasa": "Tadarus Puasa",
+  "puasaStudying_one": "{{count}} Ramadan learner studying",
+  "puasaStudying_other": "{{count}} Ramadan learners studying"
 }

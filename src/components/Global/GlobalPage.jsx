@@ -58,7 +58,7 @@ export default function GlobalPage({ embedded = false }) {
   const makkah = useMakkahTime(lang);
   const sessions = useLiveSessions(provinces, programs);
   const teachers = useGuruMap();
-  const schoolMap = useSchoolMap();
+  const schoolMap = useSchoolMap(true);
   const bySchool = useMemo(() => schoolGroups(teachers.list, schoolMap), [teachers.list, schoolMap]);
 
   useEffect(() => {
@@ -174,7 +174,7 @@ export default function GlobalPage({ embedded = false }) {
           highlightCity={litCity}
           teachers={bySchool.rest}
           teacherSchools={bySchool.schools}
-          teacherWords={{ guru: (count) => t("guruStudying", { count }), anak: (count) => t("anakStudying", { count }) }}
+          teacherWords={{ guru: (count) => t("guruStudying", { count }), anak: (count) => t("anakStudying", { count }), puasa: (count) => t("puasaStudying", { count }) }}
           labels={{ makkah: t("holy.makkah"), madinah: t("holy.madinah"), quds: t("holy.quds") }}
         />
 
@@ -232,10 +232,19 @@ export default function GlobalPage({ embedded = false }) {
                   </span>
                 </div>
               )}
+              {teachers.puasaTotal > 0 && (
+                <div className={styles.totalPuasa}>
+                  <b>{teachers.puasaTotal}</b>
+                  <span>
+                    <ProgramMark program="puasa" /> {t("puasaPin")}
+                  </span>
+                </div>
+              )}
             </div>
             <LivePanel live={sessions.live} next={sessions.next} onPick={pickSession} />
             <SchoolsPanel program="guru" schools={bySchool.schools} onPick={pickSchool} />
             <SchoolsPanel program="anak" schools={bySchool.schools} onPick={pickSchool} />
+            <SchoolsPanel program="puasa" schools={bySchool.schools} onPick={pickSchool} />
             {list.length > 1 && (
               <ul className={styles.list}>
                 {list.map((c) => (
@@ -275,6 +284,7 @@ export default function GlobalPage({ embedded = false }) {
                 {teachers.anakByCountry[sel.code] > 0 && <span className={styles.badgeAnak}>{t("childrenIn", { count: teachers.anakByCountry[sel.code] })}</span>}
                 {teachers.activeByCountry[sel.code] > 0 && <span className={styles.badgeStudying}><ProgramMark program="guru" on /> {t("guruStudying", { count: teachers.activeByCountry[sel.code] })}</span>}
                 {teachers.anakActiveByCountry[sel.code] > 0 && <span className={`${styles.badgeStudying} ${styles.badgeStudyingAnak}`}><ProgramMark program="anak" on /> {t("anakStudying", { count: teachers.anakActiveByCountry[sel.code] })}</span>}
+                {teachers.puasaActiveByCountry[sel.code] > 0 && <span className={`${styles.badgeStudying} ${styles.badgeStudyingPuasa}`}><ProgramMark program="puasa" on /> {t("puasaStudying", { count: teachers.puasaActiveByCountry[sel.code] })}</span>}
                 {sel.program ? (
                   <span className={styles.badge}>{t("hasPrograms")}</span>
                 ) : sel.code !== ORIGIN ? (
@@ -316,6 +326,7 @@ export default function GlobalPage({ embedded = false }) {
                     {teachers.anakByProvince[province] > 0 && <span className={styles.anakText}>{t("childrenIn", { count: teachers.anakByProvince[province] })}</span>}
                     {teachers.activeByProvince[province] > 0 && <span className={styles.guruText}>{t("guruStudying", { count: teachers.activeByProvince[province] })}</span>}
                     {teachers.anakActiveByProvince[province] > 0 && <span className={styles.anakText}>{t("anakStudying", { count: teachers.anakActiveByProvince[province] })}</span>}
+                    {teachers.puasaActiveByProvince[province] > 0 && <span className={styles.puasaText}>{t("puasaStudying", { count: teachers.puasaActiveByProvince[province] })}</span>}
                   </p>
                 )}
                 {sel.data?.note?.[lang] || sel.data?.note?.id ? <p className={styles.note}>{sel.data.note[lang] || sel.data.note.id}</p> : null}
@@ -327,6 +338,7 @@ export default function GlobalPage({ embedded = false }) {
                 />
                 <SchoolsPanel program="guru" schools={bySchool.schools.filter((s) => s.country === sel.code)} onPick={pickSchool} />
                 <SchoolsPanel program="anak" schools={bySchool.schools.filter((s) => s.country === sel.code)} onPick={pickSchool} />
+                <SchoolsPanel program="puasa" schools={bySchool.schools.filter((s) => s.country === sel.code)} onPick={pickSchool} />
                 {(sel.data?.cities || []).length > 0 && (
                   <div className={styles.cities}>
                     {sel.data.cities.map((city, i) => (

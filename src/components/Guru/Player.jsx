@@ -52,9 +52,10 @@ const AyahNo = ({ n }) => (
  * Tadarus Anak differs: a question returns a little later until it is right, and first tries count.
  * `lastStep(go)`: a last thing to do after the questions and before the results (a child's
  * tazkiyah); it is shown in place of a question, and `go` opens the results.
+ * `backdrop`: another sky in place of the teachers' (Tadarus Ayat Puasa's Ramadan night).
  * `skin="anak"`: the children's look, with Bintang the star flying to each answer.
  */
-export default function Player({ section, title, guide, onFinish, onExit, preview = false, skin, materials = [], used, lastStep }) {
+export default function Player({ section, title, guide, onFinish, onExit, preview = false, skin, materials = [], used, lastStep, backdrop }) {
   const kids = skin === "anak";
   const [anchor, setAnchor] = useState(null); // Tadarus Anak: the answer Bintang sits on
   const [stemEl, setStemEl] = useState(null);
@@ -271,7 +272,7 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
   const frac = solved.size / questions.length;
   const steps = guide?.steps || [];
   const firedQuestion = fired ? questions.find((x) => x.id === fired) : null;
-  const sky = kids ? null : (
+  const sky = kids ? null : backdrop ? backdrop : (
     <Sky
       className={styles.skyFull}
       label={title}
@@ -286,7 +287,7 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
 
   if (closing)
     return (
-      <div className={`${styles.player} ${kids ? styles.skinAnak : styles.skyOn}`}>
+      <div className={`${styles.player} ${kids ? styles.skinAnak : styles.skyOn} ${backdrop ? styles.paperCard : ""}`}>
         {sky}
         <div className={styles.playerTop}>
           <button type="button" className={styles.close} onClick={onExit} aria-label={t("player.exit")}>
@@ -311,7 +312,7 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
     const stars = pct >= 90 ? 3 : pct >= 70 ? 2 : pct > 0 ? 1 : 0;
     const time = `${Math.floor(ended.seconds / 60)}:${String(ended.seconds % 60).padStart(2, "0")}`;
     return (
-      <div className={`${styles.player} ${kids ? styles.skinAnak : styles.skyOn}`}>
+      <div className={`${styles.player} ${kids ? styles.skinAnak : styles.skyOn} ${backdrop ? styles.paperCard : ""}`}>
       {sky}
         <div className={styles.endWrap}>
           {kids && <Bintang mood="cheer" className={styles.endStar} />}
@@ -400,7 +401,7 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
       : q.type === "match" ? q.left.map((l, k) => `${l} → ${q.right[q.answer[k]] ?? "?"}`).join("\n") : q.options ? (q.correct || []).map((k) => q.options[k]).join("\n") : stripMarks(wordsAnswer(q));
 
   return (
-    <div className={`${styles.player} ${kids ? styles.skinAnak : styles.skyOn}`}>
+    <div className={`${styles.player} ${kids ? styles.skinAnak : styles.skyOn} ${backdrop ? styles.paperCard : ""}`}>
       {sky}
       {kids && <StarGuide home={topEl} target={anchor || stemEl} at={!verdict ? pen : null} mood={verdict ? (verdict.ok ? "happy" : "oops") : pen ? "trace" : anchor ? "pick" : "idle"} sayKey={pos * 3 + (anchor ? 1 : 0) + Object.keys(first).length} />}
       <div className={styles.playerTop} ref={kids ? setTopEl : undefined}>

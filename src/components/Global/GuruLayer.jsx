@@ -3,12 +3,17 @@ import { CENTROIDS, SHOW_PINS } from "./ProvinceLayer";
 import { PROGRAM_ICON } from "./programLook";
 import styles from "./WorldGlobe.module.css";
 
-const KINDS = ["guru", "anak"];
-const LOOK = { guru: styles.studyGuru, anak: styles.studyAnak };
+const KINDS = ["guru", "anak", "puasa"];
+const LOOK = { guru: styles.studyGuru, anak: styles.studyAnak, puasa: styles.studyPuasa };
+const kindOf = (k) => (KINDS.includes(k) ? k : "guru");
+// the kind a spot is drawn as: the first it has
+const mainKind = (p) => KINDS.find((k) => p[k]) || "guru";
+const sumOf = (p) => KINDS.reduce((n, k) => n + p[k], 0);
 
 /**
  * Who is studying right now, never by name: teachers (Tadarus Guru) as a round
- * emerald book, children (Tadarus Anak) as a school bag on rounded blue, standing over
+ * emerald book, children (Tadarus Anak) as a school bag on rounded blue, Tadarus Puasa as a
+ * golden new moon, standing over
  * their place with how many. Up close, one at each pinned school (with its name)
  * and one per province for the learners of no pinned school; far out, one
  * per country for all of them. A place with both shows both, side by side, and places
@@ -24,7 +29,7 @@ export default function GuruLayer({ teachers = [], schools = [], projection, sca
   const groups = new Map();
   const put = (key, at, kind, count, extra) => {
     if (!at) return;
-    const g = groups.get(key) || { key, at, guru: 0, anak: 0, ...extra };
+    const g = groups.get(key) || { key, at, guru: 0, anak: 0, puasa: 0, ...extra };
     g[kind] += count;
     groups.set(key, g);
   };
@@ -32,7 +37,7 @@ export default function GuruLayer({ teachers = [], schools = [], projection, sca
   teachers
     .filter((x) => x.active)
     .forEach((x) => {
-      const kind = x.kind === "anak" ? "anak" : "guru";
+      const kind = kindOf(x.kind);
       const byProvince = close && x.country === "ID" && x.province && CENTROIDS[x.province];
       // a province has its program pin on the same spot: stand above it
       if (byProvince) put(`ID-${x.province}`, CENTROIDS[x.province], kind, 1, { lift: 14 });
@@ -41,7 +46,7 @@ export default function GuruLayer({ teachers = [], schools = [], projection, sca
   schools
     .filter((s) => s.active.length)
     .forEach((s) => {
-      const kind = s.program === "anak" ? "anak" : "guru";
+      const kind = kindOf(s.program);
       if (close) put(`school-${s.id}`, s.at, kind, s.active.length, { name: s.name });
       else put(s.country, countryByCode.get(s.country)?.centre, kind, s.active.length);
     });
@@ -49,7 +54,7 @@ export default function GuruLayer({ teachers = [], schools = [], projection, sca
   const cards = [];
   [...groups.values()]
     .filter((p) => visible(p.at))
-    .sort((a, b) => b.guru + b.anak - a.guru - a.anak)
+    .sort((a, b) => sumOf(b) - sumOf(a))
     .forEach((p) => {
       const [x, y] = projection(p.at);
       const spot = { ...p, x, y: y - (p.lift || 0) };
@@ -74,7 +79,7 @@ const short = (name) => (name.length > 34 ? `${name.slice(0, 33)}…` : name);
 function linesOf(places, kinds, words) {
   if (places.length === 2 && places.every((p) => p.name))
     return places.map((p) => {
-      const kind = p.guru ? "guru" : "anak";
+      const kind = mainKind(p);
       return { key: p.key, text: `${short(p.name)} · ${words[kind](p[kind])}`, look: LOOK[kind] };
     });
   const counts = kinds.map((k) => ({ key: k, text: words[k](places.reduce((n, p) => n + p[k], 0)), look: LOOK[k] }));
@@ -94,7 +99,7 @@ function Card({ card, words, wide }) {
   return (
     <g transform={`translate(${x} ${y})`}>
       {places.map((p) => (
-        <g key={p.key} transform={`translate(${p.x - x} ${p.y - y})`} className={LOOK[p.guru ? "guru" : "anak"]}>
+        <g key={p.key} transform={`translate(${p.x - x} ${p.y - y})`} className={LOOK[mainKind(p)]}>
           <circle r={13} className={styles.studyRing} />
           <circle r={3.4} className={styles.studySpot} />
         </g>

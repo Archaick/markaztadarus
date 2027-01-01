@@ -1,5 +1,5 @@
 import PropTypes from "prop-types";
-import { IconBook } from "@tabler/icons-react";
+import { IconBook, IconMoon } from "@tabler/icons-react";
 import styles from "./GlobalPage.module.css";
 
 /** A child's school bag, solid so it still reads at 14 pixels. */
@@ -16,15 +16,16 @@ function SchoolBag({ width, height, size = 24, x, y, color = "currentColor" }) {
 SchoolBag.propTypes = { width: PropTypes.number, height: PropTypes.number, size: PropTypes.number, x: PropTypes.number, y: PropTypes.number, color: PropTypes.string };
 
 /** Tadarus Guru and Tadarus Anak told apart everywhere on Tadarus Global: a round emerald book, a school bag on rounded blue. */
-export const PROGRAM_ICON = { guru: IconBook, anak: SchoolBag };
+export const PROGRAM_ICON = { guru: IconBook, anak: SchoolBag, puasa: IconMoon };
 
 /** A program's mark in the side panel; `on` when someone is studying there now. */
+const MARK = { guru: styles.markGuru, anak: styles.markAnak, puasa: styles.markPuasa };
 export function ProgramMark({ program, on = false, title }) {
   const Icon = PROGRAM_ICON[program];
   return (
-    <i className={`${styles.mark} ${program === "anak" ? styles.markAnak : styles.markGuru} ${on ? styles.markOn : ""}`} title={title}>
+    <i className={`${styles.mark} ${MARK[program] || MARK.guru} ${on ? styles.markOn : ""}`} title={title}>
       <Icon size={14} stroke={2.2} aria-hidden="true" />
     </i>
   );
 }
-ProgramMark.propTypes = { program: PropTypes.oneOf(["guru", "anak"]).isRequired, on: PropTypes.bool, title: PropTypes.string };
+ProgramMark.propTypes = { program: PropTypes.oneOf(["guru", "anak", "puasa"]).isRequired, on: PropTypes.bool, title: PropTypes.string };

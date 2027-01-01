@@ -5,6 +5,7 @@
 // only the id ("art:<id>"); the drawing lives here.
 
 import { SCENES } from "./scenes.js";
+import { NUMBERS } from "./numbers.js";
 import { flatten } from "./flatStyle.js";
 
 const O = "#4a3556"; // the soft plum outline of every picture
@@ -422,8 +423,12 @@ const OBJECTS = [
 ];
 
 // the story scenes first (scenes.js), then the objects as one group of their own
-export const ART = [...SCENES, ...OBJECTS.map((a) => ({ ...a, cat: "benda" }))].map((a) => ({ ...a, svg: flatten(a.svg) }));
-export const ART_GROUPS = ["akhlak", "ibadah", "kisah", "benda"];
+// Four scenes were given the id of an object, so picking the scene showed the object. The
+// object keeps the id (it is what saved questions show); the scene takes one of its own.
+const TAKEN = new Set(OBJECTS.map((a) => a.id));
+const STORIES = SCENES.map((a) => (TAKEN.has(a.id) ? { ...a, id: `${a.id}-kisah` } : a));
+export const ART = [...STORIES, ...OBJECTS.map((a) => ({ ...a, cat: "benda" }))].map((a) => ({ ...a, svg: flatten(a.svg) })).concat(NUMBERS);
+export const ART_GROUPS = ["akhlak", "ibadah", "kisah", "benda", "angka"];
 export const artById = new Map(ART.map((a) => [a.id, a]));
 
 /** A drawing as an image address, for <img src>. */

@@ -88,6 +88,13 @@ export const AnakIcon = icon([
   ["circle", { cx: 12, cy: 5.5, r: 0.7 }],
 ]);
 
+// Tadarus Ayat Puasa: the new moon over an open mushaf
+export const PuasaIcon = icon([
+  ["path", { d: "M14.6 2.8a5.6 5.6 0 1 0 3.9 8 4.7 4.7 0 0 1-3.9-8z", ...SOFT }],
+  ["path", { d: "M14.6 2.8a5.6 5.6 0 1 0 3.9 8 4.7 4.7 0 0 1-3.9-8z" }],
+  ["path", { d: "M12 17.3c-2.6-1.4-5.4-1.6-8.5-.8v4c3.1-.8 5.9-.6 8.5.8 2.6-1.4 5.4-1.6 8.5-.8v-4c-3.1-.8-5.9-.6-8.5.8zM12 17.3v4" }],
+]);
+
 // Access Control: a key whose bow is an arch
 export const AccessIcon = icon([
   ["path", { d: "M4 13V8a4 4 0 0 1 8 0v5z", ...SOFT }],
