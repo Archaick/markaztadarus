@@ -27,6 +27,11 @@
     "otherAccount": "لست {{email}}؟ غيّر الحساب",
     "stay": "البقاء في {{name}}"
   },
+  "nav": {
+    "home": "الرئيسية",
+    "group": "المجموعة",
+    "me": "أنا"
+  },
   "menu": {
     "account": "الحساب",
     "language": "اللغة",

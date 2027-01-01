@@ -1,4 +1,9 @@
 {
+  "nav": {
+    "home": "Beranda",
+    "school": "Sekolah",
+    "me": "Saya"
+  },
   "menu": {
     "account": "Akun",
     "join": "Gabung sekolah lain",

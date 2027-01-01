@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, Route, Routes, useNavigate } from "react-router-dom";
+import { Link, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { Menu } from "@mantine/core";
-import { IconBrandGoogle, IconEye, IconDeviceMobileDown, IconLanguage, IconLogout, IconPlus, IconUserCircle } from "@tabler/icons-react";
+import { IconBrandGoogle, IconEye } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { useAccess } from "../Internal/accessContext";
 import { changeLanguage } from "../Internal/language";
@@ -12,6 +12,7 @@ import SurahPage from "./SurahPage";
 import SectionView from "./SectionView";
 import { InstallProvider, useInstall } from "./install";
 import { IosSteps } from "./InstallCard";
+import { BookIcon, BottomNav, DoorIcon, MeIcon, MenuHead, MenuIcon, MenuLanguage, PhoneIcon, SchoolIcon, menuStyles, navRoom } from "./AppNav";
 import DawnScene from "./DawnScene";
 import { PROVINCES, countryOptions } from "./places";
 import styles from "./Guru.module.css";
@@ -48,6 +49,10 @@ function Gate() {
 }
 
 function Inside() {
+  const { t } = useTranslation(NS);
+  const { pathname } = useLocation();
+  // a section has its own bar at the bottom (Start, "I have read this"): the whole screen is for reading
+  const reading = pathname.includes("/bagian/");
   const { loading, learner, classes, touch, offline, watching } = useLearner();
   const touched = useRef(false);
   useEffect(() => {
@@ -80,6 +85,7 @@ function Inside() {
   return (
     <>
     {watching && <WatchBar />}
+    <div className={reading ? undefined : navRoom}>
     <Routes>
       <Route index element={<GuruHome />} />
       <Route path="gabung" element={<Join />} />
@@ -88,6 +94,17 @@ function Inside() {
       <Route path="bagian/:sectionId" element={<SectionView />} />
       <Route path="*" element={<GuruHome />} />
     </Routes>
+    </div>
+    {!reading && (
+      <BottomNav
+        look="guru"
+        items={[
+          { to: GURU, icon: BookIcon, label: t("nav.home"), on: !/\/(gabung|profil)$/.test(pathname) },
+          { to: `${GURU}/gabung`, icon: SchoolIcon, label: t("nav.school"), on: pathname.endsWith("/gabung") },
+          { to: `${GURU}/profil`, icon: MeIcon, label: t("nav.me"), on: pathname.endsWith("/profil") },
+        ]}
+      />
+    )}
     </>
   );
 }
@@ -115,7 +132,7 @@ function WatchBar({ empty = false }) {
 function Splash() {
   return (
     <div className={styles.center}>
-      <img src="/MTIFavicon.png" alt="" className={styles.splashLogo} />
+      <img src="/guru-app/icon-192.png" alt="" className={styles.splashLogo} />
     </div>
   );
 }
@@ -123,7 +140,7 @@ function Splash() {
 export function Brand() {
   return (
     <Link to={GURU} className={styles.brand}>
-      <img src="/MTIFavicon.png" alt="" />
+      <img src="/guru-app/icon-192.png" alt="" />
       <span>
         Tadarus <b>Guru</b>
       </span>
@@ -133,9 +150,10 @@ export function Brand() {
 
 /** The bar on top: the brand, and the account menu (join another class, language, sign out). */
 export function TopBar() {
-  const { t } = useTranslation(NS);
+  const { t, i18n } = useTranslation(NS);
   const { user, signOutUser } = useAccess();
-  const offline = useLearner()?.offline;
+  const { offline, learner } = useLearner() || {};
+  const photo = user?.photoURL ? <img src={user.photoURL} alt="" referrerPolicy="no-referrer" /> : (user?.displayName || user?.email || "?").charAt(0).toUpperCase();
   // off the "studying now" count first, while still signed in to say so
   const signOut = async () => {
     await offline?.(true);
@@ -147,39 +165,28 @@ export function TopBar() {
     <header className={styles.topBar}>
       <IosSteps opened={steps} onClose={() => setSteps(false)} />
       <Brand />
-      <Menu position="bottom-end" radius="lg" shadow="lg" width={230}>
+      <Menu position="bottom-end" radius={22} width={270} classNames={menuStyles("guru")}>
         <Menu.Target>
           <button type="button" className={styles.avatar} aria-label={t("menu.account")}>
-            {user?.photoURL ? <img src={user.photoURL} alt="" referrerPolicy="no-referrer" /> : (user?.displayName || user?.email || "?").charAt(0).toUpperCase()}
+            {photo}
           </button>
         </Menu.Target>
         <Menu.Dropdown>
-          <Menu.Label>{user?.email}</Menu.Label>
-          <Menu.Item component={Link} to={`${GURU}/profil`} leftSection={<IconUserCircle size={16} />}>
+          <MenuHead photo={photo} name={learner?.name || user?.displayName || t("menu.account")} email={user?.email} />
+          <Menu.Item component={Link} to={`${GURU}/profil`} leftSection={<MenuIcon icon={MeIcon} />}>
             {t("menu.profile")}
           </Menu.Item>
-          <Menu.Item component={Link} to={`${GURU}/gabung`} leftSection={<IconPlus size={16} />}>
+          <Menu.Item component={Link} to={`${GURU}/gabung`} leftSection={<MenuIcon icon={SchoolIcon} />}>
             {t("menu.join")}
           </Menu.Item>
           {(canInstall || ios) && (
-            <Menu.Item leftSection={<IconDeviceMobileDown size={16} />} onClick={() => (canInstall ? install() : setSteps(true))}>
+            <Menu.Item leftSection={<MenuIcon icon={PhoneIcon} />} onClick={() => (canInstall ? install() : setSteps(true))}>
               {t("install.menu")}
             </Menu.Item>
           )}
-          <Menu.Label>
-            <IconLanguage size={12} /> {t("menu.language")}
-          </Menu.Label>
-          {[
-            ["id", "Bahasa Indonesia"],
-            ["en", "English"],
-            ["ar", "العربية"],
-          ].map(([code, label]) => (
-            <Menu.Item key={code} onClick={() => changeLanguage(code)}>
-              {label}
-            </Menu.Item>
-          ))}
+          <MenuLanguage title={t("menu.language")} current={i18n.language} onPick={changeLanguage} />
           <Menu.Divider />
-          <Menu.Item color="red" leftSection={<IconLogout size={16} />} onClick={signOut}>
+          <Menu.Item color="red" leftSection={<MenuIcon icon={DoorIcon} />} onClick={signOut}>
             {t("menu.signOut")}
           </Menu.Item>
         </Menu.Dropdown>

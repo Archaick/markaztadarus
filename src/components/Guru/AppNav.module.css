@@ -1,0 +1,242 @@
+/* The bottom bar and the account menu of Tadarus Guru and Tadarus Ayat Puasa */
+.guru {
+  --i-line: #12355e;
+  --i-main: #2f6ea5;
+  --i-light: #f3f8fd;
+  --i-gold: #e3b93a;
+  --bar: rgba(255, 255, 255, 0.95);
+  --bar-edge: rgba(18, 53, 94, 0.08);
+  --word: #5d6b7d;
+  --word-on: #0f2a4a;
+  --tile-on: #e2edf8;
+  --m-bg: #fbfdff;
+  --m-ink: #0f1f33;
+  --m-tile: #e9f1f9;
+  --m-head: linear-gradient(135deg, #1a4970, #0f2a4a);
+}
+.puasa {
+  --i-line: #3a2c0c;
+  --i-main: #7f9a3a;
+  --i-light: #fff6e0;
+  --i-gold: #f0c053;
+  --bar: #0a1630;
+  --bar-edge: rgba(233, 191, 98, 0.28);
+  --word: #aeb9cf;
+  --word-on: #ffe3a3;
+  --tile-on: rgba(233, 191, 98, 0.2);
+  --m-bg: #fffaf0;
+  --m-ink: #1b2740;
+  --m-tile: #f5e9cb;
+  --m-head: linear-gradient(135deg, #1a2f55, #0c1a33);
+}
+
+.icon {
+  display: block;
+  stroke: var(--i-line);
+  stroke-width: 2.3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.main {
+  fill: var(--i-main);
+}
+.light {
+  fill: var(--i-light);
+}
+.gold {
+  fill: var(--i-gold);
+}
+.line {
+  fill: none;
+}
+.shine {
+  fill: none;
+  stroke: #fff;
+  stroke-opacity: 0.75;
+}
+
+/* ── the bar: along the bottom of a phone, a floating bar on a wide screen ── */
+.nav {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: space-around;
+  padding: 7px 8px calc(7px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--bar-edge);
+  border-radius: 22px 22px 0 0;
+  background: var(--bar);
+  box-shadow: 0 -12px 30px -20px rgba(8, 24, 48, 0.5);
+}
+.item {
+  display: grid;
+  flex: 1;
+  justify-items: center;
+  gap: 2px;
+  min-width: 0;
+  max-width: 120px;
+  color: var(--word);
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+}
+.tile {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 36px;
+  border-radius: 18px;
+  transition: background 0.2s;
+}
+.tile .icon {
+  filter: saturate(0.75) opacity(0.88);
+  transition: filter 0.2s, transform 0.2s;
+}
+.on {
+  color: var(--word-on);
+  font-weight: 800;
+}
+.on .tile {
+  background: var(--tile-on);
+}
+.on .tile .icon {
+  filter: none;
+  transform: scale(1.08);
+}
+.item:focus-visible {
+  outline: 3px solid var(--i-gold);
+  outline-offset: 2px;
+  border-radius: 16px;
+}
+@media (min-width: 760px) {
+  .nav {
+    inset-inline: 0;
+    bottom: 18px;
+    width: 440px;
+    margin-inline: auto;
+    padding: 8px 12px;
+    border: 1px solid var(--bar-edge);
+    border-radius: 26px;
+    box-shadow: 0 22px 44px -20px rgba(8, 24, 48, 0.55);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile,
+  .tile .icon {
+    transition: none;
+  }
+}
+/* so that the end of a page is never under the bar */
+.room {
+  padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+}
+
+/* ── the account menu ── */
+.menu {
+  padding: 8px;
+  border: 0;
+  background: var(--m-bg);
+  box-shadow: 0 26px 54px -18px rgba(8, 24, 48, 0.5);
+  font-family: "Outfit", "Inter", "Cairo", sans-serif;
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--m-head);
+  color: #fff;
+}
+.face {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 0 0 2px var(--i-gold);
+  font-weight: 800;
+}
+.face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.who {
+  display: grid;
+  min-width: 0;
+  line-height: 1.25;
+}
+.who b,
+.who small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.who small {
+  font-size: 0.76rem;
+  opacity: 0.85;
+}
+.menuItem {
+  padding: 5px 8px;
+  border-radius: 14px;
+  color: var(--m-ink);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.menuItem[data-hovered] {
+  background: var(--m-tile);
+}
+.menuTile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--m-tile);
+}
+.divider {
+  margin: 4px 8px;
+}
+.lang {
+  display: grid;
+  gap: 8px;
+  padding: 5px 8px 8px;
+}
+.langHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--m-ink);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.langs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.langs button {
+  min-height: 36px;
+  padding: 4px;
+  border: 0;
+  border-radius: 11px;
+  background: var(--m-tile);
+  color: var(--m-ink);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.langs .langOn {
+  background: var(--m-head);
+  color: #fff;
+}

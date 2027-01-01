@@ -27,6 +27,11 @@
     "otherAccount": "Bukan {{email}}? Ganti akun",
     "stay": "Tetap di {{name}}"
   },
+  "nav": {
+    "home": "Beranda",
+    "group": "Kelompok",
+    "me": "Saya"
+  },
   "menu": {
     "account": "Akun",
     "language": "Bahasa",

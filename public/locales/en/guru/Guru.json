@@ -1,4 +1,9 @@
 {
+  "nav": {
+    "home": "Home",
+    "school": "School",
+    "me": "Me"
+  },
   "menu": {
     "account": "Account",
     "join": "Join another school",

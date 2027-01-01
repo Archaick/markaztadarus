@@ -27,6 +27,11 @@
     "otherAccount": "Not {{email}}? Change account",
     "stay": "Stay in {{name}}"
   },
+  "nav": {
+    "home": "Home",
+    "group": "Group",
+    "me": "Me"
+  },
   "menu": {
     "account": "Account",
     "language": "Language",

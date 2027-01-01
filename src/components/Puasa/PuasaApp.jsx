@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { Menu } from "@mantine/core";
-import { IconBrandGoogle, IconCertificate, IconDeviceMobileDown, IconLogout, IconUserCircle, IconUsersPlus } from "@tabler/icons-react";
+import { IconBrandGoogle } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { useAccess } from "../Internal/accessContext";
 import { changeLanguage, savedLanguage } from "../Internal/language";
 import { normalizeCode } from "../Belajar/belajarSchema";
 import { InstallProvider, useInstall } from "../Guru/install";
 import { IosSteps } from "../Guru/InstallCard";
+import { BottomNav, CrescentIcon, DoorIcon, GroupIcon, MeIcon, MenuHead, MenuIcon, MenuLanguage, PhoneIcon, SealIcon, menuStyles } from "../Guru/AppNav";
 import g from "../Guru/Guru.module.css";
 import { NS, PUASA } from "./puasa";
 import { PuasaProvider, usePuasa } from "./puasaData";
@@ -78,7 +79,7 @@ function Gate() {
 
 function Inside({ invite }) {
   const { t } = useTranslation(NS);
-  const { loading, failed, member, group } = usePuasa();
+  const { loading, failed, member, group, trip } = usePuasa();
   const { open } = useRamadan();
   const [pending, setPending] = useState(invite);
   const { pathname } = useLocation();
@@ -121,6 +122,18 @@ function Inside({ invite }) {
           <Route path="*" element={<Navigate to={PUASA} replace />} />
         </Routes>
       </main>
+      {/* not inside a step, where the whole screen is for reading and answering */}
+      {!/\/ayat\/[^/]+\/./.test(pathname) && (
+        <BottomNav
+          look="puasa"
+          items={[
+            { to: PUASA, icon: CrescentIcon, label: t("nav.home"), on: !/\/(gabung|nama|sertifikat)$/.test(pathname) },
+            { to: `${PUASA}/gabung`, icon: GroupIcon, label: t("nav.group"), on: pathname.endsWith("/gabung") },
+            ...(trip.finished ? [{ to: `${PUASA}/sertifikat`, icon: SealIcon, label: t("certificate.title"), on: pathname.endsWith("/sertifikat") }] : []),
+            { to: `${PUASA}/nama`, icon: MeIcon, label: t("nav.me"), on: pathname.endsWith("/nama") },
+          ]}
+        />
+      )}
     </>
   );
 }
@@ -360,11 +373,12 @@ function NamePage() {
 }
 
 function TopBar() {
-  const { t } = useTranslation(NS);
+  const { t, i18n } = useTranslation(NS);
   const { user, signOutUser } = useAccess();
   const { member, leave, trip } = usePuasa();
   const { canInstall, ios, install } = useInstall();
   const [steps, setSteps] = useState(false);
+  const photo = user?.photoURL ? <img src={user.photoURL} alt="" referrerPolicy="no-referrer" /> : (member.name || user?.email || "?").charAt(0).toUpperCase();
   return (
     <header className={styles.top}>
       <IosSteps opened={steps} onClose={() => setSteps(false)} />
@@ -374,38 +388,35 @@ function TopBar() {
           Tadarus <b>Ayat Puasa</b>
         </span>
       </Link>
-      <Menu position="bottom-end" radius="lg" shadow="xl" width={250} withinPortal={false}>
+      <Menu position="bottom-end" radius={22} width={270} withinPortal={false} classNames={menuStyles("puasa")}>
         <Menu.Target>
           <button type="button" className={g.avatar} aria-label={t("menu.account")}>
-            {user?.photoURL ? <img src={user.photoURL} alt="" referrerPolicy="no-referrer" /> : (member.name || user?.email || "?").charAt(0).toUpperCase()}
+            {photo}
           </button>
         </Menu.Target>
         <Menu.Dropdown>
-          <div className={styles.who}>
-            <b dir="auto">{member.name}</b>
-            <small>{user?.email}</small>
-          </div>
-          <Menu.Item component={Link} to={`${PUASA}/nama`} leftSection={<IconUserCircle size={19} />}>
+          <MenuHead photo={photo} name={member.name} email={user?.email} />
+          <Menu.Item component={Link} to={`${PUASA}/nama`} leftSection={<MenuIcon icon={MeIcon} />}>
             {t("menu.name")}
           </Menu.Item>
-          <Menu.Item component={Link} to={`${PUASA}/gabung`} leftSection={<IconUsersPlus size={19} />}>
+          <Menu.Item component={Link} to={`${PUASA}/gabung`} leftSection={<MenuIcon icon={GroupIcon} />}>
             {t("menu.join")}
           </Menu.Item>
           {trip.finished && (
-            <Menu.Item component={Link} to={`${PUASA}/sertifikat`} leftSection={<IconCertificate size={19} />}>
+            <Menu.Item component={Link} to={`${PUASA}/sertifikat`} leftSection={<MenuIcon icon={SealIcon} />}>
               {t("certificate.title")}
             </Menu.Item>
           )}
           {(canInstall || ios) && (
-            <Menu.Item leftSection={<IconDeviceMobileDown size={19} />} onClick={() => (canInstall ? install() : setSteps(true))}>
+            <Menu.Item leftSection={<MenuIcon icon={PhoneIcon} />} onClick={() => (canInstall ? install() : setSteps(true))}>
               {t("menu.install")}
             </Menu.Item>
           )}
-          <LanguagePills />
+          <MenuLanguage title={t("menu.language")} current={i18n.language} onPick={changeLanguage} />
           <Menu.Divider />
           <Menu.Item
             color="red"
-            leftSection={<IconLogout size={19} />}
+            leftSection={<MenuIcon icon={DoorIcon} />}
             onClick={async () => {
               await leave();
               signOutUser();
