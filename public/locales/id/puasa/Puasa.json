@@ -91,7 +91,8 @@
     "share": "Bagikan",
     "failed": "Sertifikat belum bisa dibuat. Coba lagi.",
     "name": "Perbaiki nama di sertifikat",
-    "cards": "Kartu Tadarusmu"
+    "cards": "Kartu Tadarusmu",
+    "scan": "Pindai kode QR di sertifikat untuk memeriksa keasliannya."
   },
   "admin": {
     "groups": "Kelompok",
@@ -108,6 +109,7 @@
     "nothingOpen": "Belum ada ayat yang dibuka untuk: {{who}}. Buka ayatnya di",
     "noGroups": "Belum ada kelompok. Buat yang pertama, lalu bagikan tautannya.",
     "closed": "Ditutup",
+    "open": "Dibuka",
     "copyLink": "Salin tautan",
     "copyMessage": "Salin pesan undangan",
     "editGroup": "Ubah kelompok",
@@ -147,5 +149,18 @@
     "try": "Coba",
     "addQuestion": "Tambah soal",
     "noQuestions": "Belum ada soal di langkah ini."
+  },
+  "preview": {
+    "all": "Coba sebagai peserta",
+    "one": "Coba ayat ini",
+    "saveFirst": "Simpan dulu untuk mencoba",
+    "title": "Mode coba",
+    "note": "Tampilan peserta. Tidak ada yang disimpan.",
+    "fill": "Isi semua",
+    "restart": "Ulangi",
+    "exit": "Keluar",
+    "name": "Peserta Contoh",
+    "group": "Kelompok Contoh",
+    "sample": "Contoh isian kartu."
   }
 }

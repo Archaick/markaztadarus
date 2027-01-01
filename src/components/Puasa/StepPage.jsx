@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { useAyahRange } from "../Guru/quranApi";
 import { ListenButton } from "../Guru/Recitation";
 import Player from "../Guru/Player";
-import { NS, PUASA, STEPS, SURAH, asSection, ayahAudio, phraseOf } from "./puasa";
+import { NS, STEPS, SURAH, asSection, ayahAudio, phraseOf } from "./puasa";
 import { usePuasa } from "./puasaData";
 import CardStep from "./CardStep";
 import Night from "./Night";
@@ -46,7 +46,7 @@ export default function StepPage() {
   const { n: raw, step } = useParams();
   const { t, i18n } = useTranslation(NS);
   const { t: tg } = useTranslation("guru/Guru");
-  const { trip, ayat, saveStep } = usePuasa();
+  const { trip, ayat, saveStep, base } = usePuasa();
   const navigate = useNavigate();
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -58,7 +58,7 @@ export default function StepPage() {
   const i = STEPS.indexOf(step);
   const content = ayat[n];
   const open = state?.open && i >= 0 && state.steps.slice(0, i).every((s) => s.done);
-  if (!state || i < 0 || content === false || !open) return <Navigate to={state?.open ? `${PUASA}/ayat/${n}` : PUASA} replace />;
+  if (!state || i < 0 || content === false || !open) return <Navigate to={state?.open ? `${base}/ayat/${n}` : base} replace />;
   if (!content) return null;
 
   const mine = state.steps[i];
@@ -79,7 +79,7 @@ export default function StepPage() {
   // straight on to what comes next once the questions are answered
   const leave = () => {
     setPlaying(false);
-    if (mine.saved && after) navigate(`${PUASA}/ayat/${n}`);
+    if (mine.saved && after) navigate(`${base}/ayat/${n}`);
     // the last T goes on with the card, below its reading
     else setTimeout(() => (document.getElementById("kartu") || document.body).scrollIntoView({ block: "start" }), 60);
   };
@@ -88,7 +88,7 @@ export default function StepPage() {
 
   return (
     <>
-      <Link to={`${PUASA}/ayat/${n}`} className={styles.back}>
+      <Link to={`${base}/ayat/${n}`} className={styles.back}>
         <IconArrowLeft size={18} className={styles.flip} /> {t("home.ayah", { n })}
       </Link>
       <section className={`${styles.card} ${styles.reading}`}>
@@ -138,7 +138,7 @@ export default function StepPage() {
           </button>
         )}
         {mine.saved && after && (
-          <Link to={`${PUASA}/ayat/${n}/${after}`} className={styles.gold}>
+          <Link to={`${base}/ayat/${n}/${after}`} className={styles.gold}>
             {t("step.next", { step: t(`step.${after}`) })}
           </Link>
         )}

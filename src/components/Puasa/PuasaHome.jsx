@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { IconCertificate, IconCheck, IconChevronRight, IconLock } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { arabicDigits } from "../Guru/quranApi";
-import { NS, PUASA, rangeText } from "./puasa";
+import { NS, rangeText } from "./puasa";
 import { usePuasa } from "./puasaData";
 import Moon, { litFor } from "./Moon";
 import styles from "./Puasa.module.css";
@@ -10,7 +10,7 @@ import styles from "./Puasa.module.css";
 /** The journey: the moon as full as what is done, what comes next, and the ayat in order. */
 export default function PuasaHome() {
   const { t } = useTranslation(NS);
-  const { member, group, audience, trip, ayat } = usePuasa();
+  const { member, group, audience, trip, ayat, base } = usePuasa();
   const current = trip.ayat.find((a) => a.open && !a.finished);
   const ready = current && ayat[current.n];
   return (
@@ -23,12 +23,12 @@ export default function PuasaHome() {
         <h1 className={styles.hello}>{t(trip.finished ? "home.finished" : trip.done ? "home.again" : "home.hello", { name: member.name.split(" ")[0] })}</h1>
         <p className={styles.sub}>{trip.finished ? t("home.finishedText") : t("home.progress", { done: trip.done, total: trip.total, range: rangeText(audience) })}</p>
         {trip.finished ? (
-          <Link to={`${PUASA}/sertifikat`} className={`${styles.gold} ${styles.heroButton}`}>
+          <Link to={`${base}/sertifikat`} className={`${styles.gold} ${styles.heroButton}`}>
             <IconCertificate size={22} /> {t("certificate.open")}
           </Link>
         ) : (
           ready && (
-            <Link to={`${PUASA}/ayat/${current.n}/${current.next}`} className={`${styles.gold} ${styles.heroButton}`}>
+            <Link to={`${base}/ayat/${current.n}/${current.next}`} className={`${styles.gold} ${styles.heroButton}`}>
               {t(trip.done ? "home.continue" : "home.start")} · {t(`step.${current.next}`)}
             </Link>
           )
@@ -62,7 +62,7 @@ export default function PuasaHome() {
               {shut || loading ? (
                 <div className={`${styles.ayah} ${styles.ayahShut}`}>{inner}</div>
               ) : (
-                <Link to={`${PUASA}/ayat/${a.n}`} className={`${styles.ayah} ${a === current ? styles.ayahNow : ""}`}>
+                <Link to={`${base}/ayat/${a.n}`} className={`${styles.ayah} ${a === current ? styles.ayahNow : ""}`}>
                   {inner}
                 </Link>
               )}

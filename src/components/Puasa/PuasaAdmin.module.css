@@ -55,7 +55,6 @@
   color: #5b6678;
   text-align: center;
 }
-.groups,
 .people {
   display: flex;
   flex-direction: column;
@@ -64,10 +63,9 @@
   padding: 0;
   list-style: none;
 }
-.group,
 .ayahRow {
   display: grid;
-  grid-template-columns: minmax(160px, 1fr) auto auto;
+  grid-template-columns: 90px 1fr auto;
   align-items: center;
   gap: 10px 22px;
   padding: 14px 18px;
@@ -75,8 +73,82 @@
   border-radius: 14px;
   background: #fff;
 }
-.ayahRow {
-  grid-template-columns: 90px 1fr auto;
+/* the groups as cards, like the schools of Tadarus Guru and Tadarus Anak */
+.groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr));
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.group {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 420px;
+  padding: 0 20px 20px;
+  overflow: hidden;
+  border: 1px solid #e1e6ee;
+  border-radius: 24px;
+  background: #fff;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.group:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 34px -24px rgba(0, 51, 102, 0.55);
+}
+.group:focus-within:has(.groupName:focus-visible) {
+  outline: 3px solid #cc9933;
+  outline-offset: 2px;
+}
+.group h2 {
+  margin: 0;
+  font-size: 1.3rem;
+  line-height: 1.3;
+}
+.group .groupName {
+  color: #14213a;
+  font-size: inherit;
+  text-decoration: none;
+  outline: none;
+}
+.group .groupName::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.cover {
+  position: relative;
+  display: block;
+  height: 128px;
+  margin: 0 -20px 4px;
+  overflow: hidden;
+}
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.place {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: -6px;
+  color: #5b6678;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.place svg {
+  flex: none;
+  color: #cc9933;
+}
+.group .copy {
+  z-index: 2;
+  margin-top: auto;
 }
 .groupName,
 .ayahRow a {
@@ -85,18 +157,18 @@
   font-weight: 800;
   overflow-wrap: anywhere;
 }
-.figure {
-  color: #5b6678;
-  white-space: nowrap;
-}
-.figure b {
-  color: #14213a;
-}
 .code,
 .bigCode {
   font-family: Consolas, "SFMono-Regular", monospace;
   font-weight: 800;
   letter-spacing: 0.08em;
+}
+.code {
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #1a4970, #003366);
+  color: #fff;
+  letter-spacing: 0.18em;
 }
 .form {
   display: flex;
@@ -255,7 +327,6 @@
   margin-bottom: 14px;
 }
 @media (max-width: 860px) {
-  .group,
   .ayahRow {
     grid-template-columns: 1fr;
   }

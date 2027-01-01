@@ -3,6 +3,8 @@
 // ayah is one unit with the five Ts, each T has its reading and 3 questions, and the last one
 // ends in a Kartu Tadarus. Everything finished opens the certificate.
 
+import { newCode } from "../Certify/certSchema";
+
 export const NS = "puasa/Puasa";
 export const PUASA = "/puasa";
 export const ADMIN = "/internal/puasa";
@@ -79,5 +81,29 @@ export const rangeText = (audience) => {
   const list = ayatOf(audience);
   return `${list[0]}–${list[list.length - 1]}`;
 };
+
+/** What the verification page says under the programme's name. Mirrored in firestore.rules. */
+export const certificateDetails = (groupName, audience) => `${groupName} · QS. Al-Baqarah ${rangeText(audience)}`;
+
+// Certificates of this programme among all the centre's QR certificates: their own label
+// (`kind`) and codes that start with TAP.
+export const CERT_KIND = "puasa";
+export const newCertificate = ({ uid, name, description, number, issuedAt }) => ({
+  uid,
+  name,
+  nameAr: "",
+  program: "Tadarus Ayat Puasa",
+  programAr: "تدارس آيات الصيام",
+  lang: "id",
+  code: `TAP${newCode(new Set())}`,
+  signerIds: [],
+  eventDate: null,
+  issuedAt,
+  status: "valid",
+  kind: CERT_KIND,
+  number,
+  description,
+  createdBy: "Tadarus Ayat Puasa",
+});
 
 export const inviteLink = (code) => `https://markaztadarus.com/puasa?kode=${code}`;

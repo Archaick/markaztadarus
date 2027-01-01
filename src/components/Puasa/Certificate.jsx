@@ -1,5 +1,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 import markUrl from "../../assets/certificate/mt-mark.svg";
+import { qrWithLogo } from "../Internal/qrWithLogo";
+import { verifyLink } from "../Certify/certSchema";
 import { SIZE as MOON, drawMoon } from "./Moon";
 import { HIJRI_YEAR, STEPS, ayatOf, certificateNo, rangeText } from "./puasa";
 import "./certificateFonts.css";
@@ -8,6 +10,7 @@ import styles from "./Certificate.module.css";
 const W = 1684; // A4 landscape
 const H = 1190;
 const SHARP = 1.5;
+const QR = 170;
 const NAVY = "#10203f";
 const GOLD = "#a8761a";
 const SOFT = "#5f6980";
@@ -52,7 +55,7 @@ function line(ctx, words, x, y, { size, weight = 600, color = NAVY, family = LAT
 }
 
 /** The certificate itself, in Indonesian and Arabic like the centre's own papers. */
-function paint(canvas, { uid, name, group, audience, date, mark }) {
+function paint(canvas, { uid, name, group, audience, date, mark, qr, sample }) {
   const ctx = canvas.getContext("2d");
   const mid = W / 2;
   ctx.setTransform(SHARP, 0, 0, SHARP, 0, 0);
@@ -127,18 +130,30 @@ function paint(canvas, { uid, name, group, audience, date, mark }) {
 
   line(ctx, `Ramadhan ${HIJRI_YEAR} H`, 110, 1068, { size: 24, weight: 800, align: "left" });
   line(ctx, date, 110, 1100, { size: 20, color: SOFT, align: "left" });
-  line(ctx, certificateNo(uid, audience), W - 110, 1068, { size: 24, weight: 800, align: "right" });
-  line(ctx, "Nomor sertifikat", W - 110, 1100, { size: 20, color: SOFT, align: "right" });
+  // the QR code opens markaztadarus.com/verify, where the certificate is checked
+  const edge = qr ? W - 110 - QR - 22 : W - 110;
+  if (qr) ctx.drawImage(qr, W - 110 - QR, 1110 - QR, QR, QR);
+  line(ctx, certificateNo(uid, audience), edge, 1068, { size: 24, weight: 800, align: "right" });
+  line(ctx, "Nomor sertifikat", edge, 1100, { size: 20, color: SOFT, align: "right" });
   ctx.font = `800 25px ${LATIN}`;
   const words = ctx.measureText("Markaz Tadarus").width;
   const left = mid - (words + 104) / 2;
   if (mark) ctx.drawImage(mark, left, 1032, 88, 77);
   line(ctx, "Markaz Tadarus", left + 104, 1066, { size: 25, weight: 800, color: "#1b3664", align: "left" });
   line(ctx, "Indonesia", left + 104, 1097, { size: 25, weight: 800, color: "#1b3664", align: "left" });
+
+  // the admin's preview: never to be taken for a real one
+  if (sample) {
+    ctx.save();
+    ctx.translate(mid, 690);
+    ctx.rotate(-0.38);
+    line(ctx, "CONTOH", 0, 90, { size: 270, weight: 800, color: "rgba(178, 58, 46, 0.16)" });
+    ctx.restore();
+  }
 }
 
 /** Shows the certificate; `ref.current.canvas()` gives the finished drawing, to save as it is seen. */
-export const Certificate = forwardRef(function Certificate({ uid, name, group, audience, finishedAt, maxWidth = 900 }, ref) {
+export const Certificate = forwardRef(function Certificate({ uid, name, group, audience, finishedAt, code = "", sample = false, maxWidth = 900 }, ref) {
   const canvas = useRef(null);
   const drawn = useRef(Promise.resolve());
   const date = (finishedAt?.toDate?.() || new Date()).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
@@ -146,13 +161,14 @@ export const Certificate = forwardRef(function Certificate({ uid, name, group, a
   useEffect(() => {
     let live = true;
     const el = canvas.current;
-    drawn.current = Promise.all([fontsReady(`${name} ${group}`), loadPicture(markUrl)]).then(([, mark]) => {
-      if (live) paint(el, { uid, name, group, audience, date, mark });
+    const link = code || sample ? verifyLink(code || "CONTOH") : "";
+    drawn.current = Promise.all([fontsReady(`${name} ${group}`), loadPicture(markUrl), link ? qrWithLogo(link).then(loadPicture) : null]).then(([, mark, qr]) => {
+      if (live) paint(el, { uid, name, group, audience, date, mark, qr, sample });
     });
     return () => {
       live = false;
     };
-  }, [uid, name, group, audience, date]);
+  }, [uid, name, group, audience, date, code, sample]);
   return <canvas ref={canvas} width={W * SHARP} height={H * SHARP} className={styles.paper} style={{ maxWidth }} role="img" aria-label={`Sertifikat Tadarus Ayat Puasa: ${name}, ${group}, ${date}`} />;
 });
 

@@ -377,5 +377,8 @@
     "signers": "The signatures and stamps shown on certificates and the verification page.",
     "backup": "Save or restore all the certificate data."
   },
-  "shellRole": "Admin"
+  "shellRole": "Admin",
+  "puasa": {
+    "badge": "Ayat Puasa"
+  }
 }

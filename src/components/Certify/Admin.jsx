@@ -31,6 +31,7 @@ import {
   IconFileTypePdf,
   IconDownload,
   IconEye,
+  IconMoon,
   IconPalette,
   IconPencil,
   IconPlus,
@@ -100,6 +101,7 @@ const CERTS_PER_BATCH = 200; // two writes each, under Firestore's 500
 const millis = (v) => certDate(v)?.getTime() ?? 0;
 // "Rafi · رافع": both scripts where both were written
 const both = (a, b) => [a, b].filter(Boolean).join(" · ");
+const kindOf = (cert) => (cert.designId ? "studio" : cert.kind === "puasa" ? "puasa" : "qr");
 const nameOf = (cert) => both(cert?.name, cert?.nameAr);
 
 export default function Admin() {
@@ -126,7 +128,7 @@ export default function Admin() {
   const [search, setSearch] = useState("");
   const [program, setProgram] = useState(null);
   const [status, setStatus] = useState("all");
-  const [kind, setKind] = useState("all"); // all · studio (designed in the Studio) · qr (a code only)
+  const [kind, setKind] = useState("all"); // all · studio (designed in the Studio) · puasa (Tadarus Ayat Puasa) · qr (a code only)
   const [page, setPage] = useState(1);
 
   const [editing, setEditing] = useState(null); // null | "new" | cert
@@ -306,7 +308,7 @@ export default function Admin() {
     return (certs || [])
       .filter((c) => !program || programKey(c) === program)
       .filter((c) => status === "all" || (status === "revoked") === isRevoked(c))
-      .filter((c) => kind === "all" || (kind === "studio") === !!c.designId)
+      .filter((c) => kind === "all" || kind === kindOf(c))
       .filter((c) => !term || [c.name, c.nameAr, c.program, c.programAr, c.code].some((v) => (v || "").toLowerCase().includes(term)))
       .sort((a, b) => millis(b.createdAt) - millis(a.createdAt));
   }, [certs, search, program, status, kind]);
@@ -618,6 +620,7 @@ export default function Admin() {
                   data={[
                     { value: "all", label: t("filters.allKinds") },
                     { value: "studio", label: t("studio.badge") },
+                    { value: "puasa", label: t("puasa.badge") },
                     { value: "qr", label: t("filters.qrOnly") },
                   ]}
                 />
@@ -844,6 +847,11 @@ function CertRow({ cert, pub, signers, dateFormat, onQr, onEdit, onWord, wordBus
               {t("studio.badge")}
             </Badge>
           )}
+          {cert.kind === "puasa" && (
+            <Badge size="sm" color="green.9" variant="light" leftSection={<IconMoon size={11} />}>
+              {t("puasa.badge")}
+            </Badge>
+          )}
           {revoked && (
             <Badge size="sm" color="red" variant="light">
               {t("status.revoked")}
@@ -852,7 +860,8 @@ function CertRow({ cert, pub, signers, dateFormat, onQr, onEdit, onWord, wordBus
         </div>
         <span className={styles.meta} dir="auto">
           {cert.number ? `${cert.number} · ` : ""}
-          {both(cert.program, cert.programAr)}
+          {/* the label already names the programme: its group is what tells them apart */}
+          {cert.kind === "puasa" ? cert.description : both(cert.program, cert.programAr)}
           {event ? ` · ${dateFormat.format(event)}` : ""}
         </span>
         <div className={styles.codeLine}>
@@ -897,7 +906,7 @@ function CertRow({ cert, pub, signers, dateFormat, onQr, onEdit, onWord, wordBus
         )}
         {/* a Studio certificate is designed here and comes as its own PDF: no Word file to stamp
             (one already attached stays reachable, to replace or remove) */}
-        {(!cert.designId || cert.doc) && (
+        {((!cert.designId && cert.kind !== "puasa") || cert.doc) && (
           <Tooltip label={cert.doc ? t("documents.replace") : t("documents.attach")}>
             <ActionIcon variant="subtle" color={cert.doc ? "yellow" : "gray"} onClick={onWord} loading={wordBusy} aria-label={t("documents.attach")}>
               <IconFileTypeDocx size={18} />

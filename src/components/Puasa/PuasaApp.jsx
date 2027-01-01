@@ -142,7 +142,7 @@ function Frame({ children }) {
   );
 }
 
-function LanguagePills({ corner = false }) {
+export function LanguagePills({ corner = false }) {
   const { t, i18n } = useTranslation(NS);
   return (
     <div className={`${styles.langs} ${corner ? styles.langsCorner : ""}`} role="group" aria-label={t("menu.language")}>

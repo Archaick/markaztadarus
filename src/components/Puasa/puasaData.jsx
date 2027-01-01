@@ -1,14 +1,15 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { doc, getDoc, onSnapshot, serverTimestamp, setDoc, updateDoc } from "firebase/firestore";
+import { doc, getDoc, onSnapshot, serverTimestamp, setDoc, updateDoc, writeBatch } from "firebase/firestore";
 import { db } from "../../../firebaseConfig";
 import { useAccess } from "../Internal/accessContext";
 import { normalizeCode } from "../Belajar/belajarSchema";
-import { AYAT, CODES, GROUPS, MAP, MEMBERS, ayahDocId, ayatOf, journey, stepKey } from "./puasa";
+import { CERTS, PUBLIC, publicFields } from "../Certify/certSchema";
+import { AYAT, CODES, GROUPS, MAP, MEMBERS, PUASA, ayahDocId, ayatOf, certificateDetails, certificateNo, journey, newCertificate, stepKey } from "./puasa";
 
 // A participant's own side of /puasa: their one record (group, progress, cards), their group,
 // and the ayat of their kind of group. The server gives a school only the school's ayat.
 
-const PuasaContext = createContext(null);
+export const PuasaContext = createContext(null);
 export const usePuasa = () => useContext(PuasaContext);
 
 // signing out: nothing may mark them "studying" again on Tadarus Global meanwhile
@@ -83,7 +84,58 @@ export function PuasaProvider({ children }) {
     [uid, user, member]
   );
 
-  const rename = useCallback((name) => updateDoc(doc(db, MEMBERS, uid), { name: name.trim().slice(0, 120), updatedAt: serverTimestamp() }), [uid]);
+  const certCode = member?.certCode || "";
+  const rename = useCallback(
+    async (raw) => {
+      const name = raw.trim().slice(0, 120);
+      // the certificate that a scan opens carries the same name
+      const issued = certCode && (await getDoc(doc(db, PUBLIC, certCode))).exists();
+      const batch = writeBatch(db);
+      batch.update(doc(db, MEMBERS, uid), { name, updatedAt: serverTimestamp() });
+      if (issued) {
+        batch.update(doc(db, CERTS, certCode), { name, updatedAt: serverTimestamp() });
+        batch.update(doc(db, PUBLIC, certCode), { name });
+      }
+      await batch.commit();
+    },
+    [uid, certCode]
+  );
+
+  // Everything finished: the certificate goes into the centre's own QR system once, with its
+  // code kept here. Later it only follows the group (renamed, or another one finished).
+  const finished = !!audience && !!member?.finishedAt && journey(member, audience).finished;
+  const [certFailed, setCertFailed] = useState(false);
+  const [certTry, setCertTry] = useState(0);
+  const memberName = member?.name || "";
+  const groupName = group?.name || "";
+  const finishedAt = member?.finishedAt;
+  useEffect(() => {
+    if (!uid || !finished || !groupName) return;
+    const description = certificateDetails(groupName, audience);
+    const number = certificateNo(uid, audience);
+    (async () => {
+      setCertFailed(false);
+      const batch = writeBatch(db);
+      if (certCode) {
+        const pub = await getDoc(doc(db, PUBLIC, certCode));
+        if (!pub.exists() || (pub.data().description === description && pub.data().number === number)) return;
+        batch.update(doc(db, CERTS, certCode), { description, number, updatedAt: serverTimestamp() });
+        batch.update(doc(db, PUBLIC, certCode), { description, number });
+      } else {
+        const cert = { ...newCertificate({ uid, name: memberName, description, number, issuedAt: finishedAt }), createdAt: serverTimestamp() };
+        batch.set(doc(db, CERTS, cert.code), cert);
+        batch.set(doc(db, PUBLIC, cert.code), publicFields(cert));
+        batch.update(doc(db, MEMBERS, uid), { certCode: cert.code, updatedAt: serverTimestamp() });
+      }
+      await batch.commit();
+    })().catch((err) => {
+      console.error("Could not register the certificate:", err);
+      setCertFailed(true);
+    });
+    // the name has its own way in (rename); a new try is asked for with certTry
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [uid, finished, certCode, groupName, audience, certTry]);
+  const retryCert = useCallback(() => setCertTry((n) => n + 1), []);
 
   // the last step done: the day the certificate carries
   const finishing = useCallback(
@@ -147,6 +199,9 @@ export function PuasaProvider({ children }) {
 
   const value = useMemo(
     () => ({
+      base: PUASA,
+      certFailed,
+      retryCert,
       uid,
       member,
       group,
@@ -162,7 +217,7 @@ export function PuasaProvider({ children }) {
       saveCard,
       leave,
     }),
-    [uid, member, group, groupId, audience, ayat, failed, lookUp, join, rename, saveStep, saveCard, leave]
+    [uid, member, group, groupId, audience, ayat, failed, lookUp, join, rename, saveStep, saveCard, leave, certFailed, retryCert]
   );
   return <PuasaContext.Provider value={value}>{children}</PuasaContext.Provider>;
 }

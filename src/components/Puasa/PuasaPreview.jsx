@@ -1,0 +1,109 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Link, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { IconArrowLeft, IconChecks, IconRefresh } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
+import g from "../Guru/Guru.module.css";
+import { ADMIN, NS, QUESTIONS_PER_STEP, STEPS, ayahDocId, ayatOf, journey, stepKey } from "./puasa";
+import { PuasaContext } from "./puasaData";
+import { LanguagePills } from "./PuasaApp";
+import Night from "./Night";
+import PuasaHome from "./PuasaHome";
+import AyahPage from "./AyahPage";
+import StepPage from "./StepPage";
+import CertificatePage from "./CertificatePage";
+import styles from "./Puasa.module.css";
+
+const EMPTY = { steps: {}, cards: {} };
+
+/**
+ * /internal/puasa/coba/…: the very pages a participant sees, for the admin to try, hidden ayat
+ * included. Progress is kept in memory only: nothing is saved, and leaving forgets it. Every
+ * ayah is open; inside one, the five Ts still open in order. The certificate is a marked sample.
+ */
+export default function PuasaPreview({ audience, items }) {
+  const { t, i18n } = useTranslation(NS);
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const base = `${ADMIN}/coba/${audience}`;
+  const [progress, setProgress] = useState(EMPTY);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
+  const ayat = useMemo(() => Object.fromEntries(ayatOf(audience).map((n) => [n, items.find((d) => d.id === ayahDocId(audience, n)) || false])), [audience, items]);
+
+  const saveStep = useCallback(async (n, step, { score, max }) => {
+    const key = stepKey(n, step);
+    setProgress((p) => ({ ...p, steps: { ...p.steps, [key]: { score: Math.max(p.steps[key]?.score || 0, score), max } } }));
+  }, []);
+  const saveCard = useCallback(async (n, card) => setProgress((p) => ({ ...p, cards: { ...p.cards, [n]: card } })), []);
+
+  // straight to the end: every step right and a card for each ayah
+  const fill = () => {
+    const words = t("preview.sample");
+    const next = { steps: {}, cards: {} };
+    ayatOf(audience).forEach((n) => {
+      STEPS.forEach((s) => {
+        next.steps[stepKey(n, s)] = { score: QUESTIONS_PER_STEP, max: QUESTIONS_PER_STEP };
+      });
+      const point = ayat[n]?.steps?.tadabbur?.points?.[0];
+      next.cards[n] = progress.cards[n] || { from: point?.from || 0, to: point?.to || 0, meaning: point?.meaning || "", tadabbur: words, tazkiyah: words };
+    });
+    setProgress(next);
+    navigate(`${base}/sertifikat`);
+  };
+
+  const value = useMemo(() => {
+    const member = { name: t("preview.name"), ...progress };
+    const trip = journey(member, audience);
+    trip.ayat.forEach((a) => (a.open = true));
+    return { preview: true, base, uid: "contoh", member, group: { name: t("preview.group"), audience }, audience, ayat, trip, saveStep, saveCard };
+  }, [t, progress, audience, base, ayat, saveStep, saveCard]);
+
+  // back to the ayah that was being tried
+  const n = Number(pathname.match(/\/ayat\/(\d+)/)?.[1]);
+  const exit = ayat[n] ? `${ADMIN}/materi/${ayahDocId(audience, n)}` : `${ADMIN}/materi`;
+  return (
+    <PuasaContext.Provider value={value}>
+      <div className={`${g.app} ${styles.app}`} dir={i18n.language.startsWith("ar") ? "rtl" : "ltr"}>
+        <Night part={value.trip.part} />
+        <header className={`${styles.top} ${styles.tryBar}`}>
+          <Link to={exit} className={styles.tryButton}>
+            <IconArrowLeft size={18} className={styles.flip} /> {t("preview.exit")}
+          </Link>
+          <p>
+            <b>{t("preview.title")}</b> <span>{t("preview.note")}</span>
+          </p>
+          <div className={styles.tryTools}>
+            <button
+              type="button"
+              className={styles.tryButton}
+              onClick={() => {
+                setProgress(EMPTY);
+                navigate(ayat[n] ? `${base}/ayat/${n}` : base);
+              }}
+            >
+              <IconRefresh size={17} /> {t("preview.restart")}
+            </button>
+            <button type="button" className={styles.tryButton} onClick={fill}>
+              <IconChecks size={18} /> {t("preview.fill")}
+            </button>
+            <LanguagePills />
+          </div>
+        </header>
+        <main className={styles.page}>
+          <Routes>
+            <Route path="coba/:audience">
+              <Route index element={<PuasaHome />} />
+              <Route path="ayat/:n" element={<AyahPage />} />
+              <Route path="ayat/:n/:step" element={<StepPage />} />
+              <Route path="sertifikat" element={<CertificatePage />} />
+              <Route path="*" element={<Navigate to={base} replace />} />
+            </Route>
+          </Routes>
+        </main>
+      </div>
+    </PuasaContext.Provider>
+  );
+}

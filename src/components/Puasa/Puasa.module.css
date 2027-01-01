@@ -686,3 +686,70 @@
     padding: 30px;
   }
 }
+
+/* ── the admin's preview ── */
+.tryBar {
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  border-bottom: 2px solid var(--gold);
+  color: #fff;
+}
+.tryBar p {
+  flex: 1;
+  min-width: 180px;
+  margin: 0;
+  font-size: 0.92rem;
+}
+.tryBar p b {
+  color: var(--gold);
+  margin-inline-end: 6px;
+}
+.tryTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.tryTools .langs {
+  padding: 0;
+}
+.tryTools .langs button {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+.tryTools .langs .langOn {
+  background: var(--gold);
+  color: #241a05;
+}
+.tryButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.tryButton:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+@media (max-width: 640px) {
+  .tryBar {
+    position: static;
+    justify-content: flex-start;
+  }
+  .tryTools {
+    display: contents;
+  }
+  .tryBar p {
+    order: -1;
+    flex-basis: 100%;
+  }
+}

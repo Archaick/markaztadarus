@@ -4,7 +4,7 @@ import { IconCheck, IconPencil } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { KartuButtons, KartuFrame } from "../Forms/KartuCard";
 import { kartuFileName, useAyat } from "../Forms/kartu";
-import { NS, PUASA, SURAH, phraseOf } from "./puasa";
+import { NS, SURAH, phraseOf } from "./puasa";
 import { usePuasa } from "./puasaData";
 import styles from "./Puasa.module.css";
 
@@ -39,7 +39,7 @@ export function FinishedCard({ n, card, name, unit, maxWidth = 300 }) {
  */
 export default function CardStep({ n, content, ayahText, unit }) {
   const { t } = useTranslation(NS);
-  const { member, saveCard, trip, ayat } = usePuasa();
+  const { member, saveCard, trip, ayat, base } = usePuasa();
   const saved = member.cards?.[n];
   const points = content.steps?.tadabbur?.points || [];
   const [editing, setEditing] = useState(!saved);
@@ -80,11 +80,11 @@ export default function CardStep({ n, content, ayahText, unit }) {
           <IconPencil size={16} /> {t("card.edit")}
         </button>
         {trip.finished ? (
-          <Link to={`${PUASA}/sertifikat`} className={styles.gold}>
+          <Link to={`${base}/sertifikat`} className={styles.gold}>
             {t("certificate.open")}
           </Link>
         ) : (
-          <Link to={nextAyah && ayat[nextAyah.n] ? `${PUASA}/ayat/${nextAyah.n}` : PUASA} className={styles.gold}>
+          <Link to={nextAyah && ayat[nextAyah.n] ? `${base}/ayat/${nextAyah.n}` : base} className={styles.gold}>
             {nextAyah && ayat[nextAyah.n] ? t("nextAyah", { n: nextAyah.n }) : t("toHome")}
           </Link>
         )}

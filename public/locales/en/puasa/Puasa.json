@@ -92,7 +92,8 @@
     "share": "Share",
     "failed": "The certificate could not be made. Try again.",
     "name": "Correct the name on it",
-    "cards": "Your Kartu Tadarus"
+    "cards": "Your Kartu Tadarus",
+    "scan": "Scan the QR code on the certificate to check that it is genuine."
   },
   "admin": {
     "groups": "Groups",
@@ -109,6 +110,7 @@
     "nothingOpen": "No ayah is open yet for: {{who}}. Open them in",
     "noGroups": "No groups yet. Make the first one, then share its link.",
     "closed": "Closed",
+    "open": "Open",
     "copyLink": "Copy link",
     "copyMessage": "Copy invitation message",
     "editGroup": "Edit group",
@@ -148,5 +150,18 @@
     "try": "Try them",
     "addQuestion": "Add a question",
     "noQuestions": "No questions in this step yet."
+  },
+  "preview": {
+    "all": "Preview as a participant",
+    "one": "Preview this ayah",
+    "saveFirst": "Save first to preview",
+    "title": "Preview",
+    "note": "What participants see. Nothing is saved.",
+    "fill": "Complete all",
+    "restart": "Start over",
+    "exit": "Exit",
+    "name": "Sample Participant",
+    "group": "Sample Group",
+    "sample": "Sample words for the card."
   }
 }

@@ -2,7 +2,7 @@ import { Link, Navigate, useParams } from "react-router-dom";
 import { IconArrowLeft, IconBook2, IconBulb, IconCheck, IconHeartHandshake, IconLock, IconMessage2Search, IconVolume } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { useAyahRange } from "../Guru/quranApi";
-import { NS, PUASA, SURAH } from "./puasa";
+import { NS, SURAH } from "./puasa";
 import { usePuasa } from "./puasaData";
 import styles from "./Puasa.module.css";
 
@@ -12,17 +12,17 @@ export const STEP_ICON = { tamhid: IconBulb, tilawah: IconVolume, tafsir: IconBo
 export default function AyahPage() {
   const { n: raw } = useParams();
   const { t, i18n } = useTranslation(NS);
-  const { trip, ayat } = usePuasa();
+  const { trip, ayat, base } = usePuasa();
   const n = Number(raw);
   const state = trip.ayat.find((a) => a.n === n);
   const { ayahs, error, retry } = useAyahRange(SURAH, n, n, i18n.language);
-  if (!state || !state.open || ayat[n] === false) return <Navigate to={PUASA} replace />;
+  if (!state || !state.open || ayat[n] === false) return <Navigate to={base} replace />;
   const nextAyah = trip.ayat[trip.ayat.indexOf(state) + 1];
   const firstOpen = state.steps.findIndex((s) => !s.done);
 
   return (
     <>
-      <Link to={PUASA} className={styles.back}>
+      <Link to={base} className={styles.back}>
         <IconArrowLeft size={18} className={styles.flip} /> {t("back")}
       </Link>
       <section className={`${styles.card} ${styles.verse}`}>
@@ -60,7 +60,7 @@ export default function AyahPage() {
               {shut ? (
                 <div className={`${styles.ayah} ${styles.ayahShut}`}>{inner}</div>
               ) : (
-                <Link to={`${PUASA}/ayat/${n}/${s.key}`} className={`${styles.ayah} ${i === firstOpen ? styles.ayahNow : ""}`}>
+                <Link to={`${base}/ayat/${n}/${s.key}`} className={`${styles.ayah} ${i === firstOpen ? styles.ayahNow : ""}`}>
                   {inner}
                 </Link>
               )}
@@ -70,7 +70,7 @@ export default function AyahPage() {
       </ol>
 
       {state.finished && (
-        <Link to={nextAyah ? (ayat[nextAyah.n] ? `${PUASA}/ayat/${nextAyah.n}` : PUASA) : trip.finished ? `${PUASA}/sertifikat` : PUASA} className={styles.gold}>
+        <Link to={nextAyah ? (ayat[nextAyah.n] ? `${base}/ayat/${nextAyah.n}` : base) : trip.finished ? `${base}/sertifikat` : base} className={styles.gold}>
           {nextAyah ? t("nextAyah", { n: nextAyah.n }) : t("certificate.open")}
         </Link>
       )}

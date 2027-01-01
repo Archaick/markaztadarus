@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, Navigate, Route, Routes, useNavigate, useParams } from "react-router-dom";
+import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams } from "react-router-dom";
 import { Badge, Button, Group, Loader, Modal, Progress, SegmentedControl, Switch, Text, TextInput, Textarea } from "@mantine/core";
 import { IconArrowLeft, IconBook2, IconCheck, IconCopy, IconDownload, IconEye, IconLink, IconMapPin, IconPlayerPlayFilled, IconPlus, IconSearch, IconTrash, IconUsersGroup } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
@@ -17,6 +17,8 @@ import { createGroup, deleteGroup, deleteMember, loadBooklet, notReady, saveAyah
 import { FinishedCard } from "./CardStep";
 import { Certificate } from "./Certificate";
 import Night from "./Night";
+import PuasaPreview from "./PuasaPreview";
+import SchoolScene from "../Supervisi/SchoolScene";
 import { lazy, Suspense } from "react";
 import styles from "./PuasaAdmin.module.css";
 
@@ -57,6 +59,10 @@ export default function PuasaAdmin() {
     },
   ];
   const broken = groups === "error" || ayat === "error";
+  const { pathname } = useLocation();
+  // the participant's own pages, full screen, with nothing saved
+  const trying = pathname.match(/\/coba\/(community|school)(\/|$)/)?.[1];
+  if (trying && Array.isArray(ayat)) return <PuasaPreview key={trying} audience={trying} items={ayat} />;
   return (
     <AppShell brand="Puasa" role={t(isSuperAdmin ? "admin.super" : "admin.admin")} sections={sections} collapseKey="mt.puasaMenu">
       {broken ? (
@@ -106,8 +112,24 @@ function AudienceBadge({ audience }) {
   );
 }
 
+/** A pinned group's place: its city and province, or the country's name. */
+const placeOf = (loc, lang) => {
+  const local = [loc.city, loc.province].filter(Boolean).join(", ");
+  if (local) return local;
+  try {
+    return new Intl.DisplayNames([lang], { type: "region" }).of(loc.country) || loc.country;
+  } catch {
+    return loc.country;
+  }
+};
+
+// a card's cover, as in Tadarus Guru and Anak: a mosque for a community, a school for a
+// school, under a sky picked from its id so that neighbours don't look the same
+const SKIES = ["sunset", "dusk", "night"];
+const sceneOf = (group) => `${group.audience === "school" ? "school" : "mosque"}-${SKIES[[...group.id].reduce((n, c) => n + c.charCodeAt(0), 0) % SKIES.length]}`;
+
 function GroupsPage({ groups, ayat }) {
-  const { t } = useTranslation(NS);
+  const { t, i18n } = useTranslation(NS);
   const [adding, setAdding] = useState(false);
   const list = useMemo(() => [...groups].sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)), [groups]);
   // how many joined each: counted by the server, not read one by one
@@ -148,24 +170,37 @@ function GroupsPage({ groups, ayat }) {
       <ul className={styles.groups}>
         {list.map((group) => (
           <li key={group.id} className={styles.group}>
-            <div>
+            <span className={styles.cover} aria-hidden="true">
+              <SchoolScene id={group.id} scene={sceneOf(group)} />
+            </span>
+            <div className={styles.cardTop}>
+              <span className={styles.code} dir="ltr">
+                {group.code}
+              </span>
+              <Badge variant="light" color={group.active ? "teal.8" : "gray.7"} c={group.active ? "#0b5f46" : "#4a5060"} size="lg" tt="none" className={styles.badge}>
+                {t(group.active ? "admin.open" : "admin.closed")}
+              </Badge>
+            </div>
+            <h2>
+              {/* the link covers the card; the copy button stays above it */}
               <Link to={`${ADMIN}/kelompok/${group.id}`} className={styles.groupName} dir="auto">
                 {group.name}
               </Link>
-              <Group gap={6} mt={6}>
-                <AudienceBadge audience={group.audience} />
-                {!group.active && <Badge color="gray" tt="none">{t("admin.closed")}</Badge>}
-              </Group>
-            </div>
-            <span className={styles.figure}>
-              <b>{counts[group.id] ?? "…"}</b> {t("admin.participants")}
-            </span>
-            <Group gap="xs">
-              <span className={styles.code}>{group.code}</span>
-              <CopyButton value={inviteLink(group.code)} icon={IconLink}>
-                {t("admin.copyLink")}
-              </CopyButton>
+            </h2>
+            {group.location && (
+              <span className={styles.place}>
+                <IconMapPin size={15} /> {placeOf(group.location, i18n.language)}
+              </span>
+            )}
+            <Group gap={6}>
+              <AudienceBadge audience={group.audience} />
+              <Badge variant="light" color={NAVY} size="lg" tt="none" className={styles.badge}>
+                {counts[group.id] ?? "…"} {t("admin.participants")}
+              </Badge>
             </Group>
+            <CopyButton value={inviteLink(group.code)} icon={IconLink} fullWidth className={styles.copy}>
+              {t("admin.copyLink")}
+            </CopyButton>
           </li>
         ))}
       </ul>
@@ -287,7 +322,7 @@ function GroupPage({ groups }) {
             <AudienceBadge audience={group.audience} />
             {group.location && (
               <Badge variant="light" color="gray.7" c="#4a5060" size="lg" tt="none" className={styles.badge} leftSection={<IconMapPin size={12} />}>
-                {[group.location.city, group.location.province || group.location.country].filter(Boolean).join(", ")}
+                {placeOf(group.location, i18n.language)}
               </Badge>
             )}
           </Group>
@@ -426,7 +461,7 @@ function PersonView({ member, group }) {
       )}
       {member.trip.finished && (
         <div className={styles.cardView}>
-          <Certificate uid={member.uid} name={member.name} group={group.name} audience={group.audience} finishedAt={member.finishedAt} />
+          <Certificate uid={member.uid} name={member.name} group={group.name} audience={group.audience} finishedAt={member.finishedAt} code={member.certCode} />
         </div>
       )}
     </>
@@ -477,9 +512,14 @@ function ContentPage({ ayat }) {
       {note && <Text c={note.ok ? "teal" : "red"}>{note.text}</Text>}
       {Object.entries(AUDIENCES).map(([audience, list]) => (
         <section key={audience} className={styles.audience}>
-          <h2>
-            {t(`admin.${audience}`)} <small>{rangeText(audience)}</small>
-          </h2>
+          <div className={styles.listHead}>
+            <h2>
+              {t(`admin.${audience}`)} <small>{rangeText(audience)}</small>
+            </h2>
+            <Button component={Link} to={`${ADMIN}/coba/${audience}`} variant="light" color={NAVY} leftSection={<IconEye size={17} />}>
+              {t("preview.all")}
+            </Button>
+          </div>
           <ul className={styles.people}>
             {list.map((n) => {
               const item = ayat.find((d) => d.id === ayahDocId(audience, n));
@@ -596,9 +636,21 @@ function AyahEditor({ item }) {
           {note && !note.ok && dirty && <Text c="red">{note.text}</Text>}
           {blocked && <Text c="red">{t("admin.mustStayComplete")}</Text>}
         </div>
-        <Button color={NAVY} loading={busy} disabled={!dirty || blocked} onClick={save}>
-          {t("save")}
-        </Button>
+        <Group gap="xs">
+          {/* the preview shows what is saved */}
+          {dirty ? (
+            <Button variant="light" color={NAVY} disabled leftSection={<IconEye size={17} />}>
+              {t("preview.saveFirst")}
+            </Button>
+          ) : (
+            <Button component={Link} to={`${ADMIN}/coba/${item.audience}/ayat/${item.ayah}`} variant="light" color={NAVY} leftSection={<IconEye size={17} />}>
+              {t("preview.one")}
+            </Button>
+          )}
+          <Button color={NAVY} loading={busy} disabled={!dirty || blocked} onClick={save}>
+            {t("save")}
+          </Button>
+        </Group>
       </div>
       <p className={styles.verse} lang="ar" dir="rtl">
         {ayahs[0]?.text}

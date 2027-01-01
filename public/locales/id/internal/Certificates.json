@@ -377,5 +377,8 @@
     "signers": "Tanda tangan dan stempel yang tampil di sertifikat dan halaman verifikasi.",
     "backup": "Simpan atau pulihkan semua data sertifikat."
   },
-  "shellRole": "Admin"
+  "shellRole": "Admin",
+  "puasa": {
+    "badge": "Ayat Puasa"
+  }
 }

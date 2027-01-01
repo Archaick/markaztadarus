@@ -227,6 +227,11 @@ service cloud.firestore {
       allow read: if hasFeature("certificates") || !certificatesSecured();
       allow create, update: if hasFeature("certificates") && audited();
       allow delete: if hasFeature("certificates") && marked("certificates~" + certId);
+      // Tadarus Ayat Puasa: a participant who finished every ayah gets their own, once
+      allow create: if puasaCertificate(certId)
+        && request.resource.data.keys().hasOnly(["uid", "name", "nameAr", "program", "programAr", "lang", "code", "signerIds", "eventDate", "issuedAt", "status", "kind", "number", "description", "createdBy", "createdAt"])
+        && request.resource.data.createdAt == request.time;
+      allow update: if puasaCertificateFollows();
 
       // A picture of page 1 of the Word file stamped with this certificate's
       // QR (the file itself is never stored).
@@ -257,6 +262,9 @@ service cloud.firestore {
       allow create: if hasFeature("certificates") && code.matches("^[A-Z0-9]{4,32}$") && audited();
       allow update: if (hasFeature("certificates") && audited()) || isScan();
       allow delete: if hasFeature("certificates") && marked("certificate_public~" + code);
+      // the copy of a participant's own Tadarus Ayat Puasa certificate, always the same as the record
+      allow create: if puasaPublicCopy(code);
+      allow update: if puasaPublicFollows(code);
     }
 
     match /certificate_meta/{docId} {
@@ -956,7 +964,7 @@ service cloud.firestore {
     }
     function validPuasaMember(uid) {
       let data = request.resource.data;
-      return data.keys().hasOnly(["uid", "email", "name", "groupId", "code", "steps", "cards", "finishedAt", "joinedAt", "updatedAt", "auditId"])
+      return data.keys().hasOnly(["uid", "email", "name", "groupId", "code", "steps", "cards", "finishedAt", "certCode", "joinedAt", "updatedAt", "auditId"])
         && data.uid == uid && data.email == signedInEmail()
         && data.name is string && data.name.size() <= 120
         && data.groupId is string && data.code is string && data.code.size() > 0 && data.code.size() <= 12
@@ -975,10 +983,84 @@ service cloud.firestore {
       return exists(path) && get(path).data.active == true && get(path).data.groupId == request.resource.data.groupId;
     }
 
+    // --- their certificate, in the centre's own QR certificates (code TAP + 8) ---
+    function puasaFinished(member, audience) {
+      let school = member.steps.keys().hasAll([
+          "183-tamhid", "183-tilawah", "183-tafsir", "183-tadabbur", "183-tazkiyah",
+          "184-tamhid", "184-tilawah", "184-tafsir", "184-tadabbur", "184-tazkiyah",
+          "185-tamhid", "185-tilawah", "185-tafsir", "185-tadabbur", "185-tazkiyah",
+          "186-tamhid", "186-tilawah", "186-tafsir", "186-tadabbur", "186-tazkiyah"])
+        && member.cards.keys().hasAll(["183", "184", "185", "186"]);
+      return school && (audience == "school" || (
+        member.steps.keys().hasAll(["187-tamhid", "187-tilawah", "187-tafsir", "187-tadabbur", "187-tazkiyah"])
+        && member.cards.keys().hasAll(["187"])));
+    }
+    // mirrors certificateDetails() in src/components/Puasa/puasa.js
+    function puasaDetails(group) {
+      return group.name + " · QS. Al-Baqarah " + (group.audience == "school" ? "183–186" : "183–187");
+    }
+    function puasaCertificate(code) {
+      let data = request.resource.data;
+      let member = getAfter(puasaMemberPath(request.auth.uid)).data;
+      let group = puasaGroup(member.groupId);
+      return hasVerifiedEmail() && code.matches("^TAP[A-Z0-9]{8}$") && data.code == code
+        && data.uid == request.auth.uid && member.certCode == code
+        && puasaFinished(member, group.audience)
+        && data.name == member.name && data.nameAr == ""
+        && data.program == "Tadarus Ayat Puasa" && data.programAr == "تدارس آيات الصيام"
+        && data.lang == "id" && data.signerIds == [] && data.eventDate == null
+        && data.issuedAt == member.finishedAt && data.status == "valid" && data.kind == "puasa"
+        && data.number.matches("^TAP-1448-" + (group.audience == "school" ? "S" : "M") + "-[0-9]{6}$")
+        && data.description == puasaDetails(group) && data.createdBy == "Tadarus Ayat Puasa";
+    }
+    // afterwards it only follows their name, or the group they finished with; never its status
+    function puasaCertificateFollows() {
+      let data = request.resource.data;
+      let changed = data.diff(resource.data).affectedKeys();
+      let member = getAfter(puasaMemberPath(request.auth.uid)).data;
+      let group = puasaGroup(member.groupId);
+      return hasVerifiedEmail() && resource.data.get("kind", "") == "puasa"
+        && resource.data.get("uid", "") == request.auth.uid
+        && changed.hasOnly(["name", "description", "number", "updatedAt"]) && data.updatedAt == request.time
+        && (!changed.hasAny(["name"]) || data.name == member.name)
+        && (!changed.hasAny(["description", "number"])
+          || (puasaFinished(member, group.audience) && data.description == puasaDetails(group)
+            && data.number.matches("^TAP-1448-" + (group.audience == "school" ? "S" : "M") + "-[0-9]{6}$")));
+    }
+    function puasaRecord(code) {
+      return getAfter(/databases/$(database)/documents/certificates/$(code)).data;
+    }
+    function puasaPublicCopy(code) {
+      let record = puasaRecord(code);
+      return hasVerifiedEmail() && record.get("kind", "") == "puasa" && record.get("uid", "") == request.auth.uid
+        && record.status == "valid"
+        && request.resource.data == {
+             "name": record.name, "nameAr": "", "program": record.program, "programAr": record.programAr,
+             "lang": record.lang, "code": code, "eventDate": null, "issuedAt": record.issuedAt,
+             "signerIds": record.signerIds, "status": "valid", "revokedReason": "", "title": "",
+             "description": record.description, "number": record.number, "kind": "puasa", "designId": ""
+           };
+    }
+    function puasaPublicFollows(code) {
+      let record = puasaRecord(code);
+      let data = request.resource.data;
+      return hasVerifiedEmail() && record.get("kind", "") == "puasa" && record.get("uid", "") == request.auth.uid
+        && data.diff(resource.data).affectedKeys().hasOnly(["name", "description", "number"])
+        && data.name == record.name && data.description == record.description && data.number == record.number;
+    }
+    // the code is written once, together with the certificate itself
+    function puasaCertCodeKept(uid) {
+      let now = request.resource.data.get("certCode", "");
+      let before = resource.data.get("certCode", "");
+      return now == before || (before == "" && puasaRecord(now).uid == uid);
+    }
+
     match /puasa_members/{uid} {
       allow read: if (isSignedIn() && request.auth.uid == uid) || hasFeature("puasa");
-      allow create: if hasVerifiedEmail() && request.auth.uid == uid && validPuasaMember(uid) && puasaJoins();
-      allow update: if hasVerifiedEmail() && request.auth.uid == uid && validPuasaMember(uid)
+      allow create: if hasVerifiedEmail() && request.auth.uid == uid && validPuasaMember(uid) && puasaJoins() && !("certCode" in request.resource.data);
+      allow update: if hasVerifiedEmail() && request.auth.uid == uid && validPuasaMember(uid) && puasaCertCodeKept(uid)
+        && (request.resource.data.get("finishedAt", null) == resource.data.get("finishedAt", null)
+          || request.resource.data.get("finishedAt", null) == request.time)
         && ((request.resource.data.groupId == resource.data.groupId && request.resource.data.code == resource.data.code) || puasaJoins());
       // put back from the recycle bin
       allow create, update: if isSuperAdmin() && audited() && request.resource.data.uid == uid;
