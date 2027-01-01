@@ -21,7 +21,7 @@ const EMPTY = { steps: {}, cards: {} };
 /**
  * /internal/puasa/coba/…: the very pages a participant sees, for the admin to try, hidden ayat
  * included. Progress is kept in memory only: nothing is saved, and leaving forgets it. Every
- * ayah is open; inside one, the five Ts still open in order. The certificate is a marked sample.
+ * ayah and every T is open, in any order (participants still go in order). The certificate is a marked sample.
  */
 export default function PuasaPreview({ audience, items }) {
   const { t, i18n } = useTranslation(NS);

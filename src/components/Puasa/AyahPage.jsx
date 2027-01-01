@@ -12,7 +12,7 @@ export const STEP_ICON = { tamhid: IconBulb, tilawah: IconVolume, tafsir: IconBo
 export default function AyahPage() {
   const { n: raw } = useParams();
   const { t, i18n } = useTranslation(NS);
-  const { trip, ayat, base } = usePuasa();
+  const { trip, ayat, base, preview } = usePuasa();
   const n = Number(raw);
   const state = trip.ayat.find((a) => a.n === n);
   const { ayahs, error, retry } = useAyahRange(SURAH, n, n, i18n.language);
@@ -44,7 +44,8 @@ export default function AyahPage() {
       <ol className={styles.steps}>
         {state.steps.map((s, i) => {
           const Icon = STEP_ICON[s.key];
-          const shut = firstOpen >= 0 && i > firstOpen;
+          // an admin trying the program may open any T straight away
+          const shut = !preview && firstOpen >= 0 && i > firstOpen;
           const inner = (
             <>
               <span className={`${styles.stepIcon} ${s.done ? styles.stepDone : ""}`}>{s.done ? <IconCheck size={22} stroke={3} /> : <Icon size={22} />}</span>

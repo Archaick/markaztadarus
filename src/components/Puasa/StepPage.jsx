@@ -58,11 +58,12 @@ export default function StepPage() {
   const state = trip.ayat.find((a) => a.n === n);
   const i = STEPS.indexOf(step);
   const content = ayat[n];
-  const open = state?.open && i >= 0 && state.steps.slice(0, i).every((s) => s.done);
+  const open = state?.open && i >= 0 && (preview || state.steps.slice(0, i).every((s) => s.done));
   if (!state || i < 0 || content === false || !open) return <Navigate to={state?.open ? `${base}/ayat/${n}` : base} replace />;
   if (!content) return null;
 
   const mine = state.steps[i];
+  const onward = mine.saved || preview; // an admin trying the program need not answer first
   const part = content.steps?.[step] || {};
   const section = asSection(n, step, part);
   const count = part.questions?.length || 0;
@@ -139,13 +140,13 @@ export default function StepPage() {
             {mine.saved ? t("step.again") : t("step.questions", { count })}
           </button>
         )}
-        {mine.saved && after && (
-          <Link to={`${base}/ayat/${n}/${after}`} className={styles.gold}>
+        {onward && after && (
+          <Link to={`${base}/ayat/${n}/${after}`} className={mine.saved ? styles.gold : styles.ghost}>
             {t("step.next", { step: t(`step.${after}`) })}
           </Link>
         )}
       </div>
-      {step === "tazkiyah" && mine.saved && <CardStep n={n} content={content} ayahText={text} unit={trip.ayat.indexOf(state) + 1} />}
+      {step === "tazkiyah" && onward && <CardStep n={n} content={content} ayahText={text} unit={trip.ayat.indexOf(state) + 1} />}
     </>
   );
 }
