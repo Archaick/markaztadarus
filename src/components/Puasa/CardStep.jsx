@@ -4,7 +4,7 @@ import { IconCheck, IconPencil } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { KartuButtons, KartuFrame } from "../Forms/KartuCard";
 import { kartuFileName, useAyat } from "../Forms/kartu";
-import { NS, SURAH, phraseOf } from "./puasa";
+import { NS, SURAH, cardTadabbur, phraseOf } from "./puasa";
 import { usePuasa } from "./puasaData";
 import styles from "./Puasa.module.css";
 
@@ -34,8 +34,8 @@ export function FinishedCard({ n, card, name, unit, maxWidth = 300 }) {
 }
 
 /**
- * The Kartu Tadarus that ends an ayah: one part of the ayah with its tadabbur from the
- * booklet, written in the participant's own words, and what they will do.
+ * The Kartu Tadarus that ends an ayah: the participant chooses a part of the ayah, its
+ * tadabbur comes from the booklet by itself, and they write only their tazkiyah.
  */
 export default function CardStep({ n, content, ayahText, unit }) {
   const { t } = useTranslation(NS);
@@ -45,13 +45,22 @@ export default function CardStep({ n, content, ayahText, unit }) {
   const [editing, setEditing] = useState(!saved);
   const [f, setF] = useState(() => {
     const at = saved ? points.findIndex((p) => (p.from || 0) === saved.from && (p.to || 0) === saved.to) : -1;
-    return { point: at, tadabbur: saved?.tadabbur || "", tazkiyah: saved?.tazkiyah || "" };
+    return { point: at, tazkiyah: saved?.tazkiyah || "" };
   });
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const chosen = points[f.point];
-  const ready = chosen && f.tadabbur.trim() && f.tazkiyah.trim();
+  const tadabbur = cardTadabbur(chosen);
+  const ready = chosen && tadabbur && f.tazkiyah.trim();
   const nextAyah = trip.ayat.find((a) => a.n === n + 1);
+
+  // a tap on a part goes down to its tadabbur (the arrow keys only move between the parts)
+  const words = useRef(null);
+  const goDown = (e) => {
+    if (e.target.tagName === "INPUT") return;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setTimeout(() => words.current?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" }), 60);
+  };
 
   const submit = async (e) => {
     e.preventDefault();
@@ -59,7 +68,7 @@ export default function CardStep({ n, content, ayahText, unit }) {
     setBusy(true);
     setFailed(false);
     try {
-      await saveCard(n, { from: chosen.from || 0, to: chosen.to || 0, meaning: chosen.meaning || "", tadabbur: f.tadabbur.trim(), tazkiyah: f.tazkiyah.trim() });
+      await saveCard(n, { from: chosen.from || 0, to: chosen.to || 0, meaning: chosen.meaning || "", tadabbur, tazkiyah: f.tazkiyah.trim() });
       setEditing(false);
     } catch (err) {
       console.error("Could not save the card:", err);
@@ -100,27 +109,29 @@ export default function CardStep({ n, content, ayahText, unit }) {
           <b>1.</b> {t("card.pick")}
         </legend>
         {points.map((p, i) => (
-          <label key={i} className={`${styles.partRow} ${f.point === i ? styles.partOn : ""}`}>
+          <label key={i} className={`${styles.partRow} ${f.point === i ? styles.partOn : ""}`} onClick={goDown}>
             <input type="radio" name="part" checked={f.point === i} onChange={() => setF({ ...f, point: i })} />
             <span className={styles.partArabic} lang="ar" dir="rtl">
               {p.from ? phraseOf(ayahText, p.from, p.to) || "…" : t("card.whole")}
             </span>
-            {f.point === i && (
-              <span className={styles.partBook} dir="ltr" lang="id">
-                <small>{t("card.book")}</small>
-                <b>{p.q}</b> {p.a}
-              </span>
-            )}
+            {/* some parts share the same words: their question tells them apart */}
+            <span className={styles.partBook} dir="ltr" lang="id">
+              {p.q}
+            </span>
           </label>
         ))}
       </fieldset>
-      <label className={styles.field}>
+      <div ref={words} className={`${styles.field} ${styles.cardWords}`} aria-live="polite">
         <span>
           <b>2.</b> {t("card.tadabbur")}
         </span>
-        <small>{t("card.tadabburHint")}</small>
-        <textarea rows={4} dir="auto" maxLength={MAX} value={f.tadabbur} onChange={(e) => setF({ ...f, tadabbur: e.currentTarget.value })} />
-      </label>
+        <small>{t(chosen ? "card.tadabburHint" : "card.tadabburWait")}</small>
+        {chosen && (
+          <p className={styles.fromBook} dir="ltr" lang="id">
+            {tadabbur}
+          </p>
+        )}
+      </div>
       <label className={styles.field}>
         <span>
           <b>3.</b> {t("card.tazkiyah")}

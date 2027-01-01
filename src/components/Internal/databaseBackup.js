@@ -33,6 +33,7 @@ export const TREE = [
   ["puasa_ayat"],
   ["puasa_members"],
   ["puasa_places"],
+  ["puasa_settings"],
 ];
 
 // The learning platform (/belajar) is backed up apart, from its own page.

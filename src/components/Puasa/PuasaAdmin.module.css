@@ -341,3 +341,21 @@
   flex: none;
   overflow: visible;
 }
+
+/* when Ramadan begins */
+.ramadan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 28px;
+}
+.ramadan > div:first-child {
+  flex: 1 1 260px;
+}
+.ramadanTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 18px;
+}

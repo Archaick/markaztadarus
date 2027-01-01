@@ -2,26 +2,35 @@ import { Link } from "react-router-dom";
 import { IconCertificate, IconCheck, IconChevronRight, IconLock } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { arabicDigits } from "../Guru/quranApi";
-import { NS, rangeText } from "./puasa";
+import { HIJRI_YEAR, NS, rangeText } from "./puasa";
 import { usePuasa } from "./puasaData";
-import Moon, { litFor } from "./Moon";
+import Moon from "./Moon";
+import { Countdown, useRamadan } from "./ramadan";
 import styles from "./Puasa.module.css";
 
 /** The journey: the moon as full as what is done, what comes next, and the ayat in order. */
 export default function PuasaHome() {
   const { t } = useTranslation(NS);
   const { member, group, audience, trip, ayat, base } = usePuasa();
-  const current = trip.ayat.find((a) => a.open && !a.finished);
+  const { open, during, night, moon } = useRamadan();
+  const current = open && trip.ayat.find((a) => a.open && !a.finished);
   const ready = current && ayat[current.n];
   return (
     <>
       <section className={styles.hero}>
-        <Moon lit={litFor(trip.part)} className={styles.moon} label={t("home.moon", { done: trip.done, total: trip.total })} />
+        <Moon {...moon} className={styles.moon} label={t("home.moon")} />
+        {during && <p className={styles.nightNo}>{t("home.night", { n: night, year: HIJRI_YEAR })}</p>}
         <p className={styles.group} dir="auto">
           {group.name}
         </p>
-        <h1 className={styles.hello}>{t(trip.finished ? "home.finished" : trip.done ? "home.again" : "home.hello", { name: member.name.split(" ")[0] })}</h1>
-        <p className={styles.sub}>{trip.finished ? t("home.finishedText") : t("home.progress", { done: trip.done, total: trip.total, range: rangeText(audience) })}</p>
+        <h1 className={styles.hello}>{t(trip.finished ? "home.finished" : open && trip.done ? "home.again" : "home.hello", { name: member.name.split(" ")[0] })}</h1>
+        <p className={styles.sub}>{trip.finished ? t("home.finishedText") : open ? t("home.progress", { done: trip.done, total: trip.total, range: rangeText(audience) }) : t("teaser.joined")}</p>
+        {open && !trip.finished && (
+          <span className={styles.progress} aria-hidden="true">
+            <i style={{ width: `${trip.part * 100}%` }} />
+          </span>
+        )}
+        {!open && <Countdown />}
         {trip.finished ? (
           <Link to={`${base}/sertifikat`} className={`${styles.gold} ${styles.heroButton}`}>
             <IconCertificate size={22} /> {t("certificate.open")}
@@ -39,7 +48,7 @@ export default function PuasaHome() {
         {trip.ayat.map((a) => {
           const loading = ayat[a.n] === undefined;
           const soon = ayat[a.n] === false;
-          const shut = soon || !a.open;
+          const shut = !open || soon || !a.open;
           const inner = (
             <>
               <span className={`${styles.ayahNo} ${a.finished ? styles.ayahDone : ""}`}>
@@ -47,7 +56,7 @@ export default function PuasaHome() {
               </span>
               <span className={styles.ayahText}>
                 <b>{t("home.ayah", { n: a.n })}</b>
-                <small>{loading ? "…" : soon ? t("home.soon") : !a.open ? t("home.locked") : a.finished ? t("home.done") : t("home.steps", { done: a.done, total: a.total })}</small>
+                <small>{!open ? t("teaser.ayah") : loading ? "…" : soon ? t("home.soon") : !a.open ? t("home.locked") : a.finished ? t("home.done") : t("home.steps", { done: a.done, total: a.total })}</small>
                 <span className={styles.dots} aria-hidden="true">
                   {a.steps.map((s) => (
                     <i key={s.key} className={s.done ? styles.dotOn : ""} />

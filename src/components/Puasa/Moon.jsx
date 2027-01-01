@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
 
 // The real Moon, drawn by the phone itself: the seas where they are on the near side, the
-// bright young craters, and the sunlight falling on it for any phase. It starts as the new
-// crescent of Ramadan and fills with each finished step.
+// bright young craters, and the sunlight falling on it for any phase. It is the Moon
+// of the night: a new crescent when Ramadan begins, full in the middle, old at the end.
 
 const RAD = Math.PI / 180;
 // [longitude, latitude, radius, darkness] of the seas as seen from Earth
@@ -71,14 +71,14 @@ function makeSurface() {
   return out;
 }
 
-export function drawMoon(canvas, lit) {
+export function drawMoon(canvas, lit, waning = false) {
   const ctx = canvas.getContext("2d");
   const map = makeSurface();
   const img = ctx.createImageData(SIZE, SIZE);
   const px = img.data;
   const r = SIZE / 2 - 2;
   const phase = Math.acos(2 * Math.min(0.999, Math.max(0.02, lit)) - 1);
-  const lx = Math.sin(phase);
+  const lx = Math.sin(phase) * (waning ? -1 : 1);
   const lz = Math.cos(phase);
   const full = Math.max(0, (lit - 0.8) / 0.2);
   for (let j = 0; j < SIZE; j++) {
@@ -108,13 +108,10 @@ export function drawMoon(canvas, lit) {
 }
 
 /** `lit`: how much of it is in the light, 0 to 1. Turned as it stands over Indonesia at sunset. */
-export default function Moon({ lit = 0.1, className, label }) {
+export default function Moon({ lit = 0.1, waning = false, className, label }) {
   const ref = useRef(null);
   useEffect(() => {
-    if (ref.current) drawMoon(ref.current, lit);
-  }, [lit]);
-  return <canvas ref={ref} width={SIZE} height={SIZE} className={className} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} style={{ transform: `rotate(${Math.round(52 * (1 - lit))}deg)` }} />;
+    if (ref.current) drawMoon(ref.current, lit, waning);
+  }, [lit, waning]);
+  return <canvas ref={ref} width={SIZE} height={SIZE} className={className} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} style={{ transform: `rotate(${Math.round(52 * (1 - lit)) * (waning ? -1 : 1)}deg)` }} />;
 }
-
-/** The part of the Moon in the light for the part of the journey done: a crescent first, full at the end. */
-export const litFor = (part) => 0.11 + 0.89 * Math.min(1, Math.max(0, part));

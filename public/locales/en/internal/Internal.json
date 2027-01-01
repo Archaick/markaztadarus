@@ -338,6 +338,9 @@
           "update": "Edited material or questions",
           "publish": "Opened an ayah to participants",
           "unpublish": "Closed an ayah"
+        },
+        "ramadan": {
+          "update": "Changed the Ramadan date"
         }
       }
     },

@@ -3,7 +3,7 @@ import { db } from "../../../firebaseConfig";
 import { auditedWrite } from "../Internal/audit";
 import { newCode, questionIssues } from "../Belajar/belajarSchema";
 import { cleanLocation } from "../Global/schoolMap";
-import { AYAT, CODES, GROUPS, MEMBERS, PLACES, STEPS, ayahDocId } from "./puasa";
+import { AYAT, CODES, GROUPS, MEMBERS, PLACES, SETTINGS, STEPS, ayahDocId } from "./puasa";
 
 // What an admin of Tadarus Ayat Puasa changes: every write goes into the history, and what
 // is deleted goes to the recycle bin (see Internal/audit.js).
@@ -55,6 +55,13 @@ export async function deleteGroup(user, group) {
     batch.delete(doc(db, GROUPS, group.id));
     markDelete(`${GROUPS}~${group.id}`, group.auditId);
   });
+}
+
+/** When Ramadan begins ("2027-02-08"), how long it is, and whether the program opens before it. */
+export async function saveRamadan(user, { startsOn, days, early }) {
+  await auditedWrite(user, entry("puasa.ramadan.update", "Ramadhan", { startsOn, days, early }), (batch, auditId) =>
+    batch.set(doc(db, SETTINGS, "ramadan"), { startsOn, days, early, auditId, updatedAt: serverTimestamp() })
+  );
 }
 
 export async function deleteMember(user, member) {

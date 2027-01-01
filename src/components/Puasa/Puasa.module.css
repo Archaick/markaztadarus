@@ -631,15 +631,26 @@
   line-height: 1.9;
 }
 .partBook {
-  padding-bottom: 6px;
-  font-size: 0.96rem;
-  line-height: 1.6;
+  color: var(--soft);
+  font-size: 0.95rem;
+  line-height: 1.5;
   text-align: start;
 }
-.partBook small {
-  display: block;
-  color: #7a5a17;
-  font-weight: 800;
+.partOn .partBook {
+  color: var(--ink);
+}
+/* stops below the bar at the top */
+.cardWords {
+  scroll-margin-top: 96px;
+}
+.fromBook {
+  margin: 2px 0 0;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #f7eed7;
+  color: var(--ink);
+  line-height: 1.6;
+  text-align: start;
 }
 
 /* ── the certificate ── */
@@ -752,4 +763,71 @@
     order: -1;
     flex-basis: 100%;
   }
+}
+
+/* ── waiting for Ramadan ── */
+.nightNo {
+  margin: 0;
+  color: #fff;
+  font-weight: 700;
+}
+.progress {
+  display: block;
+  width: min(300px, 80%);
+  height: 8px;
+  margin-top: 4px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.18);
+}
+.progress i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--gold);
+}
+.count {
+  box-sizing: border-box;
+  width: min(400px, 100%);
+  margin: 10px auto 4px;
+  padding: 16px 14px;
+  border-radius: 20px;
+  background: #0f2145;
+  color: #fff;
+  text-align: center;
+}
+.countTitle,
+.countDate {
+  margin: 0;
+}
+.countTitle {
+  color: var(--gold);
+  font-weight: 700;
+}
+.countDate {
+  color: #d5deee;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+.countRow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+.countRow span {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 2px 8px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.09);
+}
+.countRow b {
+  font-size: 1.75rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+.countRow small {
+  color: #d5deee;
+  font-size: 0.8rem;
 }

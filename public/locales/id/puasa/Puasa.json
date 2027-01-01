@@ -38,17 +38,18 @@
   "home": {
     "hello": "Ahlan, {{name}}",
     "again": "Lanjutkan, {{name}}",
-    "progress": "Al-Baqarah {{range}} · {{done}} dari {{total}} langkah. Bulanmu makin penuh di setiap langkah.",
+    "progress": "Al-Baqarah {{range}} · {{done}} dari {{total}} langkah",
     "finished": "Alhamdulillah, {{name}}",
-    "finishedText": "Semua ayat selesai dan bulanmu purnama. Sertifikatmu sudah siap.",
-    "moon": "Bulan: {{done}} dari {{total}} langkah selesai",
+    "finishedText": "Semua ayat selesai. Sertifikatmu sudah siap.",
+    "moon": "Bulan malam ini",
     "start": "Mulai",
     "continue": "Lanjutkan",
     "ayah": "Ayat {{n}}",
     "soon": "Segera dibuka",
     "locked": "Selesaikan ayat sebelumnya dulu",
     "done": "Selesai",
-    "steps": "{{done}} dari {{total}} langkah"
+    "steps": "{{done}} dari {{total}} langkah",
+    "night": "Malam ke-{{n}} Ramadhan {{year}} H"
   },
   "step": {
     "tamhid": "Tamhid",
@@ -73,14 +74,14 @@
     "text": "Satu bagian ayat, tadabburnya, dan amalmu dalam satu kartu.",
     "pick": "Pilih bagian ayat",
     "whole": "Seluruh ayat",
-    "book": "Dari buku",
-    "tadabbur": "Tadabburku",
-    "tadabburHint": "Tulis hikmah bagian ayat itu dengan kalimatmu sendiri.",
+    "tadabbur": "Tadabbur",
+    "tadabburHint": "Terisi otomatis dari buku, sesuai bagian yang kamu pilih.",
     "tazkiyah": "Tazkiyahku",
-    "tazkiyahHint": "Apa yang akan kamu amalkan?",
+    "tazkiyahHint": "Dari tadabbur ini, apa yang akan kamu amalkan?",
     "make": "Buat kartu",
     "done": "Kartumu sudah jadi",
-    "edit": "Ubah tulisan"
+    "edit": "Ubah tulisan",
+    "tadabburWait": "Pilih bagian ayat di atas, tadabburnya muncul di sini."
   },
   "certificate": {
     "title": "Sertifikat",
@@ -162,5 +163,26 @@
     "name": "Peserta Contoh",
     "group": "Kelompok Contoh",
     "sample": "Contoh isian kartu."
+  },
+  "teaser": {
+    "title": "Menuju Ramadhan 1448 H",
+    "days": "hari",
+    "hours": "jam",
+    "minutes": "menit",
+    "seconds": "detik",
+    "date": "1 Ramadhan: {{date}}. Program dibuka malam sebelumnya, saat maghrib.",
+    "register": "Daftar sekarang, lalu mulai bersama di malam pertama.",
+    "joined": "Kamu sudah terdaftar. Kita mulai bersama di malam pertama Ramadhan.",
+    "ayah": "Dibuka di bulan Ramadhan",
+    "join": "Bergabung"
+  },
+  "ramadan": {
+    "title": "Awal Ramadhan",
+    "first": "Tanggal 1 Ramadhan",
+    "length": "Jumlah hari",
+    "openNow": "Buka program sekarang",
+    "waiting": "Peserta bisa bergabung dan melihat hitung mundur. Ayat terbuka otomatis saat maghrib di malam sebelum tanggal ini. Sesuaikan dengan pengumuman pemerintah.",
+    "early": "Program sudah dibuka untuk peserta sebelum Ramadhan.",
+    "begun": "Ramadhan sudah dimulai dan program terbuka untuk peserta."
   }
 }

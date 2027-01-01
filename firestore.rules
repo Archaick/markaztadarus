@@ -1082,6 +1082,16 @@ service cloud.firestore {
            });
       allow delete: if hasFeature("puasa") && marked("puasa_places~" + groupId);
     }
+    // when Ramadan begins, for the countdown on /puasa: public
+    match /puasa_settings/{id} {
+      allow read: if true;
+      allow create, update: if hasFeature("puasa") && audited() && id == "ramadan"
+        && request.resource.data.keys().hasOnly(["startsOn", "days", "early", "auditId", "updatedAt"])
+        && request.resource.data.startsOn is string && request.resource.data.startsOn.matches("^2027-0[12]-[0-3][0-9]$")
+        && request.resource.data.days in [29, 30]
+        && request.resource.data.early is bool;
+      allow delete: if isSuperAdmin() && marked("puasa_settings~" + id);
+    }
     // who is studying now, by group only: no name, and only their own group
     match /puasa_map/{uid} {
       allow read: if true;

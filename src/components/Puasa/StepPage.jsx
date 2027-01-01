@@ -84,7 +84,7 @@ export default function StepPage() {
     else setTimeout(() => (document.getElementById("kartu") || document.body).scrollIntoView({ block: "start" }), 60);
   };
 
-  if (playing) return <Player section={section} title={title} onFinish={finish} onExit={leave} backdrop={<Night part={trip.part} />} />;
+  if (playing) return <Player section={section} title={title} onFinish={finish} onExit={leave} backdrop={<Night />} />;
 
   return (
     <>

@@ -13,10 +13,11 @@ import { TypeCards } from "../Belajar/QuestionTypes";
 import { useAyahRange } from "../Guru/quranApi";
 import Player from "../Guru/Player";
 import { ADMIN, AUDIENCES, AYAT, GROUPS, MEMBERS, NS, QUESTIONS_PER_STEP, STEPS, SURAH, asSection, averageOf, ayahDocId, inviteLink, journey, rangeText } from "./puasa";
-import { createGroup, deleteGroup, deleteMember, loadBooklet, notReady, saveAyah, updateGroup } from "./puasaActions";
+import { createGroup, deleteGroup, deleteMember, loadBooklet, notReady, saveAyah, saveRamadan, updateGroup } from "./puasaActions";
 import { FinishedCard } from "./CardStep";
 import { Certificate } from "./Certificate";
 import Night from "./Night";
+import { nightAt, useRamadanDates } from "./ramadan";
 import PuasaPreview from "./PuasaPreview";
 import SchoolScene from "../Supervisi/SchoolScene";
 import { lazy, Suspense } from "react";
@@ -128,6 +129,56 @@ const placeOf = (loc, lang) => {
 const SKIES = ["sunset", "dusk", "night"];
 const sceneOf = (group) => `${group.audience === "school" ? "school" : "mosque"}-${SKIES[[...group.id].reduce((n, c) => n + c.charCodeAt(0), 0) % SKIES.length]}`;
 
+/** When the program opens by itself: the first night of Ramadan, or at once. */
+function RamadanPanel() {
+  const { t } = useTranslation(NS);
+  const { user } = useAccess();
+  const dates = useRamadanDates();
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [date, setDate] = useState("");
+  const saved = dates?.startsOn || "";
+  useEffect(() => setDate(saved), [saved]);
+  if (!dates) return null;
+  const night = nightAt(Date.now(), dates.startsOn);
+  const save = async (changes) => {
+    setBusy(true);
+    setFailed(false);
+    try {
+      await saveRamadan(user, { ...dates, ...changes });
+    } catch (err) {
+      console.error("Could not save the Ramadan date:", err);
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <section className={`${styles.panel} ${styles.ramadan}`}>
+      <div>
+        <h2>{t("ramadan.title")}</h2>
+        <Text c="dimmed">{t(night >= 1 ? "ramadan.begun" : dates.early ? "ramadan.early" : "ramadan.waiting")}</Text>
+        {failed && <Text c="red">{t("saveFailed")}</Text>}
+      </div>
+      <div className={styles.ramadanTools}>
+        <TextInput type="date" label={t("ramadan.first")} value={date} min="2027-01-25" max="2027-02-20" onChange={(e) => setDate(e.currentTarget.value)} />
+        {date !== saved && (
+          <Button color={NAVY} loading={busy} disabled={!/^2027-0[12]-\d\d$/.test(date)} onClick={() => save({ startsOn: date })}>
+            {t("save")}
+          </Button>
+        )}
+        <div>
+          <Text size="sm" fw={500}>
+            {t("ramadan.length")}
+          </Text>
+          <SegmentedControl disabled={busy} value={String(dates.days)} onChange={(v) => save({ days: Number(v) })} data={["29", "30"]} />
+        </div>
+        {night < 1 && <Switch color="teal" disabled={busy} checked={dates.early} label={t("ramadan.openNow")} onChange={(e) => save({ early: e.currentTarget.checked })} />}
+      </div>
+    </section>
+  );
+}
+
 function GroupsPage({ groups, ayat }) {
   const { t, i18n } = useTranslation(NS);
   const [adding, setAdding] = useState(false);
@@ -161,6 +212,7 @@ function GroupsPage({ groups, ayat }) {
           {t("admin.newGroup")}
         </Button>
       </div>
+      <RamadanPanel />
       {closed.length > 0 && (
         <p className={styles.notice}>
           {t("admin.nothingOpen", { who: closed.map((a) => t(`admin.${a}`)).join(", ") })} <Link to={`${ADMIN}/materi`}>{t("admin.content")}</Link>
@@ -738,7 +790,7 @@ function AyahEditor({ item }) {
           }}
         />
       </Modal>
-      {trying && <Player preview section={asSection(item.ayah, step, { questions: good })} title={`${t(`step.${step}`)} · ${t("home.ayah", { n: item.ayah })}`} onExit={() => setTrying(false)} backdrop={<Night part={0.4} />} />}
+      {trying && <Player preview section={asSection(item.ayah, step, { questions: good })} title={`${t(`step.${step}`)} · ${t("home.ayah", { n: item.ayah })}`} onExit={() => setTrying(false)} backdrop={<Night />} />}
     </>
   );
 }

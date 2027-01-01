@@ -11,6 +11,7 @@ import { IosSteps } from "../Guru/InstallCard";
 import g from "../Guru/Guru.module.css";
 import { NS, PUASA } from "./puasa";
 import { PuasaProvider, usePuasa } from "./puasaData";
+import { Countdown, RamadanProvider, useRamadan } from "./ramadan";
 import Night from "./Night";
 import PuasaHome from "./PuasaHome";
 import AyahPage from "./AyahPage";
@@ -54,7 +55,9 @@ export default function PuasaApp() {
   return (
     <div className={`${g.app} ${styles.app}`} dir={i18n.language.startsWith("ar") ? "rtl" : "ltr"}>
       <InstallProvider app="puasa">
-        <Gate />
+        <RamadanProvider>
+          <Gate />
+        </RamadanProvider>
       </InstallProvider>
     </div>
   );
@@ -63,7 +66,8 @@ export default function PuasaApp() {
 function Gate() {
   const { loading, user } = useAccess();
   const [invite] = useState(readInvite);
-  if (loading) return <Splash />;
+  const ramadan = useRamadan();
+  if (loading || !ramadan) return <Splash />;
   if (!user) return <SignIn />;
   return (
     <PuasaProvider key={user.uid}>
@@ -74,7 +78,8 @@ function Gate() {
 
 function Inside({ invite }) {
   const { t } = useTranslation(NS);
-  const { loading, failed, member, group, trip } = usePuasa();
+  const { loading, failed, member, group } = usePuasa();
+  const { open } = useRamadan();
   const [pending, setPending] = useState(invite);
   const { pathname } = useLocation();
   useEffect(() => {
@@ -103,13 +108,13 @@ function Inside({ invite }) {
   if (invited) return <Join invite={invited} onDone={done} />;
   return (
     <>
-      <Night part={trip.part} />
+      <Night />
       <TopBar />
       <main className={styles.page}>
         <Routes>
           <Route index element={<PuasaHome />} />
-          <Route path="ayat/:n" element={<AyahPage />} />
-          <Route path="ayat/:n/:step" element={<StepPage />} />
+          {open && <Route path="ayat/:n" element={<AyahPage />} />}
+          {open && <Route path="ayat/:n/:step" element={<StepPage />} />}
           <Route path="sertifikat" element={<CertificatePage />} />
           <Route path="nama" element={<NamePage />} />
           <Route path="gabung" element={<Join inside onDone={done} />} />
@@ -123,7 +128,7 @@ function Inside({ invite }) {
 function Splash() {
   return (
     <>
-      <Night part={0} />
+      <Night />
       <div className={g.center}>
         <img src={ICON} alt="" className={styles.splash} />
       </div>
@@ -131,11 +136,12 @@ function Splash() {
   );
 }
 
-/** One card in the middle of the night, with the young moon above it. */
+/** One card in the middle of the night, with the Moon of this night above it. */
 function Frame({ children }) {
+  const { moon } = useRamadan();
   return (
     <>
-      <Night part={0} moon />
+      <Night moon={moon} />
       <LanguagePills corner />
       <div className={`${g.center} ${styles.frame}`}>{children}</div>
     </>
@@ -161,6 +167,7 @@ export function LanguagePills({ corner = false }) {
 
 function SignIn() {
   const { t } = useTranslation(NS);
+  const { open } = useRamadan();
   const { signInWithGoogle } = useAccess();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
@@ -181,6 +188,8 @@ function SignIn() {
         <img src={ICON} alt="" className={styles.logo} />
         <h1 className={styles.title}>Tadarus Ayat Puasa</h1>
         <p className={styles.lead}>{t("signIn.text")}</p>
+        {!open && <Countdown />}
+        {!open && <p className={styles.lead}>{t("teaser.register")}</p>}
         <button type="button" className={styles.gold} disabled={busy} onClick={go}>
           <IconBrandGoogle size={22} /> {t("signIn.google")}
         </button>
@@ -194,6 +203,7 @@ function SignIn() {
 function Join({ first = false, inside = false, invite = "", onDone }) {
   const { t } = useTranslation(NS);
   const { member, group, lookUp, join, leave } = usePuasa();
+  const { open } = useRamadan();
   const { user, signOutUser } = useAccess();
   const navigate = useNavigate();
   const [code, setCode] = useState(invite);
@@ -288,7 +298,7 @@ function Join({ first = false, inside = false, invite = "", onDone }) {
       )}
       {problem && <p className={styles.error}>{t(`join.${problem}`)}</p>}
       <button type="submit" className={styles.gold} disabled={busy || (found ? !name.trim() : code.length < 6)}>
-        {busy ? "…" : t(found ? "join.start" : "join.next")}
+        {busy ? "…" : t(found ? (open ? "join.start" : "teaser.join") : "join.next")}
       </button>
       {first ? (
         <button

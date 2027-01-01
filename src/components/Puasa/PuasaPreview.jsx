@@ -3,8 +3,9 @@ import { Link, Navigate, Route, Routes, useLocation, useNavigate } from "react-r
 import { IconArrowLeft, IconChecks, IconRefresh } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import g from "../Guru/Guru.module.css";
-import { ADMIN, NS, QUESTIONS_PER_STEP, STEPS, ayahDocId, ayatOf, journey, stepKey } from "./puasa";
+import { ADMIN, NS, QUESTIONS_PER_STEP, STEPS, ayahDocId, ayatOf, cardTadabbur, journey, stepKey } from "./puasa";
 import { PuasaContext } from "./puasaData";
+import { RamadanContext, moonOf } from "./ramadan";
 import { LanguagePills } from "./PuasaApp";
 import Night from "./Night";
 import PuasaHome from "./PuasaHome";
@@ -13,6 +14,8 @@ import StepPage from "./StepPage";
 import CertificatePage from "./CertificatePage";
 import styles from "./Puasa.module.css";
 
+// as on the first night of Ramadan, when the program opens
+const FIRST_NIGHT = { night: 1, days: 30, open: true, during: true, moon: moonOf(1) };
 const EMPTY = { steps: {}, cards: {} };
 
 /**
@@ -48,7 +51,7 @@ export default function PuasaPreview({ audience, items }) {
         next.steps[stepKey(n, s)] = { score: QUESTIONS_PER_STEP, max: QUESTIONS_PER_STEP };
       });
       const point = ayat[n]?.steps?.tadabbur?.points?.[0];
-      next.cards[n] = progress.cards[n] || { from: point?.from || 0, to: point?.to || 0, meaning: point?.meaning || "", tadabbur: words, tazkiyah: words };
+      next.cards[n] = progress.cards[n] || { from: point?.from || 0, to: point?.to || 0, meaning: point?.meaning || "", tadabbur: cardTadabbur(point) || words, tazkiyah: words };
     });
     setProgress(next);
     navigate(`${base}/sertifikat`);
@@ -65,45 +68,47 @@ export default function PuasaPreview({ audience, items }) {
   const n = Number(pathname.match(/\/ayat\/(\d+)/)?.[1]);
   const exit = ayat[n] ? `${ADMIN}/materi/${ayahDocId(audience, n)}` : `${ADMIN}/materi`;
   return (
-    <PuasaContext.Provider value={value}>
-      <div className={`${g.app} ${styles.app}`} dir={i18n.language.startsWith("ar") ? "rtl" : "ltr"}>
-        <Night part={value.trip.part} />
-        <header className={`${styles.top} ${styles.tryBar}`}>
-          <Link to={exit} className={styles.tryButton}>
-            <IconArrowLeft size={18} className={styles.flip} /> {t("preview.exit")}
-          </Link>
-          <p>
-            <b>{t("preview.title")}</b> <span>{t("preview.note")}</span>
-          </p>
-          <div className={styles.tryTools}>
-            <button
-              type="button"
-              className={styles.tryButton}
-              onClick={() => {
-                setProgress(EMPTY);
-                navigate(ayat[n] ? `${base}/ayat/${n}` : base);
-              }}
-            >
-              <IconRefresh size={17} /> {t("preview.restart")}
-            </button>
-            <button type="button" className={styles.tryButton} onClick={fill}>
-              <IconChecks size={18} /> {t("preview.fill")}
-            </button>
-            <LanguagePills />
-          </div>
-        </header>
-        <main className={styles.page}>
-          <Routes>
-            <Route path="coba/:audience">
-              <Route index element={<PuasaHome />} />
-              <Route path="ayat/:n" element={<AyahPage />} />
-              <Route path="ayat/:n/:step" element={<StepPage />} />
-              <Route path="sertifikat" element={<CertificatePage />} />
-              <Route path="*" element={<Navigate to={base} replace />} />
-            </Route>
-          </Routes>
-        </main>
-      </div>
-    </PuasaContext.Provider>
+    <RamadanContext.Provider value={FIRST_NIGHT}>
+      <PuasaContext.Provider value={value}>
+        <div className={`${g.app} ${styles.app}`} dir={i18n.language.startsWith("ar") ? "rtl" : "ltr"}>
+          <Night />
+          <header className={`${styles.top} ${styles.tryBar}`}>
+            <Link to={exit} className={styles.tryButton}>
+              <IconArrowLeft size={18} className={styles.flip} /> {t("preview.exit")}
+            </Link>
+            <p>
+              <b>{t("preview.title")}</b> <span>{t("preview.note")}</span>
+            </p>
+            <div className={styles.tryTools}>
+              <button
+                type="button"
+                className={styles.tryButton}
+                onClick={() => {
+                  setProgress(EMPTY);
+                  navigate(ayat[n] ? `${base}/ayat/${n}` : base);
+                }}
+              >
+                <IconRefresh size={17} /> {t("preview.restart")}
+              </button>
+              <button type="button" className={styles.tryButton} onClick={fill}>
+                <IconChecks size={18} /> {t("preview.fill")}
+              </button>
+              <LanguagePills />
+            </div>
+          </header>
+          <main className={styles.page}>
+            <Routes>
+              <Route path="coba/:audience">
+                <Route index element={<PuasaHome />} />
+                <Route path="ayat/:n" element={<AyahPage />} />
+                <Route path="ayat/:n/:step" element={<StepPage />} />
+                <Route path="sertifikat" element={<CertificatePage />} />
+                <Route path="*" element={<Navigate to={base} replace />} />
+              </Route>
+            </Routes>
+          </main>
+        </div>
+      </PuasaContext.Provider>
+    </RamadanContext.Provider>
   );
 }

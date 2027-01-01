@@ -38,17 +38,18 @@
   "home": {
     "hello": "Ahlan, {{name}}",
     "again": "Carry on, {{name}}",
-    "progress": "Al-Baqarah {{range}} · {{done}} of {{total}} steps. Your moon fills with every step.",
+    "progress": "Al-Baqarah {{range}} · {{done}} of {{total}} steps",
     "finished": "Alhamdulillah, {{name}}",
-    "finishedText": "Every ayah is finished and your moon is full. Your certificate is ready.",
-    "moon": "Moon: {{done}} of {{total}} steps done",
+    "finishedText": "Every ayah is finished. Your certificate is ready.",
+    "moon": "Tonight's moon",
     "start": "Start",
     "continue": "Continue",
     "ayah": "Ayah {{n}}",
     "soon": "Opening soon",
     "locked": "Finish the ayah before it first",
     "done": "Finished",
-    "steps": "{{done}} of {{total}} steps"
+    "steps": "{{done}} of {{total}} steps",
+    "night": "Night {{n}} of Ramadan {{year}} H"
   },
   "step": {
     "tamhid": "Tamhid",
@@ -74,14 +75,14 @@
     "text": "One part of the ayah, its tadabbur, and your deed on one card.",
     "pick": "Choose a part of the ayah",
     "whole": "The whole ayah",
-    "book": "From the book",
-    "tadabbur": "My tadabbur",
-    "tadabburHint": "Write the wisdom of that part in your own words.",
+    "tadabbur": "Tadabbur",
+    "tadabburHint": "Filled in from the book for the part you chose.",
     "tazkiyah": "My tazkiyah",
-    "tazkiyahHint": "What will you put into practice?",
+    "tazkiyahHint": "From this tadabbur, what will you put into practice?",
     "make": "Make the card",
     "done": "Your card is ready",
-    "edit": "Change the words"
+    "edit": "Change the words",
+    "tadabburWait": "Choose a part of the ayah above and its tadabbur appears here."
   },
   "certificate": {
     "title": "Certificate",
@@ -163,5 +164,26 @@
     "name": "Sample Participant",
     "group": "Sample Group",
     "sample": "Sample words for the card."
+  },
+  "teaser": {
+    "title": "Until Ramadan 1448 H",
+    "days": "days",
+    "hours": "hours",
+    "minutes": "minutes",
+    "seconds": "seconds",
+    "date": "1 Ramadan: {{date}}. The program opens the evening before, at maghrib.",
+    "register": "Sign up now, then start together on the first night.",
+    "joined": "You are signed up. We start together on the first night of Ramadan.",
+    "ayah": "Opens in Ramadan",
+    "join": "Join"
+  },
+  "ramadan": {
+    "title": "Start of Ramadan",
+    "first": "Date of 1 Ramadan",
+    "length": "Number of days",
+    "openNow": "Open the program now",
+    "waiting": "Participants can join and see the countdown. The ayat open by themselves at maghrib on the evening before this date. Adjust it to the government announcement.",
+    "early": "The program is open to participants before Ramadan.",
+    "begun": "Ramadan has begun and the program is open to participants."
   }
 }

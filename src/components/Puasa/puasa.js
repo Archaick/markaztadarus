@@ -14,6 +14,7 @@ export const CODES = "puasa_codes";
 export const AYAT = "puasa_ayat";
 export const MEMBERS = "puasa_members";
 export const PLACES = "puasa_places"; // public, for Tadarus Global: name and pin only
+export const SETTINGS = "puasa_settings"; // public: when Ramadan begins
 export const MAP = "puasa_map"; // public: who is studying now, by group, never by name
 
 export const SURAH = 2;
@@ -38,6 +39,22 @@ export function phraseOf(text, from, to) {
     .slice(from - 1, to)
     .join(" ")
     .replace(/[\s\u06D6-\u06DC\u06DE\u06E9]+$/u, "");
+}
+
+const CARD_WORDS = 700;
+/** A part's tadabbur from the book, as the card carries it: a very long one ends at a whole sentence. */
+export function cardTadabbur(point) {
+  const text = (point?.a || "").trim();
+  if (text.length <= CARD_WORDS) return text;
+  let out = "";
+  for (const sentence of text.split(/(?<=[.?!]["”’]?)\s+|\n+/)) {
+    if (out.length + sentence.length + 1 > CARD_WORDS) break;
+    out += (out && " ") + sentence;
+  }
+  // "As if Allah says:" without what follows would be left hanging
+  out = out.replace(/\s*[^.?!]*:$/, "");
+  // an admin's text without a full stop: cut at a word
+  return out || `${text.slice(0, CARD_WORDS - 1).replace(/\s+\S*$/, "")}…`;
 }
 
 /** A step as the practice player takes it. */

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import Moon, { litFor } from "./Moon";
+import Moon from "./Moon";
 import styles from "./Puasa.module.css";
 
 // a few faint stars, scattered as in a real sky (never a pattern), still
@@ -41,13 +41,13 @@ function Stars() {
 }
 
 /** The Ramadan night behind everything: dark blue, the last warm light low down, a quiet town. */
-export default function Night({ part, moon = false }) {
+export default function Night({ moon = null }) {
   return (
     <div className={styles.night} aria-hidden="true">
       <Stars />
       {moon && (
         <div className={styles.farMoon}>
-          <Moon lit={litFor(part)} />
+          <Moon {...moon} />
         </div>
       )}
       <svg className={styles.town} viewBox="0 0 1200 190" preserveAspectRatio="xMidYMax slice">

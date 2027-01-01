@@ -338,6 +338,9 @@
           "update": "Mengubah materi atau soal",
           "publish": "Membuka ayat untuk peserta",
           "unpublish": "Menutup ayat"
+        },
+        "ramadan": {
+          "update": "Mengubah tanggal Ramadhan"
         }
       }
     },
