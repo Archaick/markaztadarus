@@ -2,7 +2,7 @@ import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 import markUrl from "../../assets/certificate/mt-mark.svg";
 import { qrWithLogo } from "../Internal/qrWithLogo";
 import { verifyLink } from "../Certify/certSchema";
-import { SIZE as MOON, drawMoon } from "./Moon";
+import { SIZE as MOON, drawMoon, loadMoon } from "./Moon";
 import { HIJRI_YEAR, STEPS, ayatOf, certificateNo, rangeText } from "./puasa";
 import "./certificateFonts.css";
 import styles from "./Certificate.module.css";
@@ -55,7 +55,7 @@ function line(ctx, words, x, y, { size, weight = 600, color = NAVY, family = LAT
 }
 
 /** The certificate itself, in Indonesian and Arabic like the centre's own papers. */
-function paint(canvas, { uid, name, group, audience, date, mark, qr, sample }) {
+function paint(canvas, { uid, name, group, audience, date, mark, qr, ground, sample }) {
   const ctx = canvas.getContext("2d");
   const mid = W / 2;
   ctx.setTransform(SHARP, 0, 0, SHARP, 0, 0);
@@ -88,7 +88,7 @@ function paint(canvas, { uid, name, group, audience, date, mark, qr, sample }) {
   const moon = document.createElement("canvas");
   moon.width = MOON;
   moon.height = MOON;
-  drawMoon(moon, 1);
+  drawMoon(moon, ground, 1);
   ctx.save();
   ctx.shadowColor = "rgba(246, 228, 180, 0.55)";
   ctx.shadowBlur = 60;
@@ -162,8 +162,8 @@ export const Certificate = forwardRef(function Certificate({ uid, name, group, a
     let live = true;
     const el = canvas.current;
     const link = code || sample ? verifyLink(code || "CONTOH") : "";
-    drawn.current = Promise.all([fontsReady(`${name} ${group}`), loadPicture(markUrl), link ? qrWithLogo(link).then(loadPicture) : null]).then(([, mark, qr]) => {
-      if (live) paint(el, { uid, name, group, audience, date, mark, qr, sample });
+    drawn.current = Promise.all([fontsReady(`${name} ${group}`), loadPicture(markUrl), link ? qrWithLogo(link).then(loadPicture) : null, loadMoon()]).then(([, mark, qr, ground]) => {
+      if (live) paint(el, { uid, name, group, audience, date, mark, qr, ground, sample });
     });
     return () => {
       live = false;

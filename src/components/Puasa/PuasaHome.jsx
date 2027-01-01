@@ -5,6 +5,7 @@ import { arabicDigits } from "../Guru/quranApi";
 import { HIJRI_YEAR, NS, rangeText } from "./puasa";
 import { usePuasa } from "./puasaData";
 import Moon from "./Moon";
+import { Mosque } from "./Night";
 import { Countdown, useRamadan } from "./ramadan";
 import styles from "./Puasa.module.css";
 
@@ -18,7 +19,10 @@ export default function PuasaHome() {
   return (
     <>
       <section className={styles.hero}>
-        <Moon {...moon} className={styles.moon} label={t("home.moon")} />
+        <div className={styles.scene}>
+          <Moon {...moon} className={styles.moon} label={t("home.moon")} />
+          <Mosque className={styles.mosque} />
+        </div>
         {during && <p className={styles.nightNo}>{t("home.night", { n: night, year: HIJRI_YEAR })}</p>}
         <p className={styles.group} dir="auto">
           {group.name}

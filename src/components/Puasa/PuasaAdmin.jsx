@@ -792,7 +792,7 @@ function AyahEditor({ item }) {
           }}
         />
       </Modal>
-      {trying && <Player preview section={asSection(item.ayah, step, { questions: good })} title={`${t(`step.${step}`)} · ${t("home.ayah", { n: item.ayah })}`} onExit={() => setTrying(false)} backdrop={<Night />} />}
+      {trying && <Player preview section={asSection(item.ayah, step, { questions: good })} title={`${t(`step.${step}`)} · ${t("home.ayah", { n: item.ayah })}`} onExit={() => setTrying(false)} backdrop={<Night meteors />} />}
     </>
   );
 }

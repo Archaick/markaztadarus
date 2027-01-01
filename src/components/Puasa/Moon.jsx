@@ -1,107 +1,83 @@
 import { useEffect, useRef } from "react";
+import moonMap from "../../assets/imgs/puasa/moon-map.webp";
 
-// The real Moon, drawn by the phone itself: the seas where they are on the near side, the
-// bright young craters, and the sunlight falling on it for any phase. It is the Moon
-// of the night: a new crescent when Ramadan begins, full in the middle, old at the end.
+// The Moon of the night, lit by the phone itself for any phase: a new crescent when Ramadan
+// begins, full in the middle, old at the end. Its ground (the seas and the young craters
+// where they are on the near side) and its relief come from one small picture with three
+// squares side by side: brightness, slope across, slope down.
 
-const RAD = Math.PI / 180;
-// [longitude, latitude, radius, darkness] of the seas as seen from Earth
-const SEAS = [
-  [-16, 33, 19, 1], [17, 27, 11.5, 0.95], [30, 8, 13.5, 0.95], [59, 17, 7.5, 1], [51, -6, 12, 0.85], [35, -15, 6.5, 0.85],
-  [-17, -20, 12, 0.8], [-39, -24, 7, 0.95], [-56, 20, 20, 0.85], [-48, 2, 16, 0.8], [-62, 38, 12, 0.7], [3, 13, 6, 0.7],
-  [-30, 56, 9, 0.6], [-8, 58, 9, 0.6], [14, 57, 9, 0.55], [-25, -8, 11, 0.7],
-];
-// young craters with bright rays
-const RAYS = [[-11, -43, 15], [-20, 10, 8], [-38, 8, 5], [-47, 24, 4], [61, -9, 5]];
+export const SIZE = 512;
+let ground = null;
 
-export const SIZE = 420;
-let surface = null;
-
-function hash(x, y) {
-  const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
-  return s - Math.floor(s);
-}
-function noise(x, y) {
-  const xi = Math.floor(x);
-  const yi = Math.floor(y);
-  const f = (t) => t * t * (3 - 2 * t);
-  const u = f(x - xi);
-  const v = f(y - yi);
-  const a = hash(xi, yi) + (hash(xi + 1, yi) - hash(xi, yi)) * u;
-  const b = hash(xi, yi + 1) + (hash(xi + 1, yi + 1) - hash(xi, yi + 1)) * u;
-  return a + (b - a) * v;
-}
-const cloud = (x, y) => noise(x, y) * 0.5 + noise(x * 2.1, y * 2.1) * 0.27 + noise(x * 4.3, y * 4.3) * 0.15 + noise(x * 9, y * 9) * 0.08;
-const at = ([lon, lat]) => [Math.cos(lat * RAD) * Math.sin(lon * RAD), -Math.sin(lat * RAD), Math.cos(lat * RAD) * Math.cos(lon * RAD)];
-
-/** How bright each point of the near side is, worked out once. */
-function makeSurface() {
-  if (surface) return surface;
-  const out = new Float32Array(SIZE * SIZE);
-  const seas = SEAS.map((s) => [...at(s), s[2] * RAD, s[3]]);
-  const rays = RAYS.map((s) => [...at(s), s[2] * RAD]);
-  const r = SIZE / 2 - 2;
-  for (let j = 0; j < SIZE; j++) {
-    for (let i = 0; i < SIZE; i++) {
-      const x = (i - SIZE / 2) / r;
-      const y = (j - SIZE / 2) / r;
-      const d = x * x + y * y;
-      if (d >= 1) continue;
-      const z = Math.sqrt(1 - d);
-      const rough = cloud(x * 5 + 9, y * 5 + 4);
-      let sea = 0;
-      for (const [sx, sy, sz, sr, dark] of seas) {
-        const angle = Math.acos(Math.min(1, x * sx + y * sy + z * sz));
-        const edge = sr * (0.78 + rough * 0.5);
-        const k = Math.min(1, Math.max(0, (edge - angle) / (sr * 0.34)));
-        sea = Math.max(sea, k * k * (3 - 2 * k) * dark);
-      }
-      let light = 0.8 + (cloud(x * 16, y * 16) - 0.5) * 0.3 + (rough - 0.5) * 0.14;
-      light -= sea * (0.36 + (rough - 0.5) * 0.12);
-      for (const [sx, sy, sz, sr] of rays) {
-        const angle = Math.acos(Math.min(1, x * sx + y * sy + z * sz));
-        const turn = Math.atan2(y - sy, x - sx);
-        const streak = 0.5 + 0.5 * noise(turn * 5 + sr * 90, 3);
-        light += 0.34 * Math.exp(-angle / (sr * 0.42)) * streak;
-      }
-      out[j * SIZE + i] = Math.min(1.08, Math.max(0.2, light));
+/** The Moon's ground, read once. Never fails: without the picture the Moon is smooth. */
+export function loadMoon() {
+  ground ??= (async () => {
+    const light = new Float32Array(SIZE * SIZE).fill(0.8);
+    const across = new Float32Array(SIZE * SIZE);
+    const down = new Float32Array(SIZE * SIZE);
+    try {
+      const img = new Image();
+      img.src = moonMap;
+      await img.decode();
+      const c = document.createElement("canvas");
+      c.width = SIZE * 3;
+      c.height = SIZE;
+      const ctx = c.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0);
+      const px = ctx.getImageData(0, 0, SIZE * 3, SIZE).data;
+      for (let j = 0; j < SIZE; j++)
+        for (let i = 0; i < SIZE; i++) {
+          const k = j * SIZE + i;
+          const o = (j * SIZE * 3 + i) * 4;
+          light[k] = (px[o] / 255) * 1.15;
+          across[k] = ((px[o + SIZE * 4] - 127.5) / 127) * 0.8;
+          down[k] = ((px[o + SIZE * 8] - 127.5) / 127) * 0.8;
+        }
+    } catch (err) {
+      console.error("Could not read the Moon's picture:", err);
+      ground = null; // tried again the next time it is drawn
     }
-  }
-  surface = out;
-  return out;
+    return { light, across, down };
+  })();
+  return ground;
 }
 
-export function drawMoon(canvas, lit, waning = false) {
+export function drawMoon(canvas, { light, across, down }, lit, waning = false) {
   const ctx = canvas.getContext("2d");
-  const map = makeSurface();
   const img = ctx.createImageData(SIZE, SIZE);
   const px = img.data;
-  const r = SIZE / 2 - 2;
+  const r = SIZE / 2 - 1;
   const phase = Math.acos(2 * Math.min(0.999, Math.max(0.02, lit)) - 1);
   const lx = Math.sin(phase) * (waning ? -1 : 1);
   const lz = Math.cos(phase);
+  // a thin crescent is lit from the side; the eye, used to the dark, sees it bright
+  const young = 1 + 1.6 * (1 - lit) ** 6;
   const full = Math.max(0, (lit - 0.8) / 0.2);
   for (let j = 0; j < SIZE; j++) {
     for (let i = 0; i < SIZE; i++) {
-      const x = (i - SIZE / 2) / r;
-      const y = (j - SIZE / 2) / r;
+      const x = (i + 0.5 - SIZE / 2) / r;
+      const y = (j + 0.5 - SIZE / 2) / r;
       const d = Math.sqrt(x * x + y * y);
-      if (d >= 1.006) continue;
+      if (d >= 1.004) continue;
       const z = Math.sqrt(Math.max(0, 1 - d * d));
       const k = j * SIZE + i;
-      const albedo = map[k] || 0.7;
-      const facing = x * lx + z * lz;
-      // the Moon's dust sends light straight back: nearly flat to the edge, a soft line at night's border
-      const sun = facing <= 0 ? 0 : Math.pow(Math.min(1, facing * (2.3 - full * 0.9)), 0.55 - full * 0.25);
-      const o = k * 4;
-      const edge = Math.min(1, Math.max(0, (1.004 - d) * r));
+      // the ground tilts at every crater's wall, which is what shows along night's border
+      const nx = x - across[k];
+      const ny = y - down[k];
+      const facing = Math.max(0, (nx * lx + z * lz) / Math.sqrt(nx * nx + ny * ny + z * z));
+      const over = Math.min(1, Math.max(0, (x * lx + z * lz) * 9 + 0.25));
+      const sun = facing * over;
+      // the Moon's dust sends light straight back: nearly as bright at the edge as in the middle
+      const day = (sun / (sun + Math.max(0.06, z) * 0.9 + 0.001)) * 1.75 * young * (1 - full * 0.72) + full * 0.72;
+      const b = Math.pow(Math.min(1.12, light[k] * day), 0.82) * 0.97;
       // the side in the dark takes the colour of the sky, with a breath of the Earth's own light on it
-      const day = Math.min(1, sun * 3.2);
-      const b = albedo * (0.16 + 0.84 * sun);
-      px[o] = Math.min(255, 255 * b * day + 92 * albedo * (1 - day));
-      px[o + 1] = Math.min(255, 247 * b * day + 110 * albedo * (1 - day));
-      px[o + 2] = Math.min(255, 228 * b * day + 150 * albedo * (1 - day));
-      px[o + 3] = 255 * edge * (day + (1 - day) * 0.24 * (0.5 + 0.5 * z));
+      const shown = Math.min(1, b * 3.2);
+      const dim = light[k] * (1 - shown);
+      const o = k * 4;
+      px[o] = Math.min(255, 255 * b * shown + 96 * dim);
+      px[o + 1] = Math.min(255, 249 * b * shown + 114 * dim);
+      px[o + 2] = Math.min(255, 234 * b * shown + 152 * dim);
+      px[o + 3] = 255 * Math.min(1, Math.max(0, (1.002 - d) * r)) * (shown + (1 - shown) * 0.22 * (0.55 + 0.45 * z));
     }
   }
   ctx.putImageData(img, 0, 0);
@@ -111,7 +87,11 @@ export function drawMoon(canvas, lit, waning = false) {
 export default function Moon({ lit = 0.1, waning = false, className, label }) {
   const ref = useRef(null);
   useEffect(() => {
-    if (ref.current) drawMoon(ref.current, lit, waning);
+    let here = true;
+    loadMoon().then((g) => here && ref.current && drawMoon(ref.current, g, lit, waning));
+    return () => {
+      here = false;
+    };
   }, [lit, waning]);
   return <canvas ref={ref} width={SIZE} height={SIZE} className={className} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} style={{ transform: `rotate(${Math.round(52 * (1 - lit)) * (waning ? -1 : 1)}deg)` }} />;
 }

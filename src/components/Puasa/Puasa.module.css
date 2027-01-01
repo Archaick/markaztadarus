@@ -28,26 +28,66 @@
   inset: 0;
   z-index: -1;
   overflow: hidden;
-  background: linear-gradient(180deg, #071126 0%, #0c1b38 38%, #1a2f55 66%, #3a4468 83%, #7a5f63 95%, #93695c 100%);
+  background:
+    radial-gradient(120% 46% at 50% 100%, rgba(196, 134, 92, 0.3), rgba(120, 92, 110, 0.14) 46%, transparent 72%),
+    linear-gradient(180deg, #040a1a 0%, #08132b 30%, #0e1f42 62%, #1b2f57 84%, #2a3b60 100%);
 }
 .stars {
   position: absolute;
   inset: 0 0 auto;
   width: 100%;
-  height: 74%;
+  height: 86%;
 }
-.town {
+/* the Milky Way's soft light; its stars are drawn over it */
+.milkyWay {
   position: absolute;
-  inset: auto 0 0;
-  width: 100%;
-  height: clamp(90px, 17vh, 170px);
+  top: 42%;
+  left: 50%;
+  width: 190vmax;
+  height: 46vmax;
+  margin: -23vmax 0 0 -95vmax;
+  background: radial-gradient(50% 50%, rgba(140, 164, 220, 0.17), rgba(150, 150, 200, 0.07) 48%, transparent 100%);
+  transform: rotate(-58deg);
 }
-.townFar {
-  fill: #2a3354;
-  opacity: 0.75;
+/* the mosque low behind a page: whole on a phone, its square fading into the dark */
+.farMosque {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: max(128%, 480px);
+  max-width: 900px;
+  height: auto;
+  transform: translateX(-50%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 1%, #000 19%, #000 81%, transparent 99%);
+  mask-image: linear-gradient(90deg, transparent 1%, #000 19%, #000 81%, transparent 99%);
+  opacity: 0.72;
 }
-.townNear {
-  fill: #0b1529;
+/* a shooting star: a fine line that brightens, runs and is gone */
+.meteor {
+  position: absolute;
+  width: var(--tail);
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, rgba(168, 200, 255, 0.35) 45%, #fff);
+  filter: drop-shadow(0 0 5px rgba(190, 215, 255, 0.85));
+  opacity: 0;
+  animation: meteor 1.4s cubic-bezier(0.3, 0.1, 0.6, 1) both;
+}
+@keyframes meteor {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--turn)) translateX(0) scaleX(0.15);
+  }
+  22% {
+    opacity: var(--glow);
+  }
+  60% {
+    opacity: var(--glow);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--turn)) translateX(var(--way)) scaleX(1);
+  }
 }
 .farMoon {
   position: absolute;
@@ -295,12 +335,54 @@
   text-align: center;
   color: #fff;
 }
+/* home: the Moon of the night over the mosque, and the words on its square */
+.scene {
+  position: relative;
+  width: min(100vw, 760px);
+  margin: -6px calc(50% - min(50vw, 380px)) -74px;
+  overflow: hidden;
+  pointer-events: none;
+}
 .moon {
-  width: min(210px, 52vw);
+  position: absolute;
+  top: 14px;
+  left: calc(50% - min(70px, 17vw));
+  width: min(140px, 34vw);
   height: auto;
-  margin: 12px 0 8px;
   border-radius: 50%;
-  filter: drop-shadow(0 0 34px rgba(246, 228, 180, 0.38));
+  filter: drop-shadow(0 0 30px rgba(246, 232, 196, 0.34));
+}
+.mosque {
+  display: block;
+  width: 146%;
+  max-width: none;
+  height: auto;
+  margin: 24px -23% 0;
+  -webkit-mask-image: linear-gradient(#000 74%, transparent 95%), linear-gradient(90deg, transparent 14%, #000 24%, #000 76%, transparent 86%);
+  mask-image: linear-gradient(#000 74%, transparent 95%), linear-gradient(90deg, transparent 14%, #000 24%, #000 76%, transparent 86%);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+.scene ~ * {
+  position: relative;
+}
+@media (min-width: 760px) {
+  /* lower on a computer, so the button to begin is in sight */
+  .scene {
+    width: 520px;
+    margin: -10px calc(50% - 260px) -84px;
+  }
+  .moon {
+    top: 12px;
+    left: calc(50% - 62px);
+    width: 124px;
+  }
+  .mosque {
+    width: 124%;
+    margin: 20px -12% 0;
+  }
 }
 .group {
   margin: 0;
