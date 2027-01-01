@@ -30,11 +30,108 @@
       "text": "Pertama, diwajibkan puasa Asyura. Aisyah radhiyallahu ‘anha berkata: \"Rasulullah ﷺ dahulu memerintahkan untuk berpuasa pada hari Asyura sebelum diwajibkannya puasa Ramadhan. Ketika puasa Ramadhan telah diwajibkan, siapa yang ingin berpuasa pada hari Asyura, silakan berpuasa, dan siapa yang ingin tidak berpuasa, silakan.\" (HR. Bukhari)"
      }
     ],
-    "questions": []
+    "questions": [
+     {
+      "id": "puasa183tam1",
+      "type": "single",
+      "stem": "Kapan dan di mana puasa Ramadhan mulai diwajibkan?",
+      "explanation": "Puasa Ramadhan disyariatkan pada tahun ke-2 setelah Nabi ﷺ hijrah ke Madinah.",
+      "options": [
+       "Sebelum hijrah, di Makkah",
+       "Tahun ke-2 setelah hijrah, di Madinah",
+       "Tahun ke-8 setelah hijrah, di Makkah",
+       "Tahun ke-10 setelah hijrah, di Madinah"
+      ],
+      "correct": [
+       1
+      ]
+     },
+     {
+      "id": "puasa183tam2",
+      "type": "single",
+      "stem": "Apa yang membedakan puasa kita dengan puasa ahlul kitab?",
+      "explanation": "“Perbedaan antara puasa kita dengan puasa ahlul kitab adalah makan sahur.” (HR. Muslim)",
+      "options": [
+       "Membayar fidyah",
+       "Berbuka dengan kurma",
+       "Shalat tarawih",
+       "Makan sahur"
+      ],
+      "correct": [
+       3
+      ]
+     },
+     {
+      "id": "puasa183tam3",
+      "type": "truefalse",
+      "stem": "Setelah puasa Ramadhan diwajibkan, puasa Asyura tetap wajib.",
+      "explanation": "Setelah itu puasa Asyura menjadi pilihan: silakan berpuasa, silakan tidak. (HR. Bukhari)",
+      "options": [
+       "Benar",
+       "Salah"
+      ],
+      "correct": [
+       1
+      ]
+     }
+    ]
    },
    "tilawah": {
     "reading": [],
-    "questions": []
+    "questions": [
+     {
+      "id": "puasa183til1",
+      "type": "match",
+      "stem": "Pasangkan potongan ayat dengan artinya.",
+      "explanation": "",
+      "left": [
+       "يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟",
+       "كُتِبَ عَلَيْكُمُ ٱلصِّيَامُ",
+       "لَعَلَّكُمْ تَتَّقُونَ"
+      ],
+      "right": [
+       "Hai orang-orang yang beriman",
+       "Diwajibkan atas kamu berpuasa",
+       "Agar kamu bertakwa"
+      ],
+      "answer": [
+       0,
+       1,
+       2
+      ]
+     },
+     {
+      "id": "puasa183til2",
+      "type": "fillblank",
+      "stem": "Lengkapi potongan ayat ini: “Hai orang-orang yang beriman, diwajibkan atas kamu berpuasa”",
+      "explanation": "",
+      "sentence": "يَٰٓأَيُّهَا ٱلَّذِينَ __ كُتِبَ عَلَيْكُمُ __",
+      "answers": [
+       "ءَامَنُوا۟",
+       "ٱلصِّيَامُ"
+      ],
+      "decoys": [
+       "ٱلْقُرْءَانُ",
+       "ٱلشَّهْرَ"
+      ]
+     },
+     {
+      "id": "puasa183til3",
+      "type": "order",
+      "stem": "Susun potongan ayat ini: “sebagaimana diwajibkan atas orang-orang sebelum kamu”",
+      "explanation": "",
+      "words": [
+       "كَمَا",
+       "كُتِبَ",
+       "عَلَى",
+       "ٱلَّذِينَ",
+       "مِن",
+       "قَبْلِكُمْ"
+      ],
+      "decoys": [],
+      "dir": "rtl"
+     }
+    ]
    },
    "tafsir": {
     "reading": [
@@ -75,7 +172,55 @@
       "text": "Selain itu, apabila orang kaya merasakan pedihnya lapar, hal itu mendorongnya untuk turut merasakan penderitaan dan membantu orang-orang fakir yang tidak memiliki harta. Ini juga termasuk bagian dari sifat-sifat ketakwaan."
      }
     ],
-    "questions": []
+    "questions": [
+     {
+      "id": "puasa183taf1",
+      "type": "single",
+      "stem": "Apa hikmah puasa yang Allah sebutkan di akhir ayat ini?",
+      "explanation": "Puasa adalah salah satu sebab terbesar yang mengantarkan seseorang kepada ketakwaan.",
+      "options": [
+       "Agar kita terbiasa hemat",
+       "Agar tubuh kita sehat",
+       "Agar kita bertakwa",
+       "Agar kita tahan lapar"
+      ],
+      "correct": [
+       2
+      ]
+     },
+     {
+      "id": "puasa183taf2",
+      "type": "single",
+      "stem": "Siang itu sangat panas. Ahmad sendirian di rumah, tetapi ia tetap tidak minum. Apa yang sedang ia latih?",
+      "explanation": "Ia mampu melakukannya, tetapi meninggalkannya karena tahu bahwa Allah ﷻ melihatnya.",
+      "options": [
+       "Menjaga nama baiknya",
+       "Menghemat air di rumah",
+       "Menguatkan badannya",
+       "Merasa selalu diawasi Allah"
+      ],
+      "correct": [
+       3
+      ]
+     },
+     {
+      "id": "puasa183taf3",
+      "type": "multi",
+      "stem": "Bagaimana puasa mengantarkan kita kepada takwa? Pilih semua yang benar.",
+      "explanation": "Ketiganya disebutkan dalam tafsir ayat ini sebagai bagian dari sifat-sifat ketakwaan.",
+      "options": [
+       "Mempersempit jalan masuk setan",
+       "Membuat kita lebih banyak berbuat taat",
+       "Menggantikan kewajiban yang lain",
+       "Menumbuhkan kepedulian kepada fakir miskin"
+      ],
+      "correct": [
+       0,
+       1,
+       3
+      ]
+     }
+    ]
    },
    "tadabbur": {
     "points": [
@@ -101,7 +246,59 @@
       "meaning": "agar kamu bertakwa"
      }
     ],
-    "questions": []
+    "questions": [
+     {
+      "id": "puasa183tad1",
+      "type": "match",
+      "stem": "Pasangkan potongan ayat dengan hikmahnya.",
+      "explanation": "",
+      "left": [
+       "“Wahai orang-orang yang beriman”",
+       "“Sebagaimana diwajibkan atas orang-orang sebelum kamu”",
+       "“Agar kamu bertakwa”"
+      ],
+      "right": [
+       "Menggerakkan hati untuk menerima perintah",
+       "Meringankan, dan mengajak berlomba dalam ketaatan",
+       "Menjelaskan tujuan puasa"
+      ],
+      "answer": [
+       0,
+       1,
+       2
+      ]
+     },
+     {
+      "id": "puasa183tad2",
+      "type": "single",
+      "stem": "Kata “takwa” berasal dari kata “at-tawaqqi”. Apa maknanya?",
+      "explanation": "Puasa adalah penahanan jiwa, perlindungan dari hal-hal yang diharamkan. Karena itu takwa menjadi tujuannya.",
+      "options": [
+       "Bersabar menghadapi ujian",
+       "Berlomba-lomba dalam kebaikan",
+       "Menahan lapar dan dahaga",
+       "Menjaga diri dan mengambil perlindungan"
+      ],
+      "correct": [
+       3
+      ]
+     },
+     {
+      "id": "puasa183tad3",
+      "type": "single",
+      "stem": "Mengapa puasa terasa lebih ringan setelah tahu umat terdahulu juga diwajibkan berpuasa?",
+      "explanation": "Hal yang sama telah Allah ﷻ wajibkan kepada umat terdahulu, sehingga berat dan sulitnya puasa terasa ringan.",
+      "options": [
+       "Karena puasa kita hanya anjuran",
+       "Karena kita tidak sendiri menjalankannya",
+       "Karena puasa mereka sudah mewakili kita",
+       "Karena puasa kita lebih singkat harinya"
+      ],
+      "correct": [
+       1
+      ]
+     }
+    ]
    },
    "tazkiyah": {
     "reading": [
@@ -118,7 +315,50 @@
       "text": "Saya akan menjadikan Puasa sebagai bagian besar sebab peningkatan ketakwaan saya."
      }
     ],
-    "questions": []
+    "questions": [
+     {
+      "id": "puasa183taz1",
+      "type": "single",
+      "stem": "Kamu sedang asyik dengan ponsel, lalu terdengar ayat: “Wahai orang-orang yang beriman…” Apa sikap terbaikmu?",
+      "explanation": "“Apabila mendengar seruan iman, saya akan langsung memperhatikan dan menaatinya.”",
+      "options": [
+       "Menyimaknya, lalu menaatinya",
+       "Menyimaknya nanti kalau sempat",
+       "Membiarkannya, karena sudah sering mendengar"
+      ],
+      "correct": [
+       0
+      ]
+     },
+     {
+      "id": "puasa183taz2",
+      "type": "single",
+      "stem": "Hari kesepuluh, puasa mulai terasa berat. Kalimat mana yang menguatkan hatimu?",
+      "explanation": "“Saya akan bersabar menjalani puasa, sebab sesungguhnya saya tidak sendiri dalam menjalankannya.”",
+      "options": [
+       "“Tahun depan saja saya sempurnakan.”",
+       "“Saya bersabar. Saya tidak sendiri menjalankannya.”",
+       "“Yang penting saya sudah pernah mencoba.”"
+      ],
+      "correct": [
+       1
+      ]
+     },
+     {
+      "id": "puasa183taz3",
+      "type": "single",
+      "stem": "Di akhir Ramadhan nanti, perubahan apa yang paling kamu harapkan dari puasamu?",
+      "explanation": "“Saya akan menjadikan puasa sebagai bagian besar sebab peningkatan ketakwaan saya.”",
+      "options": [
+       "Takwaku bertambah",
+       "Berat badanku turun",
+       "Pengeluaranku berkurang"
+      ],
+      "correct": [
+       0
+      ]
+     }
+    ]
    }
   }
  },
@@ -137,11 +377,106 @@
       "text": "Kedua, Diberikan Pilihan antara Berpuasa atau Membayar Fidyah. Pada awal diwajibkannya puasa Ramadhan, kaum muslimin yang mampu diberikan pilihan antara berpuasa atau tidak berpuasa dengan membayar fidyah. Allah ﷻ berfirman: \"Dan bagi orang-orang yang berat menjalankannya, jika mereka tidak berpuasa, maka wajib membayar fidyah dengan memberi makan seorang miskin.\" (QS. Al-Baqarah: 184)."
      }
     ],
-    "questions": []
+    "questions": [
+     {
+      "id": "puasa184tam1",
+      "type": "single",
+      "stem": "Pada awal diwajibkannya puasa Ramadhan, apa pilihan bagi muslim yang mampu berpuasa?",
+      "explanation": "Inilah tahap kedua pensyariatan puasa: yang mampu boleh memilih berpuasa atau membayar fidyah.",
+      "options": [
+       "Berpuasa Ramadhan, atau puasa Asyura",
+       "Berpuasa, atau membayar fidyah",
+       "Berpuasa sehari penuh, atau setengah hari",
+       "Berpuasa di Ramadhan, atau di bulan lain"
+      ],
+      "correct": [
+       1
+      ]
+     },
+     {
+      "id": "puasa184tam2",
+      "type": "single",
+      "stem": "Apa bentuk fidyah yang disebutkan dalam ayat ini?",
+      "explanation": "“…maka wajib membayar fidyah dengan memberi makan seorang miskin.” (QS. Al-Baqarah: 184)",
+      "options": [
+       "Bersedekah untuk masjid",
+       "Menyembelih seekor kambing",
+       "Memberi pakaian anak yatim",
+       "Memberi makan seorang miskin"
+      ],
+      "correct": [
+       3
+      ]
+     },
+     {
+      "id": "puasa184tam3",
+      "type": "truefalse",
+      "stem": "Tahap “boleh memilih puasa atau fidyah” datang setelah tahap puasa Asyura.",
+      "explanation": "Tahap pertama: puasa Asyura. Tahap kedua: pilihan antara berpuasa dan membayar fidyah.",
+      "options": [
+       "Benar",
+       "Salah"
+      ],
+      "correct": [
+       0
+      ]
+     }
+    ]
    },
    "tilawah": {
     "reading": [],
-    "questions": []
+    "questions": [
+     {
+      "id": "puasa184til1",
+      "type": "match",
+      "stem": "Pasangkan potongan ayat dengan artinya.",
+      "explanation": "",
+      "left": [
+       "أَيَّامًۭا مَّعْدُودَٰتٍۢ",
+       "فَمَن كَانَ مِنكُم مَّرِيضًا",
+       "طَعَامُ مِسْكِينٍۢ"
+      ],
+      "right": [
+       "Dalam beberapa hari yang tertentu",
+       "Maka barang siapa di antara kamu ada yang sakit",
+       "Memberi makan seorang miskin"
+      ],
+      "answer": [
+       0,
+       1,
+       2
+      ]
+     },
+     {
+      "id": "puasa184til2",
+      "type": "fillblank",
+      "stem": "Lengkapi potongan ayat ini: “Dan berpuasa lebih baik bagimu”",
+      "explanation": "",
+      "sentence": "وَأَن __ __ لَّكُمْ",
+      "answers": [
+       "تَصُومُوا۟",
+       "خَيْرٌۭ"
+      ],
+      "decoys": [
+       "تَتَّقُونَ",
+       "ٱلْيُسْرَ"
+      ]
+     },
+     {
+      "id": "puasa184til3",
+      "type": "order",
+      "stem": "Susun potongan ayat ini: “maka sebanyak hari yang ditinggalkan itu pada hari-hari yang lain”",
+      "explanation": "",
+      "words": [
+       "فَعِدَّةٌۭ",
+       "مِّنْ",
+       "أَيَّامٍ",
+       "أُخَرَ"
+      ],
+      "decoys": [],
+      "dir": "rtl"
+     }
+    ]
    },
    "tafsir": {
     "reading": [
@@ -174,7 +509,54 @@
       "text": "Ada pula yang menafsirkan firman-Nya: “Dan bagi orang-orang yang berat menjalankannya,” sebagai orang-orang yang bersusah payah untuk berpuasa dan merasakan kesulitan yang tak tertanggungkan, seperti orang yang sudah sangat lanjut usia. Mereka wajib membayar fidyah dengan memberi makan seorang miskin untuk setiap hari yang ditinggalkan. Inilah penafsiran yang benar."
      }
     ],
-    "questions": []
+    "questions": [
+     {
+      "id": "puasa184taf1",
+      "type": "single",
+      "stem": "“Beberapa hari yang terhitung.” Apa yang Allah kabarkan dengan kalimat ini?",
+      "explanation": "Puasa hanya berlangsung beberapa hari yang terhitung, yakni sangat sedikit dan mudah dijalani.",
+      "options": [
+       "Hari puasa boleh kita pilih sendiri",
+       "Hari puasa itu sedikit dan mudah dijalani",
+       "Puasa hanya untuk orang yang kuat",
+       "Puasa cukup beberapa hari saja"
+      ],
+      "correct": [
+       1
+      ]
+     },
+     {
+      "id": "puasa184taf2",
+      "type": "single",
+      "stem": "Bu Siti sakit dan tidak berpuasa 4 hari di bulan Ramadhan. Setelah sembuh, berapa hari ia mengqadha?",
+      "explanation": "Jumlah hari yang diqadha sama dengan jumlah hari yang ditinggalkan pada bulan Ramadhan.",
+      "options": [
+       "30 hari",
+       "8 hari",
+       "4 hari",
+       "1 hari"
+      ],
+      "correct": [
+       2
+      ]
+     },
+     {
+      "id": "puasa184taf3",
+      "type": "multi",
+      "stem": "Siapa yang boleh tidak berpuasa, lalu mengqadhanya di hari lain? Pilih semua yang benar.",
+      "explanation": "Sakit dan bepergian biasanya menimbulkan kesulitan, maka Allah ﷻ memberikan keringanan kepada keduanya.",
+      "options": [
+       "Orang yang sakit",
+       "Orang yang bangun kesiangan",
+       "Orang yang sedang dalam perjalanan (safar)",
+       "Orang yang sedang banyak pekerjaan"
+      ],
+      "correct": [
+       0,
+       2
+      ]
+     }
+    ]
    },
    "tadabbur": {
     "points": [
@@ -214,7 +596,57 @@
       "meaning": "Dan berpuasa lebih baik bagimu"
      }
     ],
-    "questions": []
+    "questions": [
+     {
+      "id": "puasa184tad1",
+      "type": "match",
+      "stem": "Pasangkan potongan ayat dengan hikmahnya.",
+      "explanation": "",
+      "left": [
+       "“Beberapa hari tertentu”",
+       "“Barang siapa di antara kamu sakit”",
+       "“Dan berpuasa lebih baik bagimu”"
+      ],
+      "right": [
+       "Menambah percaya diri untuk berpuasa",
+       "Ada keringanan setelah perintah",
+       "Memotivasi agar tetap berusaha berpuasa"
+      ],
+      "answer": [
+       0,
+       1,
+       2
+      ]
+     },
+     {
+      "id": "puasa184tad2",
+      "type": "single",
+      "stem": "Kakek Umar sudah sangat renta dan tidak sanggup lagi berpuasa. Apa keringanan baginya?",
+      "explanation": "Yang sangat berat berpuasa, seperti orang tua renta, memberi makan seorang miskin untuk setiap hari yang ditinggalkan.",
+      "options": [
+       "Meminta anaknya berpuasa untuknya",
+       "Mengqadhanya dua kali lipat",
+       "Membayar fidyah",
+       "Berpuasa sampai waktu zuhur"
+      ],
+      "correct": [
+       2
+      ]
+     },
+     {
+      "id": "puasa184tad3",
+      "type": "truefalse",
+      "stem": "Qadha puasa Ramadhan harus dikerjakan berturut-turut tanpa jeda.",
+      "explanation": "Qadha boleh dikerjakan terpisah-pisah, tanpa harus berturut-turut. Inilah sempurnanya keringanan syariat.",
+      "options": [
+       "Benar",
+       "Salah"
+      ],
+      "correct": [
+       1
+      ]
+     }
+    ]
    },
    "tazkiyah": {
     "reading": [
@@ -243,7 +675,50 @@
       "text": "Saya akan mendahulukan amalan-amalan yang utama dalam Islam, karena itu adalah bukti ketinggian iman."
      }
     ],
-    "questions": []
+    "questions": [
+     {
+      "id": "puasa184taz1",
+      "type": "single",
+      "stem": "Kemarin ada kesempatan berbuat baik yang terlewat. Apa yang kamu lakukan hari ini?",
+      "explanation": "“Jika ada kebaikan yang terlewat, saya akan memanfaatkan hari ini untuk bertaubat dan mengisinya dengan kebaikan.”",
+      "options": [
+       "Bertaubat dan mengisi hari ini dengan kebaikan",
+       "Menunggu Ramadhan berikutnya",
+       "Melupakannya, karena sudah berlalu"
+      ],
+      "correct": [
+       0
+      ]
+     },
+     {
+      "id": "puasa184taz2",
+      "type": "single",
+      "stem": "Temanmu sedang sakit, sehingga ia tidak berpuasa. Apa sikapmu?",
+      "explanation": "“Saya tidak akan membebani orang lain dengan beban yang tidak ia sanggupi.”",
+      "options": [
+       "Mendesaknya agar tetap berpuasa",
+       "Memakluminya dan tidak membebaninya",
+       "Menyindirnya supaya ia malu"
+      ],
+      "correct": [
+       1
+      ]
+     },
+     {
+      "id": "puasa184taz3",
+      "type": "single",
+      "stem": "Apa yang kamu rasakan ketika mengetahui ada keringanan dalam puasa?",
+      "explanation": "“Dengan keringanan ini, saya lebih merasakan lagi kasih sayang Allah ﷻ terhadap hamba-hamba-Nya.”",
+      "options": [
+       "Ada alasan untuk menghindari puasa",
+       "Puasa ternyata tidak terlalu penting",
+       "Allah menyayangi hamba-hamba-Nya"
+      ],
+      "correct": [
+       2
+      ]
+     }
+    ]
    }
   }
  },
@@ -266,11 +741,110 @@
       "text": "Pada tahap ini, hukum yang berlaku adalah: Setelah masuk waktu Isya, mereka tidak boleh lagi makan, minum dan berhubungan suami istri. Juga apabila waktu Maghirib telah tiba dan ia tidur sebelum sempat berbuka puasa, maka saat bangun, ia tidak diperbolehkan makan dan minum hingga keesokan malamnya."
      }
     ],
-    "questions": []
+    "questions": [
+     {
+      "id": "puasa185tam1",
+      "type": "single",
+      "stem": "Apa yang berubah pada tahap ketiga pensyariatan puasa?",
+      "explanation": "“Barang siapa di antara kalian menghadiri bulan tersebut, maka hendaklah ia berpuasa.” (QS. Al-Baqarah: 185)",
+      "options": [
+       "Puasa menjadi anjuran saja",
+       "Pilihan fidyah dihapus, puasa menjadi wajib",
+       "Puasa boleh dikerjakan di bulan lain",
+       "Puasa Ramadhan diganti puasa Asyura"
+      ],
+      "correct": [
+       1
+      ]
+     },
+     {
+      "id": "puasa185tam2",
+      "type": "single",
+      "stem": "Pada tahap ketiga ini, sampai kapan kaum muslimin boleh makan dan minum di malam hari?",
+      "explanation": "Setelah masuk waktu Isya, mereka tidak boleh lagi makan dan minum.",
+      "options": [
+       "Sampai tengah malam",
+       "Sampai waktu sahur",
+       "Sampai terbit fajar",
+       "Sampai masuk waktu Isya"
+      ],
+      "correct": [
+       3
+      ]
+     },
+     {
+      "id": "puasa185tam3",
+      "type": "single",
+      "stem": "Pada tahap ketiga ini, seseorang tertidur di waktu Maghrib sebelum sempat berbuka. Apa hukumnya saat ia bangun?",
+      "explanation": "Ia tidak diperbolehkan makan dan minum hingga keesokan malamnya. Betapa ringannya puasa kita sekarang!",
+      "options": [
+       "Boleh minum saja, tidak boleh makan",
+       "Tidak boleh makan dan minum hingga malam berikutnya",
+       "Boleh makan dan minum hingga fajar",
+       "Cukup membayar fidyah"
+      ],
+      "correct": [
+       1
+      ]
+     }
+    ]
    },
    "tilawah": {
     "reading": [],
-    "questions": []
+    "questions": [
+     {
+      "id": "puasa185til1",
+      "type": "match",
+      "stem": "Pasangkan potongan ayat dengan artinya.",
+      "explanation": "",
+      "left": [
+       "هُدًۭى لِّلنَّاسِ",
+       "وَلِتُكْمِلُوا۟ ٱلْعِدَّةَ",
+       "وَلَعَلَّكُمْ تَشْكُرُونَ"
+      ],
+      "right": [
+       "Sebagai petunjuk bagi manusia",
+       "Dan hendaklah kamu mencukupkan bilangannya",
+       "Supaya kamu bersyukur"
+      ],
+      "answer": [
+       0,
+       1,
+       2
+      ]
+     },
+     {
+      "id": "puasa185til2",
+      "type": "fillblank",
+      "stem": "Lengkapi potongan ayat ini: “Allah menghendaki kemudahan bagimu, dan tidak menghendaki kesukaran bagimu”",
+      "explanation": "",
+      "sentence": "يُرِيدُ ٱللَّهُ بِكُمُ __ وَلَا يُرِيدُ بِكُمُ __",
+      "answers": [
+       "ٱلْيُسْرَ",
+       "ٱلْعُسْرَ"
+      ],
+      "decoys": [
+       "ٱلْعِدَّةَ",
+       "ٱلشَّهْرَ"
+      ]
+     },
+     {
+      "id": "puasa185til3",
+      "type": "order",
+      "stem": "Susun potongan ayat ini: “bulan Ramadhan, bulan yang di dalamnya diturunkan Al-Qur’an”",
+      "explanation": "",
+      "words": [
+       "شَهْرُ",
+       "رَمَضَانَ",
+       "ٱلَّذِىٓ",
+       "أُنزِلَ",
+       "فِيهِ",
+       "ٱلْقُرْءَانُ"
+      ],
+      "decoys": [],
+      "dir": "rtl"
+     }
+    ]
    },
    "tafsir": {
     "reading": [
@@ -315,7 +889,55 @@
       "text": "Hendaklah pula kalian bertakbir ketika Ramadhan berakhir. Termasuk di dalamnya ialah bertakbir sejak melihat hilal Syawal hingga khutbah Ied selesai."
      }
     ],
-    "questions": []
+    "questions": [
+     {
+      "id": "puasa185taf1",
+      "type": "multi",
+      "stem": "Apa saja yang terdapat di dalam Al-Qur’an menurut ayat ini? Pilih semua yang benar.",
+      "explanation": "Al-Qur’an adalah petunjuk, penjelasan kebenaran sejelas-jelasnya, serta pembeda antara yang hak dan yang batil.",
+      "options": [
+       "Petunjuk bagi manusia",
+       "Ramalan nasib setiap orang",
+       "Penjelasan tentang kebenaran",
+       "Pembeda antara yang hak dan yang batil"
+      ],
+      "correct": [
+       0,
+       2,
+       3
+      ]
+     },
+     {
+      "id": "puasa185taf2",
+      "type": "single",
+      "stem": "Mengapa keringanan bagi orang sakit dan musafir disebutkan lagi di ayat ini?",
+      "explanation": "Yang dihapus hanyalah pilihan antara puasa dan fidyah. Keringanan bagi orang sakit dan musafir tetap ada.",
+      "options": [
+       "Karena berlaku bagi semua orang",
+       "Karena ketentuannya berubah",
+       "Agar fidyah kembali menjadi pilihan",
+       "Agar tidak dikira ikut dihapus"
+      ],
+      "correct": [
+       3
+      ]
+     },
+     {
+      "id": "puasa185taf3",
+      "type": "single",
+      "stem": "Kapan kita bertakbir di akhir Ramadhan?",
+      "explanation": "Termasuk bertakbir di akhir Ramadhan: sejak melihat hilal Syawal hingga khutbah Id selesai.",
+      "options": [
+       "Sejak terlihat hilal Syawal hingga khutbah Id selesai",
+       "Sejak malam ke-21 hingga malam Id",
+       "Selama enam hari di bulan Syawal",
+       "Hanya ketika shalat Id"
+      ],
+      "correct": [
+       0
+      ]
+     }
+    ]
    },
    "tadabbur": {
     "points": [
@@ -390,7 +1012,59 @@
       "meaning": "supaya kamu bersyukur"
      }
     ],
-    "questions": []
+    "questions": [
+     {
+      "id": "puasa185tad1",
+      "type": "single",
+      "stem": "Apa kaitan puasa dengan Al-Qur’an?",
+      "explanation": "Dengan pikiran jernih dan hati lembut, seorang muslim mengambil hidayah lebih besar dari Al-Qur’an.",
+      "options": [
+       "Al-Qur’an hanya dibaca ketika berpuasa",
+       "Keduanya hanya kebetulan di bulan yang sama",
+       "Puasa menjernihkan pikiran dan melembutkan hati untuk menerima hidayahnya",
+       "Puasa menggantikan kewajiban mempelajarinya"
+      ],
+      "correct": [
+       2
+      ]
+     },
+     {
+      "id": "puasa185tad2",
+      "type": "match",
+      "stem": "Pasangkan potongan ayat dengan hikmahnya.",
+      "explanation": "",
+      "left": [
+       "“Allah menghendaki kemudahan bagimu”",
+       "“Hendaklah kamu mencukupkan bilangannya”",
+       "“Hendaklah kamu mengagungkan Allah”"
+      ],
+      "right": [
+       "Kesulitan mendatangkan kemudahan",
+       "Puasa disempurnakan sebulan penuh",
+       "Allah berhak diagungkan atas karunia-Nya"
+      ],
+      "answer": [
+       0,
+       1,
+       2
+      ]
+     },
+     {
+      "id": "puasa185tad3",
+      "type": "single",
+      "stem": "Al-Qur’an memberi petunjuk secara umum dan secara rinci. Manakah contoh petunjuk yang rinci?",
+      "explanation": "Petunjuk umum: kisah, nasihat, dan perumpamaan. Petunjuk rinci: batas hukum, kewajiban, larangan, halal dan haram.",
+      "options": [
+       "Penjelasan halal dan haram",
+       "Keadaan-keadaan akhirat",
+       "Perumpamaan-perumpamaan",
+       "Kisah umat terdahulu"
+      ],
+      "correct": [
+       0
+      ]
+     }
+    ]
    },
    "tazkiyah": {
     "reading": [
@@ -435,7 +1109,50 @@
       "text": "Saya akan menambah rasa syukur kepada Allah, khususnya atas hidayah kepada Islam."
      }
     ],
-    "questions": []
+    "questions": [
+     {
+      "id": "puasa185taz1",
+      "type": "single",
+      "stem": "Nabi ﷺ bertadarus Al-Qur’an dengan Jibril di bulan Ramadhan. Bagaimana kamu meneladaninya?",
+      "explanation": "“Saya akan menyisihkan waktu untuk tilawah dan mentadarusi Al-Qur’an di bulan Ramadhan.”",
+      "options": [
+       "Bertadarus kalau ada waktu tersisa",
+       "Cukup mendengarkannya sambil bekerja",
+       "Menyisihkan waktu khusus untuk bertadarus"
+      ],
+      "correct": [
+       2
+      ]
+     },
+     {
+      "id": "puasa185taz2",
+      "type": "single",
+      "stem": "Pekan terakhir Ramadhan, banyak orang mulai sibuk menyiapkan Lebaran. Apa tekadmu?",
+      "explanation": "“Saya akan bersungguh-sungguh untuk menyempurnakan setiap amal yang saya kerjakan.”",
+      "options": [
+       "Merasa cukup, karena hampir selesai",
+       "Menyempurnakan puasa dan amalku sampai akhir",
+       "Mengurangi ibadah supaya tidak lelah"
+      ],
+      "correct": [
+       1
+      ]
+     },
+     {
+      "id": "puasa185taz3",
+      "type": "single",
+      "stem": "Kamu baru saja menyelesaikan sebuah ketaatan. Apa yang hadir di hatimu?",
+      "explanation": "“Saya akan selalu mengagungkan Allah ﷻ dan bersyukur kepada-Nya setiap selesai melaksanakan ketaatan.”",
+      "options": [
+       "Mengagungkan Allah dan bersyukur kepada-Nya",
+       "Bangga, karena lebih rajin dari orang lain",
+       "Lega, karena sudah bebas dari kewajiban"
+      ],
+      "correct": [
+       0
+      ]
+     }
+    ]
    }
   }
  },
@@ -458,11 +1175,107 @@
       "text": "Maka turunlah ayat: “Dan apabila hamba-hamba-Ku bertanya kepadamu wahai Muhammad tentang Aku, maka sesungguhnya Aku dekat.”"
      }
     ],
-    "questions": []
+    "questions": [
+     {
+      "id": "puasa186tam1",
+      "type": "single",
+      "stem": "Ayat ini turun sebagai jawaban atas pertanyaan apa?",
+      "explanation": "Sebagian sahabat bertanya: “Wahai Rasulullah, apakah Tuhan kita dekat… ataukah jauh?”",
+      "options": [
+       "Kapan puasa dimulai",
+       "Berapa hari puasa Ramadhan",
+       "Apakah Allah dekat atau jauh",
+       "Siapa yang membayar fidyah"
+      ],
+      "correct": [
+       2
+      ]
+     },
+     {
+      "id": "puasa186tam2",
+      "type": "single",
+      "stem": "Mengapa para sahabat menanyakan hal itu?",
+      "explanation": "Jika dekat, mereka berdoa dengan suara rendah. Jika jauh, mereka menyeru dengan suara keras.",
+      "options": [
+       "Agar tahu doa yang dibaca saat berbuka",
+       "Agar tahu arah menghadap saat berdoa",
+       "Agar tahu waktu terbaik untuk berdoa",
+       "Agar tahu berdoa dengan suara rendah atau keras"
+      ],
+      "correct": [
+       3
+      ]
+     },
+     {
+      "id": "puasa186tam3",
+      "type": "truefalse",
+      "stem": "Kita harus berseru keras-keras, karena Allah jauh dari kita.",
+      "explanation": "Allah ﷻ menjawab: “…maka sesungguhnya Aku dekat.”",
+      "options": [
+       "Benar",
+       "Salah"
+      ],
+      "correct": [
+       1
+      ]
+     }
+    ]
    },
    "tilawah": {
     "reading": [],
-    "questions": []
+    "questions": [
+     {
+      "id": "puasa186til1",
+      "type": "match",
+      "stem": "Pasangkan potongan ayat dengan artinya.",
+      "explanation": "",
+      "left": [
+       "وَإِذَا سَأَلَكَ عِبَادِى",
+       "فَإِنِّى قَرِيبٌ",
+       "لَعَلَّهُمْ يَرْشُدُونَ"
+      ],
+      "right": [
+       "Dan apabila hamba-hamba-Ku bertanya kepadamu",
+       "Maka sesungguhnya Aku dekat",
+       "Agar mereka selalu berada dalam kebenaran"
+      ],
+      "answer": [
+       0,
+       1,
+       2
+      ]
+     },
+     {
+      "id": "puasa186til2",
+      "type": "fillblank",
+      "stem": "Lengkapi potongan ayat ini: “maka hendaklah mereka memenuhi perintah-Ku dan beriman kepada-Ku”",
+      "explanation": "",
+      "sentence": "__ لِى __ بِى",
+      "answers": [
+       "فَلْيَسْتَجِيبُوا۟",
+       "وَلْيُؤْمِنُوا۟"
+      ],
+      "decoys": [
+       "فَلْيَصُمْهُ",
+       "وَلِتُكْمِلُوا۟"
+      ]
+     },
+     {
+      "id": "puasa186til3",
+      "type": "order",
+      "stem": "Susun potongan ayat ini: “Aku mengabulkan permohonan orang yang berdoa apabila dia berdoa kepada-Ku”",
+      "explanation": "",
+      "words": [
+       "أُجِيبُ",
+       "دَعْوَةَ",
+       "ٱلدَّاعِ",
+       "إِذَا",
+       "دَعَانِ"
+      ],
+      "decoys": [],
+      "dir": "rtl"
+     }
+    ]
    },
    "tafsir": {
     "reading": [
@@ -515,7 +1328,64 @@
       "text": "Selain itu, keimanan kepada Allah dan kepatuhan terhadap perintah-Nya merupakan sebab diperolehnya ilmu serta pemahaman dan kemampuan membedakan antara yang benar dan yang salah. Sebagaimana firman Allah ﷻ: “Wahai orang-orang yang beriman! Jika kamu bertakwa kepada Allah, niscaya Dia akan memberikan kepadamu furqan (kemampuan membedakan antara yang hak dan yang batil).” (QS. Al-Anfal: 29)."
      }
     ],
-    "questions": []
+    "questions": [
+     {
+      "id": "puasa186taf1",
+      "type": "match",
+      "stem": "Pasangkan dengan penjelasannya.",
+      "explanation": "",
+      "left": [
+       "Doa sebagai ibadah",
+       "Doa sebagai permohonan",
+       "Allah dekat dengan seluruh makhluk",
+       "Allah dekat dengan hamba yang berdoa"
+      ],
+      "right": [
+       "Setiap bentuk penghambaan kepada Allah",
+       "Meminta manfaat atau terhindar dari bahaya",
+       "Dengan ilmu-Nya",
+       "Dengan pengabulan doa dan pertolongan"
+      ],
+      "answer": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     {
+      "id": "puasa186taf2",
+      "type": "single",
+      "stem": "Apa yang dapat menghalangi terkabulnya doa?",
+      "explanation": "Allah menjanjikan pengabulan doa selama tidak ada penghalangnya, seperti mengonsumsi makanan haram.",
+      "options": [
+       "Berdoa saat sendirian",
+       "Mengonsumsi makanan haram",
+       "Berdoa berulang-ulang",
+       "Berdoa dengan suara pelan"
+      ],
+      "correct": [
+       1
+      ]
+     },
+     {
+      "id": "puasa186taf3",
+      "type": "multi",
+      "stem": "Apa saja yang mendatangkan terkabulnya doa? Pilih semua yang benar.",
+      "explanation": "Berdoalah dengan hati yang hadir, sambil menaati perintah Allah ﷻ dan beriman kepada-Nya.",
+      "options": [
+       "Suara yang sekeras-kerasnya",
+       "Memenuhi perintah Allah",
+       "Hati yang hadir saat berdoa",
+       "Beriman kepada-Nya"
+      ],
+      "correct": [
+       1,
+       2,
+       3
+      ]
+     }
+    ]
    },
    "tadabbur": {
     "points": [
@@ -555,7 +1425,53 @@
       "meaning": "agar mereka selalu berada dalam kebenaran"
      }
     ],
-    "questions": []
+    "questions": [
+     {
+      "id": "puasa186tad1",
+      "type": "single",
+      "stem": "Allah menyebut mereka yang bertanya “hamba-hamba-Ku”. Apa hikmahnya?",
+      "explanation": "Mereka benar-benar diakui oleh Allah ﷻ sebagai hamba, karena bersungguh-sungguh menghambakan diri.",
+      "options": [
+       "Menunjukkan mereka hidup di zaman Nabi",
+       "Menunjukkan doa mereka sangat banyak",
+       "Menunjukkan mereka tidak pernah salah",
+       "Menunjukkan kelembutan dan kecintaan Allah"
+      ],
+      "correct": [
+       3
+      ]
+     },
+     {
+      "id": "puasa186tad2",
+      "type": "single",
+      "stem": "Mengapa “memenuhi perintah-Ku” disebut lebih dahulu daripada “beriman kepada-Ku”?",
+      "explanation": "Memenuhi perintah Allah dengan ikhlas mendorong bertambah dan mengakarnya iman.",
+      "options": [
+       "Ketaatan yang ikhlas menambah dan menguatkan iman",
+       "Iman cukup disimpan di dalam hati",
+       "Ketaatan lebih mudah daripada iman",
+       "Ketaatan tidak memerlukan iman"
+      ],
+      "correct": [
+       0
+      ]
+     },
+     {
+      "id": "puasa186tad3",
+      "type": "single",
+      "stem": "Ayat tentang doa ini berada di tengah ayat-ayat puasa. Apa kaitannya?",
+      "explanation": "Setelah perintah berpuasa, bertakbir, dan bersyukur, Allah menjanjikan ijabah atas apa yang mereka minta.",
+      "options": [
+       "Doa dapat menggantikan puasa",
+       "Doa hanya diperintahkan saat berpuasa",
+       "Pengabulan doa menjadi balasan atas ibadah mereka",
+       "Doa hanya dikabulkan di bulan Ramadhan"
+      ],
+      "correct": [
+       2
+      ]
+     }
+    ]
    },
    "tazkiyah": {
     "reading": [
@@ -588,7 +1504,50 @@
       "text": "Saya akan terus beramal dan berdoa agar Allah memberikan kepada saya jalan kebenaran dalam segala urusan, dan tidak terjerumus kepada kesalahan."
      }
     ],
-    "questions": []
+    "questions": [
+     {
+      "id": "puasa186taz1",
+      "type": "single",
+      "stem": "Malam sudah larut, hatimu gelisah. Apa yang kamu lakukan setelah mempelajari ayat ini?",
+      "explanation": "“Saya akan memperbanyak berdoa kepada Allah ﷻ karena doa termasuk jalan ibadah yang lurus.”",
+      "options": [
+       "Memendamnya sampai hilang sendiri",
+       "Berdoa, karena Allah sungguh dekat",
+       "Menunggu sampai merasa pantas berdoa"
+      ],
+      "correct": [
+       1
+      ]
+     },
+     {
+      "id": "puasa186taz2",
+      "type": "single",
+      "stem": "Kamu ingin doamu mudah dikabulkan. Apa yang kamu tambah?",
+      "explanation": "“Saya akan menambah ketaatan dan iman kepada Allah agar doa-doa saya mudah terkabul.”",
+      "options": [
+       "Ketaatan dan iman kepada Allah",
+       "Kalimat doa yang lebih indah",
+       "Suara yang lebih keras"
+      ],
+      "correct": [
+       0
+      ]
+     },
+     {
+      "id": "puasa186taz3",
+      "type": "single",
+      "stem": "Kamu membantu membersihkan masjid, tetapi tidak ada yang memuji. Apa sikapmu?",
+      "explanation": "“Saya akan berusaha mengikhlaskan amal saya agar iman saya bertambah setiap selesai dari suatu amal.”",
+      "options": [
+       "Berhenti membantu lain kali",
+       "Tetap ikhlas, agar imanku bertambah",
+       "Menceritakannya supaya orang tahu"
+      ],
+      "correct": [
+       1
+      ]
+     }
+    ]
    }
   }
  },
@@ -611,11 +1570,116 @@
       "text": "Ibnu Abbas radhiyallahu ‘anhuma berkata: “Awalnya, kaum muslimin di zaman Nabi tidak dibolehkan makan, minum dan berhubungan suami istri setelah shalat Isya. Oleh karena itu, dari sejak selesai Isya mereka sudah mulai berpuasa sampai Maghrib esok harinya. Kemudian ada salah seorang yang tergoda sehingga ia menggauli istrinya setelah shalat Isya. Setelah kejadian itu, Allah memberikan keringanan dengan menurunkan surat al-Baqarah ayat 187.” (HR. Abu Daud)"
      }
     ],
-    "questions": []
+    "questions": [
+     {
+      "id": "puasa187tam1",
+      "type": "single",
+      "stem": "Keringanan apa yang datang pada tahap keempat pensyariatan puasa?",
+      "explanation": "Keringanan di malam Ramadhan berlaku mulai terbenamnya matahari hingga terbitnya fajar.",
+      "options": [
+       "Boleh makan dan minum sepanjang malam hingga fajar",
+       "Boleh memilih puasa atau fidyah",
+       "Boleh berpuasa setengah hari",
+       "Boleh memilih bulan untuk berpuasa"
+      ],
+      "correct": [
+       0
+      ]
+     },
+     {
+      "id": "puasa187tam2",
+      "type": "match",
+      "stem": "Pasangkan empat tahapan pensyariatan puasa.",
+      "explanation": "",
+      "left": [
+       "Tahap pertama",
+       "Tahap kedua",
+       "Tahap ketiga",
+       "Tahap keempat"
+      ],
+      "right": [
+       "Puasa Asyura diwajibkan",
+       "Boleh memilih puasa atau fidyah",
+       "Puasa Ramadhan wajib, makan hanya sampai Isya",
+       "Makan dan minum boleh hingga fajar"
+      ],
+      "answer": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     {
+      "id": "puasa187tam3",
+      "type": "truefalse",
+      "stem": "Sekarang, orang yang sudah tidur di malam hari tetap boleh makan sahur.",
+      "explanation": "Keringanan ini berlaku baik seseorang sudah tidur maupun belum, hingga terbitnya fajar.",
+      "options": [
+       "Benar",
+       "Salah"
+      ],
+      "correct": [
+       0
+      ]
+     }
+    ]
    },
    "tilawah": {
     "reading": [],
-    "questions": []
+    "questions": [
+     {
+      "id": "puasa187til1",
+      "type": "match",
+      "stem": "Pasangkan potongan ayat dengan artinya.",
+      "explanation": "",
+      "left": [
+       "وَكُلُوا۟ وَٱشْرَبُوا۟",
+       "تِلْكَ حُدُودُ ٱللَّهِ",
+       "فَلَا تَقْرَبُوهَا"
+      ],
+      "right": [
+       "Dan makan minumlah",
+       "Itulah larangan Allah",
+       "Maka janganlah kamu mendekatinya"
+      ],
+      "answer": [
+       0,
+       1,
+       2
+      ]
+     },
+     {
+      "id": "puasa187til2",
+      "type": "fillblank",
+      "stem": "Lengkapi potongan ayat ini: “sedang kamu beri’tikaf di dalam masjid”",
+      "explanation": "",
+      "sentence": "وَأَنتُمْ __ فِى __",
+      "answers": [
+       "عَٰكِفُونَ",
+       "ٱلْمَسَٰجِدِ"
+      ],
+      "decoys": [
+       "ٱلْفَجْرِ",
+       "حُدُودُ"
+      ]
+     },
+     {
+      "id": "puasa187til3",
+      "type": "order",
+      "stem": "Susun potongan ayat ini: “Kemudian sempurnakanlah puasa itu sampai malam”",
+      "explanation": "",
+      "words": [
+       "ثُمَّ",
+       "أَتِمُّوا۟",
+       "ٱلصِّيَامَ",
+       "إِلَى",
+       "ٱلَّيْلِ"
+      ],
+      "decoys": [],
+      "dir": "rtl"
+     }
+    ]
    },
    "tafsir": {
     "reading": [
@@ -740,7 +1804,54 @@
       "text": "Dengan demikian, penjelasan Allah itu menjadi salah satu sebab yang mendorong mereka untuk bertakwa."
      }
     ],
-    "questions": []
+    "questions": [
+     {
+      "id": "puasa187taf1",
+      "type": "single",
+      "stem": "Apa yang dianjurkan tentang sahur menurut ayat ini?",
+      "explanation": "Allah memerintahkan makan dan minum sebelum terbit fajar. Mengakhirkan sahur sesuai dengan kemudahan dari-Nya.",
+      "options": [
+       "Bersahur segera setelah Isya",
+       "Bersahur, dan mengakhirkan waktunya",
+       "Bersahur hanya bila terasa lapar",
+       "Meninggalkannya agar lebih berpahala"
+      ],
+      "correct": [
+       1
+      ]
+     },
+     {
+      "id": "puasa187taf2",
+      "type": "multi",
+      "stem": "Apa itu i’tikaf? Pilih semua yang benar.",
+      "explanation": "I’tikaf adalah menetap di dalam masjid dan memusatkan diri sepenuhnya untuk beribadah. I’tikaf tidak sah di luar masjid.",
+      "options": [
+       "Berdiam diri di kamar",
+       "Menetap di dalam masjid",
+       "Menyepi di tempat yang jauh",
+       "Memusatkan diri untuk beribadah kepada Allah"
+      ],
+      "correct": [
+       1,
+       3
+      ]
+     },
+     {
+      "id": "puasa187taf3",
+      "type": "single",
+      "stem": "Mengapa “janganlah kamu mendekatinya” lebih tegas daripada “janganlah kamu melakukannya”?",
+      "explanation": "Larangan mendekati mencakup perbuatannya, sekaligus segala sarana yang dapat mengantarkan kepadanya.",
+      "options": [
+       "Karena melarang juga segala jalan menuju ke sana",
+       "Karena melarang hal yang dahulu dibolehkan",
+       "Karena berlaku siang hari saja",
+       "Karena ditujukan bagi yang beri’tikaf saja"
+      ],
+      "correct": [
+       0
+      ]
+     }
+    ]
    },
    "tadabbur": {
     "points": [
@@ -906,7 +2017,53 @@
       "meaning": "supaya mereka bertakwa"
      }
     ],
-    "questions": []
+    "questions": [
+     {
+      "id": "puasa187tad1",
+      "type": "single",
+      "stem": "“Mereka adalah pakaian bagimu, dan kamu adalah pakaian bagi mereka.” Apa maknanya?",
+      "explanation": "Masing-masing bagi pasangannya bagaikan pakaian, karena keduanya saling melekat kuat.",
+      "options": [
+       "Suami dan istri hidup sendiri-sendiri",
+       "Suami dan istri hendaknya berpakaian serasi",
+       "Suami dan istri saling melekat erat, bagaikan pakaian",
+       "Suami wajib membelikan pakaian istrinya"
+      ],
+      "correct": [
+       2
+      ]
+     },
+     {
+      "id": "puasa187tad2",
+      "type": "single",
+      "stem": "Apa maksud “benang putih” dan “benang hitam” dalam ayat ini?",
+      "explanation": "Ada sahabat yang mengikatkan dua benang di kakinya, lalu turunlah “dari waktu fajar” sebagai penjelasan.",
+      "options": [
+       "Pakaian putih dan hitam untuk shalat",
+       "Datangnya siang dan perginya malam di waktu fajar",
+       "Dua helai benang yang diikat di kaki",
+       "Batas waktu berbuka di saat Maghrib"
+      ],
+      "correct": [
+       1
+      ]
+     },
+     {
+      "id": "puasa187tad3",
+      "type": "single",
+      "stem": "Mengapa i’tikaf disebutkan di dalam ayat puasa?",
+      "explanation": "Tujuannya sama: menahan jiwa dari syahwat, mewujudkan takwa, dan menguatkan hubungan dengan Allah ﷻ.",
+      "options": [
+       "I’tikaf dapat menggantikan puasa",
+       "Keduanya harus dilakukan di masjid",
+       "Keduanya hanya dilakukan di siang hari",
+       "Keduanya menahan jiwa untuk mewujudkan takwa"
+      ],
+      "correct": [
+       3
+      ]
+     }
+    ]
    },
    "tazkiyah": {
     "reading": [
@@ -1003,7 +2160,50 @@
       "text": "Saya akan berusaha sebaik mungkin untuk mencapai dan meninggikan derajat takwa di setiap bulan Ramadhan."
      }
     ],
-    "questions": []
+    "questions": [
+     {
+      "id": "puasa187taz1",
+      "type": "single",
+      "stem": "Meja berbuka penuh gorengan, kolak, dan es buah. Bagaimana kamu menikmatinya?",
+      "explanation": "“Saya akan mensyukuri nikmat makan dan minum yang Allah karuniakan tanpa berlebih-lebihan dalam mengkonsumsinya.”",
+      "options": [
+       "Menghabiskan semuanya supaya tidak rugi",
+       "Makan secepatnya, karena lapar seharian",
+       "Bersyukur, dan makan secukupnya"
+      ],
+      "correct": [
+       2
+      ]
+     },
+     {
+      "id": "puasa187taz2",
+      "type": "single",
+      "stem": "Sepuluh malam terakhir Ramadhan telah tiba. Apa rencanamu?",
+      "explanation": "“Saya akan bersungguh-sungguh untuk memperbanyak memasuki masjid di 10 hari terakhir Ramadhan.”",
+      "options": [
+       "Lebih banyak berada di masjid, siang maupun malam",
+       "Beristirahat, karena sudah lelah berpuasa",
+       "Lebih banyak berada di pusat belanja"
+      ],
+      "correct": [
+       0
+      ]
+     },
+     {
+      "id": "puasa187taz3",
+      "type": "single",
+      "stem": "Kamu tahu ada tontonan yang sering menyeretmu kepada maksiat. Apa yang kamu lakukan?",
+      "explanation": "“Saya akan membentengi diri dari tempat-tempat rawan terjadinya maksiat dan bangkitnya nafsu.”",
+      "options": [
+       "Membukanya untuk menguji iman",
+       "Menjauhinya sejak awal",
+       "Menontonnya sebentar saja"
+      ],
+      "correct": [
+       1
+      ]
+     }
+    ]
    }
   }
  },
@@ -1038,11 +2238,108 @@
       "text": "Pertama, diwajibkan puasa Asyura. Aisyah radhiyallahu ‘anha berkata: \"Rasulullah ﷺ dahulu memerintahkan untuk berpuasa pada hari Asyura sebelum diwajibkannya puasa Ramadhan. Ketika puasa Ramadhan telah diwajibkan, siapa yang ingin berpuasa pada hari Asyura, silakan berpuasa, dan siapa yang ingin tidak berpuasa, silakan.\" (HR. Bukhari)"
      }
     ],
-    "questions": []
+    "questions": [
+     {
+      "id": "puasa183tam1",
+      "type": "single",
+      "stem": "Kapan dan di mana puasa Ramadhan mulai diwajibkan?",
+      "explanation": "Puasa Ramadhan disyariatkan pada tahun ke-2 setelah Nabi ﷺ hijrah ke Madinah.",
+      "options": [
+       "Sebelum hijrah, di Makkah",
+       "Tahun ke-2 setelah hijrah, di Madinah",
+       "Tahun ke-8 setelah hijrah, di Makkah",
+       "Tahun ke-10 setelah hijrah, di Madinah"
+      ],
+      "correct": [
+       1
+      ]
+     },
+     {
+      "id": "puasa183tam2",
+      "type": "single",
+      "stem": "Apa yang membedakan puasa kita dengan puasa ahlul kitab?",
+      "explanation": "“Perbedaan antara puasa kita dengan puasa ahlul kitab adalah makan sahur.” (HR. Muslim)",
+      "options": [
+       "Membayar fidyah",
+       "Berbuka dengan kurma",
+       "Shalat tarawih",
+       "Makan sahur"
+      ],
+      "correct": [
+       3
+      ]
+     },
+     {
+      "id": "puasa183tam3",
+      "type": "truefalse",
+      "stem": "Setelah puasa Ramadhan diwajibkan, puasa Asyura tetap wajib.",
+      "explanation": "Setelah itu puasa Asyura menjadi pilihan: silakan berpuasa, silakan tidak. (HR. Bukhari)",
+      "options": [
+       "Benar",
+       "Salah"
+      ],
+      "correct": [
+       1
+      ]
+     }
+    ]
    },
    "tilawah": {
     "reading": [],
-    "questions": []
+    "questions": [
+     {
+      "id": "puasa183til1",
+      "type": "match",
+      "stem": "Pasangkan potongan ayat dengan artinya.",
+      "explanation": "",
+      "left": [
+       "يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟",
+       "كُتِبَ عَلَيْكُمُ ٱلصِّيَامُ",
+       "لَعَلَّكُمْ تَتَّقُونَ"
+      ],
+      "right": [
+       "Hai orang-orang yang beriman",
+       "Diwajibkan atas kamu berpuasa",
+       "Agar kamu bertakwa"
+      ],
+      "answer": [
+       0,
+       1,
+       2
+      ]
+     },
+     {
+      "id": "puasa183til2",
+      "type": "fillblank",
+      "stem": "Lengkapi potongan ayat ini: “Hai orang-orang yang beriman, diwajibkan atas kamu berpuasa”",
+      "explanation": "",
+      "sentence": "يَٰٓأَيُّهَا ٱلَّذِينَ __ كُتِبَ عَلَيْكُمُ __",
+      "answers": [
+       "ءَامَنُوا۟",
+       "ٱلصِّيَامُ"
+      ],
+      "decoys": [
+       "ٱلْقُرْءَانُ",
+       "ٱلشَّهْرَ"
+      ]
+     },
+     {
+      "id": "puasa183til3",
+      "type": "order",
+      "stem": "Susun potongan ayat ini: “sebagaimana diwajibkan atas orang-orang sebelum kamu”",
+      "explanation": "",
+      "words": [
+       "كَمَا",
+       "كُتِبَ",
+       "عَلَى",
+       "ٱلَّذِينَ",
+       "مِن",
+       "قَبْلِكُمْ"
+      ],
+      "decoys": [],
+      "dir": "rtl"
+     }
+    ]
    },
    "tafsir": {
     "reading": [
@@ -1083,7 +2380,55 @@
       "text": "Selain itu, apabila orang kaya merasakan pedihnya lapar, hal itu mendorongnya untuk turut merasakan penderitaan dan membantu orang-orang fakir yang tidak memiliki harta. Ini juga termasuk bagian dari sifat-sifat ketakwaan."
      }
     ],
-    "questions": []
+    "questions": [
+     {
+      "id": "puasa183taf1",
+      "type": "single",
+      "stem": "Apa hikmah puasa yang Allah sebutkan di akhir ayat ini?",
+      "explanation": "Puasa adalah salah satu sebab terbesar yang mengantarkan seseorang kepada ketakwaan.",
+      "options": [
+       "Agar kita terbiasa hemat",
+       "Agar tubuh kita sehat",
+       "Agar kita bertakwa",
+       "Agar kita tahan lapar"
+      ],
+      "correct": [
+       2
+      ]
+     },
+     {
+      "id": "puasa183taf2",
+      "type": "single",
+      "stem": "Siang itu sangat panas. Ahmad sendirian di rumah, tetapi ia tetap tidak minum. Apa yang sedang ia latih?",
+      "explanation": "Ia mampu melakukannya, tetapi meninggalkannya karena tahu bahwa Allah ﷻ melihatnya.",
+      "options": [
+       "Menjaga nama baiknya",
+       "Menghemat air di rumah",
+       "Menguatkan badannya",
+       "Merasa selalu diawasi Allah"
+      ],
+      "correct": [
+       3
+      ]
+     },
+     {
+      "id": "puasa183taf3",
+      "type": "multi",
+      "stem": "Bagaimana puasa mengantarkan kita kepada takwa? Pilih semua yang benar.",
+      "explanation": "Ketiganya disebutkan dalam tafsir ayat ini sebagai bagian dari sifat-sifat ketakwaan.",
+      "options": [
+       "Mempersempit jalan masuk setan",
+       "Membuat kita lebih banyak berbuat taat",
+       "Menggantikan kewajiban yang lain",
+       "Menumbuhkan kepedulian kepada fakir miskin"
+      ],
+      "correct": [
+       0,
+       1,
+       3
+      ]
+     }
+    ]
    },
    "tadabbur": {
     "points": [
@@ -1109,7 +2454,59 @@
       "meaning": "agar kamu bertakwa"
      }
     ],
-    "questions": []
+    "questions": [
+     {
+      "id": "puasa183tad1",
+      "type": "match",
+      "stem": "Pasangkan potongan ayat dengan hikmahnya.",
+      "explanation": "",
+      "left": [
+       "“Wahai orang-orang yang beriman”",
+       "“Sebagaimana diwajibkan atas orang-orang sebelum kamu”",
+       "“Agar kamu bertakwa”"
+      ],
+      "right": [
+       "Menggerakkan hati untuk menerima perintah",
+       "Meringankan, dan mengajak berlomba dalam ketaatan",
+       "Menjelaskan tujuan puasa"
+      ],
+      "answer": [
+       0,
+       1,
+       2
+      ]
+     },
+     {
+      "id": "puasa183tad2",
+      "type": "single",
+      "stem": "Kata “takwa” berasal dari kata “at-tawaqqi”. Apa maknanya?",
+      "explanation": "Puasa adalah penahanan jiwa, perlindungan dari hal-hal yang diharamkan. Karena itu takwa menjadi tujuannya.",
+      "options": [
+       "Bersabar menghadapi ujian",
+       "Berlomba-lomba dalam kebaikan",
+       "Menahan lapar dan dahaga",
+       "Menjaga diri dan mengambil perlindungan"
+      ],
+      "correct": [
+       3
+      ]
+     },
+     {
+      "id": "puasa183tad3",
+      "type": "single",
+      "stem": "Mengapa puasa terasa lebih ringan setelah tahu umat terdahulu juga diwajibkan berpuasa?",
+      "explanation": "Hal yang sama telah Allah ﷻ wajibkan kepada umat terdahulu, sehingga berat dan sulitnya puasa terasa ringan.",
+      "options": [
+       "Karena puasa kita hanya anjuran",
+       "Karena kita tidak sendiri menjalankannya",
+       "Karena puasa mereka sudah mewakili kita",
+       "Karena puasa kita lebih singkat harinya"
+      ],
+      "correct": [
+       1
+      ]
+     }
+    ]
    },
    "tazkiyah": {
     "reading": [
@@ -1126,7 +2523,50 @@
       "text": "Saya akan menjadikan Puasa sebagai bagian besar sebab peningkatan ketakwaan saya."
      }
     ],
-    "questions": []
+    "questions": [
+     {
+      "id": "puasa183taz1",
+      "type": "single",
+      "stem": "Kamu sedang asyik dengan ponsel, lalu terdengar ayat: “Wahai orang-orang yang beriman…” Apa sikap terbaikmu?",
+      "explanation": "“Apabila mendengar seruan iman, saya akan langsung memperhatikan dan menaatinya.”",
+      "options": [
+       "Menyimaknya, lalu menaatinya",
+       "Menyimaknya nanti kalau sempat",
+       "Membiarkannya, karena sudah sering mendengar"
+      ],
+      "correct": [
+       0
+      ]
+     },
+     {
+      "id": "puasa183taz2",
+      "type": "single",
+      "stem": "Hari kesepuluh, puasa mulai terasa berat. Kalimat mana yang menguatkan hatimu?",
+      "explanation": "“Saya akan bersabar menjalani puasa, sebab sesungguhnya saya tidak sendiri dalam menjalankannya.”",
+      "options": [
+       "“Tahun depan saja saya sempurnakan.”",
+       "“Saya bersabar. Saya tidak sendiri menjalankannya.”",
+       "“Yang penting saya sudah pernah mencoba.”"
+      ],
+      "correct": [
+       1
+      ]
+     },
+     {
+      "id": "puasa183taz3",
+      "type": "single",
+      "stem": "Di akhir Ramadhan nanti, perubahan apa yang paling kamu harapkan dari puasamu?",
+      "explanation": "“Saya akan menjadikan puasa sebagai bagian besar sebab peningkatan ketakwaan saya.”",
+      "options": [
+       "Takwaku bertambah",
+       "Berat badanku turun",
+       "Pengeluaranku berkurang"
+      ],
+      "correct": [
+       0
+      ]
+     }
+    ]
    }
   }
  },
@@ -1145,11 +2585,106 @@
       "text": "Kedua, Diberikan Pilihan antara Berpuasa atau Membayar Fidyah. Pada awal diwajibkannya puasa Ramadhan, kaum muslimin yang mampu diberikan pilihan antara berpuasa atau tidak berpuasa dengan membayar fidyah. Allah ﷻ berfirman: \"Dan bagi orang-orang yang berat menjalankannya, jika mereka tidak berpuasa, maka wajib membayar fidyah dengan memberi makan seorang miskin.\" (QS. Al-Baqarah: 184)."
      }
     ],
-    "questions": []
+    "questions": [
+     {
+      "id": "puasa184tam1",
+      "type": "single",
+      "stem": "Pada awal diwajibkannya puasa Ramadhan, apa pilihan bagi muslim yang mampu berpuasa?",
+      "explanation": "Inilah tahap kedua pensyariatan puasa: yang mampu boleh memilih berpuasa atau membayar fidyah.",
+      "options": [
+       "Berpuasa Ramadhan, atau puasa Asyura",
+       "Berpuasa, atau membayar fidyah",
+       "Berpuasa sehari penuh, atau setengah hari",
+       "Berpuasa di Ramadhan, atau di bulan lain"
+      ],
+      "correct": [
+       1
+      ]
+     },
+     {
+      "id": "puasa184tam2",
+      "type": "single",
+      "stem": "Apa bentuk fidyah yang disebutkan dalam ayat ini?",
+      "explanation": "“…maka wajib membayar fidyah dengan memberi makan seorang miskin.” (QS. Al-Baqarah: 184)",
+      "options": [
+       "Bersedekah untuk masjid",
+       "Menyembelih seekor kambing",
+       "Memberi pakaian anak yatim",
+       "Memberi makan seorang miskin"
+      ],
+      "correct": [
+       3
+      ]
+     },
+     {
+      "id": "puasa184tam3",
+      "type": "truefalse",
+      "stem": "Tahap “boleh memilih puasa atau fidyah” datang setelah tahap puasa Asyura.",
+      "explanation": "Tahap pertama: puasa Asyura. Tahap kedua: pilihan antara berpuasa dan membayar fidyah.",
+      "options": [
+       "Benar",
+       "Salah"
+      ],
+      "correct": [
+       0
+      ]
+     }
+    ]
    },
    "tilawah": {
     "reading": [],
-    "questions": []
+    "questions": [
+     {
+      "id": "puasa184til1",
+      "type": "match",
+      "stem": "Pasangkan potongan ayat dengan artinya.",
+      "explanation": "",
+      "left": [
+       "أَيَّامًۭا مَّعْدُودَٰتٍۢ",
+       "فَمَن كَانَ مِنكُم مَّرِيضًا",
+       "طَعَامُ مِسْكِينٍۢ"
+      ],
+      "right": [
+       "Dalam beberapa hari yang tertentu",
+       "Maka barang siapa di antara kamu ada yang sakit",
+       "Memberi makan seorang miskin"
+      ],
+      "answer": [
+       0,
+       1,
+       2
+      ]
+     },
+     {
+      "id": "puasa184til2",
+      "type": "fillblank",
+      "stem": "Lengkapi potongan ayat ini: “Dan berpuasa lebih baik bagimu”",
+      "explanation": "",
+      "sentence": "وَأَن __ __ لَّكُمْ",
+      "answers": [
+       "تَصُومُوا۟",
+       "خَيْرٌۭ"
+      ],
+      "decoys": [
+       "تَتَّقُونَ",
+       "ٱلْيُسْرَ"
+      ]
+     },
+     {
+      "id": "puasa184til3",
+      "type": "order",
+      "stem": "Susun potongan ayat ini: “maka sebanyak hari yang ditinggalkan itu pada hari-hari yang lain”",
+      "explanation": "",
+      "words": [
+       "فَعِدَّةٌۭ",
+       "مِّنْ",
+       "أَيَّامٍ",
+       "أُخَرَ"
+      ],
+      "decoys": [],
+      "dir": "rtl"
+     }
+    ]
    },
    "tafsir": {
     "reading": [
@@ -1182,7 +2717,54 @@
       "text": "Ada pula yang menafsirkan firman-Nya: “Dan bagi orang-orang yang berat menjalankannya,” sebagai orang-orang yang bersusah payah untuk berpuasa dan merasakan kesulitan yang tak tertanggungkan, seperti orang yang sudah sangat lanjut usia. Mereka wajib membayar fidyah dengan memberi makan seorang miskin untuk setiap hari yang ditinggalkan. Inilah penafsiran yang benar."
      }
     ],
-    "questions": []
+    "questions": [
+     {
+      "id": "puasa184taf1",
+      "type": "single",
+      "stem": "“Beberapa hari yang terhitung.” Apa yang Allah kabarkan dengan kalimat ini?",
+      "explanation": "Puasa hanya berlangsung beberapa hari yang terhitung, yakni sangat sedikit dan mudah dijalani.",
+      "options": [
+       "Hari puasa boleh kita pilih sendiri",
+       "Hari puasa itu sedikit dan mudah dijalani",
+       "Puasa hanya untuk orang yang kuat",
+       "Puasa cukup beberapa hari saja"
+      ],
+      "correct": [
+       1
+      ]
+     },
+     {
+      "id": "puasa184taf2",
+      "type": "single",
+      "stem": "Bu Siti sakit dan tidak berpuasa 4 hari di bulan Ramadhan. Setelah sembuh, berapa hari ia mengqadha?",
+      "explanation": "Jumlah hari yang diqadha sama dengan jumlah hari yang ditinggalkan pada bulan Ramadhan.",
+      "options": [
+       "30 hari",
+       "8 hari",
+       "4 hari",
+       "1 hari"
+      ],
+      "correct": [
+       2
+      ]
+     },
+     {
+      "id": "puasa184taf3",
+      "type": "multi",
+      "stem": "Siapa yang boleh tidak berpuasa, lalu mengqadhanya di hari lain? Pilih semua yang benar.",
+      "explanation": "Sakit dan bepergian biasanya menimbulkan kesulitan, maka Allah ﷻ memberikan keringanan kepada keduanya.",
+      "options": [
+       "Orang yang sakit",
+       "Orang yang bangun kesiangan",
+       "Orang yang sedang dalam perjalanan (safar)",
+       "Orang yang sedang banyak pekerjaan"
+      ],
+      "correct": [
+       0,
+       2
+      ]
+     }
+    ]
    },
    "tadabbur": {
     "points": [
@@ -1222,7 +2804,57 @@
       "meaning": "Dan berpuasa lebih baik bagimu"
      }
     ],
-    "questions": []
+    "questions": [
+     {
+      "id": "puasa184tad1",
+      "type": "match",
+      "stem": "Pasangkan potongan ayat dengan hikmahnya.",
+      "explanation": "",
+      "left": [
+       "“Beberapa hari tertentu”",
+       "“Barang siapa di antara kamu sakit”",
+       "“Dan berpuasa lebih baik bagimu”"
+      ],
+      "right": [
+       "Menambah percaya diri untuk berpuasa",
+       "Ada keringanan setelah perintah",
+       "Memotivasi agar tetap berusaha berpuasa"
+      ],
+      "answer": [
+       0,
+       1,
+       2
+      ]
+     },
+     {
+      "id": "puasa184tad2",
+      "type": "single",
+      "stem": "Kakek Umar sudah sangat renta dan tidak sanggup lagi berpuasa. Apa keringanan baginya?",
+      "explanation": "Yang sangat berat berpuasa, seperti orang tua renta, memberi makan seorang miskin untuk setiap hari yang ditinggalkan.",
+      "options": [
+       "Meminta anaknya berpuasa untuknya",
+       "Mengqadhanya dua kali lipat",
+       "Membayar fidyah",
+       "Berpuasa sampai waktu zuhur"
+      ],
+      "correct": [
+       2
+      ]
+     },
+     {
+      "id": "puasa184tad3",
+      "type": "truefalse",
+      "stem": "Qadha puasa Ramadhan harus dikerjakan berturut-turut tanpa jeda.",
+      "explanation": "Qadha boleh dikerjakan terpisah-pisah, tanpa harus berturut-turut. Inilah sempurnanya keringanan syariat.",
+      "options": [
+       "Benar",
+       "Salah"
+      ],
+      "correct": [
+       1
+      ]
+     }
+    ]
    },
    "tazkiyah": {
     "reading": [
@@ -1251,7 +2883,50 @@
       "text": "Saya akan mendahulukan amalan-amalan yang utama dalam Islam, karena itu adalah bukti ketinggian iman."
      }
     ],
-    "questions": []
+    "questions": [
+     {
+      "id": "puasa184taz1",
+      "type": "single",
+      "stem": "Kemarin ada kesempatan berbuat baik yang terlewat. Apa yang kamu lakukan hari ini?",
+      "explanation": "“Jika ada kebaikan yang terlewat, saya akan memanfaatkan hari ini untuk bertaubat dan mengisinya dengan kebaikan.”",
+      "options": [
+       "Bertaubat dan mengisi hari ini dengan kebaikan",
+       "Menunggu Ramadhan berikutnya",
+       "Melupakannya, karena sudah berlalu"
+      ],
+      "correct": [
+       0
+      ]
+     },
+     {
+      "id": "puasa184taz2",
+      "type": "single",
+      "stem": "Temanmu sedang sakit, sehingga ia tidak berpuasa. Apa sikapmu?",
+      "explanation": "“Saya tidak akan membebani orang lain dengan beban yang tidak ia sanggupi.”",
+      "options": [
+       "Mendesaknya agar tetap berpuasa",
+       "Memakluminya dan tidak membebaninya",
+       "Menyindirnya supaya ia malu"
+      ],
+      "correct": [
+       1
+      ]
+     },
+     {
+      "id": "puasa184taz3",
+      "type": "single",
+      "stem": "Apa yang kamu rasakan ketika mengetahui ada keringanan dalam puasa?",
+      "explanation": "“Dengan keringanan ini, saya lebih merasakan lagi kasih sayang Allah ﷻ terhadap hamba-hamba-Nya.”",
+      "options": [
+       "Ada alasan untuk menghindari puasa",
+       "Puasa ternyata tidak terlalu penting",
+       "Allah menyayangi hamba-hamba-Nya"
+      ],
+      "correct": [
+       2
+      ]
+     }
+    ]
    }
   }
  },
@@ -1274,11 +2949,110 @@
       "text": "Pada tahap ini, hukum yang berlaku adalah: Setelah masuk waktu Isya, mereka tidak boleh lagi makan dan minum. Juga apabila waktu Maghirib telah tiba dan ia tidur sebelum sempat berbuka puasa, maka saat bangun, ia tidak diperbolehkan makan dan minum hingga keesokan malamnya."
      }
     ],
-    "questions": []
+    "questions": [
+     {
+      "id": "puasa185tam1",
+      "type": "single",
+      "stem": "Apa yang berubah pada tahap ketiga pensyariatan puasa?",
+      "explanation": "“Barang siapa di antara kalian menghadiri bulan tersebut, maka hendaklah ia berpuasa.” (QS. Al-Baqarah: 185)",
+      "options": [
+       "Puasa menjadi anjuran saja",
+       "Pilihan fidyah dihapus, puasa menjadi wajib",
+       "Puasa boleh dikerjakan di bulan lain",
+       "Puasa Ramadhan diganti puasa Asyura"
+      ],
+      "correct": [
+       1
+      ]
+     },
+     {
+      "id": "puasa185tam2",
+      "type": "single",
+      "stem": "Pada tahap ketiga ini, sampai kapan kaum muslimin boleh makan dan minum di malam hari?",
+      "explanation": "Setelah masuk waktu Isya, mereka tidak boleh lagi makan dan minum.",
+      "options": [
+       "Sampai tengah malam",
+       "Sampai waktu sahur",
+       "Sampai terbit fajar",
+       "Sampai masuk waktu Isya"
+      ],
+      "correct": [
+       3
+      ]
+     },
+     {
+      "id": "puasa185tam3",
+      "type": "single",
+      "stem": "Pada tahap ketiga ini, seseorang tertidur di waktu Maghrib sebelum sempat berbuka. Apa hukumnya saat ia bangun?",
+      "explanation": "Ia tidak diperbolehkan makan dan minum hingga keesokan malamnya. Betapa ringannya puasa kita sekarang!",
+      "options": [
+       "Boleh minum saja, tidak boleh makan",
+       "Tidak boleh makan dan minum hingga malam berikutnya",
+       "Boleh makan dan minum hingga fajar",
+       "Cukup membayar fidyah"
+      ],
+      "correct": [
+       1
+      ]
+     }
+    ]
    },
    "tilawah": {
     "reading": [],
-    "questions": []
+    "questions": [
+     {
+      "id": "puasa185til1",
+      "type": "match",
+      "stem": "Pasangkan potongan ayat dengan artinya.",
+      "explanation": "",
+      "left": [
+       "هُدًۭى لِّلنَّاسِ",
+       "وَلِتُكْمِلُوا۟ ٱلْعِدَّةَ",
+       "وَلَعَلَّكُمْ تَشْكُرُونَ"
+      ],
+      "right": [
+       "Sebagai petunjuk bagi manusia",
+       "Dan hendaklah kamu mencukupkan bilangannya",
+       "Supaya kamu bersyukur"
+      ],
+      "answer": [
+       0,
+       1,
+       2
+      ]
+     },
+     {
+      "id": "puasa185til2",
+      "type": "fillblank",
+      "stem": "Lengkapi potongan ayat ini: “Allah menghendaki kemudahan bagimu, dan tidak menghendaki kesukaran bagimu”",
+      "explanation": "",
+      "sentence": "يُرِيدُ ٱللَّهُ بِكُمُ __ وَلَا يُرِيدُ بِكُمُ __",
+      "answers": [
+       "ٱلْيُسْرَ",
+       "ٱلْعُسْرَ"
+      ],
+      "decoys": [
+       "ٱلْعِدَّةَ",
+       "ٱلشَّهْرَ"
+      ]
+     },
+     {
+      "id": "puasa185til3",
+      "type": "order",
+      "stem": "Susun potongan ayat ini: “bulan Ramadhan, bulan yang di dalamnya diturunkan Al-Qur’an”",
+      "explanation": "",
+      "words": [
+       "شَهْرُ",
+       "رَمَضَانَ",
+       "ٱلَّذِىٓ",
+       "أُنزِلَ",
+       "فِيهِ",
+       "ٱلْقُرْءَانُ"
+      ],
+      "decoys": [],
+      "dir": "rtl"
+     }
+    ]
    },
    "tafsir": {
     "reading": [
@@ -1323,7 +3097,55 @@
       "text": "Hendaklah pula kalian bertakbir ketika Ramadhan berakhir. Termasuk di dalamnya ialah bertakbir sejak melihat hilal Syawal hingga khutbah Ied selesai."
      }
     ],
-    "questions": []
+    "questions": [
+     {
+      "id": "puasa185taf1",
+      "type": "multi",
+      "stem": "Apa saja yang terdapat di dalam Al-Qur’an menurut ayat ini? Pilih semua yang benar.",
+      "explanation": "Al-Qur’an adalah petunjuk, penjelasan kebenaran sejelas-jelasnya, serta pembeda antara yang hak dan yang batil.",
+      "options": [
+       "Petunjuk bagi manusia",
+       "Ramalan nasib setiap orang",
+       "Penjelasan tentang kebenaran",
+       "Pembeda antara yang hak dan yang batil"
+      ],
+      "correct": [
+       0,
+       2,
+       3
+      ]
+     },
+     {
+      "id": "puasa185taf2",
+      "type": "single",
+      "stem": "Mengapa keringanan bagi orang sakit dan musafir disebutkan lagi di ayat ini?",
+      "explanation": "Yang dihapus hanyalah pilihan antara puasa dan fidyah. Keringanan bagi orang sakit dan musafir tetap ada.",
+      "options": [
+       "Karena berlaku bagi semua orang",
+       "Karena ketentuannya berubah",
+       "Agar fidyah kembali menjadi pilihan",
+       "Agar tidak dikira ikut dihapus"
+      ],
+      "correct": [
+       3
+      ]
+     },
+     {
+      "id": "puasa185taf3",
+      "type": "single",
+      "stem": "Kapan kita bertakbir di akhir Ramadhan?",
+      "explanation": "Termasuk bertakbir di akhir Ramadhan: sejak melihat hilal Syawal hingga khutbah Id selesai.",
+      "options": [
+       "Sejak terlihat hilal Syawal hingga khutbah Id selesai",
+       "Sejak malam ke-21 hingga malam Id",
+       "Selama enam hari di bulan Syawal",
+       "Hanya ketika shalat Id"
+      ],
+      "correct": [
+       0
+      ]
+     }
+    ]
    },
    "tadabbur": {
     "points": [
@@ -1398,7 +3220,59 @@
       "meaning": "supaya kamu bersyukur"
      }
     ],
-    "questions": []
+    "questions": [
+     {
+      "id": "puasa185tad1",
+      "type": "single",
+      "stem": "Apa kaitan puasa dengan Al-Qur’an?",
+      "explanation": "Dengan pikiran jernih dan hati lembut, seorang muslim mengambil hidayah lebih besar dari Al-Qur’an.",
+      "options": [
+       "Al-Qur’an hanya dibaca ketika berpuasa",
+       "Keduanya hanya kebetulan di bulan yang sama",
+       "Puasa menjernihkan pikiran dan melembutkan hati untuk menerima hidayahnya",
+       "Puasa menggantikan kewajiban mempelajarinya"
+      ],
+      "correct": [
+       2
+      ]
+     },
+     {
+      "id": "puasa185tad2",
+      "type": "match",
+      "stem": "Pasangkan potongan ayat dengan hikmahnya.",
+      "explanation": "",
+      "left": [
+       "“Allah menghendaki kemudahan bagimu”",
+       "“Hendaklah kamu mencukupkan bilangannya”",
+       "“Hendaklah kamu mengagungkan Allah”"
+      ],
+      "right": [
+       "Kesulitan mendatangkan kemudahan",
+       "Puasa disempurnakan sebulan penuh",
+       "Allah berhak diagungkan atas karunia-Nya"
+      ],
+      "answer": [
+       0,
+       1,
+       2
+      ]
+     },
+     {
+      "id": "puasa185tad3",
+      "type": "single",
+      "stem": "Al-Qur’an memberi petunjuk secara umum dan secara rinci. Manakah contoh petunjuk yang rinci?",
+      "explanation": "Petunjuk umum: kisah, nasihat, dan perumpamaan. Petunjuk rinci: batas hukum, kewajiban, larangan, halal dan haram.",
+      "options": [
+       "Penjelasan halal dan haram",
+       "Keadaan-keadaan akhirat",
+       "Perumpamaan-perumpamaan",
+       "Kisah umat terdahulu"
+      ],
+      "correct": [
+       0
+      ]
+     }
+    ]
    },
    "tazkiyah": {
     "reading": [
@@ -1439,7 +3313,50 @@
       "text": "Saya akan menambah rasa syukur kepada Allah, khususnya atas hidayah kepada Islam."
      }
     ],
-    "questions": []
+    "questions": [
+     {
+      "id": "puasa185taz1",
+      "type": "single",
+      "stem": "Nabi ﷺ bertadarus Al-Qur’an dengan Jibril di bulan Ramadhan. Bagaimana kamu meneladaninya?",
+      "explanation": "“Saya akan menyisihkan waktu untuk tilawah dan mentadarusi Al-Qur’an di bulan Ramadhan.”",
+      "options": [
+       "Bertadarus kalau ada waktu tersisa",
+       "Cukup mendengarkannya sambil bekerja",
+       "Menyisihkan waktu khusus untuk bertadarus"
+      ],
+      "correct": [
+       2
+      ]
+     },
+     {
+      "id": "puasa185taz2",
+      "type": "single",
+      "stem": "Pekan terakhir Ramadhan, banyak orang mulai sibuk menyiapkan Lebaran. Apa tekadmu?",
+      "explanation": "“Saya akan bersungguh-sungguh untuk menyempurnakan setiap amal yang saya kerjakan.”",
+      "options": [
+       "Merasa cukup, karena hampir selesai",
+       "Menyempurnakan puasa dan amalku sampai akhir",
+       "Mengurangi ibadah supaya tidak lelah"
+      ],
+      "correct": [
+       1
+      ]
+     },
+     {
+      "id": "puasa185taz3",
+      "type": "single",
+      "stem": "Kamu baru saja menyelesaikan sebuah ketaatan. Apa yang hadir di hatimu?",
+      "explanation": "“Saya akan selalu mengagungkan Allah ﷻ dan bersyukur kepada-Nya setiap selesai melaksanakan ketaatan.”",
+      "options": [
+       "Mengagungkan Allah dan bersyukur kepada-Nya",
+       "Bangga, karena lebih rajin dari orang lain",
+       "Lega, karena sudah bebas dari kewajiban"
+      ],
+      "correct": [
+       0
+      ]
+     }
+    ]
    }
   }
  },
@@ -1462,11 +3379,107 @@
       "text": "Maka turunlah ayat: “Dan apabila hamba-hamba-Ku bertanya kepadamu wahai Muhammad tentang Aku, maka sesungguhnya Aku dekat.”"
      }
     ],
-    "questions": []
+    "questions": [
+     {
+      "id": "puasa186tam1",
+      "type": "single",
+      "stem": "Ayat ini turun sebagai jawaban atas pertanyaan apa?",
+      "explanation": "Sebagian sahabat bertanya: “Wahai Rasulullah, apakah Tuhan kita dekat… ataukah jauh?”",
+      "options": [
+       "Kapan puasa dimulai",
+       "Berapa hari puasa Ramadhan",
+       "Apakah Allah dekat atau jauh",
+       "Siapa yang membayar fidyah"
+      ],
+      "correct": [
+       2
+      ]
+     },
+     {
+      "id": "puasa186tam2",
+      "type": "single",
+      "stem": "Mengapa para sahabat menanyakan hal itu?",
+      "explanation": "Jika dekat, mereka berdoa dengan suara rendah. Jika jauh, mereka menyeru dengan suara keras.",
+      "options": [
+       "Agar tahu doa yang dibaca saat berbuka",
+       "Agar tahu arah menghadap saat berdoa",
+       "Agar tahu waktu terbaik untuk berdoa",
+       "Agar tahu berdoa dengan suara rendah atau keras"
+      ],
+      "correct": [
+       3
+      ]
+     },
+     {
+      "id": "puasa186tam3",
+      "type": "truefalse",
+      "stem": "Kita harus berseru keras-keras, karena Allah jauh dari kita.",
+      "explanation": "Allah ﷻ menjawab: “…maka sesungguhnya Aku dekat.”",
+      "options": [
+       "Benar",
+       "Salah"
+      ],
+      "correct": [
+       1
+      ]
+     }
+    ]
    },
    "tilawah": {
     "reading": [],
-    "questions": []
+    "questions": [
+     {
+      "id": "puasa186til1",
+      "type": "match",
+      "stem": "Pasangkan potongan ayat dengan artinya.",
+      "explanation": "",
+      "left": [
+       "وَإِذَا سَأَلَكَ عِبَادِى",
+       "فَإِنِّى قَرِيبٌ",
+       "لَعَلَّهُمْ يَرْشُدُونَ"
+      ],
+      "right": [
+       "Dan apabila hamba-hamba-Ku bertanya kepadamu",
+       "Maka sesungguhnya Aku dekat",
+       "Agar mereka selalu berada dalam kebenaran"
+      ],
+      "answer": [
+       0,
+       1,
+       2
+      ]
+     },
+     {
+      "id": "puasa186til2",
+      "type": "fillblank",
+      "stem": "Lengkapi potongan ayat ini: “maka hendaklah mereka memenuhi perintah-Ku dan beriman kepada-Ku”",
+      "explanation": "",
+      "sentence": "__ لِى __ بِى",
+      "answers": [
+       "فَلْيَسْتَجِيبُوا۟",
+       "وَلْيُؤْمِنُوا۟"
+      ],
+      "decoys": [
+       "فَلْيَصُمْهُ",
+       "وَلِتُكْمِلُوا۟"
+      ]
+     },
+     {
+      "id": "puasa186til3",
+      "type": "order",
+      "stem": "Susun potongan ayat ini: “Aku mengabulkan permohonan orang yang berdoa apabila dia berdoa kepada-Ku”",
+      "explanation": "",
+      "words": [
+       "أُجِيبُ",
+       "دَعْوَةَ",
+       "ٱلدَّاعِ",
+       "إِذَا",
+       "دَعَانِ"
+      ],
+      "decoys": [],
+      "dir": "rtl"
+     }
+    ]
    },
    "tafsir": {
     "reading": [
@@ -1519,7 +3532,64 @@
       "text": "Selain itu, keimanan kepada Allah dan kepatuhan terhadap perintah-Nya merupakan sebab diperolehnya ilmu serta pemahaman dan kemampuan membedakan antara yang benar dan yang salah. Sebagaimana firman Allah ﷻ: “Wahai orang-orang yang beriman! Jika kamu bertakwa kepada Allah, niscaya Dia akan memberikan kepadamu furqan (kemampuan membedakan antara yang hak dan yang batil).” (QS. Al-Anfal: 29)."
      }
     ],
-    "questions": []
+    "questions": [
+     {
+      "id": "puasa186taf1",
+      "type": "match",
+      "stem": "Pasangkan dengan penjelasannya.",
+      "explanation": "",
+      "left": [
+       "Doa sebagai ibadah",
+       "Doa sebagai permohonan",
+       "Allah dekat dengan seluruh makhluk",
+       "Allah dekat dengan hamba yang berdoa"
+      ],
+      "right": [
+       "Setiap bentuk penghambaan kepada Allah",
+       "Meminta manfaat atau terhindar dari bahaya",
+       "Dengan ilmu-Nya",
+       "Dengan pengabulan doa dan pertolongan"
+      ],
+      "answer": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     {
+      "id": "puasa186taf2",
+      "type": "single",
+      "stem": "Apa yang dapat menghalangi terkabulnya doa?",
+      "explanation": "Allah menjanjikan pengabulan doa selama tidak ada penghalangnya, seperti mengonsumsi makanan haram.",
+      "options": [
+       "Berdoa saat sendirian",
+       "Mengonsumsi makanan haram",
+       "Berdoa berulang-ulang",
+       "Berdoa dengan suara pelan"
+      ],
+      "correct": [
+       1
+      ]
+     },
+     {
+      "id": "puasa186taf3",
+      "type": "multi",
+      "stem": "Apa saja yang mendatangkan terkabulnya doa? Pilih semua yang benar.",
+      "explanation": "Berdoalah dengan hati yang hadir, sambil menaati perintah Allah ﷻ dan beriman kepada-Nya.",
+      "options": [
+       "Suara yang sekeras-kerasnya",
+       "Memenuhi perintah Allah",
+       "Hati yang hadir saat berdoa",
+       "Beriman kepada-Nya"
+      ],
+      "correct": [
+       1,
+       2,
+       3
+      ]
+     }
+    ]
    },
    "tadabbur": {
     "points": [
@@ -1559,7 +3629,53 @@
       "meaning": "agar mereka selalu berada dalam kebenaran"
      }
     ],
-    "questions": []
+    "questions": [
+     {
+      "id": "puasa186tad1",
+      "type": "single",
+      "stem": "Allah menyebut mereka yang bertanya “hamba-hamba-Ku”. Apa hikmahnya?",
+      "explanation": "Mereka benar-benar diakui oleh Allah ﷻ sebagai hamba, karena bersungguh-sungguh menghambakan diri.",
+      "options": [
+       "Menunjukkan mereka hidup di zaman Nabi",
+       "Menunjukkan doa mereka sangat banyak",
+       "Menunjukkan mereka tidak pernah salah",
+       "Menunjukkan kelembutan dan kecintaan Allah"
+      ],
+      "correct": [
+       3
+      ]
+     },
+     {
+      "id": "puasa186tad2",
+      "type": "single",
+      "stem": "Mengapa “memenuhi perintah-Ku” disebut lebih dahulu daripada “beriman kepada-Ku”?",
+      "explanation": "Memenuhi perintah Allah dengan ikhlas mendorong bertambah dan mengakarnya iman.",
+      "options": [
+       "Ketaatan yang ikhlas menambah dan menguatkan iman",
+       "Iman cukup disimpan di dalam hati",
+       "Ketaatan lebih mudah daripada iman",
+       "Ketaatan tidak memerlukan iman"
+      ],
+      "correct": [
+       0
+      ]
+     },
+     {
+      "id": "puasa186tad3",
+      "type": "single",
+      "stem": "Ayat tentang doa ini berada di tengah ayat-ayat puasa. Apa kaitannya?",
+      "explanation": "Setelah perintah berpuasa, bertakbir, dan bersyukur, Allah menjanjikan ijabah atas apa yang mereka minta.",
+      "options": [
+       "Doa dapat menggantikan puasa",
+       "Doa hanya diperintahkan saat berpuasa",
+       "Pengabulan doa menjadi balasan atas ibadah mereka",
+       "Doa hanya dikabulkan di bulan Ramadhan"
+      ],
+      "correct": [
+       2
+      ]
+     }
+    ]
    },
    "tazkiyah": {
     "reading": [
@@ -1592,7 +3708,50 @@
       "text": "Saya akan terus beramal dan berdoa agar Allah memberikan kepada saya jalan kebenaran dalam segala urusan, dan tidak terjerumus kepada kesalahan."
      }
     ],
-    "questions": []
+    "questions": [
+     {
+      "id": "puasa186taz1",
+      "type": "single",
+      "stem": "Malam sudah larut, hatimu gelisah. Apa yang kamu lakukan setelah mempelajari ayat ini?",
+      "explanation": "“Saya akan memperbanyak berdoa kepada Allah ﷻ karena doa termasuk jalan ibadah yang lurus.”",
+      "options": [
+       "Memendamnya sampai hilang sendiri",
+       "Berdoa, karena Allah sungguh dekat",
+       "Menunggu sampai merasa pantas berdoa"
+      ],
+      "correct": [
+       1
+      ]
+     },
+     {
+      "id": "puasa186taz2",
+      "type": "single",
+      "stem": "Kamu ingin doamu mudah dikabulkan. Apa yang kamu tambah?",
+      "explanation": "“Saya akan menambah ketaatan dan iman kepada Allah agar doa-doa saya mudah terkabul.”",
+      "options": [
+       "Ketaatan dan iman kepada Allah",
+       "Kalimat doa yang lebih indah",
+       "Suara yang lebih keras"
+      ],
+      "correct": [
+       0
+      ]
+     },
+     {
+      "id": "puasa186taz3",
+      "type": "single",
+      "stem": "Kamu membantu membersihkan masjid, tetapi tidak ada yang memuji. Apa sikapmu?",
+      "explanation": "“Saya akan berusaha mengikhlaskan amal saya agar iman saya bertambah setiap selesai dari suatu amal.”",
+      "options": [
+       "Berhenti membantu lain kali",
+       "Tetap ikhlas, agar imanku bertambah",
+       "Menceritakannya supaya orang tahu"
+      ],
+      "correct": [
+       1
+      ]
+     }
+    ]
    }
   }
  }

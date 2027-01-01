@@ -940,7 +940,7 @@
 .match {
   position: relative;
   display: grid;
-  grid-template-columns: 1fr 1.4fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
   gap: 12px clamp(26px, 6vw, 48px);
 }
 .matchLines {
@@ -1414,6 +1414,29 @@
 .chip.chipColored.chipOn {
   border-color: var(--pc);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--pc) 25%, transparent);
+}
+
+.match .chip {
+  overflow-wrap: anywhere;
+}
+/* a phone: both columns stay inside the card, whatever the length of their words */
+@media (max-width: 480px) {
+  .match {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr);
+    column-gap: 18px;
+  }
+  .player .match .chip {
+    gap: 6px;
+    padding: 8px 7px;
+    line-height: 1.35;
+  }
+  .player .match .chip[dir="ltr"] {
+    font-size: 0.9rem;
+  }
+  .match .pairNo {
+    width: 20px;
+    height: 20px;
+  }
 }
 
 /* a written task inside the practice player (admin preview) */
