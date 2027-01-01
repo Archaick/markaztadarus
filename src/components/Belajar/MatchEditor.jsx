@@ -1,9 +1,14 @@
 import { ActionIcon, Button, Group, Text, TextInput } from "@mantine/core";
 import { IconArrowDown, IconArrowRight, IconArrowUp, IconArrowsShuffle, IconPlus, IconTrash } from "@tabler/icons-react";
+import { useContext } from "react";
 import { useTranslation } from "react-i18next";
 import { NS, fromMatchRows, matchRows } from "./belajarSchema";
 import { isStraight, matchOrder } from "../Guru/wordLogic";
 import AyahPicker from "./AyahPicker";
+import { PairMaker } from "./MeaningTools";
+import { DataContext } from "./BelajarData";
+import { ItemMini, PictureSlot } from "../Anak/pictures";
+import { isPicture } from "../Anak/ayahArt";
 import { wrapRtl } from "./ayahTools";
 
 // side by side; on a phone the answer goes under its item
@@ -58,7 +63,7 @@ function OrderPreview({ q, set, rtl }) {
             <div key={k} style={cell}>
               <b style={{ color: colour(k) }}>{k + 1}</b>
               <Text size="sm" component="span" dir="auto" style={text}>
-                {l || "…"}
+                <ItemMini value={l} />
               </Text>
             </div>
           ))}
@@ -72,7 +77,7 @@ function OrderPreview({ q, set, rtl }) {
           {order.map((j, at) => (
             <div key={j} style={cell} data-order-item={j}>
               <Text size="sm" component="span" dir="auto" style={text}>
-                {q.right[j] || "…"}
+                <ItemMini value={q.right[j]} />
               </Text>
               <ActionIcon size="sm" variant="subtle" disabled={at === 0} aria-label={t("question.orderUp")} title={t("question.orderUp")} onClick={() => move(at, -1)}>
                 <IconArrowUp size={14} />
@@ -101,6 +106,24 @@ function OrderPreview({ q, set, rtl }) {
   );
 }
 
+/** One side of a pair: typed, or (Tadarus Anak) a picture in place of the words. */
+function Item({ value, onChange, surah, kids, ...input }) {
+  const picture = isPicture(value);
+  return (
+    <>
+      {picture ? (
+        <div style={{ ...field, display: "flex" }}>
+          <PictureSlot compact value={value} onChange={(ref) => onChange(ref || "")} surah={surah} />
+        </div>
+      ) : (
+        <TextInput style={field} value={value} data-opt dir="auto" onChange={(e) => onChange(e.currentTarget.value)} {...input} />
+      )}
+      {kids && !picture && <PictureSlot compact value={null} onChange={(ref) => onChange(ref || "")} surah={surah} />}
+      <AyahPicker compact give surah={surah} audioOption={false} onPick={(a) => onChange(a.put ?? wrapRtl(a.text))} />
+    </>
+  );
+}
+
 /**
  * Matching (owner, 30 Dec 2026): each row is an item and its own answer, side by side; the
  * answers are shuffled, or stand in the order the admin gives them (OrderPreview). Extra wrong
@@ -110,6 +133,7 @@ function OrderPreview({ q, set, rtl }) {
 export default function MatchEditor({ q, set, surah, onKeyDown }) {
   const { t, i18n } = useTranslation(NS);
   const rtl = i18n.dir() === "rtl";
+  const kids = useContext(DataContext)?.program === "anak";
   // `at`: where each answer stands now, so the admin's own order follows it when a row comes or goes
   const kept = matchRows(q);
   const rows = kept.rows.map((r, k) => ({ ...r, at: k }));
@@ -138,13 +162,11 @@ export default function MatchEditor({ q, set, surah, onKeyDown }) {
           </Text>
           <Group gap={8} style={field}>
             <Group gap={8} wrap="nowrap" style={half}>
-              <TextInput style={field} value={r.left} data-opt dir="auto" onKeyDown={onKeyDown} aria-label={`${k + 1}. ${t("question.left")}`} placeholder={t("question.left")} onChange={(e) => setRow(k, { left: e.currentTarget.value })} />
-              <AyahPicker compact surah={surah} audioOption={false} onPick={(a) => setRow(k, { left: wrapRtl(a.text) })} />
+              <Item value={r.left} kids={kids} surah={surah} onKeyDown={onKeyDown} aria-label={`${k + 1}. ${t("question.left")}`} placeholder={t("question.left")} onChange={(left) => setRow(k, { left })} />
             </Group>
             <Group gap={8} wrap="nowrap" style={half}>
               <IconArrowRight size={16} color="#8a94a6" style={arrow} aria-hidden="true" />
-              <TextInput style={field} value={r.right} data-opt dir="auto" onKeyDown={onKeyDown} aria-label={`${k + 1}. ${t("question.pick")}`} placeholder={t("question.pick")} onChange={(e) => setRow(k, { right: e.currentTarget.value })} />
-              <AyahPicker compact surah={surah} audioOption={false} onPick={(a) => setRow(k, { right: wrapRtl(a.text) })} />
+              <Item value={r.right} kids={kids} surah={surah} onKeyDown={onKeyDown} aria-label={`${k + 1}. ${t("question.pick")}`} placeholder={t("question.pick")} onChange={(right) => setRow(k, { right })} />
             </Group>
           </Group>
           {rows.length > 2 && (
@@ -161,8 +183,7 @@ export default function MatchEditor({ q, set, surah, onKeyDown }) {
       )}
       {extras.map((x, k) => (
         <Group key={k} mb={6} gap={8} wrap="nowrap" data-match-extra>
-          <TextInput style={{ flex: 1 }} value={x.text} data-opt dir="auto" onKeyDown={onKeyDown} aria-label={t("question.extras")} onChange={(e) => setExtra(k, e.currentTarget.value)} />
-          <AyahPicker compact surah={surah} audioOption={false} onPick={(a) => setExtra(k, wrapRtl(a.text))} />
+          <Item value={x.text} kids={kids} surah={surah} onKeyDown={onKeyDown} aria-label={t("question.extras")} onChange={(text) => setExtra(k, text)} />
           <ActionIcon variant="subtle" color="red" aria-label={t("question.removeOption")} title={t("question.removeOption")} onClick={() => save(rows, extras.filter((_, j) => j !== k))}>
             <IconTrash size={14} />
           </ActionIcon>
@@ -173,6 +194,23 @@ export default function MatchEditor({ q, set, surah, onKeyDown }) {
           {t("question.addPair")}
         </Button>
         {/* the usual Tilawah match: each chosen ayah's text on the left, its number as the answer */}
+        {kids && Number(surah) > 0 ? (
+          <PairMaker
+            surah={Number(surah)}
+            onAdd={(pairs) => {
+              // the empty rows first, then new ones
+              const next = [...rows];
+              pairs.forEach((pair) => {
+                const empty = next.findIndex((r) => !(r.left || "").trim() && !(r.right || "").trim());
+                if (empty < 0) next.push(pair);
+                else next[empty] = { ...next[empty], ...pair };
+              });
+              // rows never filled would only be in the way
+              const filled = next.filter((r) => (r.left || "").trim() || (r.right || "").trim());
+              save(filled.length > 1 ? filled : next);
+            }}
+          />
+        ) : (
         <AyahPicker
           surah={surah}
           audioOption={false}
@@ -183,6 +221,7 @@ export default function MatchEditor({ q, set, surah, onKeyDown }) {
             save(empty < 0 ? [...rows, pair] : rows.map((r, k) => (k === empty ? pair : r)));
           }}
         />
+        )}
         <Button size="xs" variant="subtle" color="gray" leftSection={<IconPlus size={14} />} onClick={() => save(rows, [...extras, { text: "" }])}>
           {t("question.addExtra")}
         </Button>

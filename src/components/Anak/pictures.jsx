@@ -7,12 +7,17 @@ import { db } from "../../../firebaseConfig";
 import { auditedWrite } from "../Internal/audit";
 import { useAccess } from "../Internal/accessContext";
 import { compressImage } from "../Internal/images";
-import { ART, ART_GROUPS, artById, artSrc } from "./art";
+import { ayahWords } from "../Belajar/ayahTools";
+import { useAyahRange } from "../Guru/quranApi";
+import { ART, ART_GROUPS, artSrc, findArt } from "./art";
+import AyahCard from "./AyahCard";
+import { ayahRef, isPicture, numberRef, parseAyahRef, pictureText } from "./ayahArt";
 import styles from "./pictures.module.css";
 
 // Pictures for the children's questions (Tadarus Anak only). A question keeps a reference:
 //   "art:<id>"  one of the platform's own drawings (art.js), or
-//   "pic:<id>"  a picture an admin uploaded, compressed, in `anak_pictures`.
+//   "pic:<id>"  a picture an admin uploaded, compressed, in `anak_pictures`, or
+//   "ayah:…"    an ayah of the surah, or a word of it, as a coloured card (ayahArt.js).
 export const ANAK_PICTURES = "anak_pictures";
 const NS = "internal/Belajar";
 const MAX_CHARS = 220_000; // about 160 KB each, so many fit and a section stays light
@@ -21,7 +26,7 @@ const cache = new Map();
 
 /** The image address of a picture reference ("" while loading or if it is gone). */
 export function usePictureSrc(ref) {
-  const art = ref?.startsWith("art:") ? artById.get(ref.slice(4)) : null;
+  const art = ref?.startsWith("art:") ? findArt(ref.slice(4)) : null;
   const id = ref?.startsWith("pic:") ? ref.slice(4) : null;
   const [src, setSrc] = useState(() => (art ? artSrc(art) : id && cache.has(id) ? cache.get(id) : ""));
   useEffect(() => {
@@ -44,25 +49,34 @@ export function usePictureSrc(ref) {
 }
 
 /** A picture by its reference, as the learner sees it. */
-export function Picture({ value, className, alt = "" }) {
+export function Picture({ value, className, alt, mini }) {
   const src = usePictureSrc(value);
   if (!value) return null;
-  return src ? <img src={src} alt={alt} className={className} draggable={false} /> : <span className={`${className} ${styles.loading}`} />;
+  const ayah = parseAyahRef(value);
+  if (ayah) return <AyahCard {...ayah} className={className} mini={mini} />;
+  return src ? <img src={src} alt={alt ?? pictureText(value)} className={className} draggable={false} /> : <span className={`${className} ${styles.loading}`} />;
+}
+
+/** A matching item or a choice in the admin's lists: its words, or its picture made small. */
+export function ItemMini({ value }) {
+  if (!isPicture(value)) return value || "…";
+  return <Picture value={value} mini className={parseAyahRef(value) ? styles.miniAyah : styles.miniPicture} />;
 }
 
 /**
  * The admin's picture slot: shows the chosen picture (or a small "+ picture" button) and
- * opens the library. `compact` for an answer choice.
+ * opens the library. `compact` for an answer choice; `surah` adds its ayat to the library.
  */
-export function PictureSlot({ value, onChange, compact = false }) {
+export function PictureSlot({ value, onChange, compact = false, surah }) {
   const { t } = useTranslation(NS);
   const [open, setOpen] = useState(false);
+  const ayah = !!parseAyahRef(value);
   return (
     <>
       {value ? (
-        <span className={compact ? styles.slotSmall : styles.slot}>
+        <span className={`${compact ? styles.slotSmall : styles.slot} ${ayah ? styles.slotAyah : ""}`}>
           <button type="button" className={styles.slotImage} onClick={() => setOpen(true)} title={t("picture.change")}>
-            <Picture value={value} className={styles.fill} />
+            <Picture value={value} className={styles.fill} mini={ayah} />
           </button>
           <ActionIcon size="sm" radius="xl" color="red" variant="filled" className={styles.slotRemove} aria-label={t("picture.remove")} onClick={() => onChange(null)}>
             <IconX size={12} />
@@ -81,6 +95,7 @@ export function PictureSlot({ value, onChange, compact = false }) {
       )}
       {open && (
         <PictureLibrary
+          surah={Number(surah) || 0}
           onClose={() => setOpen(false)}
           onPick={(ref) => {
             onChange(ref);
@@ -93,13 +108,17 @@ export function PictureSlot({ value, onChange, compact = false }) {
 }
 
 /** The library: the platform's drawings by group, and the admins' own uploads. */
-function PictureLibrary({ onClose, onPick }) {
+function PictureLibrary({ onClose, onPick, surah }) {
   const { t, i18n } = useTranslation(NS);
   const lang = (i18n.language || "id").slice(0, 2);
   const [group, setGroup] = useState("akhlak");
   const [search, setSearch] = useState("");
   const q = search.trim().toLowerCase();
-  const shown = ART.filter((a) => (q ? Object.values(a.name).join(" ").toLowerCase().includes(q) : a.cat === group));
+  const { ayahs, loading, error, retry } = useAyahRange(surah, 1, 999, "");
+  const groups = [...ART_GROUPS, ...(surah ? ["ayat"] : []), "upload"];
+  // as many numbers as the surah has ayat
+  const more = group === "angka" && !q ? ayahs.slice(20).map((a) => findArt(numberRef(a.n).slice(4))) : [];
+  const shown = ART.filter((a) => (q ? Object.values(a.name).join(" ").toLowerCase().includes(q) : a.cat === group)).concat(more);
 
   return (
     <Modal opened onClose={onClose} size="xl" radius="lg" title={t("picture.title")}>
@@ -107,11 +126,49 @@ function PictureLibrary({ onClose, onPick }) {
         {t("picture.intro")}
       </Text>
       <Group mb="sm" gap="xs" wrap="wrap">
-        <SegmentedControl size="xs" value={q ? "" : group} onChange={(g) => (setSearch(""), setGroup(g))} data={[...ART_GROUPS, "upload"].map((g) => ({ value: g, label: t(`picture.group.${g}`) }))} />
+        <SegmentedControl size="xs" value={q ? "" : group} onChange={(g) => (setSearch(""), setGroup(g))} data={groups.map((g) => ({ value: g, label: t(`picture.group.${g}`) }))} />
         <TextInput size="xs" style={{ flex: 1, minWidth: 160 }} placeholder={t("picture.search")} value={search} onChange={(e) => setSearch(e.currentTarget.value)} />
       </Group>
       {group === "upload" && !q ? (
         <Uploads onPick={onPick} />
+      ) : group === "ayat" && !q ? (
+        error ? (
+          <Button size="xs" variant="light" color="red" onClick={retry}>
+            {t("picture.ayatFailed")}
+          </Button>
+        ) : loading ? (
+          <Loader size="sm" />
+        ) : (
+          <div className={styles.ayat}>
+            <Text size="xs" c="dimmed">
+              {t("picture.ayatHint")}
+            </Text>
+            {ayahs.map((a) => {
+              const words = ayahWords(a.text);
+              return (
+                <section key={a.n} className={styles.ayatRow} data-ayat-row={a.n}>
+                  <button type="button" className={styles.ayatPick} onClick={() => onPick(numberRef(a.n))} aria-label={t("picture.pickNumber", { n: a.n })} title={t("picture.pickNumber", { n: a.n })}>
+                    <Picture value={numberRef(a.n)} className={styles.fill} />
+                  </button>
+                  <div className={styles.ayatCards}>
+                    <button type="button" className={styles.ayatPick} onClick={() => onPick(ayahRef(surah, a.n, a.text))} title={t("picture.pickAyah", { n: a.n })}>
+                      <Picture value={ayahRef(surah, a.n, a.text)} />
+                    </button>
+                    {words.length > 1 && (
+                      <div className={styles.wordGrid} dir="rtl">
+                        {words.map((w, k) => (
+                          <button key={k} type="button" className={styles.ayatPick} onClick={() => onPick(ayahRef(surah, a.n, w, k + 1))}>
+                            <Picture value={ayahRef(surah, a.n, w, k + 1)} />
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </section>
+              );
+            })}
+          </div>
+        )
       ) : (
         <div className={styles.grid}>
           {shown.map((a) => (

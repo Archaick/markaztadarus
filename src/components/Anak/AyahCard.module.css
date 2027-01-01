@@ -1,0 +1,73 @@
+@import url("https://fonts.googleapis.com/css2?family=Scheherazade+New:wght@400;700&display=swap");
+/* .card twice: these win over the picture classes a page gives (square, width, corners) */
+.card.card {
+  display: flex;
+  box-sizing: border-box;
+  container-type: inline-size;
+  width: 100%;
+  border-radius: 18px;
+  background: var(--ground);
+}
+.face {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  place-items: center;
+  box-sizing: border-box;
+  border-radius: 16px;
+  background: var(--face);
+  box-shadow: 0 5px 0 var(--edge);
+  /* the dotted ring of the numbers */
+  outline: 3px dotted rgba(255, 255, 255, 0.9);
+  outline-offset: -9px;
+}
+.text {
+  display: block;
+  color: #fff;
+  font-family: "Scheherazade New", "Amiri Quran", "Amiri", serif;
+  font-weight: 700;
+  text-align: center;
+  text-shadow: 0 2px 0 var(--edge), 0 0 3px var(--edge);
+}
+.card.word {
+  aspect-ratio: 1;
+  padding: 7% 7% 11%;
+}
+.word .text {
+  font-size: calc(var(--size) * 1cqw);
+  line-height: 1.75;
+  white-space: nowrap;
+}
+.card.ayah {
+  max-width: none;
+  height: auto;
+  aspect-ratio: auto;
+  padding: 7px 7px 12px;
+}
+.ayah .text {
+  padding: 12px 20px 14px;
+  font-size: clamp(1.35rem, 8cqw, 2.1rem);
+  line-height: 1.85;
+}
+.card.mini {
+  aspect-ratio: auto;
+  height: 100%;
+  padding: 2px 2px 5px;
+  border-radius: 10px;
+}
+.mini .face {
+  border-radius: 8px;
+  box-shadow: 0 3px 0 var(--edge);
+  outline: 0;
+}
+.mini .text {
+  overflow: hidden;
+  max-width: 100%;
+  padding: 0 8px;
+  box-sizing: border-box;
+  font-size: 1.05rem;
+  line-height: 1.8;
+  text-overflow: ellipsis;
+  text-shadow: none;
+  white-space: nowrap;
+}

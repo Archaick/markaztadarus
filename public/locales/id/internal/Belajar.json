@@ -662,7 +662,17 @@
     "audioRemove": "Hapus suara",
     "fillFrom": "Kata-kata ayat {{n}}",
     "fillTap": "Ketuk kata untuk menjadikannya kotak kosong; ketuk lagi untuk mengembalikannya. Maksimal {{max}} kotak.",
-    "orderFilled": "Kata-kata diisi dari ayat {{n}}. Anda masih bisa mengubah atau menghapus kata dan menambah kata pengecoh."
+    "orderFilled": "Kata-kata diisi dari ayat {{n}}. Anda masih bisa mengubah atau menghapus kata dan menambah kata pengecoh.",
+    "meaningLang": "Terjemahan",
+    "put": "Masukkan",
+    "give": {
+      "text": "Teks Arab",
+      "meaning": "Terjemahan",
+      "picture": "Kartu ayat",
+      "number": "Gambar nomor"
+    },
+    "byWord": "Kata per kata",
+    "meaningSource": "Terjemahan: Kemenag RI / Saheeh International. Arti kata: Quran.com."
   },
   "which": {
     "ayah": "Ayat yang ditanyakan",
@@ -730,8 +740,13 @@
       "kisah": "Kisah surat",
       "benda": "Benda & simbol",
       "angka": "Angka",
-      "upload": "Unggahan"
-    }
+      "upload": "Unggahan",
+      "ayat": "Ayat surat ini"
+    },
+    "ayatHint": "Ketuk nomor, kartu ayat, atau kartu kata. Warnanya sama dengan nomor ayatnya.",
+    "ayatFailed": "Ayat belum termuat. Coba lagi.",
+    "pickNumber": "Nomor {{n}}",
+    "pickAyah": "Ayat {{n}}"
   },
   "trace": {
     "fromText": "Kata sendiri",
@@ -884,5 +899,28 @@
     "waitingLong_other": "{{count}} tugas tertulis menunggu catatan Anda",
     "missing": "Orang ini sudah tidak ada di sekolah ini.",
     "noSurah": "Belum ada surat yang dibuka untuk sekolah ini."
+  },
+  "make": {
+    "pairs": "Pasangan dari surat",
+    "pair": {
+      "meaning": "Ayat ↔ terjemahan",
+      "word": "Kata ↔ artinya",
+      "number": "Ayat ↔ nomornya"
+    },
+    "pictures": "Kartu berwarna",
+    "numberPictures": "Gambar nomor berwarna",
+    "add_one": "Tambah {{count}} pasangan",
+    "add_other": "Tambah {{count}} pasangan",
+    "translation": "Buat soal terjemahan",
+    "translationHint": "Ketuk satu ayat atau kata. Soal, jawaban yang benar, dan pilihan lain dari surat ini langsung terisi.",
+    "replaces": "Soal dan pilihan yang sudah ditulis akan diganti.",
+    "unit": {
+      "ayah": "Ayat",
+      "word": "Kata"
+    },
+    "way": {
+      "to": "Arab → arti",
+      "from": "Arti → Arab"
+    }
   }
 }

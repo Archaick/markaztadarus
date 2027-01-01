@@ -12,6 +12,7 @@ import { wrapRtl } from "./ayahTools";
 import { ICON } from "./questionTypeList";
 import { DataContext } from "./BelajarData";
 import { PictureSlot } from "../Anak/pictures";
+import { TranslationMaker } from "./MeaningTools";
 import styles from "./Belajar.module.css";
 
 /** One question with its answer: the correct options are ticked (green). */
@@ -121,7 +122,8 @@ export default function QuestionEditor({ n, q, onChange, onMove, onRemove, autoF
         <>
           {Number(surah) > 0 && (
             <Group justify="flex-end" mb={4}>
-              <AyahPicker surah={surah} onPick={(a, opts) => set({ stem: insertInStem(a), ...withAudio(a, opts) })} />
+              {pictures && q.type === "single" && <TranslationMaker surah={Number(surah)} dirty={!!(q.stem || "").trim() || (q.options || []).some((x) => x.trim()) || optionPics.some(Boolean)} onMake={set} />}
+              <AyahPicker surah={surah} give onPick={(a, opts) => set({ ...(a.picture ? { image: a.put } : { stem: insertInStem(a) }), ...withAudio(a, opts) })} />
             </Group>
           )}
           <Textarea autosize minRows={bare ? 2 : 1} data-autofocus={autoFocus || undefined} size={bare ? "md" : "sm"} placeholder={t("question.stem")} value={q.stem} onChange={(e) => set({ stem: e.currentTarget.value })} mb="sm" {...stemCaret} />
@@ -130,7 +132,7 @@ export default function QuestionEditor({ n, q, onChange, onMove, onRemove, autoF
 
       {pictures && (
         <Group mb="sm" gap="xs" align="center">
-          <PictureSlot value={q.image || null} onChange={(image) => set({ image })} />
+          <PictureSlot surah={surah} value={q.image || null} onChange={(image) => set({ image })} />
           {!q.image && (
             <Text size="xs" c="dimmed">
               {t("picture.hint")}
@@ -170,8 +172,8 @@ export default function QuestionEditor({ n, q, onChange, onMove, onRemove, autoF
                   dir="auto"
                   onChange={(e) => set({ options: q.options.map((x, j) => (j === k ? e.currentTarget.value : x)) })}
                 />
-                {pictures && q.type !== "truefalse" && <PictureSlot compact value={optionPics[k] || null} onChange={(ref) => setOptionPic(k, ref)} />}
-                {q.type !== "truefalse" && <AyahPicker compact surah={surah} audioOption={false} onPick={(a) => set({ options: q.options.map((x, j) => (j === k ? wrapRtl(a.text) : x)) })} />}
+                {pictures && q.type !== "truefalse" && <PictureSlot compact surah={surah} value={optionPics[k] || null} onChange={(ref) => setOptionPic(k, ref)} />}
+                {q.type !== "truefalse" && <AyahPicker compact give surah={surah} audioOption={false} onPick={(a) => (a.picture ? setOptionPic(k, a.put) : set({ options: q.options.map((x, j) => (j === k ? a.put ?? wrapRtl(a.text) : x)) }))} />}
                 {q.type !== "truefalse" && q.options.length > 2 && (
                   <ActionIcon
                     variant="subtle"

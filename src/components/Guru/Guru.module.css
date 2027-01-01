@@ -2606,6 +2606,46 @@
   text-align: center;
   gap: 8px;
 }
+/* an ayah or a word as a coloured card, and the number buttons (Anak/AyahCard.jsx, numbers.js) */
+.qAyah {
+  width: min(520px, 100%) !important;
+}
+.qWord {
+  width: min(190px, 56%) !important;
+}
+.chipPicture {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 14px;
+  object-fit: contain;
+}
+.chipAyah {
+  flex: 1;
+  min-width: 0;
+  max-width: 108px;
+}
+.numberOptions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.numberOptions .option {
+  justify-content: center;
+  text-align: center;
+}
+.numberPicture {
+  display: block;
+  width: 84px;
+  height: 84px;
+  margin: 0 auto;
+  border-radius: 14px;
+}
+@media (max-width: 560px) {
+  .ayahOptions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .optionPicture {
   display: block;
   width: 100%;

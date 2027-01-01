@@ -11,6 +11,7 @@ import TraceBoard from "./TraceBoard";
 import { CircleRows, WordBank } from "./WordQuestions";
 import { matchOrder, rowsRight, shuffle, wordsAnswer, wordsRight } from "./wordLogic";
 import { Picture } from "../Anak/pictures";
+import { isPicture, itemText, numberRef, parseAyahRef, pictureText } from "../Anak/ayahArt";
 import StarGuide, { Bintang } from "../Anak/Bintang";
 import { ANAK_DEFAULT, arabicDigits, knownReciter, useReciter, useSurah } from "./quranApi";
 import { AyahPlayButton, ListenButton } from "./Recitation";
@@ -398,7 +399,7 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
         ? `${arabicDigits(q.answer)} (${q.answer})`
       : q.type === "trace"
         ? traceText
-      : q.type === "match" ? q.left.map((l, k) => `${l} → ${q.right[q.answer[k]] ?? "?"}`).join("\n") : q.options ? (q.correct || []).map((k) => q.options[k]).join("\n") : stripMarks(wordsAnswer(q));
+      : q.type === "match" ? q.left.map((l, k) => `${itemText(l)} → ${itemText(q.right[q.answer[k]]) || "?"}`).join("\n") : q.options ? (q.correct || []).map((k) => q.options[k] || pictureText(q.optionImages?.[k])).join("\n") : stripMarks(wordsAnswer(q));
 
   return (
     <div className={`${styles.player} ${kids ? styles.skinAnak : styles.skyOn} ${backdrop ? styles.paperCard : ""}`}>
@@ -479,7 +480,7 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
           <ArabicText text={q.stem || (STEM_OPTIONAL.includes(q.type) ? t(`player.do.${q.type}${q.type === "circle" && q.mode === "underline" ? "Line" : ""}`) : "")} />
         </p>
         {/* Tadarus Anak: the question's picture */}
-        {q.image && <Picture value={q.image} className={styles.qPicture} />}
+        {q.image && <Picture value={q.image} className={`${styles.qPicture} ${parseAyahRef(q.image) ? (parseAyahRef(q.image).word ? styles.qWord : styles.qAyah) : ""}`} />}
         {plays && <AyahPlayButton key={`${qi}-${playsAyah?.audio || ""}`} ayah={plays.ayah} audio={playsAyah?.audio} fallback={playsAyah?.fallback} t={t} disabled={!playsAyah} />}
 
         {q.type === "task" ? (
@@ -559,11 +560,11 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
                 {q.audio && <ListenButton key={`${qi}-${heardAyah?.audio || ""}`} ayah={q.ayah} audio={heardAyah?.audio} fallback={heardAyah?.fallback} t={t} disabled={!heardAyah} />}
               </>
             )}
-            <div className={styles.options}>
+            <div className={kids ? styles.numberOptions : styles.options}>
               {order.map((k) => (
                 <button key={k} type="button" className={optionClass(k)} onClick={() => tap(k)} data-option={q.options[k]}>
                   <span>
-                    <AyahNo n={q.options[k]} />
+                    {kids ? <Picture value={numberRef(q.options[k])} className={styles.numberPicture} /> : <AyahNo n={q.options[k]} />}
                     {preview && !verdict && correctOf(q).includes(k) && <em className={styles.keyTag}>{t("player.key")}</em>}
                   </span>
                 </button>
@@ -603,7 +604,7 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
         ) : q.type === "circle" ? (
           <CircleRows q={q} picks={rowPicks} onPick={(row, k) => setRowPicks((p) => ({ ...p, [row]: p[row] === k ? undefined : k }))} verdict={verdict} preview={preview} t={t} />
         ) : (
-          <div className={q.type === "truefalse" ? styles.twoUp : (q.optionImages || []).some(Boolean) ? styles.pictureOptions : styles.options}>
+          <div className={q.type === "truefalse" ? styles.twoUp : (q.optionImages || []).some(Boolean) ? `${styles.pictureOptions} ${q.optionImages.some((x) => parseAyahRef(x)?.word === 0) ? styles.ayahOptions : ""}` : styles.options}>
             {q.options.map((opt, k) => (
               <button key={k} type="button" className={`${optionClass(k)} ${q.optionImages?.[k] ? styles.optionWithPicture : ""}`} onClick={() => tap(k)} dir={textDir(opt)}>
                 {q.optionImages?.[k] && <Picture value={q.optionImages[k]} className={styles.optionPicture} />}
@@ -705,6 +706,9 @@ function ScrollCard({ className, children, onClickCapture }) {
 // one colour per pair, so each left item and its chosen match share it
 const PAIR_COLORS = ["#3b82f6", "#f59e0b", "#ec4899", "#10b981", "#8b5cf6", "#f97316"];
 
+// a matching item: its words, or (Tadarus Anak) the picture in their place
+const MatchItem = ({ value }) => (isPicture(value) ? <Picture value={value} className={parseAyahRef(value) ? styles.chipAyah : styles.chipPicture} /> : <ArabicText text={value} />);
+
 /**
  * Matching: tap a left item, then its match on the right. Each pair takes its
  * own colour and a curved line draws itself between the two; after checking,
@@ -764,13 +768,13 @@ function MatchBoard({ q, order, pairs, leftOn, verdict, onLeft, onRight }) {
               type="button"
               key={k}
               ref={(el) => (lefts.current[k] = el)}
-              dir={textDir(l)}
+              dir={textDir(itemText(l))}
               style={{ "--pc": judged(k) }}
               className={`${styles.chip} ${styles.chipColored} ${leftOn === k ? styles.chipOn : ""} ${paired ? styles.chipFilled : ""}`}
               onClick={() => onLeft(k)}
             >
               <span className={styles.pairNo}>{k + 1}</span>
-              <ArabicText text={l} />
+              <MatchItem value={l} />
             </button>
           );
         })}
@@ -784,13 +788,13 @@ function MatchBoard({ q, order, pairs, leftOn, verdict, onLeft, onRight }) {
               type="button"
               key={j}
               ref={(el) => (rights.current[j] = el)}
-              dir={textDir(q.right[j])}
+              dir={textDir(itemText(q.right[j]))}
               style={k === null ? undefined : { "--pc": judged(k) }}
               className={`${styles.chip} ${k === null ? "" : `${styles.chipColored} ${styles.chipFilled}`}`}
               onClick={() => onRight(j)}
             >
               <span className={`${styles.pairNo} ${k === null ? styles.pairNoEmpty : ""}`}>{k === null ? "" : k + 1}</span>
-              <ArabicText text={q.right[j]} />
+              <MatchItem value={q.right[j]} />
             </button>
           );
         })}

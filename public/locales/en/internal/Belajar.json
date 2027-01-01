@@ -685,7 +685,17 @@
     "audioRemove": "Remove the audio",
     "fillFrom": "The words of ayah {{n}}",
     "fillTap": "Tap a word to make it a blank; tap it again to bring it back. Up to {{max}} blanks.",
-    "orderFilled": "The words come from ayah {{n}}. You can still change or remove words and add decoys."
+    "orderFilled": "The words come from ayah {{n}}. You can still change or remove words and add decoys.",
+    "meaningLang": "Translation",
+    "put": "Insert",
+    "give": {
+      "text": "Arabic text",
+      "meaning": "Translation",
+      "picture": "Ayah card",
+      "number": "Number picture"
+    },
+    "byWord": "Word by word",
+    "meaningSource": "Translation: Indonesian Ministry of Religious Affairs / Saheeh International. Word meanings: Quran.com."
   },
   "which": {
     "ayah": "The ayah asked about",
@@ -753,8 +763,13 @@
       "kisah": "Surah stories",
       "benda": "Objects & symbols",
       "angka": "Numbers",
-      "upload": "Uploads"
-    }
+      "upload": "Uploads",
+      "ayat": "This surah's ayat"
+    },
+    "ayatHint": "Tap a number, an ayah card or a word card. Each has the colour of its ayah's number.",
+    "ayatFailed": "The ayat did not load. Try again.",
+    "pickNumber": "Number {{n}}",
+    "pickAyah": "Ayah {{n}}"
   },
   "trace": {
     "fromText": "My own word",
@@ -911,5 +926,28 @@
     "waitingLong_other": "{{count}} written items are waiting for your note",
     "missing": "This person is no longer in this school.",
     "noSurah": "No surahs are open to this school yet."
+  },
+  "make": {
+    "pairs": "Pairs from the surah",
+    "pair": {
+      "meaning": "Ayah ↔ translation",
+      "word": "Word ↔ meaning",
+      "number": "Ayah ↔ number"
+    },
+    "pictures": "Coloured cards",
+    "numberPictures": "Coloured number pictures",
+    "add_one": "Add {{count}} pair",
+    "add_other": "Add {{count}} pairs",
+    "translation": "Make a translation question",
+    "translationHint": "Tap one ayah or word. The question, its right answer and other choices from this surah are filled in for you.",
+    "replaces": "The question and choices already written will be replaced.",
+    "unit": {
+      "ayah": "Ayah",
+      "word": "Word"
+    },
+    "way": {
+      "to": "Arabic → meaning",
+      "from": "Meaning → Arabic"
+    }
   }
 }

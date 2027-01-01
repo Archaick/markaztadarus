@@ -78,3 +78,70 @@
   display: block;
   background: #f1eef6;
 }
+/* an ayah's card in a slot, and small in the editor's lists */
+.slotAyah .slotImage {
+  width: 260px;
+  max-width: 100%;
+  height: 52px;
+}
+.slotSmall.slotAyah .slotImage {
+  width: 150px;
+  height: 40px;
+}
+.miniAyah {
+  max-width: 190px;
+  height: 32px !important;
+}
+.miniPicture {
+  display: inline-block;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  object-fit: contain;
+  vertical-align: middle;
+}
+/* the library's "Ayat": each ayah with its number, and its words below */
+.ayat {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: 2px 8px 2px 2px;
+}
+.ayatRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.ayatRow > .ayatPick {
+  flex: none;
+  width: 72px;
+}
+.ayatCards {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.ayatPick {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+}
+.ayatPick:hover,
+.ayatPick:focus-visible {
+  outline: 3px solid #a77be0;
+  outline-offset: 1px;
+}
+.wordGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 8px;
+}

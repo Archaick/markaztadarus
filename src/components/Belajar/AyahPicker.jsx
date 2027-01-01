@@ -1,12 +1,16 @@
-import { ActionIcon, Alert, Button, Checkbox, Group, Loader, Modal, Text, TextInput } from "@mantine/core";
+import { ActionIcon, Alert, Button, Checkbox, Group, Loader, Modal, SegmentedControl, Text, TextInput } from "@mantine/core";
 import { IconAlertTriangle, IconBook2, IconRefresh, IconSearch, IconVolume, IconX } from "@tabler/icons-react";
-import { useRef, useState } from "react";
+import { useContext, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NS, audioRef } from "./belajarSchema";
 import { insertAt, wrapRtl } from "./ayahTools";
 import { useSurah } from "../Guru/quranApi";
 import { useItemReciter } from "./reciterContext";
 import { AyahPlayButton } from "../Guru/Recitation";
+import { DataContext } from "./BelajarData";
+import AyahRows, { MeaningLang } from "./AyahRows";
+import { useMeaningLang, useMeanings } from "./meanings";
+import { ayahRef, numberRef } from "../Anak/ayahArt";
 import styles from "./Belajar.module.css";
 
 /**
@@ -15,9 +19,14 @@ import styles from "./Belajar.module.css";
  * lesson has no surah number. `onPick(ayah, { withAudio })` gets the API's
  * own `{ n, text }`. `audioOption` offers "+ suara" (sets `q.audio`);
  * `tooLong(ayah)` greys out ayat that do not fit (with a note).
+ * Tadarus Anak: each ayah shows its coloured number and its translation. Where the field can take
+ * them (`give`), the admin also chooses what goes in: the Arabic, the translation, or a picture
+ * (the ayah's card, or its number), of the whole ayah or of one word. The ayah handed to `onPick`
+ * then has `put`, what to write in the field, and `picture` when that is a picture's reference.
  */
-export default function AyahPicker({ surah, onPick, label, audioOption = true, audioDefault = false, tooLong, compact = false }) {
+export default function AyahPicker({ surah, onPick, label, audioOption = true, audioDefault = false, tooLong, compact = false, give = false }) {
   const { t } = useTranslation(NS);
+  const kids = useContext(DataContext)?.program === "anak";
   const [open, setOpen] = useState(false);
   const n = Number(surah) || 0;
   if (!n) return null;
@@ -40,6 +49,8 @@ export default function AyahPicker({ surah, onPick, label, audioOption = true, a
             audioOption={audioOption}
             audioDefault={audioDefault}
             tooLong={tooLong}
+            kids={kids}
+            give={kids && give}
             onChoose={(a, opts) => {
               setOpen(false);
               onPick(a, opts);
@@ -51,13 +62,19 @@ export default function AyahPicker({ surah, onPick, label, audioOption = true, a
   );
 }
 
-function AyahList({ surah, audioOption, audioDefault, tooLong, onChoose }) {
+const GIVES = ["text", "meaning", "picture", "number"];
+
+function AyahList({ surah, audioOption, audioDefault, tooLong, kids, give, onChoose }) {
   const { t } = useTranslation(NS);
   const { t: tg } = useTranslation("guru/Guru");
   const reciter = useItemReciter();
   const { data, error, loading, retry } = useSurah(surah, reciter);
   const [withAudio, setWithAudio] = useState(audioDefault);
   const [query, setQuery] = useState("");
+  const [lang, setLang] = useMeaningLang();
+  const meanings = useMeanings(kids ? surah : 0, lang);
+  const [what, setWhat] = useState("text");
+  const [byWord, setByWord] = useState(false);
 
   if (error)
     return (
@@ -74,9 +91,27 @@ function AyahList({ surah, audioOption, audioDefault, tooLong, onChoose }) {
 
   const q = query.trim();
   const list = data.ayahs.filter((a) => !q || String(a.n).startsWith(q));
+  const audio = { withAudio: audioOption && withAudio };
+  const choose = (a, w) => {
+    const from = w || a;
+    const put = what === "meaning" ? from.meaning : what === "picture" ? ayahRef(surah, a.n, from.text, w?.w || 0) : what === "number" ? numberRef(a.n) : wrapRtl(from.text);
+    onChoose({ n: a.n, text: from.text, put, picture: what === "picture" || what === "number" }, audio);
+  };
+  // the same ayat with their meanings; until those arrive, the ayat alone
+  const rich = list.map((a) => meanings.ayahs.find((m) => m.n === a.n) || { ...a, meaning: "", words: [] });
   return (
     <>
+      {give && (
+        <div className={styles.giveBar}>
+          <Text size="xs" fw={700}>
+            {t("ayah.put")}
+          </Text>
+          <SegmentedControl size="xs" value={what} onChange={setWhat} data={GIVES.map((value) => ({ value, label: t(`ayah.give.${value}`) }))} data-give />
+          {what !== "number" && <Checkbox size="sm" color="#003366" checked={byWord} onChange={(e) => setByWord(e.currentTarget.checked)} label={t("ayah.byWord")} data-by-word />}
+        </div>
+      )}
       <Group gap="sm" mb="sm" align="center" wrap="wrap">
+        {kids && <MeaningLang lang={lang} onChange={setLang} />}
         {data.ayahs.length > 8 && (
           <TextInput
             size="xs"
@@ -91,8 +126,17 @@ function AyahList({ surah, audioOption, audioDefault, tooLong, onChoose }) {
         {audioOption && <Checkbox size="sm" color="#003366" checked={withAudio} onChange={(e) => setWithAudio(e.currentTarget.checked)} label={t("ayah.withAudio")} data-with-audio />}
       </Group>
       <Text size="xs" c="dimmed" mb={8}>
-        {t("ayah.source")}
+        {t("ayah.source")} {kids && t("ayah.meaningSource")}
       </Text>
+      {kids ? (
+        <AyahRows
+          ayahs={rich}
+          onAyah={(a) => (give ? choose(a) : onChoose({ n: a.n, text: a.text }, audio))}
+          onWord={give && byWord && what !== "number" ? choose : undefined}
+          blocked={(a, w) => (w ? what === "meaning" && !w.meaning : !!tooLong?.(a) || (give && what === "meaning" && !a.meaning))}
+          note={tooLong}
+        />
+      ) : (
       <div className={styles.ayahList}>
         {list.map((a) => {
           const long = tooLong?.(a);
@@ -109,6 +153,7 @@ function AyahList({ surah, audioOption, audioDefault, tooLong, onChoose }) {
           );
         })}
       </div>
+      )}
     </>
   );
 }
@@ -124,7 +169,7 @@ export function useAyahInsert(value) {
     caret.current = e.currentTarget.selectionStart;
   };
   const insert = (ayah) => {
-    const r = insertAt(value, caret.current, wrapRtl(ayah.text));
+    const r = insertAt(value, caret.current, ayah.put ?? wrapRtl(ayah.text));
     caret.current = r.caret;
     return r.value;
   };

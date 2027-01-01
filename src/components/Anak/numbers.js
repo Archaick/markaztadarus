@@ -18,7 +18,7 @@ const DIGITS = {
 };
 
 // the button's face (the six books' own covers, then gold and teal), its edge, the ground behind
-const COLORS = [
+export const NUMBER_COLORS = [
   ["#2e9a4b", "#1c6a31", "#e6f6ea"],
   ["#1f7fd1", "#135590", "#e3f1fd"],
   ["#ea5a2e", "#a93812", "#ffece5"],
@@ -33,7 +33,7 @@ const GAP = 11;
 const number = (n, edge) => {
   const digits = [...String(n)].map((d) => DIGITS[d]);
   const wide = digits.reduce((sum, [, w]) => sum + w, 0) + GAP * (digits.length - 1);
-  const scale = digits.length > 1 ? 1.12 : 1.5;
+  const scale = [1.5, 1.12, 0.84][digits.length - 1];
   let x = -wide / 2;
   const marks = digits
     .map(([d, w]) => {
@@ -52,13 +52,16 @@ const WORDS = {
   ar: ["واحد", "اثنان", "ثلاثة", "أربعة", "خمسة", "ستة", "سبعة", "ثمانية", "تسعة", "عشرة", "أحد عشر", "اثنا عشر", "ثلاثة عشر", "أربعة عشر", "خمسة عشر", "ستة عشر", "سبعة عشر", "ثمانية عشر", "تسعة عشر", "عشرون"],
 };
 
-export const NUMBERS = WORDS.id.map((_, i) => {
-  const n = i + 1;
-  const [face, edge, ground] = COLORS[i % COLORS.length];
+/** The button of any number: a surah may have more than twenty ayat. */
+export function numberArt(n) {
+  const i = n - 1;
+  const [face, edge, ground] = NUMBER_COLORS[i % NUMBER_COLORS.length];
   return {
     id: `angka-${n}`,
     cat: "angka",
-    name: Object.fromEntries(Object.entries(WORDS).map(([lang, words]) => [lang, `${n} · ${words[i]}`])),
+    name: Object.fromEntries(Object.entries(WORDS).map(([lang, words]) => [lang, words[i] ? `${n} · ${words[i]}` : String(n)])),
     svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="34" fill="${ground}"/><ellipse cx="100" cy="182" rx="62" ry="9" fill="${edge}" opacity="0.16"/><circle cx="100" cy="106" r="78" fill="${edge}"/><circle cx="100" cy="95" r="78" fill="${face}"/><circle cx="100" cy="95" r="68" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 10.68"/>${number(n, edge)}</svg>`,
   };
-});
+}
+
+export const NUMBERS = WORDS.id.map((_, i) => numberArt(i + 1));

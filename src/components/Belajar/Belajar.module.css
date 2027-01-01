@@ -2226,3 +2226,92 @@ a.row:hover {
   padding: 7px 0;
   cursor: pointer;
 }
+/* ---------- Tadarus Anak: ayat with their number, translation and words (AyahRows.jsx) ---------- */
+.ayahBox {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ayahCoin {
+  flex: none;
+  width: 54px;
+  height: 54px;
+  border-radius: 12px;
+}
+.ayahRowBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+/* its own height, so the marks below the letters stay clear of the translation */
+.ayahRowBody .ayahRowText {
+  flex: none;
+  padding-bottom: 8px;
+}
+.ayahRowMeaning {
+  color: #44546a;
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+.ayahRow.ayahRowOn {
+  border-color: #0f9d6b;
+  background: #ecfdf5;
+  box-shadow: inset 0 0 0 1px #0f9d6b;
+}
+.wordChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-inline: 8px;
+}
+.wordChip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2px 12px 6px;
+  border: 1.5px solid color-mix(in srgb, var(--edge) 35%, transparent);
+  border-radius: 12px;
+  background: var(--ground);
+  color: var(--edge);
+  cursor: pointer;
+  font: inherit;
+}
+.wordChip b {
+  font-family: "Scheherazade New", "Amiri Quran", "Amiri", serif;
+  font-size: 1.35rem;
+  line-height: 1.75;
+}
+.wordChip small {
+  color: #33415a;
+  font-size: 0.74rem;
+}
+.wordChip:hover:not(:disabled),
+.wordChip:focus-visible {
+  border-color: var(--edge);
+}
+.wordChip:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.wordChip.wordChipOn {
+  border-color: #0f9d6b;
+  background: #d5f7e7;
+  box-shadow: inset 0 0 0 1px #0f9d6b;
+}
+.giveBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-bottom: 12px;
+}
+.makeFoot {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+  padding: 10px 0;
+  background: #fff;
+}

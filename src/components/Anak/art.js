@@ -5,7 +5,7 @@
 // only the id ("art:<id>"); the drawing lives here.
 
 import { SCENES } from "./scenes.js";
-import { NUMBERS } from "./numbers.js";
+import { NUMBERS, numberArt } from "./numbers.js";
 import { flatten } from "./flatStyle.js";
 
 const O = "#4a3556"; // the soft plum outline of every picture
@@ -430,6 +430,12 @@ const STORIES = SCENES.map((a) => (TAKEN.has(a.id) ? { ...a, id: `${a.id}-kisah`
 export const ART = [...STORIES, ...OBJECTS.map((a) => ({ ...a, cat: "benda" }))].map((a) => ({ ...a, svg: flatten(a.svg) })).concat(NUMBERS);
 export const ART_GROUPS = ["akhlak", "ibadah", "kisah", "benda", "angka"];
 export const artById = new Map(ART.map((a) => [a.id, a]));
+/** A drawing by its id; a number past the library's twenty is drawn when it is asked for. */
+export function findArt(id) {
+  const n = !artById.has(id) && /^angka-([1-9]\d{0,2})$/.exec(id || "");
+  if (n) artById.set(id, numberArt(Number(n[1])));
+  return artById.get(id) || null;
+}
 
 /** A drawing as an image address, for <img src>. */
 export const artSrc = (a) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(a.svg)}`;

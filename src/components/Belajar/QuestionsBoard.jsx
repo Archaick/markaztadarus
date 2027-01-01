@@ -23,6 +23,7 @@ import QuestionEditor from "./QuestionEditor";
 import { ReciterContext } from "./reciterContext";
 import { TypeCards } from "./QuestionTypes";
 import { ICON } from "./questionTypeList";
+import { ItemMini } from "../Anak/pictures";
 import styles from "./Belajar.module.css";
 
 const LETTER = (i) => String.fromCharCode(65 + i);
@@ -411,7 +412,7 @@ export function QuestionCard({ n, q, first, last, onView, onEdit, onRemove, onMo
         ) : q.type === "match"
           ? (q.left || []).map((l, k) => (
               <span key={k} className={styles.qopt}>
-                <bdi>{l || "…"}</bdi> <b>→</b> <bdi>{q.right?.[q.answer?.[k]] ?? "?"}</bdi>
+                <bdi><ItemMini value={l} /></bdi> <b>→</b> <bdi><ItemMini value={q.right?.[q.answer?.[k]] ?? "?"} /></bdi>
               </span>
             ))
           : (q.options || []).map((o, k) => {
@@ -419,7 +420,7 @@ export function QuestionCard({ n, q, first, last, onView, onEdit, onRemove, onMo
               return (
                 <span key={k} className={`${styles.qopt} ${right ? styles.qoptRight : ""}`} dir="auto">
                   {right && "✓ "}
-                  {q.type === "truefalse" ? o : `${LETTER(k)}. ${o || "…"}`}
+                  {q.type === "truefalse" ? o : <>{LETTER(k)}. {q.optionImages?.[k] && <ItemMini value={q.optionImages[k]} />} {o || (q.optionImages?.[k] ? "" : "…")}</>}
                 </span>
               );
             })}
