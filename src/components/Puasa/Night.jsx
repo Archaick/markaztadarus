@@ -103,25 +103,21 @@ function Meteors() {
   );
 }
 
-/** The mosque on its marble square, its lamps lit for the night. */
-export const Mosque = ({ className }) => <img src={mosqueNight} alt="" width="1600" height="1120" className={className} draggable="false" />;
-
 /**
- * The Ramadan night behind everything: the stars, the last light low down, and the mosque.
- * `mosque` off: the page shows it itself (home). `meteors`: shooting stars, while questions are answered.
+ * The Ramadan night behind everything, all in one blue: the stars, and the mosque as a hint only
+ * (owner, 1 Jan 2027: fewer colours, never in the way of the content). `meteors`: shooting stars, while questions are answered.
  */
-export default function Night({ moon = null, mosque = true, meteors = false }) {
+export default function Night({ moon = null, meteors = false }) {
   return (
     <div className={styles.night} aria-hidden="true">
-      <i className={styles.milkyWay} />
-      <Stars moonlit={!!moon || !mosque} />
+      <Stars moonlit={!!moon} />
       {meteors && <Meteors />}
       {moon && (
         <div className={styles.farMoon}>
           <Moon {...moon} />
         </div>
       )}
-      {mosque && <Mosque className={styles.farMosque} />}
+      <img src={mosqueNight} alt="" width="1600" height="1120" className={styles.farMosque} draggable="false" />
     </div>
   );
 }

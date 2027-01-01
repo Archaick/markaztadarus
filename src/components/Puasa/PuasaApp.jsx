@@ -109,7 +109,7 @@ function Inside({ invite }) {
   if (invited) return <Join invite={invited} onDone={done} />;
   return (
     <>
-      <Night mosque={pathname.replace(/\/$/, "") !== PUASA} />
+      <Night />
       <TopBar />
       <main className={styles.page}>
         <Routes>

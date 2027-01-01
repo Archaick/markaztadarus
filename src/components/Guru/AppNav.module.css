@@ -15,19 +15,37 @@
   --m-head: linear-gradient(135deg, #1a4970, #0f2a4a);
 }
 .puasa {
-  --i-line: #3a2c0c;
-  --i-main: #7f9a3a;
-  --i-light: #fff6e0;
-  --i-gold: #f0c053;
+  --i-line: #1e3a68;
+  --i-main: #c3cfe3;
+  --i-light: #fff;
+  --i-gold: #e0b968;
   --bar: #0a1630;
   --bar-edge: rgba(233, 191, 98, 0.28);
   --word: #aeb9cf;
   --word-on: #ffe3a3;
   --tile-on: rgba(233, 191, 98, 0.2);
-  --m-bg: #fffaf0;
+  --m-bg: #fdfcf9;
   --m-ink: #1b2740;
-  --m-tile: #f5e9cb;
+  --m-tile: #eceff5;
   --m-head: linear-gradient(135deg, #1a2f55, #0c1a33);
+}
+
+/* on Puasa's dark bar: line drawings, with one touch of gold where you are */
+.nav.puasa {
+  --i-line: #aeb9cf;
+  --i-main: transparent;
+  --i-light: transparent;
+  --i-gold: transparent;
+  --bar-edge: rgba(255, 255, 255, 0.1);
+  --tile-on: rgba(255, 255, 255, 0.09);
+  --word-on: #fff;
+}
+.nav.puasa .shine {
+  display: none;
+}
+.nav.puasa .on {
+  --i-line: #fff;
+  --i-gold: #e0b968;
 }
 
 .icon {

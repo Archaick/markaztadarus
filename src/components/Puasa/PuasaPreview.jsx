@@ -71,7 +71,7 @@ export default function PuasaPreview({ audience, items }) {
     <RamadanContext.Provider value={FIRST_NIGHT}>
       <PuasaContext.Provider value={value}>
         <div className={`${g.app} ${styles.app}`} dir={i18n.language.startsWith("ar") ? "rtl" : "ltr"}>
-          <Night mosque={pathname.replace(/\/$/, "") !== base} />
+          <Night />
           <header className={`${styles.top} ${styles.tryBar}`}>
             <Link to={exit} className={styles.tryButton}>
               <IconArrowLeft size={18} className={styles.flip} /> {t("preview.exit")}

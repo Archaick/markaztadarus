@@ -1,9 +1,9 @@
 /* Tadarus Ayat Puasa: a Ramadan night, moonlight, and warm paper to read on */
 .app {
   --night: #0c1a33;
-  --gold: #e9bf62;
+  --gold: #e0b968;
   --gold-deep: #b98425;
-  --paper: #fffaf0;
+  --paper: #fdfcf9;
   --ink: #1b2740;
   --soft: #5f6980;
   --edge: rgba(122, 92, 32, 0.16);
@@ -28,28 +28,16 @@
   inset: 0;
   z-index: -1;
   overflow: hidden;
-  background:
-    radial-gradient(120% 46% at 50% 100%, rgba(196, 134, 92, 0.3), rgba(120, 92, 110, 0.14) 46%, transparent 72%),
-    linear-gradient(180deg, #040a1a 0%, #08132b 30%, #0e1f42 62%, #1b2f57 84%, #2a3b60 100%);
+  background: linear-gradient(180deg, #081328 0%, #0c1a33 55%, #122344 100%);
 }
 .stars {
   position: absolute;
   inset: 0 0 auto;
   width: 100%;
   height: 86%;
+  opacity: 0.6;
 }
-/* the Milky Way's soft light; its stars are drawn over it */
-.milkyWay {
-  position: absolute;
-  top: 42%;
-  left: 50%;
-  width: 190vmax;
-  height: 46vmax;
-  margin: -23vmax 0 0 -95vmax;
-  background: radial-gradient(50% 50%, rgba(140, 164, 220, 0.17), rgba(150, 150, 200, 0.07) 48%, transparent 100%);
-  transform: rotate(-58deg);
-}
-/* the mosque low behind a page: whole on a phone, its square fading into the dark */
+/* the mosque, a hint in the blue of the night: no colour of its own, and the page comes first */
 .farMosque {
   position: absolute;
   bottom: 0;
@@ -60,7 +48,16 @@
   transform: translateX(-50%);
   -webkit-mask-image: linear-gradient(90deg, transparent 1%, #000 19%, #000 81%, transparent 99%);
   mask-image: linear-gradient(90deg, transparent 1%, #000 19%, #000 81%, transparent 99%);
-  opacity: 0.72;
+  filter: grayscale(1);
+  mix-blend-mode: luminosity;
+  opacity: 0.3;
+}
+@media (min-width: 1000px) {
+  /* wide enough for its minarets to stand on either side of the page */
+  .farMosque {
+    width: 1260px;
+    max-width: none;
+  }
 }
 /* a shooting star: a fine line that brightens, runs and is gone */
 .meteor {
@@ -237,8 +234,7 @@
   padding: 8px 22px;
   border: 0;
   border-radius: 16px;
-  background: linear-gradient(180deg, #f4d48a, #e2b04e);
-  box-shadow: 0 14px 30px -16px rgba(226, 176, 78, 0.9);
+  background: var(--gold);
   color: #2a1d04;
   font: inherit;
   font-size: 1.05rem;
@@ -327,67 +323,34 @@
 
 /* ── home ── */
 .hero {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 1fr auto;
   align-items: center;
-  gap: 8px;
-  padding: 4px 0 10px;
-  text-align: center;
+  gap: 16px;
+  padding: 18px 2px 12px;
   color: #fff;
 }
-/* home: the Moon of the night over the mosque, and the words on its square */
-.scene {
-  position: relative;
-  width: min(100vw, 760px);
-  margin: -6px calc(50% - min(50vw, 380px)) -74px;
-  overflow: hidden;
-  pointer-events: none;
+.hero > * {
+  grid-column: 1 / -1;
 }
-.moon {
-  position: absolute;
-  top: 14px;
-  left: calc(50% - min(70px, 17vw));
-  width: min(140px, 34vw);
+.hero > .moon {
+  grid-column: 2;
+  grid-row: 1;
+  width: clamp(76px, 22vw, 104px);
   height: auto;
   border-radius: 50%;
-  filter: drop-shadow(0 0 30px rgba(246, 232, 196, 0.34));
 }
-.mosque {
-  display: block;
-  width: 146%;
-  max-width: none;
-  height: auto;
-  margin: 24px -23% 0;
-  -webkit-mask-image: linear-gradient(#000 74%, transparent 95%), linear-gradient(90deg, transparent 14%, #000 24%, #000 76%, transparent 86%);
-  mask-image: linear-gradient(#000 74%, transparent 95%), linear-gradient(90deg, transparent 14%, #000 24%, #000 76%, transparent 86%);
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-composite: source-in;
-  mask-composite: intersect;
-}
-.scene ~ * {
-  position: relative;
-}
-@media (min-width: 760px) {
-  /* lower on a computer, so the button to begin is in sight */
-  .scene {
-    width: 520px;
-    margin: -10px calc(50% - 260px) -84px;
-  }
-  .moon {
-    top: 12px;
-    left: calc(50% - 62px);
-    width: 124px;
-  }
-  .mosque {
-    width: 124%;
-    margin: 20px -12% 0;
-  }
+.hero > .heroWords {
+  display: grid;
+  grid-column: 1;
+  grid-row: 1;
+  gap: 5px;
+  min-width: 0;
 }
 .group {
   margin: 0;
-  color: var(--gold);
-  font-weight: 700;
+  color: #b9c5da;
+  font-weight: 600;
 }
 .hello {
   margin: 0;
@@ -399,12 +362,11 @@
 .sub {
   margin: 0;
   max-width: 44ch;
-  color: #d5deee;
+  color: #b9c5da;
   line-height: 1.5;
 }
 .heroButton {
-  max-width: 380px;
-  margin-top: 10px;
+  margin-top: 2px;
 }
 .ayat,
 .steps {
@@ -427,12 +389,11 @@
   text-decoration: none;
 }
 .ayahNow {
-  box-shadow: 0 0 0 3px var(--gold), 0 18px 40px -22px rgba(233, 191, 98, 0.9);
+  box-shadow: none;
 }
 .ayahShut {
-  background: rgba(46, 62, 102, 0.9);
-  color: #eef2fa;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  background: rgba(24, 41, 76, 0.86);
+  color: #e6ebf5;
 }
 .ayahNo {
   display: grid;
@@ -441,8 +402,8 @@
   width: 54px;
   height: 54px;
   border-radius: 50%;
-  background: #f5e7c4;
-  color: #5d430d;
+  background: #eceff5;
+  color: var(--ink);
   font-family: "Scheherazade New", "Amiri", serif;
   font-size: 1.35rem;
   font-weight: 700;
@@ -452,7 +413,7 @@
   color: #fff;
 }
 .ayahNo.ayahDone {
-  background: #1f7a57;
+  background: #1e3a68;
   color: #fff;
 }
 .ayahText {
@@ -492,7 +453,7 @@
   background: rgba(255, 255, 255, 0.2);
 }
 .dots .dotOn {
-  background: #1f7a57;
+  background: #1e3a68;
 }
 
 /* ── an ayah and its steps ── */
@@ -537,15 +498,15 @@
   width: 46px;
   height: 46px;
   border-radius: 14px;
-  background: #f5e7c4;
-  color: #6b4d10;
+  background: #eceff5;
+  color: #1e3a68;
 }
 .ayahShut .stepIcon {
   background: rgba(255, 255, 255, 0.13);
   color: #fff;
 }
 .stepIcon.stepDone {
-  background: #1f7a57;
+  background: #1e3a68;
   color: #fff;
 }
 .stepHead {
@@ -867,8 +828,8 @@
 }
 .progress {
   display: block;
-  width: min(300px, 80%);
-  height: 8px;
+  width: 100%;
+  height: 6px;
   margin-top: 4px;
   overflow: hidden;
   border-radius: 99px;
@@ -882,11 +843,11 @@
 }
 .count {
   box-sizing: border-box;
-  width: min(400px, 100%);
+  width: 100%;
   margin: 10px auto 4px;
   padding: 16px 14px;
   border-radius: 20px;
-  background: #0f2145;
+  background: #172848;
   color: #fff;
   text-align: center;
 }
