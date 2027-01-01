@@ -80,8 +80,10 @@ export const SECTION_TYPES = [
 // The Teacher's Book items with their own written reading before the questions (text, Qur'an,
 // hadith): 8 My Du'a, 9 My Prophet Teaches Me, 10 The Qur'an, My Character (owner, 9 Dec 2026).
 export const READING_KEYS = ["doaku", "rasulku", "akhlakku"];
-/** This item has a reading before its questions (Tadarus Guru only). */
-export const hasOwnReading = (section, program) => program !== "anak" && READING_KEYS.includes(section?.key);
+// Tadarus Anak's same three, its items 5, 6 and 7 (owner, 1 Jan 2027)
+const ANAK_READING_KEYS = ["doaku", "tuhanMengajariku", "akhlakku"];
+/** This item has a reading before its questions. */
+export const hasOwnReading = (section, program) => (program === "anak" ? ANAK_READING_KEYS : READING_KEYS).includes(section?.key);
 
 export const sectionType = (key) => SECTION_TYPES.find((s) => s.key === key) || ANAK_SECTION_TYPES.find((s) => s.key === key);
 /** The standard items of one platform. */

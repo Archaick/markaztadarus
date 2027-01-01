@@ -853,7 +853,9 @@
       "teachers": "Children"
     },
     "pageEditor": {
-      "hint": "This is the child's page. Type straight onto it: what you type appears exactly here for children."
+      "hint": "This is the child's page. Type straight onto it: what you type appears exactly here for children.",
+      "explainAyah": "Explain this ayah in simple words for children…",
+      "explainHadith": "Explain this hadith in simple words for children…"
     },
     "pdf": {
       "addHint": "A PDF file, up to {{mb}} MB. Children read it right on this page and can download it.",
@@ -886,7 +888,9 @@
       "livePreview": "Live preview · as children see it",
       "modePreview": "Child view",
       "noReading": "No reading. Add the du'a, hadith or text children read before answering.",
-      "previewNote": "This is how children will see this section. Unsaved changes are shown too."
+      "previewNote": "This is how children will see this section. Unsaved changes are shown too.",
+      "readingHint": "Text, Qur'an ayat and hadith the child reads before answering. The questions open once the reading has been read to the end.",
+      "tryAsTeacher": "Try as a child"
     },
     "sections": {
       "empty": "This surah has no sections yet. Use the Children's Book layout, or make your own.",

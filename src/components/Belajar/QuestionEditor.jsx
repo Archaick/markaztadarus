@@ -193,7 +193,7 @@ export default function QuestionEditor({ n, q, onChange, onMove, onRemove, autoF
               </div>
             );
           })}
-          {q.type !== "truefalse" && q.options.length < 6 && (
+          {q.type !== "truefalse" && q.options.length < (pictures && q.type === "multi" ? 8 : 6) && (
             <Button mt={6} size="xs" variant="subtle" leftSection={<IconPlus size={14} />} onClick={() => set({ options: [...q.options, ""] })}>
               {t("question.addOption")}
             </Button>

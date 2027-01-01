@@ -827,7 +827,9 @@
       "teachers": "Anak"
     },
     "pageEditor": {
-      "hint": "Ini halaman anak. Tulis langsung di sini: yang Anda ketik muncul persis di tempat ini untuk anak."
+      "hint": "Ini halaman anak. Tulis langsung di sini: yang Anda ketik muncul persis di tempat ini untuk anak.",
+      "explainAyah": "Jelaskan ayat ini dengan bahasa anak…",
+      "explainHadith": "Jelaskan hadis ini dengan bahasa anak…"
     },
     "pdf": {
       "addHint": "File PDF, paling besar {{mb}} MB. Anak membacanya langsung di halaman ini dan bisa mengunduhnya.",
@@ -859,7 +861,9 @@
       "livePreview": "Pratinjau langsung · seperti dilihat anak",
       "modePreview": "Tampilan anak",
       "noReading": "Tidak ada bacaan. Tambahkan doa, hadis, atau teks yang dibaca anak sebelum menjawab.",
-      "previewNote": "Beginilah anak akan melihat bagian ini. Perubahan yang belum disimpan juga ikut tampil."
+      "previewNote": "Beginilah anak akan melihat bagian ini. Perubahan yang belum disimpan juga ikut tampil.",
+      "readingHint": "Teks, ayat Al-Qur'an dan hadis yang dibaca anak sebelum menjawab. Soal baru terbuka setelah bacaan dibaca sampai akhir.",
+      "tryAsTeacher": "Coba sebagai anak"
     },
     "sections": {
       "empty": "Surat ini belum punya bagian. Pakai susunan Buku Anak, atau buat bagian sendiri.",

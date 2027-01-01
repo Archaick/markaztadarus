@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useAccess } from "../Internal/accessContext";
 import { useBelajar } from "./BelajarData";
 import { deleteSection, saveSectionContent } from "./actions";
-import { BASE, NS, blankQuestion, hasOwnReading, bookOf, cleanReading, fiveTOf, hasTazkiyah, isTilawah, kindOf, learnerSections, materialsFor, newId, questionIssues, sectionTitle, tazkiyahMode, tazkiyahOf, TAZKIYAH_PARTS } from "./belajarSchema";
+import { BASE, NS, blankQuestion, hasOwnReading, bookColor, bookOf, cleanReading, fiveTOf, hasTazkiyah, isTilawah, kindOf, learnerSections, materialsFor, newId, questionIssues, sectionTitle, tazkiyahMode, tazkiyahOf, TAZKIYAH_PARTS } from "./belajarSchema";
 import { dropDraft, useSectionDraft } from "./sectionDraft";
 import PageEditor from "./PageEditor";
 import PdfSlot from "./PdfSlot";
@@ -17,6 +17,7 @@ import SectionScreen from "../Guru/SectionScreen";
 import RecitationPanel from "../Guru/Recitation";
 import { ANAK_DEFAULT, DEFAULT_RECITER, knownReciter, recitersFor } from "../Guru/quranApi";
 import guru from "../Guru/Guru.module.css";
+import anak from "../Anak/Anak.module.css";
 import QuestionEditor from "./QuestionEditor";
 import { ReciterContext } from "./reciterContext";
 import { QuestionCard } from "./QuestionsBoard";
@@ -157,7 +158,7 @@ export default function SectionPage() {
           </p>
         </div>
         <Group>
-          {lesson.program !== "anak" && (kind === "written" || hasOwnReading(section, lesson.program)) && (
+          {((lesson.program !== "anak" && kind === "written") || hasOwnReading(section, lesson.program)) && (
             <Button variant="light" color="#003366" leftSection={<IconEye size={16} />} onClick={() => setTrying(true)}>
               {t("sectionPage.tryAsTeacher")}
             </Button>
@@ -494,9 +495,10 @@ export default function SectionPage() {
 
       <Modal opened={trying} onClose={() => setTrying(false)} fullScreen title={<b className={styles.modalTitle}>{t("sectionPage.tryAsTeacher")}</b>}>
         {trying && (
-          <div className={guru.app}>
-            <main className={guru.page}>
+          <div className={`${guru.app} ${lesson.program === "anak" ? anak.app : ""}`} style={lesson.program === "anak" ? { "--book": bookColor(bookOf(lesson)), background: "#f3f5ff" } : undefined}>
+            <main className={`${guru.page} ${lesson.program === "anak" ? anak.page : ""}`}>
               <SectionScreen
+                kids={lesson.program === "anak"}
                 section={{ ...section, ...value, reading: cleanReading(value.reading), tasks: (value.tasks || []).filter((x) => (x.prompt || "").trim()) }}
                 materials={materials}
                 download={lesson.program === "anak"}
@@ -507,7 +509,11 @@ export default function SectionPage() {
                   setTrying(false);
                   setPlaying(true);
                 }}
-                onRead={() => {}}
+                onRead={() => {
+                  // a children's item without questions goes on to its tazkiyah
+                  setTrying(false);
+                  if (tazkiyah) setTryTz(true);
+                }}
                 onWritten={async () => {}}
               />
             </main>

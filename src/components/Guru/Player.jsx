@@ -240,7 +240,7 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
     return () => clearTimeout(id);
   }, [verdict, hold, wait, looking]);
 
-  // keys: 1–6 pick, Enter checks or goes on, Esc leaves
+  // keys: 1–8 pick, Enter checks or goes on, Esc leaves
   useEffect(() => {
     const onKey = (e) => {
       if (ended || looking) return;
@@ -251,7 +251,7 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
         else if (q && CHECKED.includes(q.type) && ready) checkNow();
       }
       const n = Number(e.key);
-      if (!verdict && n >= 1 && n <= 6 && q?.options && q.type !== "match" && q.type !== "task" && n <= q.options.length) {
+      if (!verdict && n >= 1 && n <= 8 && q?.options && q.type !== "match" && q.type !== "task" && n <= q.options.length) {
         if (!AYAH_TYPES.includes(q.type)) tap(n - 1);
         else if (heard.data || q.type === "which") tap(order[n - 1]);
       }

@@ -73,7 +73,7 @@ export default function SectionScreen({ section, surahTitle, surahNo, back, mine
         // Tadarus Anak: the reciter the admin set (else Al-Minshawi with children), never the child's pick
         (kids ? <RecitationPanel surah={Number(surahNo)} reciter={knownReciter(section.reciter) || ANAK_DEFAULT} /> : <RecitationPanel surah={Number(surahNo)} itemReciter={section.reciter} />)}
 
-      {section.pdf?.url ? <PdfView pdf={section.pdf} onProgress={onProgress} download={download} /> : hasText && <Reading className={styles.glassCard} blocks={section.reading} onEnd={() => setReadToEnd(true)} />}
+      {section.pdf?.url ? <PdfView pdf={section.pdf} onProgress={onProgress} download={download} /> : hasText && <Reading className={`${styles.glassCard} ${kids ? styles.kidsReading : ""}`} blocks={section.reading} onEnd={() => setReadToEnd(true)} />}
 
       {hasPdf && (kind === "quiz" ? questions.length > 0 : readOnly) && (
         <div className={dock.dock}>
