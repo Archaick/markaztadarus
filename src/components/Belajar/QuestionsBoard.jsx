@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
+import { DataContext } from "./BelajarData";
 import { Link } from "react-router-dom";
 import { Badge, Button, Group, Modal, NumberInput, Select, Text, Textarea } from "@mantine/core";
 import {
@@ -18,7 +19,7 @@ import Player from "../Guru/Player";
 import TeacherWalk from "../Guru/TeacherWalk";
 import guru from "../Guru/Guru.module.css";
 import { saveSectionContent } from "./actions";
-import { AYAH_TYPES, BASE, answerTasks, NS, STEM_OPTIONAL, audioRef, blankCount, blankQuestion, fiveTOf, kindOf, learnerSections, newId, questionIssues, questionsOf, sectionTitle } from "./belajarSchema";
+import { AYAH_TYPES, BASE, answerTasks, NS, STEM_OPTIONAL, audioRef, blankCount, blankQuestion, enoughOf, fiveTOf, kindOf, learnerSections, newId, questionIssues, questionsOf, sectionTitle } from "./belajarSchema";
 import QuestionEditor from "./QuestionEditor";
 import { ReciterContext } from "./reciterContext";
 import { TypeCards } from "./QuestionTypes";
@@ -317,7 +318,7 @@ export default function QuestionsBoard({ lesson, sections }) {
 /** One question as the admin reads it: type, text, the options with the key ticked. */
 export function QuestionCard({ n, q, first, last, onView, onEdit, onRemove, onMove }) {
   const { t } = useTranslation(NS);
-  const issues = questionIssues(q);
+  const issues = questionIssues(q, useContext(DataContext)?.program === "anak");
   const Icon = ICON[q.type] || IconCircleDot;
   return (
     <div className={`${styles.qcard} ${issues.length ? styles.qcardBad : ""}`}>
@@ -424,6 +425,7 @@ export function QuestionCard({ n, q, first, last, onView, onEdit, onRemove, onMo
                 </span>
               );
             })}
+        {q.type === "multi" && enoughOf(q) < (q.correct || []).length && <span className={styles.qopt}>{t("question.enoughN", { n: enoughOf(q) })}</span>}
         {q.type === "multi" && q.none && <span className={`${styles.qopt} ${styles.qoptRight}`}>✓ {t("question.none")}</span>}
       </div>
     </div>
@@ -459,11 +461,12 @@ function TypePicker({ targets, sectionId, onSection, onPick }) {
 /** The window where one question (or written task) is typed in. */
 function EditForm({ editing, targets, busy, failed, onCancel, onSave, surah }) {
   const { t } = useTranslation(NS);
+  const anak = useContext(DataContext)?.program === "anak";
   const [item, setItem] = useState(editing.item);
   const [sectionId, setSectionId] = useState(editing.sectionId);
   const isTask = editing.type === "task";
   const choices = targets.filter((s) => (kindOf(s) === "written") === isTask);
-  const issues = isTask ? (item.prompt.trim() ? [] : ["noStem"]) : questionIssues(item);
+  const issues = isTask ? (item.prompt.trim() ? [] : ["noStem"]) : questionIssues(item, anak);
 
   return (
     <>

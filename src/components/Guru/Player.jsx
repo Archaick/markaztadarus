@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { IconBooks, IconCheck, IconClock, IconRefresh, IconStarFilled, IconTarget, IconVolume, IconVolumeOff, IconX } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
-import { AYAH_TYPES, STEM_OPTIONAL, asPlayed, audioRef, isArabic, keyOf, matchFits, questionsOf, stripMarks, textDir, traceAyah, traceWords, MAX_TRIES } from "../Belajar/belajarSchema";
+import { AYAH_TYPES, STEM_OPTIONAL, asPlayed, audioRef, checklistRight, enoughOf, isArabic, keyOf, matchFits, questionsOf, stripMarks, textDir, traceAyah, traceWords, MAX_TRIES } from "../Belajar/belajarSchema";
 import { play, setSoundOn, soundOn } from "./sounds";
 import PdfFull from "./PdfFull";
 import { useScrollLock } from "./scrollLock";
@@ -204,7 +204,7 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
     else if (WORD_TYPES.includes(q.type)) mark(wordsRight(q, places));
     else if (q.type === "circle") mark(rowsRight(q, rowPicks));
     else if (q.type === "trace") mark(true);
-    else mark(sameSet(picked, correctOf(q)));
+    else mark(q.none ? sameSet(picked, [NONE]) : checklistRight(q, picked));
   };
 
   const without = (k) => Object.fromEntries(Object.entries(pairs).filter(([left]) => Number(left) !== k));
@@ -471,7 +471,7 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
           </p>
         )}
         <div className={styles.kickerRow}>
-          <span className={styles.kicker}>{kids && !verdict && first[qi] === false ? t("player.tryAgain") : t(`qtype.${q.type}`)}</span>
+          <span className={styles.kicker}>{kids && !verdict && first[qi] === false ? t("player.tryAgain") : q.type !== "multi" ? t(`qtype.${q.type}`) : !q.none && enoughOf(q) < q.correct.length ? t("player.tickSome", { n: enoughOf(q) }) : t(kids ? "player.tickRight" : "qtype.multi")}</span>
           {(q.fiveT || guide?.tag) && (
             <span className={styles.kickerFive} style={{ "--c": FIVE_COLOR[q.fiveT || guide.tag] }}>
               {t(`fiveT.${q.fiveT || guide.tag}`)}
@@ -679,7 +679,7 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
           </div>
           {!verdict.ok && (
             <div className={styles.sheetBody}>
-              <span>{t("player.correctIs")}</span>
+              <span>{q.type === "multi" && !q.none && enoughOf(q) < q.correct.length ? t("player.anyOf", { n: enoughOf(q) }) : t("player.correctIs")}</span>
               {drawnAnswer(q) ? (
                 <div className={styles.sheetTiles} dir={q.type === "order" && q.dir !== "ltr" ? "rtl" : undefined}>
                   {drawnAnswer(q).map((x, k, all) => (

@@ -96,7 +96,7 @@ export default function SectionPage() {
   if (kind === "quiz" && !stored.parts?.length) stored.parts = [{ heading: "", instructions: "", questions: [] }];
   const value = draft.data ? { ...stored, ...draft.data } : stored;
   const set = (patch) => draft.change({ ...value, ...patch });
-  const bad = (value.parts || []).flatMap((p) => p.questions).filter((q) => questionIssues(q).length).length;
+  const bad = (value.parts || []).flatMap((p) => p.questions).filter((q) => questionIssues(q, lesson.program === "anak").length).length;
   const questionCount = (value.parts || []).reduce((n, p) => n + (p.questions || []).length, 0);
   const tilawah = isTilawah(section);
   const surahNo = Number(lesson.surah) || 0;
@@ -381,7 +381,7 @@ export default function SectionPage() {
                           onRemove={() => setDropping({ part: p, i })}
                         />
                         <Group justify="flex-end" mt="sm" gap="xs">
-                          <Button size="xs" variant="subtle" color="violet" leftSection={<IconEye size={14} />} disabled={questionIssues(q).length > 0} onClick={() => setSingle(q)}>
+                          <Button size="xs" variant="subtle" color="violet" leftSection={<IconEye size={14} />} disabled={questionIssues(q, lesson.program === "anak").length > 0} onClick={() => setSingle(q)}>
                             {t("board.view")}
                           </Button>
                           <Button size="xs" color="#003366" leftSection={<IconCheck size={14} />} onClick={() => toggleOpen(q.id, false)}>

@@ -195,6 +195,11 @@
     "addOption": "Add option",
     "none": "None of these is right",
     "noneHint": "Every choice above is wrong. Children always see this button under the choices. If all are right, tick them all.",
+    "enough": "How many must the child tick?",
+    "enoughHint": "For an open question where any answer is fine: tick every choice as right, then pick \"Any 1 will do\".",
+    "enoughFirst": "Tick two or more right answers above to choose this.",
+    "enoughAll": "All the right answers",
+    "enoughN": "Any {{n}} will do",
     "matchHint": "Write each item with its answer beside it. Below, see the order teachers will get and change it if you like.",
     "left": "Left (e.g. Ayat 1-4)",
     "pick": "Its answer (e.g. Praise of Allah)",
@@ -745,6 +750,9 @@
   },
   "brandAnak": "Anak",
   "picture": {
+    "deed": { "all": "All", "good": "Good examples", "bad": "Wrong examples" },
+    "nameInBox": "Write its name in the answer box:",
+    "nameOff": "Off",
     "title": "Tadarus Anak picture library",
     "intro": "Story pictures made for the children's platform: children, families and animals in scenes with a meaning (without faces). Pick one, or upload your own.",
     "add": "Question picture",
@@ -791,12 +799,20 @@
     "retry": "Try again"
   },
   "anakText": {
+    "qtype": {
+      "multi": "Checklist"
+    },
     "ayah": {
       "withAudio": "+ audio (children can play this ayah)"
     },
     "board": {
       "tryAll": "Try them all as a child",
       "types": {
+        "multi": {
+          "name": "Checklist",
+          "desc": "One, several, all or none of the choices can be right; or any of them will do.",
+          "ex": "Good manners in the mosque → tick what is right"
+        },
         "circle": {
           "desc": "Rows of sentences; the child circles the right word in each row, as in the book."
         },

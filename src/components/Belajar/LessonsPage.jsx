@@ -67,7 +67,7 @@ export default function LessonsPage() {
           {g.list.map((lesson) => {
             const secs = sectionsOf(lesson.id);
             const questions = secs.reduce((n, s) => n + (s.parts || []).reduce((m, p) => m + (p.questions || []).length, 0), 0);
-            const issues = secs.reduce((n, s) => n + issuesOfSection(s), 0);
+            const issues = secs.reduce((n, s) => n + issuesOfSection(s, anak), 0);
             const unsaved = secs.filter((s) => drafts.has(s.id)).length;
             const filled = new Set(secs.filter(hasContent).map((s) => s.id));
             return (

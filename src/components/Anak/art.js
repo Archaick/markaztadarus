@@ -5,6 +5,7 @@
 // only the id ("art:<id>"); the drawing lives here.
 
 import { SCENES } from "./scenes.js";
+import { BAD_SCENES } from "./badScenes.js";
 import { NUMBERS, numberArt } from "./numbers.js";
 import { flatten } from "./flatStyle.js";
 
@@ -426,7 +427,9 @@ const OBJECTS = [
 // Four scenes were given the id of an object, so picking the scene showed the object. The
 // object keeps the id (it is what saved questions show); the scene takes one of its own.
 const TAKEN = new Set(OBJECTS.map((a) => a.id));
-const STORIES = SCENES.map((a) => (TAKEN.has(a.id) ? { ...a, id: `${a.id}-kisah` } : a));
+// wrong deeds among the first scenes; all of BAD_SCENES carry `bad` themselves
+const WRONG = ["bertengkar", "mengejek", "takatsur"];
+const STORIES = [...SCENES.map((a) => (WRONG.includes(a.id) ? { ...a, bad: true } : a)), ...BAD_SCENES].map((a) => (TAKEN.has(a.id) ? { ...a, id: `${a.id}-kisah` } : a));
 export const ART = [...STORIES, ...OBJECTS.map((a) => ({ ...a, cat: "benda" }))].map((a) => ({ ...a, svg: flatten(a.svg) })).concat(NUMBERS);
 export const ART_GROUPS = ["akhlak", "ibadah", "kisah", "benda", "angka"];
 export const artById = new Map(ART.map((a) => [a.id, a]));

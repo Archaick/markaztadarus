@@ -378,7 +378,7 @@ export const STEM_OPTIONAL = ["fillblank", "order", "circle", "listen", "which",
 export const blankAyah = (no = 1) => ({ no, arabic: "", tema: "", tafsir: [], tadabbur: [], tazkiyah: [] });
 
 /** What is wrong with a question, for the review list (empty when it is ready). */
-export function questionIssues(q) {
+export function questionIssues(q, anak = false) {
   const issues = [];
   if (!(q.stem || "").trim() && !STEM_OPTIONAL.includes(q.type)) issues.push("noStem");
   if (q.type === "fillblank") {
@@ -433,9 +433,21 @@ export function questionIssues(q) {
   // a checklist whose admin says that none of its answers is right (Tadarus Anak)
   if (n === 0 && !(q.type === "multi" && q.none)) issues.push("noAnswer");
   if ((q.type === "single" || q.type === "truefalse") && n > 1) issues.push("tooMany");
-  if (q.type === "multi" && n === 1) issues.push("onlyOne");
+  // a children's checklist may have one right answer, several, all or none
+  if (q.type === "multi" && n === 1 && !anak) issues.push("onlyOne");
   return issues;
 }
+
+/**
+ * How many right answers a checklist asks for: all of them, or fewer when the admin says so
+ * (`q.enough`; owner, 2 Jan 2027: open questions of Tadarus Anak, where any one or two will do).
+ */
+export const enoughOf = (q) => {
+  const all = (q?.correct || []).length;
+  return q?.enough > 0 && q.enough < all ? q.enough : all;
+};
+/** A checklist's answer is right: nothing wrong ticked, and enough of the right ones. */
+export const checklistRight = (q, picked) => picked.every((k) => q.correct.includes(k)) && picked.length >= enoughOf(q);
 
 /**
  * The words of an ayah a trace question asks for (`from`/`to` count from 1; none: the
@@ -454,7 +466,7 @@ export const traceAyah = (q) => (q?.type === "trace" && q.source === "ayah" && N
 export const asPlayed = (q) => (q.type === "listen" && q.numbers ? { ...q, type: "which", showText: false, audio: true } : q);
 export const questionsOf = (section) => (section?.parts || []).flatMap((p) => p.questions || []);
 
-export const issuesOfSection = (section) => questionsOf(section).filter((q) => questionIssues(q).length).length;
+export const issuesOfSection = (section, anak) => questionsOf(section).filter((q) => questionIssues(q, anak).length).length;
 
 /** By the number an admin gave each surah lesson. */
 export const byOrder = (a, b) => (a.order ?? 999) - (b.order ?? 999) || (a.title || "").localeCompare(b.title || "");

@@ -2,7 +2,7 @@ import { useContext } from "react";
 import { ActionIcon, Badge, Button, Checkbox, Group, Radio, Select, Text, TextInput, Textarea } from "@mantine/core";
 import { IconArrowDown, IconArrowUp, IconCheck, IconChevronDown, IconChevronUp, IconCircleDot, IconPlus, IconTrash } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
-import { AYAH_TYPES, NS, QUESTION_TYPES, STEM_OPTIONAL, audioRef, blankQuestion, questionIssues } from "./belajarSchema";
+import { AYAH_TYPES, NS, QUESTION_TYPES, STEM_OPTIONAL, audioRef, blankQuestion, enoughOf, questionIssues } from "./belajarSchema";
 import { CircleEditor, FillBlankEditor, OrderEditor } from "./WordEditors";
 import { ListenEditor, WhichEditor } from "./ListenEditor";
 import MatchEditor from "./MatchEditor";
@@ -11,7 +11,7 @@ import AyahPicker, { AudioTag, useAyahInsert } from "./AyahPicker";
 import { wrapRtl } from "./ayahTools";
 import { ICON } from "./questionTypeList";
 import { DataContext } from "./BelajarData";
-import { PictureSlot } from "../Anak/pictures";
+import { PictureSlot, onlyPictureName } from "../Anak/pictures";
 import { itemText } from "../Anak/ayahArt";
 import { TranslationMaker } from "./MeaningTools";
 import styles from "./Belajar.module.css";
@@ -37,14 +37,16 @@ const NO_KEY = ["noAnswer", "fewWords", "noBlanks", "noRows", "noAyah"];
 // `surah`: the lesson's surah number, for "Listen & choose", "Which ayah?" and "Ambil ayat"
 export default function QuestionEditor({ n, q, onChange, onMove, onRemove, autoFocus, bare, collapsed, onToggle, surah }) {
   const { t } = useTranslation(NS);
-  const issues = questionIssues(q);
   const set = (patch) => onChange({ ...q, ...patch });
   // Tadarus Anak: a question may show a picture, and its answer choices may be pictures
   const pictures = useContext(DataContext)?.program === "anak";
+  const issues = questionIssues(q, pictures);
   const optionPics = (q.optionImages || []).slice(0, (q.options || []).length);
-  const setOptionPic = (k, ref) => {
+  // the picture's name goes into the choice's box, to add to or change; words typed there stay
+  const setOptionPic = (k, ref, name = "") => {
     const next = (q.options || []).map((_, j) => (j === k ? ref : optionPics[j] || null));
-    set({ optionImages: next.some(Boolean) ? next : null });
+    const free = onlyPictureName(q.options[k], optionPics[k]);
+    set({ optionImages: next.some(Boolean) ? next : null, ...(free ? { options: q.options.map((x, j) => (j === k ? name : x)) } : {}) });
   };
   const [stemCaret, insertInStem] = useAyahInsert(q.stem);
   // "+ suara": the question also plays the ayah it quotes
@@ -60,7 +62,7 @@ export default function QuestionEditor({ n, q, onChange, onMove, onRemove, autoF
     // the ayah it plays stays with it (not in the two ayah types, whose `audio` is their own)
     const keep = audioRef(q) && !AYAH_TYPES.includes(type) ? { audio: q.audio } : {};
     if (own(type) || own(q.type) || type === "truefalse") return onChange({ ...blankQuestion(type), id: q.id, stem: q.stem, explanation: q.explanation, ...keep });
-    set({ type, ...(q.none ? { none: false } : {}), correct: type === "single" ? (q.correct || []).slice(0, 1) : q.correct });
+    set({ type, ...(q.none ? { none: false } : {}), ...(q.enough ? { enough: 0 } : {}), correct: type === "single" ? (q.correct || []).slice(0, 1) : q.correct });
   };
 
   const TypeIcon = ICON[q.type] || IconCircleDot;
@@ -173,7 +175,7 @@ export default function QuestionEditor({ n, q, onChange, onMove, onRemove, autoF
                   dir="auto"
                   onChange={(e) => set({ options: q.options.map((x, j) => (j === k ? e.currentTarget.value : x)) })}
                 />
-                {pictures && q.type !== "truefalse" && <PictureSlot compact surah={surah} value={optionPics[k] || null} onChange={(ref) => setOptionPic(k, ref)} />}
+                {pictures && q.type !== "truefalse" && <PictureSlot compact named surah={surah} value={optionPics[k] || null} onChange={(ref, name) => setOptionPic(k, ref, name)} />}
                 {q.type !== "truefalse" && <AyahPicker compact give surah={surah} audioOption={false} onPick={(a) => (a.picture ? setOptionPic(k, a.put) : set({ options: q.options.map((x, j) => (j === k ? a.put ?? wrapRtl(a.text) : x)) }))} />}
                 {q.type !== "truefalse" && q.options.length > 2 && (
                   <ActionIcon
@@ -200,7 +202,22 @@ export default function QuestionEditor({ n, q, onChange, onMove, onRemove, autoF
           )}
           {/* children always see "None of these is right" below a checklist; here it is made the answer */}
           {pictures && q.type === "multi" && (
-            <Checkbox mt="sm" color="teal" label={t("question.none")} description={t("question.noneHint")} checked={!!q.none} onChange={(e) => set(e.currentTarget.checked ? { none: true, correct: [] } : { none: false })} />
+            <Checkbox mt="sm" color="teal" label={t("question.none")} description={t("question.noneHint")} checked={!!q.none} onChange={(e) => set(e.currentTarget.checked ? { none: true, correct: [], enough: 0 } : { none: false })} />
+          )}
+          {/* an open question: any one, or any two, of the right answers will do */}
+          {pictures && q.type === "multi" && !q.none && (
+            <Select
+              mt="sm"
+              size="xs"
+              maw={340}
+              allowDeselect={false}
+              disabled={(q.correct || []).length < 2}
+              label={t("question.enough")}
+              description={t((q.correct || []).length < 2 ? "question.enoughFirst" : "question.enoughHint")}
+              data={[{ value: "0", label: t("question.enoughAll") }, ...(q.correct || []).slice(1).map((_, i) => ({ value: String(i + 1), label: t("question.enoughN", { n: i + 1 }) }))]}
+              value={enoughOf(q) < (q.correct || []).length ? String(enoughOf(q)) : "0"}
+              onChange={(v) => set({ enough: Number(v) })}
+            />
           )}
         </>
       )}

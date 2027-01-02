@@ -95,6 +95,9 @@
     "continue": "Continue",
     "notQuite": "Not quite",
     "correctIs": "The correct answer:",
+    "tickRight": "Tick what is right",
+    "tickSome": "Tick at least {{n}}",
+    "anyOf": "Right answers (any {{n}} will do):",
     "comesBack": "This question will come back shortly.",
     "tryAgain": "Try again",
     "praise": [

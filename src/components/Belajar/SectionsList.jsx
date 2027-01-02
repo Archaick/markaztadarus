@@ -70,7 +70,7 @@ export default function SectionsList({ lesson, sections }) {
             {sections.map((section, i) => {
               const kind = kindOf(section);
               const tag = fiveTOf(section);
-              const issues = issuesOfSection(section);
+              const issues = issuesOfSection(section, lesson.program === "anak");
               const count = kind === "written" ? answerTasks(section).length : kind === "quiz" ? questionsOf(section).length : 0;
               // what is filled in, at a glance: the reading (lines and tables) and the questions or tasks
               const reading = cleanReading(section.reading);

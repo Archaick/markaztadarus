@@ -4,11 +4,11 @@
 // facial features (only rosy cheeks), as in many Islamic children's books; no prophets,
 // companions or angels are ever drawn. Every card has the same frame, sky and ground.
 
-const O = "#4a3556";
-const line = (w) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
-const S = line(3.5);
-const T = line(2.5);
-const SKIN = ["#f7d6bc", "#e9b893", "#c99169"];
+export const O = "#4a3556";
+export const line = (w) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+export const S = line(3.5);
+export const T = line(2.5);
+export const SKIN = ["#f7d6bc", "#e9b893", "#c99169"];
 
 // ---------- the card ----------
 const GROUND = {
@@ -35,15 +35,15 @@ const card = (inner, { sky = "day", ground = "grass" } = {}) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${SKY[sky][0]}"/><stop offset="1" stop-color="${SKY[sky][1]}"/></linearGradient><clipPath id="c"><rect width="200" height="200" rx="32"/></clipPath></defs><g clip-path="url(#c)"><rect width="200" height="200" fill="url(#s)"/>${GROUND[ground]}${inner}</g></svg>`;
 
 // ---------- small things ----------
-const cloud = (x, y, s = 1, fill = "#fff") => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 0 a12 12 0 0 1 18 -12 a16 16 0 0 1 28 4 a11 11 0 0 1 4 21 h-44 a9 9 0 0 1 -6 -13z" fill="${fill}" ${T}/>`;
-const drop = (x, y, s = 1) => `<path d="M${x} ${y} q${5 * s} ${8 * s} 0 ${12 * s} q${-5 * s} ${-4 * s} 0 ${-12 * s}z" fill="#5bb8f0" ${line(2)}/>`;
-const sun = (x, y, r = 18) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffcf4d" ${S}/>${[0, 45, 90, 135, 180, 225, 270, 315].map((d) => `<path d="M${x} ${y - r - 5} v-8" transform="rotate(${d} ${x} ${y})" stroke="#f5a623" stroke-width="4" stroke-linecap="round"/>`).join("")}`;
-const moon = (x, y, r = 12, fill = "#ffe28a") => `<path d="M${x} ${y - r} a${r} ${r} 0 1 0 ${r * 0.9} ${r * 1.45} a${r * 0.78} ${r * 0.78} 0 1 1 ${-r * 0.9} ${-r * 1.45}z" fill="${fill}" ${T}/>`;
-const heart = (x, y, s = 1, fill = "#ef5b8c") => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 8 C-12 0 -14 -12 -6 -15 C-3 -16 0 -14 0 -10 C0 -14 3 -16 6 -15 C14 -12 12 0 0 8Z" fill="${fill}" ${line(2.5 / s)}/>`;
-const flowers = (xs, y = 160) => xs.map((x, i) => `<path d="M${x} ${y} v-8" stroke="#3a8f3a" stroke-width="2.5"/><circle cx="${x}" cy="${y - 10}" r="4" fill="${["#ef5b8c", "#ffcf4d", "#fff", "#8a5cc7"][i % 4]}" ${line(1.5)}/>`).join("");
-const tree = (x, y, s = 1, fruit = "#ef5b5b") =>
+export const cloud = (x, y, s = 1, fill = "#fff") => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 0 a12 12 0 0 1 18 -12 a16 16 0 0 1 28 4 a11 11 0 0 1 4 21 h-44 a9 9 0 0 1 -6 -13z" fill="${fill}" ${T}/>`;
+export const drop = (x, y, s = 1) => `<path d="M${x} ${y} q${5 * s} ${8 * s} 0 ${12 * s} q${-5 * s} ${-4 * s} 0 ${-12 * s}z" fill="#5bb8f0" ${line(2)}/>`;
+export const sun = (x, y, r = 18) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffcf4d" ${S}/>${[0, 45, 90, 135, 180, 225, 270, 315].map((d) => `<path d="M${x} ${y - r - 5} v-8" transform="rotate(${d} ${x} ${y})" stroke="#f5a623" stroke-width="4" stroke-linecap="round"/>`).join("")}`;
+export const moon = (x, y, r = 12, fill = "#ffe28a") => `<path d="M${x} ${y - r} a${r} ${r} 0 1 0 ${r * 0.9} ${r * 1.45} a${r * 0.78} ${r * 0.78} 0 1 1 ${-r * 0.9} ${-r * 1.45}z" fill="${fill}" ${T}/>`;
+export const heart = (x, y, s = 1, fill = "#ef5b8c") => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 8 C-12 0 -14 -12 -6 -15 C-3 -16 0 -14 0 -10 C0 -14 3 -16 6 -15 C14 -12 12 0 0 8Z" fill="${fill}" ${line(2.5 / s)}/>`;
+export const flowers = (xs, y = 160) => xs.map((x, i) => `<path d="M${x} ${y} v-8" stroke="#3a8f3a" stroke-width="2.5"/><circle cx="${x}" cy="${y - 10}" r="4" fill="${["#ef5b8c", "#ffcf4d", "#fff", "#8a5cc7"][i % 4]}" ${line(1.5)}/>`).join("");
+export const tree = (x, y, s = 1, fruit = "#ef5b5b") =>
   `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-7" y="-46" width="14" height="46" rx="4" fill="#a8693a" ${S}/><path d="M-34 -52 Q-40 -86 -12 -92 Q0 -110 20 -96 Q44 -92 36 -64 Q44 -40 16 -40 Q0 -32 -14 -40 Q-40 -36 -34 -52Z" fill="#5fb84a" ${S}/>${fruit ? [[-16, -70], [6, -82], [22, -62], [-2, -54]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="5" fill="${fruit}" ${line(2)}/>`).join("") : ""}</g>`;
-const mosque = (x, y, s = 1) =>
+export const mosque = (x, y, s = 1) =>
   `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-40" y="-50" width="80" height="50" rx="4" fill="#fff6e0" ${S}/><path d="M-30 -50 Q-30 -84 0 -90 Q30 -84 30 -50Z" fill="#3fb39a" ${S}/><path d="M0 -90 V-100" ${S} fill="none"/>${moon(0, -106, 5, "#ffcf4d")}<path d="M-10 0 V-22 Q0 -34 10 -22 V0Z" fill="#8a5cc7" ${T}/><rect x="46" y="-78" width="14" height="78" rx="3" fill="#fff6e0" ${S}/><path d="M44 -78 L53 -96 L62 -78Z" fill="#3fb39a" ${S}/></g>`;
 const kabah = (x, y, s = 1) =>
   `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-36 -52 L8 -60 L40 -50 L-4 -42Z" fill="#4a4a55" ${S}/><path d="M-36 -52 L-4 -42 V6 L-36 -4Z" fill="#26262e" ${S}/><path d="M-4 -42 L40 -50 V-2 L-4 6Z" fill="#33333d" ${S}/><path d="M-36 -40 L-4 -30 L40 -38 V-31 L-4 -23 L-36 -33Z" fill="#f2c14e"/><path d="M10 -24 L24 -27 V-4 L10 -1Z" fill="#f2c14e" ${T}/></g>`;
@@ -84,23 +84,23 @@ function person({ x, y, s = 1, type = "girl", skin = 0, cloth = "#ef5b8c", veil 
   const hands = arms.map(([dx, dy], i) => [x + s * (shoulder[i][0] + dx), y + s * (shoulder[i][1] + dy)]);
   return { svg, hands };
 }
-const GIRL = { type: "girl", cloth: "#ef5b8c", veil: "#8a5cc7" };
-const GIRL2 = { type: "girl", cloth: "#3fb39a", veil: "#ffcf4d", skin: 1 };
-const BOY = { type: "boy", cloth: "#5bb8f0", pants: "#4a5ea8" };
-const BOY2 = { type: "boy", cloth: "#ffcf4d", pants: "#2f8a68", skin: 1 };
-const MOTHER = { type: "mother", cloth: "#8a5cc7", veil: "#ef8bb0", s: 1.15 };
-const FATHER = { type: "father", cloth: "#f4f4f4", pants: "#7a8aa0", s: 1.15 };
-const GRANDMA = { type: "grandma", cloth: "#a58fbf", veil: "#d9d4e4", s: 1.05 };
+export const GIRL = { type: "girl", cloth: "#ef5b8c", veil: "#8a5cc7" };
+export const GIRL2 = { type: "girl", cloth: "#3fb39a", veil: "#ffcf4d", skin: 1 };
+export const BOY = { type: "boy", cloth: "#5bb8f0", pants: "#4a5ea8" };
+export const BOY2 = { type: "boy", cloth: "#ffcf4d", pants: "#2f8a68", skin: 1 };
+export const MOTHER = { type: "mother", cloth: "#8a5cc7", veil: "#ef8bb0", s: 1.15 };
+export const FATHER = { type: "father", cloth: "#f4f4f4", pants: "#7a8aa0", s: 1.15 };
+export const GRANDMA = { type: "grandma", cloth: "#a58fbf", veil: "#d9d4e4", s: 1.05 };
 const GRANDPA = { type: "grandpa", cloth: "#e9e2d0", s: 1.1, skin: 1 };
-const who = (base, more) => person({ ...base, ...more });
+export const who = (base, more) => person({ ...base, ...more });
 
 // ---------- animals (friendly, simple) ----------
 const g = (x, y, s, flip, inner) => `<g transform="translate(${x} ${y}) scale(${flip ? -s : s} ${s})">${inner}</g>`;
-const cat = ({ x, y, s = 1, c = "#f2a65a", flip = false }) =>
+export const cat = ({ x, y, s = 1, c = "#f2a65a", flip = false }) =>
   g(x, y, s, flip, `<path d="M14 -10 Q32 -14 28 -34" fill="none" stroke="${O}" stroke-width="8" stroke-linecap="round"/><path d="M14 -10 Q32 -14 28 -34" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round"/><ellipse cx="0" cy="-12" rx="17" ry="11" fill="${c}" ${S}/><path d="M-10 -3 V1 M8 -3 V1" stroke="${O}" stroke-width="6" stroke-linecap="round"/><path d="M-25 -31 L-24 -44 L-17 -37Z M-7 -31 L-8 -44 L-15 -37Z" fill="${c}" ${T}/><circle cx="-16" cy="-27" r="11" fill="${c}" ${S}/><circle cx="-20" cy="-28" r="1.8" fill="${O}"/><circle cx="-12" cy="-28" r="1.8" fill="${O}"/><path d="M-17.5 -23.5 h3" stroke="${O}" stroke-width="2" stroke-linecap="round"/>`);
 const chick = ({ x, y, s = 1, flip = false }) =>
   g(x, y, s, flip, `<path d="M-3 -2 V2 M3 -2 V2" stroke="#f29d38" stroke-width="2.5" stroke-linecap="round"/><circle cx="0" cy="-10" r="9" fill="#ffd84d" ${T}/><path d="M8 -12 l6 2 l-6 2z" fill="#f29d38" ${line(1.5)}/><circle cx="3" cy="-13" r="1.5" fill="${O}"/><path d="M-6 -9 q4 4 8 0" fill="none" stroke="${O}" stroke-width="1.8" stroke-linecap="round"/>`);
-const bird = ({ x, y, s = 1, c = "#5bb8f0", flip = false, stone = false }) =>
+export const bird = ({ x, y, s = 1, c = "#5bb8f0", flip = false, stone = false }) =>
   g(x, y, s, flip, `<ellipse cx="0" cy="0" rx="11" ry="7" fill="${c}" ${T}/><circle cx="10" cy="-4" r="5.5" fill="${c}" ${T}/><path d="M15 -4 l5 1.5 l-5 1.5z" fill="#f29d38"/><circle cx="11" cy="-5" r="1.2" fill="${O}"/><path d="M-2 -2 Q-8 -16 4 -12 Z" fill="${c}" ${T}/><path d="M-10 0 l-7 -3 l1 6z" fill="${c}" ${line(2)}/>${stone ? `<circle cx="2" cy="11" r="3" fill="#8a7f72" ${line(1.5)}/>` : ""}`);
 const camel = ({ x, y, s = 1, c = "#d9a35b", load = "#ef5b8c", flip = false }) =>
   g(x, y, s, flip, `<path d="M-22 -30 V0 M-12 -30 V0 M14 -30 V0 M24 -30 V0" stroke="${O}" stroke-width="8" stroke-linecap="round"/><path d="M-22 -30 V0 M-12 -30 V0 M14 -30 V0 M24 -30 V0" stroke="${c}" stroke-width="4" stroke-linecap="round"/><path d="M-30 -36 Q-30 -50 -14 -52 Q-6 -72 6 -54 Q20 -52 30 -42 Q34 -28 22 -26 H-22 Q-32 -26 -30 -36Z" fill="${c}" ${S}/><path d="M28 -40 Q40 -52 38 -70" fill="none" stroke="${O}" stroke-width="13" stroke-linecap="round"/><path d="M28 -40 Q40 -52 38 -70" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round"/><ellipse cx="44" cy="-72" rx="11" ry="7" fill="${c}" ${S}/><circle cx="46" cy="-74" r="1.6" fill="${O}"/><path d="M-12 -56 Q-4 -64 6 -56 L8 -44 H-14Z" fill="${load}" ${T}/><path d="M-30 -38 q-8 6 -6 14" fill="none" ${T}/>`);
@@ -112,17 +112,17 @@ const horse = ({ x, y, s = 1, c = "#a8693a", mane = "#4a3556", flip = false }) =
 // ---------- props ----------
 const umbrella = (cx, cy, hx, hy, fill = "#3fb39a") =>
   `<path d="M${cx} ${cy} L${hx} ${hy} q0 8 -6 7" fill="none" ${S}/><path d="M${cx - 46} ${cy + 10} Q${cx} ${cy - 40} ${cx + 46} ${cy + 10} Q${cx + 31} ${cy} ${cx + 15} ${cy + 10} Q${cx} ${cy} ${cx - 15} ${cy + 10} Q${cx - 31} ${cy} ${cx - 46} ${cy + 10}Z" fill="${fill}" ${S}/>`;
-const bag = (x, y) => `<path d="M${x - 4} ${y} q4 -8 8 0" fill="none" ${T}/><path d="M${x - 10} ${y + 2} q0 -6 3 -8 M${x + 6} ${y - 6} q3 2 3 8" fill="none" stroke="#5fb84a" stroke-width="4" stroke-linecap="round"/><path d="M${x - 12} ${y + 2} H${x + 12} L${x + 10} ${y + 28} H${x - 10}Z" fill="#e8c48a" ${S}/>`;
-const book = (x, y, c = "#2fa36b") => `<path d="M${x} ${y - 4} Q${x - 10} ${y - 10} ${x - 20} ${y - 7} V${y + 10} Q${x - 10} ${y + 7} ${x} ${y + 13} Q${x + 10} ${y + 7} ${x + 20} ${y + 10} V${y - 7} Q${x + 10} ${y - 10} ${x} ${y - 4}Z" fill="#fffdf6" ${T}/><path d="M${x - 22} ${y + 12} Q${x - 10} ${y + 9} ${x} ${y + 15} Q${x + 10} ${y + 9} ${x + 22} ${y + 12}" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round"/><path d="M${x} ${y - 4} V${y + 13}" stroke="${O}" stroke-width="1.5"/>`;
-const bubble = (x, y, w, h, fill = "#fff", tail = "left") =>
+export const bag = (x, y) => `<path d="M${x - 4} ${y} q4 -8 8 0" fill="none" ${T}/><path d="M${x - 10} ${y + 2} q0 -6 3 -8 M${x + 6} ${y - 6} q3 2 3 8" fill="none" stroke="#5fb84a" stroke-width="4" stroke-linecap="round"/><path d="M${x - 12} ${y + 2} H${x + 12} L${x + 10} ${y + 28} H${x - 10}Z" fill="#e8c48a" ${S}/>`;
+export const book = (x, y, c = "#2fa36b") => `<path d="M${x} ${y - 4} Q${x - 10} ${y - 10} ${x - 20} ${y - 7} V${y + 10} Q${x - 10} ${y + 7} ${x} ${y + 13} Q${x + 10} ${y + 7} ${x + 20} ${y + 10} V${y - 7} Q${x + 10} ${y - 10} ${x} ${y - 4}Z" fill="#fffdf6" ${T}/><path d="M${x - 22} ${y + 12} Q${x - 10} ${y + 9} ${x} ${y + 15} Q${x + 10} ${y + 9} ${x + 22} ${y + 12}" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round"/><path d="M${x} ${y - 4} V${y + 13}" stroke="${O}" stroke-width="1.5"/>`;
+export const bubble = (x, y, w, h, fill = "#fff", tail = "left") =>
   `<path d="M${x} ${y} h${w} a8 8 0 0 1 8 8 v${h - 16} a8 8 0 0 1 -8 8 h-${tail === "left" ? w - 14 : 10} l-8 9 v-9 h${tail === "left" ? -6 : -(w - 16)} a8 8 0 0 1 -8 -8 v-${h - 16} a8 8 0 0 1 8 -8z" fill="${fill}" ${T}/>`;
-const mat = (x, y, c = "#2fa36b") => `<path d="M${x - 22} ${y - 8} H${x + 22} L${x + 26} ${y + 8} H${x - 26}Z" fill="${c}" ${T}/><path d="M${x - 8} ${y + 4} V${y - 2} Q${x} ${y - 8} ${x + 8} ${y - 2} V${y + 4}" fill="none" stroke="#fff6e0" stroke-width="2"/>`;
-const window_ = (x, y, w, h, inside, day = false) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${day ? "#bfe7fb" : "#26336b"}" ${S}/>${inside || ""}<path d="M${x + w / 2} ${y} V${y + h} M${x} ${y + h / 2} H${x + w}" stroke="${O}" stroke-width="3"/>`;
-const scribble = (x, y) => `<path d="M${x - 16} ${y} q6 -10 12 0 q6 10 12 0 q6 -10 12 0" fill="none" stroke="#e5484d" stroke-width="3.5" stroke-linecap="round"/><path d="M${x - 10} ${y - 12} l6 6 m4 -8 l2 8 m6 -6 l-4 7" stroke="#e5484d" stroke-width="3" stroke-linecap="round"/>`;
+export const mat = (x, y, c = "#2fa36b") => `<path d="M${x - 22} ${y - 8} H${x + 22} L${x + 26} ${y + 8} H${x - 26}Z" fill="${c}" ${T}/><path d="M${x - 8} ${y + 4} V${y - 2} Q${x} ${y - 8} ${x + 8} ${y - 2} V${y + 4}" fill="none" stroke="#fff6e0" stroke-width="2"/>`;
+export const window_ = (x, y, w, h, inside, day = false) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${day ? "#bfe7fb" : "#26336b"}" ${S}/>${inside || ""}<path d="M${x + w / 2} ${y} V${y + h} M${x} ${y + h / 2} H${x + w}" stroke="${O}" stroke-width="3"/>`;
+export const scribble = (x, y) => `<path d="M${x - 16} ${y} q6 -10 12 0 q6 10 12 0 q6 -10 12 0" fill="none" stroke="#e5484d" stroke-width="3.5" stroke-linecap="round"/><path d="M${x - 10} ${y - 12} l6 6 m4 -8 l2 8 m6 -6 l-4 7" stroke="#e5484d" stroke-width="3" stroke-linecap="round"/>`;
 const sparkle = (x, y, c = "#ffcf4d") => `<circle cx="${x}" cy="${y}" r="3" fill="${c}"/>`;
 
 // ---------- the scenes ----------
-function scene(id, cat, name, build, opts) {
+export function scene(id, cat, name, build, opts) {
   return { id, cat, name, svg: card(build(), opts) };
 }
 
@@ -218,13 +218,13 @@ export const SCENES = [
     return `${tree(178, 150, 0.6, "")}<path d="M48 118 H88 L84 168 H52Z" fill="#3fb39a" ${S}/><rect x="44" y="110" width="48" height="10" rx="4" fill="#2fa36b" ${S}/><path d="M60 128 v32 M68 128 v32 M76 128 v32" stroke="#2a7d64" stroke-width="3" stroke-linecap="round"/><circle cx="${hx - 10}" cy="${hy + 4}" r="6" fill="#fff" ${T}/><path d="M${hx - 16} ${hy + 10} q-10 6 -14 0" fill="none" stroke="${O}" stroke-width="2" stroke-dasharray="3 4"/>${girl.svg}`;
   }, { accent: "#2fa36b" }),
 
-  scene("bertengkar", "akhlak", { id: "Berebut mainan (contoh yang tidak baik)", en: "Fighting over a toy (not a good example)", ar: "التنازع على لعبة (مثال غير حسن)" }, () => {
+  scene("bertengkar", "akhlak", { id: "Berebut mainan", en: "Fighting over a toy", ar: "التنازع على لعبة" }, () => {
     const a = who(BOY, { x: 64, y: 168, s: 0.9, arms: [[-6, 24], [26, 4]] });
     const b = who(GIRL2, { x: 136, y: 168, s: 0.9, arms: [[-26, 4], [6, 24]] });
     return `${a.svg}${b.svg}<rect x="88" y="104" width="24" height="22" rx="6" fill="#ef6a5b" ${T}/><circle cx="94" cy="128" r="4" fill="${O}"/><circle cx="106" cy="128" r="4" fill="${O}"/>${scribble(64, 52)}${scribble(136, 52)}`;
   }, { sky: "rain", accent: "#e5484d" }),
 
-  scene("mengejek", "akhlak", { id: "Mengejek teman (contoh yang tidak baik, Al-Humazah)", en: "Mocking a friend (not a good example, Al-Humazah)", ar: "السخرية من الصديق (مثال غير حسن، الهمزة)" }, () => {
+  scene("mengejek", "akhlak", { id: "Mengejek teman (Al-Humazah)", en: "Mocking a friend (Al-Humazah)", ar: "السخرية من الصديق (الهمزة)" }, () => {
     const a = who(BOY2, { x: 62, y: 168, s: 0.9, arms: [[26, -6], [8, 20]] });
     const b = who(GIRL, { x: 146, y: 168, s: 0.86, arms: [[-4, 24], [4, 24]] });
     return `${bubble(20, 24, 60, 30, "#fff")}<text x="52" y="45" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#e5484d" text-anchor="middle">HA HA</text>${cloud(124, 36, 0.8, "#b9c4d2")}${drop(134, 60, 0.6)}${drop(146, 64, 0.6)}${a.svg}${b.svg}`;

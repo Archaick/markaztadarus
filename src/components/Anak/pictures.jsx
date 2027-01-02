@@ -26,6 +26,35 @@ const NS = "internal/Belajar";
 const MAX_CHARS = 220_000; // about 160 KB each, so many fit and a section stays light
 
 const cache = new Map();
+const uploadNames = new Map(); // the admins' own names for their uploads, as they are loaded
+
+// The picture's name written into an answer's box (owner, 2 Jan 2027): in which language, or "off";
+// the admin's choice, kept on this device, else the language of the page.
+const NAME_KEY = "mt.anakPictureName";
+const NAME_LANGS = ["id", "en", "ar"];
+const savedNameLang = () => {
+  try {
+    const v = localStorage.getItem(NAME_KEY);
+    return v === "off" || NAME_LANGS.includes(v) ? v : "";
+  } catch {
+    return "";
+  }
+};
+// a file straight from a phone has no name worth showing a child
+const CAMERA_NAME = /^(img|dsc|pxl|image|photo|whatsapp|screenshot|screen shot)[\s_\-\d(]*/i;
+/** A picture's name for an answer's box; none for numbers and ayat, which are read on the card itself. */
+const nameOf = (ref, lang) => {
+  if (lang === "off" || !ref || /^(ayah:|art:angka-)/.test(ref)) return "";
+  if (ref.startsWith("art:")) {
+    const name = findArt(ref.slice(4))?.name;
+    // without the note in brackets: it is for the admin, and would tell a child the answer
+    return (name?.[lang] || name?.id || "").replace(/\s*\([^)]*\)\s*$/, "");
+  }
+  const own = uploadNames.get(ref.slice(4)) || "";
+  return CAMERA_NAME.test(own) ? "" : own;
+};
+/** The box holds nothing of the admin's own: empty, or still just the name of picture `ref`. */
+export const onlyPictureName = (text, ref) => !(text || "").trim() || NAME_LANGS.some((l) => nameOf(ref, l) === text.trim());
 
 /** The image address of a picture reference ("" while loading or if it is gone). */
 export function usePictureSrc(ref) {
@@ -41,6 +70,7 @@ export function usePictureSrc(ref) {
       .then((snap) => {
         const data = snap.exists() ? snap.data().data || "" : "";
         cache.set(id, data);
+        uploadNames.set(id, (snap.data()?.name || "").trim());
         if (live) setSrc(data);
       })
       .catch(() => live && setSrc(""));
@@ -71,8 +101,9 @@ export function ItemMini({ value }) {
 /**
  * The admin's picture slot: shows the chosen picture (or a small "+ picture" button) and
  * opens the library. `compact` for an answer choice; `surah` adds its ayat to the library.
+ * `named`: the answer has a box of words too, and `onChange(ref, name)` also gets the picture's name.
  */
-export function PictureSlot({ value, onChange, compact = false, surah }) {
+export function PictureSlot({ value, onChange, compact = false, surah, named = false }) {
   const { t } = useTranslation(NS);
   const [open, setOpen] = useState(false);
   const ayah = !!parseAyahRef(value);
@@ -83,7 +114,7 @@ export function PictureSlot({ value, onChange, compact = false, surah }) {
           <button type="button" className={styles.slotImage} onClick={() => setOpen(true)} title={t("picture.change")}>
             <Picture value={value} className={styles.fill} mini={ayah} />
           </button>
-          <ActionIcon size="sm" radius="xl" color="red" variant="filled" className={styles.slotRemove} aria-label={t("picture.remove")} onClick={() => onChange(null)}>
+          <ActionIcon size="sm" radius="xl" color="red" variant="filled" className={styles.slotRemove} aria-label={t("picture.remove")} onClick={() => onChange(null, "")}>
             <IconX size={12} />
           </ActionIcon>
         </span>
@@ -101,9 +132,10 @@ export function PictureSlot({ value, onChange, compact = false, surah }) {
       {open && (
         <PictureLibrary
           surah={Number(surah) || 0}
+          named={named}
           onClose={() => setOpen(false)}
-          onPick={(ref) => {
-            onChange(ref);
+          onPick={(ref, name) => {
+            onChange(ref, name);
             setOpen(false);
           }}
         />
@@ -113,27 +145,51 @@ export function PictureSlot({ value, onChange, compact = false, surah }) {
 }
 
 /** The library: the platform's drawings by group, and the admins' own uploads. */
-function PictureLibrary({ onClose, onPick, surah }) {
+function PictureLibrary({ onClose, onPick: onPickRef, surah, named }) {
   const { t, i18n } = useTranslation(NS);
-  const lang = (i18n.language || "id").slice(0, 2);
+  const pageLang = (i18n.language || "id").slice(0, 2);
+  const [nameLang, setNameLang] = useState(() => savedNameLang() || (NAME_LANGS.includes(pageLang) ? pageLang : "id"));
+  // the names under the pictures are the ones that will be written
+  const lang = named && nameLang !== "off" ? nameLang : pageLang;
+  const onPick = (ref) => onPickRef(ref, named ? nameOf(ref, nameLang) : "");
+  const chooseName = (v) => {
+    setNameLang(v);
+    try {
+      localStorage.setItem(NAME_KEY, v);
+    } catch {
+      // only not remembered
+    }
+  };
   const [group, setGroup] = useState("akhlak");
   const [search, setSearch] = useState("");
+  const [deed, setDeed] = useState("all"); // all · good · bad (the wrong deeds)
   const q = search.trim().toLowerCase();
   const { ayahs } = useAyahRange(surah, 1, 999, "");
   const groups = [...ART_GROUPS, ...(surah ? ["ayat"] : []), "upload"];
   // as many numbers as the surah has ayat
   const more = group === "angka" && !q ? ayahs.slice(20).map((a) => findArt(numberRef(a.n).slice(4))) : [];
-  const shown = ART.filter((a) => (q ? Object.values(a.name).join(" ").toLowerCase().includes(q) : a.cat === group)).concat(more);
+  const shown = ART.filter((a) => (q ? Object.values(a.name).join(" ").toLowerCase().includes(q) : a.cat === group)).filter((a) => deed === "all" || (!q && group === "angka") || !!a.bad === (deed === "bad")).concat(more);
 
   return (
     <Modal opened onClose={onClose} size="xl" radius="lg" title={t("picture.title")}>
       <Text size="sm" c="dimmed" mb="sm">
         {t("picture.intro")}
       </Text>
+      {named && (
+        <Group mb="sm" gap="xs" wrap="wrap" data-picture-name>
+          <Text size="sm" fw={600}>
+            {t("picture.nameInBox")}
+          </Text>
+          <SegmentedControl size="xs" color="grape" value={nameLang} onChange={chooseName} data={[{ value: "id", label: "Indonesia" }, { value: "en", label: "English" }, { value: "ar", label: "العربية" }, { value: "off", label: t("picture.nameOff") }]} />
+        </Group>
+      )}
       <Group mb="sm" gap="xs" wrap="wrap">
         <SegmentedControl size="xs" value={q ? "" : group} onChange={(g) => (setSearch(""), setGroup(g))} data={groups.map((g) => ({ value: g, label: t(`picture.group.${g}`) }))} />
         <TextInput size="xs" style={{ flex: 1, minWidth: 160 }} placeholder={t("picture.search")} value={search} onChange={(e) => setSearch(e.currentTarget.value)} />
       </Group>
+      {(q || ART.some((a) => a.bad && a.cat === group)) && (
+        <SegmentedControl mb="sm" size="xs" value={deed} onChange={setDeed} data={["all", "good", "bad"].map((v) => ({ value: v, label: t(`picture.deed.${v}`) }))} data-picture-deed />
+      )}
       {group === "upload" && !q ? (
         <Uploads onPick={onPick} />
       ) : group === "ayat" && !q ? (
@@ -145,7 +201,7 @@ function PictureLibrary({ onClose, onPick, surah }) {
           {shown.map((a) => (
             <button key={a.id} type="button" className={styles.tile} onClick={() => onPick(`art:${a.id}`)}>
               <img src={artSrc(a)} alt="" />
-              <span>{a.name[lang] || a.name.id}</span>
+              <span dir="auto">{a.name[lang] || a.name.id}</span>
             </button>
           ))}
           {!shown.length && <Text c="dimmed">{t("picture.none")}</Text>}
@@ -169,7 +225,10 @@ function Uploads({ onPick }) {
     () =>
       onSnapshot(
         query(collection(db, ANAK_PICTURES), orderBy("createdAt", "desc")),
-        (snap) => setList(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+        (snap) => {
+          snap.docs.forEach((d) => uploadNames.set(d.id, (d.data().name || "").trim()));
+          setList(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+        },
         () => setList([])
       ),
     []

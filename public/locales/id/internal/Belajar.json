@@ -186,6 +186,11 @@
     "addOption": "Tambah pilihan",
     "none": "Tidak ada yang benar",
     "noneHint": "Semua pilihan di atas salah. Anak selalu melihat tombol ini di bawah daftar pilihan. Kalau semuanya benar, centang semua.",
+    "enough": "Berapa yang harus dicentang anak?",
+    "enoughHint": "Untuk soal terbuka (jawaban apa pun boleh): centang semua pilihan sebagai benar, lalu pilih \"Cukup 1 saja\".",
+    "enoughFirst": "Centang dua jawaban benar atau lebih di atas untuk mengatur ini.",
+    "enoughAll": "Semua jawaban yang benar",
+    "enoughN": "Cukup {{n}} saja",
     "matchHint": "Tulis setiap soal dengan jawabannya di sebelahnya. Di bawah terlihat urutan yang akan dilihat guru; boleh diubah.",
     "left": "Kiri (mis. Ayat 1-4)",
     "pick": "Jawabannya (mis. Pujian kepada Allah)",
@@ -722,6 +727,9 @@
   },
   "brandAnak": "Anak",
   "picture": {
+    "deed": { "all": "Semua", "good": "Contoh baik", "bad": "Contoh tidak baik" },
+    "nameInBox": "Tulis namanya di kotak jawaban:",
+    "nameOff": "Tidak",
     "title": "Pustaka gambar Tadarus Anak",
     "intro": "Gambar cerita khusus platform anak: anak-anak, keluarga, dan hewan dalam adegan yang bermakna (tanpa wajah). Pilih satu, atau unggah gambar sendiri.",
     "add": "Gambar soal",
@@ -768,12 +776,20 @@
     "retry": "Coba lagi"
   },
   "anakText": {
+    "qtype": {
+      "multi": "Daftar centang"
+    },
     "ayah": {
       "withAudio": "+ suara (anak bisa memutar ayat ini)"
     },
     "board": {
       "tryAll": "Coba semua sebagai anak",
       "types": {
+        "multi": {
+          "name": "Daftar centang",
+          "desc": "Yang benar boleh satu, beberapa, semua, atau tidak ada; atau jawaban mana pun diterima.",
+          "ex": "Adab di masjid → centang yang benar"
+        },
         "circle": {
           "desc": "Baris-baris kalimat; anak melingkari kata yang benar di tiap baris, seperti di buku."
         },

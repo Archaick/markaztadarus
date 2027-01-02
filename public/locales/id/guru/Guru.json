@@ -95,6 +95,9 @@
     "continue": "Lanjut",
     "notQuite": "Belum tepat",
     "correctIs": "Jawaban yang benar:",
+    "tickRight": "Centang yang benar",
+    "tickSome": "Centang minimal {{n}}",
+    "anyOf": "Jawaban yang benar (cukup {{n}}):",
     "comesBack": "Soal ini akan muncul lagi sebentar lagi.",
     "tryAgain": "Coba lagi",
     "praise": [
