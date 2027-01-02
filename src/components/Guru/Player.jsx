@@ -763,7 +763,7 @@ function ScrollCard({ className, children, onClickCapture }) {
 const PAIR_COLORS = ["#3b82f6", "#f59e0b", "#ec4899", "#10b981", "#8b5cf6", "#f97316"];
 
 // a matching item: its words, or (Tadarus Anak) the picture in their place
-const MatchItem = ({ value, plain }) => (isPicture(value) ? <Picture value={value} plain={plain} className={parseAyahRef(value) ? styles.chipAyah : styles.chipPicture} /> : <ArabicText text={value} />);
+const MatchItem = ({ value, plain }) => (isPicture(value) ? <Picture value={value} plain={plain} className={parseAyahRef(value) ? styles.chipAyah : styles.chipPicture} /> : <span className={styles.chipWords}><ArabicText text={value} /></span>);
 
 /**
  * Matching: tap a left item, then its match on the right. Each pair takes its
