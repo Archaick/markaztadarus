@@ -28,7 +28,7 @@ import {
 } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import topoData from "../../data/indonesia-provinces.topo.json";
-import { mtiProvinces, programCount } from "../../data/mtiProvinceData";
+import { programCount } from "../../data/mtiProvinceData";
 import { formatCoords, inIndonesia, parseCoords } from "../../data/coords";
 import { SITE_DOCS } from "../HomePage/siteContent";
 import MapGlobe from "../HomePage/Map/MapGlobe";
@@ -83,7 +83,7 @@ const toRows = (provinces) =>
     }))
     .sort((a, b) => a.name.localeCompare(b.name));
 
-const toDraft = (stored) => toRows(stored?.provinces || mtiProvinces);
+const toDraft = (stored) => toRows(stored?.provinces);
 
 // "" when empty, "ok", "bad" (not readable) or "outside" (not in Indonesia)
 const coordsState = (text) => {

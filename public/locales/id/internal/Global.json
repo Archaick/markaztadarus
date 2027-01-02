@@ -12,7 +12,7 @@
   "remove": "Hapus",
   "programs": "Jumlah program",
   "programsHint": "Biarkan 0 untuk memakai jumlah kota.",
-  "programsIndonesia": "Biarkan 0 untuk memakai peta Website: {{count}} lokasi.",
+  "programsIndonesia": "{{count}} tempat, dihitung dari sekolah dan kelompok di Tadarus Guru, Anak, dan Puasa.",
   "note": "Keterangan (ditampilkan di halaman publik)",
   "lang": {
     "id": "Bahasa Indonesia",

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Timestamp, collection, doc, getCountFromServer, getDoc, onSnapshot, query, where } from "firebase/firestore";
+import { Timestamp, collection, doc, getCountFromServer, getDoc, getDocs, limit, onSnapshot, query, where } from "firebase/firestore";
 import { db } from "../../../firebaseConfig";
 import { GURU_MAP } from "../Guru/places";
 
@@ -51,6 +51,31 @@ export const schoolProjection = (school, location, classIds) => ({
 const PUASA_PLACES = "puasa_places";
 const PUASA_MAP = "puasa_map";
 
+// a group's picture, in its dashboard and on the globe: a mosque for a community, a school for a
+// school, under a sky picked from its id so that neighbours don't look the same
+const SKIES = ["sunset", "dusk", "night"];
+export const groupScene = (group) => `${group.audience === "school" ? "school" : "mosque"}-${SKIES[[...group.id].reduce((n, c) => n + c.charCodeAt(0), 0) % SKIES.length]}`;
+
+let provincesOnce = null;
+/** Indonesia's provinces with a school or group, by name: read once per visit, for the loading Earths. */
+export function useSchoolProvinces() {
+  const [names, setNames] = useState([]);
+  useEffect(() => {
+    let alive = true;
+    provincesOnce ||= Promise.all([SCHOOL_MAP, PUASA_PLACES].map((c) => getDocs(query(collection(db, c), limit(60)))))
+      .then((snaps) => Object.keys(provincesOf(snaps.flatMap((s) => s.docs.map((d) => d.data())))))
+      .catch(() => {
+        provincesOnce = null;
+        return [];
+      });
+    provincesOnce.then((list) => alive && setNames(list));
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return names;
+}
+
 /** Every pinned school, live (public); `withPuasa`: and every Tadarus Puasa group. */
 export function useSchoolMap(withPuasa = false) {
   const [list, setList] = useState([]);
@@ -59,7 +84,7 @@ export function useSchoolMap(withPuasa = false) {
     if (!withPuasa) return undefined;
     return onSnapshot(
       collection(db, PUASA_PLACES),
-      (snap) => setPuasa(snap.docs.map((d) => ({ ...d.data(), id: d.id, program: "puasa" })).filter((s) => cleanLocation(s))),
+      (snap) => setPuasa(snap.docs.map((d) => ({ ...d.data(), id: d.id, program: "puasa", scene: groupScene({ id: d.id, ...d.data() }) })).filter((s) => cleanLocation(s))),
       () => setPuasa([])
     );
   }, [withPuasa]);
@@ -159,7 +184,7 @@ export function useGuruMap() {
  * pins had one is told by its learners.
  */
 export function schoolGroups(teachers, schools) {
-  const byId = new Map(schools.map((s) => [s.id, { ...s, at: [s.lng, s.lat], active: [] }]));
+  const byId = new Map(schools.map((s) => [s.id, { ...s, at: [s.lng, s.lat], active: [], learners: 0 }]));
   // a learner's place names their class: it is counted at the school the class belongs to
   const ofClass = new Map(schools.flatMap((s) => (Array.isArray(s.classIds) ? s.classIds : []).map((id) => [id, byId.get(s.id)])));
   const rest = [];
@@ -167,12 +192,27 @@ export function schoolGroups(teachers, schools) {
     const school = x.schoolId && (ofClass.get(x.schoolId) || byId.get(x.schoolId));
     if (school) {
       school.program ||= x.kind || "guru";
+      school.learners += 1;
       if (x.active) school.active.push(x.uid || x.id);
     } else rest.push(x);
   });
   byId.forEach((s) => (s.program ||= "guru"));
   const list = [...byId.values()].sort((a, b) => b.active.length - a.active.length || a.name.localeCompare(b.name));
   return { schools: list, rest };
+}
+
+/**
+ * Indonesia's provinces as the system has them: those with a school or group, and how many.
+ * The same shape as the old hand-kept list, for the gold of the map and the figures.
+ */
+export function provincesOf(schools) {
+  const out = {};
+  schools.forEach((s) => {
+    if (s.country !== "ID" || !s.province) return;
+    out[s.province] ||= { programs: 0, locations: [] };
+    out[s.province].programs += 1;
+  });
+  return out;
 }
 
 /**

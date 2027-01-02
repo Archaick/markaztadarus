@@ -300,14 +300,41 @@
   }
 }
 
-/* who is studying now: teachers emerald, children blue, apart from the gold programs and the red LIVE */
+/* the schools and groups of the system, as the icons of their apps */
+.appTile {
+  clip-path: inset(0 round 26%);
+}
+.appEdge {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.9);
+  stroke-width: 1.4;
+}
+.appCount {
+  fill: #fff;
+  stroke: #0b1120;
+  stroke-width: 1.4;
+}
+.appCountText {
+  fill: #0b1120;
+  font-size: 9.5px;
+  font-weight: 800;
+  text-anchor: middle;
+}
+.appName {
+  fill: #fff;
+  stroke: rgba(6, 10, 20, 0.85);
+  stroke-width: 3.5px;
+  paint-order: stroke;
+  font-size: 12px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+/* who is studying now: in the colours of their app icons, apart from the gold provinces and the red LIVE */
 .studyGuru {
-  --study: #34d399;
-  --study-deep: #0c9268;
+  --study: #8cc2ff;
 }
 .studyAnak {
-  --study: #56c2ff;
-  --study-deep: #0f7fc6;
+  --study: #b9abff;
 }
 .studyRing {
   fill: var(--study);
@@ -319,20 +346,9 @@
   animation: studyRing 3.2s ease-out infinite;
 }
 .studySpot {
-  fill: #fff;
-  stroke: var(--study);
-  stroke-width: 1.6;
-}
-.studyStem {
-  stroke: var(--study);
-  stroke-width: 1.8;
-  stroke-linecap: round;
-}
-.studyMark {
-  fill: var(--study-deep);
+  fill: var(--study);
   stroke: #fff;
-  stroke-width: 1.6;
-  filter: drop-shadow(0 0 7px var(--study));
+  stroke-width: 1.4;
 }
 .studyCard {
   fill: rgba(8, 12, 20, 0.86);
@@ -444,6 +460,5 @@
 }
 
 .studyPuasa {
-  --study: #f3cf7a;
-  --study-deep: #a8761a;
+  --study: #d9e486;
 }

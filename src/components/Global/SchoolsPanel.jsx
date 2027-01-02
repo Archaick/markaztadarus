@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAccess } from "../Internal/accessContext";
+import SchoolScene from "../Supervisi/SchoolScene";
 import { ProgramMark } from "./programLook";
 import { useTeacherNames } from "./schoolMap";
 import styles from "./GlobalPage.module.css";
@@ -49,14 +50,17 @@ export default function SchoolsPanel({ program, schools: every, onPick }) {
         {shown.map((s) => (
           <li key={s.id} className={s.active.length ? styles.schoolItemOn : styles.schoolItem}>
             <button type="button" className={styles.liveMain} onClick={() => onPick(s)}>
-              <ProgramMark program={program} on={s.active.length > 0} />
+              {/* the picture chosen for it in its dashboard */}
+              <span className={`${styles.schoolPic} ${s.active.length ? styles.schoolPicOn : ""}`}>
+                <SchoolScene id={s.id} scene={s.scene} />
+              </span>
               <span className={styles.liveText}>
                 <b dir="auto">{s.name}</b>
                 <small dir="auto">
                   <span>
                     {[s.city, s.province].filter(Boolean).join(", ")}
                     {(s.city || s.province) && " · "}
-                    {s.active.length ? words(s.active.length) : t("schoolQuiet")}
+                    {s.active.length ? words(s.active.length) : s.learners && program !== "puasa" ? t(program === "anak" ? "childrenIn" : "teachersIn", { count: s.learners }) : t("schoolQuiet")}
                   </span>
                 </small>
               </span>

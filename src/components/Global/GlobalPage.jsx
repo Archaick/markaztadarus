@@ -10,14 +10,15 @@ import Flag from "./Flag";
 import LivePanel from "./LivePanel";
 import { ProgramMark } from "./programLook";
 import SchoolsPanel from "./SchoolsPanel";
-import { schoolGroups, useGuruMap, useSchoolMap } from "./schoolMap";
+import { provincesOf, schoolGroups, useGuruMap, useSchoolMap } from "./schoolMap";
 import { useLiveSessions } from "./liveSessions";
 import { SITE_DOCS, useSiteContent } from "../HomePage/siteContent";
-import { getDisplayName, mtiProvinces, programCount, provinceTotals } from "../../data/mtiProvinceData";
+import { getDisplayName, programCount, provinceTotals } from "../../data/mtiProvinceData";
 import whiteLogo from "../../assets/imgs/MT-logo-white.svg";
 import styles from "./GlobalPage.module.css";
 
 const NS = "global/Global";
+const NONE = {};
 const LANGS = [
   { code: "id", label: "ID" },
   { code: "en", label: "EN" },
@@ -46,9 +47,8 @@ export default function GlobalPage({ embedded = false }) {
   const rtl = lang === "ar";
   const content = useGlobalContent();
   const siteMap = useSiteContent(SITE_DOCS.map);
-  const provinces = siteMap?.provinces && Object.keys(siteMap.provinces).length ? siteMap.provinces : mtiProvinces;
-  const indonesia = useMemo(() => provinceTotals(provinces), [provinces]);
-  const programs = useMemo(() => content?.countries || {}, [content]);
+  // the hand-kept places now only carry the online sessions; what the map shows is the system's
+  const livePlaces = siteMap?.provinces || NONE;
   const [selected, setSelected] = useState(null);
   const [litCity, setLitCity] = useState(null);
   const [province, setProvince] = useState(null);
@@ -56,9 +56,13 @@ export default function GlobalPage({ embedded = false }) {
   const globe = useRef(null);
   const panel = useRef(null);
   const makkah = useMakkahTime(lang);
-  const sessions = useLiveSessions(provinces, programs);
   const teachers = useGuruMap();
   const schoolMap = useSchoolMap(true);
+  const provinces = useMemo(() => provincesOf(schoolMap), [schoolMap]);
+  const indonesia = useMemo(() => provinceTotals(provinces), [provinces]);
+  // the admins' countries, and any other that has a school
+  const programs = useMemo(() => ({ ...Object.fromEntries(schoolMap.map((s) => [s.country, { at: [s.lng, s.lat] }])), ...(content?.countries || {}) }), [content, schoolMap]);
+  const sessions = useLiveSessions(livePlaces, programs);
   const bySchool = useMemo(() => schoolGroups(teachers.list, schoolMap), [teachers.list, schoolMap]);
 
   useEffect(() => {
@@ -76,12 +80,13 @@ export default function GlobalPage({ embedded = false }) {
     };
   }, [embedded]);
 
-  // Indonesia's figures follow the home page map
+  // the figures are the system's schools and groups; another country may also have its admins' number
   const figures = (code) => {
     const data = programs[code] || {};
     const cities = (data.cities || []).length;
-    if (code === "ID") return { programs: Number(data.programs) || indonesia.locations, cities, provinces: indonesia.provinces, islands: indonesia.islands };
-    return { programs: Number(data.programs) || cities, cities };
+    const places = schoolMap.filter((s) => s.country === code).length;
+    if (code === "ID") return { programs: places, cities, provinces: indonesia.provinces };
+    return { programs: Math.max(Number(data.programs) || cities, places), cities };
   };
   const list = Object.keys(programs)
     .map((code) => ({ code, name: countryName(code, lang), ...figures(code) }))
@@ -114,6 +119,12 @@ export default function GlobalPage({ embedded = false }) {
     setLitCity(null);
     setProvince(s.country === "ID" ? s.province || null : null);
     setTimeout(() => globe.current?.flyToPoint(s.at, 8), 60);
+  };
+  // a tap on an app's icon: one school opens, several part as the map comes closer
+  const pickPins = (found, at) => {
+    const spread = found.some((s) => Math.abs(s.at[0] - found[0].at[0]) + Math.abs(s.at[1] - found[0].at[1]) > 0.02);
+    if (found.length === 1 || !spread) pickSchool(found[0]);
+    else globe.current?.closer(at);
   };
   const backToWorld = () => {
     setSelected(null);
@@ -172,6 +183,9 @@ export default function GlobalPage({ embedded = false }) {
           selectedProvince={province}
           onProvince={pickProvince}
           highlightCity={litCity}
+          livePlaces={livePlaces}
+          appPins={bySchool.schools}
+          onAppPin={pickPins}
           teachers={bySchool.rest}
           teacherSchools={bySchool.schools}
           teacherWords={{ guru: (count) => t("guruStudying", { count }), anak: (count) => t("anakStudying", { count }), puasa: (count) => t("puasaStudying", { count }) }}
@@ -306,12 +320,8 @@ export default function GlobalPage({ embedded = false }) {
                         <b>{sel.provinces}</b>
                         <span>{t("provinces")}</span>
                       </div>
-                      <div>
-                        <b>{sel.islands}</b>
-                        <span>{t("islands")}</span>
-                      </div>
                     </>
-                  ) : (
+                  ) : sel.cities > 0 && (
                     <div>
                       <b>{sel.cities}</b>
                       <span>{t("cities")}</span>

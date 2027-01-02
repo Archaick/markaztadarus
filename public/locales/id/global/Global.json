@@ -6,7 +6,7 @@
   "language": "Bahasa",
   "where": "Di mana Tadarus hadir",
   "countries": "Negara",
-  "programs": "Program",
+  "programs": "Tempat",
   "cities": "Kota",
   "provinces": "Provinsi",
   "islands": "Pulau",
@@ -18,7 +18,7 @@
   "mapLink": "Buka peta Indonesia",
   "zoomIn": "Perbesar",
   "zoomOut": "Perkecil",
-  "legendPrograms": "Ada program Tadarus",
+  "legendPrograms": "Ada sekolah atau kelompok Tadarus",
   "legendNight": "Sedang malam",
   "holy": {
     "makkah": "Makkah",

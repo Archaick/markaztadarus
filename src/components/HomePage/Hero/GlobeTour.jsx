@@ -1,9 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { geoCentroid } from "d3-geo";
-import { ALL_PROVINCES } from "../Map/mapGeometry";
-import { mtiProvinces } from "../../../data/mtiProvinceData";
-import { SITE_DOCS, useSiteContent } from "../siteContent";
 import { useSchoolMap } from "../../Global/schoolMap";
 import earthWhole from "../../../assets/imgs/homepage/tour/earth-night.webp";
 import earthTour from "../../../assets/imgs/homepage/tour/earth-night-tour.webp";
@@ -49,7 +45,7 @@ const WORDS = {
   journey: { id: "…dan cahayanya sampai ke Nusantara", en: "…and its light reached the islands of Indonesia", ar: "…ووصل نوره إلى جزر إندونيسيا" },
   places: {
     id: (n, p) => `${n} tempat tadarus di ${p} provinsi`,
-    en: (n, p) => `${n} tadarus places in ${p} provinces`,
+    en: (n, p) => `${n} tadarus ${n === 1 ? "place" : "places"} in ${p} ${p === 1 ? "province" : "provinces"}`,
     ar: (n, p) => `${n} مكانًا للتدارس في ${p} محافظة`,
   },
   method: { id: "Metode 5T", en: "The 5T Method", ar: "منهجية التاءات الخمس" },
@@ -131,38 +127,19 @@ function lightTexture(heart, spill, spikes = 0) {
 // each of the five a little different, as real stars are: blue-white, white, warm white, blue-white, gold-white
 const STAR_TINTS = [0xcfdcff, 0xfff7ec, 0xffe2bd, 0xd8e3ff, 0xffd59e];
 
-/** The places to light: pinned schools first, then the majelis of each province. */
+/** The places to light: the schools and groups of the three apps in Indonesia; those side by side share a light. */
 function usePlaces() {
-  const stored = useSiteContent(SITE_DOCS.map);
-  const schools = useSchoolMap();
-  const provinces = stored?.provinces && Object.keys(stored.provinces).length ? stored.provinces : mtiProvinces;
+  const schools = useSchoolMap(true);
   return useMemo(() => {
-    const centre = Object.fromEntries(ALL_PROVINCES.map((f) => [f.properties.PROVINSI, geoCentroid(f)]));
+    const here = schools.filter((s) => (s.country || "ID") === "ID");
     const out = [];
-    const near = (lat, lon) => out.some((p) => Math.abs(p.lat - lat) < 0.25 && Math.abs(p.lon - lon) < 0.25);
-    schools.forEach((s) => {
-      if ((s.country || "ID") !== "ID" || near(s.lat, s.lng)) return;
-      out.push({ key: `s-${s.id}`, name: s.name || s.city || "", lat: s.lat, lon: s.lng, province: s.province || s.city || s.id });
-    });
-    Object.entries(provinces).forEach(([province, data]) => {
-      let loose = 0;
-      (data?.locations?.length ? data.locations : [{}]).forEach((l, i) => {
-        let lat = l?.lat;
-        let lon = l?.lng;
-        if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
-          if (!centre[province]) return;
-          [lon, lat] = centre[province];
-          lat += Math.sin(loose * 2.4) * 0.35 * loose;
-          lon += Math.cos(loose * 2.4) * 0.45 * loose;
-          loose++;
-        }
-        if (near(lat, lon)) return;
-        out.push({ key: `p-${province}-${i}`, province, name: [l?.institution, l?.city].filter(Boolean).join(" · ") || data?.displayName || province, lat, lon });
-      });
+    here.forEach((s) => {
+      if (out.some((p) => Math.abs(p.lat - s.lat) < 0.25 && Math.abs(p.lon - s.lng) < 0.25)) return;
+      out.push({ key: `s-${s.id}`, name: s.name || s.city || "", lat: s.lat, lon: s.lng });
     });
     // they light up from west to east, the way the camera travels
-    return { list: out.sort((a, b) => a.lon - b.lon), provinces: new Set(out.map((p) => p.province)).size };
-  }, [schools, provinces]);
+    return { list: out.sort((a, b) => a.lon - b.lon), count: here.length, provinces: new Set(here.map((s) => s.province || s.city || s.id)).size };
+  }, [schools]);
 }
 
 /**
@@ -558,8 +535,8 @@ export default function GlobeTour({ lang = "id", rtl, steps = [], onFinale, ambi
       ? { big: word(WORDS.makkah) }
       : act === "journey"
         ? { big: word(WORDS.journey) }
-        : act === "places"
-          ? { big: word(WORDS.places)(places.list.length, places.provinces) }
+        : act === "places" && places.count
+          ? { big: word(WORDS.places)(places.count, places.provinces) }
           : act === "five"
             ? { small: `${word(WORDS.method)} · ${five + 1}/5`, big: steps[five]?.name, text: steps[five]?.text }
             : null;

@@ -14,7 +14,7 @@ const entry = (action, label, details, target = "") => ({ area: "puasa", action,
 const plain = (value) => JSON.parse(JSON.stringify(value ?? null));
 
 /** What Tadarus Global shows of a group: its name and pin, never its code. */
-const placeOf = (name, location) => ({ name: name.slice(0, 120), ...location });
+const placeOf = (name, location, audience) => ({ name: name.slice(0, 120), ...location, audience: audience === "school" ? "school" : "community" });
 
 export async function createGroup(user, { name, audience, location }) {
   const ref = doc(collection(db, GROUPS));
@@ -24,7 +24,7 @@ export async function createGroup(user, { name, audience, location }) {
   await auditedWrite(user, entry("puasa.group.create", label, { audience, code }, ref.id), (batch, auditId) => {
     batch.set(ref, { name: label, audience, code, active: true, location: pin, auditId, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
     batch.set(doc(db, CODES, code), { groupId: ref.id, name: label, active: true, auditId, updatedAt: serverTimestamp() });
-    if (pin) batch.set(doc(db, PLACES, ref.id), { ...placeOf(label, pin), auditId, updatedAt: serverTimestamp() });
+    if (pin) batch.set(doc(db, PLACES, ref.id), { ...placeOf(label, pin, audience), auditId, updatedAt: serverTimestamp() });
   });
   return ref.id;
 }
@@ -37,7 +37,7 @@ export async function updateGroup(user, group, changes) {
   await auditedWrite(user, entry("puasa.group.update", next.name, { ...(changes.name !== undefined && { name: next.name }), ...("active" in changes && { active: next.active }), ...("location" in changes && { location: next.location?.province || next.location?.country || "-" }) }, group.id), (batch, auditId, markDelete) => {
     batch.update(doc(db, GROUPS, group.id), { ...next, auditId, updatedAt: serverTimestamp() });
     batch.set(doc(db, CODES, group.code), { groupId: group.id, name: next.name, active: next.active, auditId, updatedAt: serverTimestamp() });
-    if (next.location) batch.set(pinRef, { ...placeOf(next.name, next.location), auditId, updatedAt: serverTimestamp() });
+    if (next.location) batch.set(pinRef, { ...placeOf(next.name, next.location, group.audience), auditId, updatedAt: serverTimestamp() });
     else if (old?.exists()) {
       batch.delete(pinRef);
       markDelete(`${PLACES}~${group.id}`, old.data().auditId);

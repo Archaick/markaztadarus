@@ -6,7 +6,7 @@
   "language": "اللغة",
   "where": "أين يوجد تدارس",
   "countries": "الدول",
-  "programs": "البرامج",
+  "programs": "أماكن",
   "cities": "المدن",
   "provinces": "المحافظات",
   "islands": "الجزر",
@@ -18,7 +18,7 @@
   "mapLink": "افتح خريطة إندونيسيا",
   "zoomIn": "تكبير",
   "zoomOut": "تصغير",
-  "legendPrograms": "فيها برامج تدارس",
+  "legendPrograms": "فيها مدرسة أو مجموعة تدارس",
   "legendNight": "ليلٌ الآن",
   "holy": {
     "makkah": "مكة",

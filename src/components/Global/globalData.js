@@ -80,6 +80,8 @@ export function anchorOf(code, data) {
   const city = data?.cities?.find((c) => Number.isFinite(c.lon) && Number.isFinite(c.lat));
   if (city) return [city.lon, city.lat];
   if (code === "ID") return JAKARTA;
+  // a country known only by its school: the school itself
+  if (data?.at) return data.at;
   return countryByCode.get(code)?.centre || null;
 }
 

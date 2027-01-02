@@ -20,6 +20,7 @@ import Night from "./Night";
 import { nightAt, useRamadanDates } from "./ramadan";
 import PuasaPreview from "./PuasaPreview";
 import SchoolScene from "../Supervisi/SchoolScene";
+import { groupScene } from "../Global/schoolMap";
 import { lazy, Suspense } from "react";
 import styles from "./PuasaAdmin.module.css";
 import { fixSymbols, usePasteSymbols } from "../Internal/symbols";
@@ -126,11 +127,6 @@ const placeOf = (loc, lang) => {
   }
 };
 
-// a card's cover, as in Tadarus Guru and Anak: a mosque for a community, a school for a
-// school, under a sky picked from its id so that neighbours don't look the same
-const SKIES = ["sunset", "dusk", "night"];
-const sceneOf = (group) => `${group.audience === "school" ? "school" : "mosque"}-${SKIES[[...group.id].reduce((n, c) => n + c.charCodeAt(0), 0) % SKIES.length]}`;
-
 /** When the program opens by itself: the first night of Ramadan, or at once. */
 function RamadanPanel() {
   const { t } = useTranslation(NS);
@@ -225,7 +221,7 @@ function GroupsPage({ groups, ayat }) {
         {list.map((group) => (
           <li key={group.id} className={styles.group}>
             <span className={styles.cover} aria-hidden="true">
-              <SchoolScene id={group.id} scene={sceneOf(group)} />
+              <SchoolScene id={group.id} scene={groupScene(group)} />
             </span>
             <div className={styles.cardTop}>
               <span className={styles.code} dir="ltr">

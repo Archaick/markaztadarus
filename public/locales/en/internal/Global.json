@@ -12,7 +12,7 @@
   "remove": "Remove",
   "programs": "Number of programs",
   "programsHint": "Leave at 0 to use the number of cities.",
-  "programsIndonesia": "Leave at 0 to use the Website map: {{count}} locations.",
+  "programsIndonesia": "{{count}} places, counted from the schools and groups in Tadarus Guru, Anak and Puasa.",
   "note": "Note (shown on the public page)",
   "lang": {
     "id": "Bahasa Indonesia",

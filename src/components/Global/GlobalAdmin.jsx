@@ -11,8 +11,9 @@ import SaveBar from "../Website/SaveBar";
 import MapEditor from "../Website/MapEditor";
 import { useSiteDraft } from "../Website/useSiteDraft";
 import { SITE_DOCS, useSiteContent } from "../HomePage/siteContent";
-import { mtiProvinces, provinceTotals } from "../../data/mtiProvinceData";
+import { provinceTotals } from "../../data/mtiProvinceData";
 import WorldGlobe from "./WorldGlobe";
+import { provincesOf, schoolGroups, useSchoolMap } from "./schoolMap";
 import { COUNTRIES, DEFAULT_GLOBAL, GLOBAL_DOC, countryName } from "./globalData";
 import Flag from "./Flag";
 import SessionFields from "./SessionFields";
@@ -20,6 +21,7 @@ import { badTime, badUrl, newId, publicSession, sessionOver, usePrivateLinks } f
 import styles from "./GlobalAdmin.module.css";
 
 const NS = "internal/Global";
+const NONE = {};
 const LANGS = ["id", "en", "ar"];
 const MAX_CITIES = 30;
 
@@ -71,8 +73,14 @@ export default function GlobalAdmin() {
   const site = useSiteDraft(GLOBAL_DOC, toDraft, email, "global");
   const links = usePrivateLinks("c");
   const dirty = site.dirty || links.dirty;
+  // Indonesia's provinces as being edited (unsaved too), so both levels show the same
+  const [mapPreview, setMapPreview] = useState(null);
   const siteMap = useSiteContent(SITE_DOCS.map);
-  const provinces = siteMap?.provinces && Object.keys(siteMap.provinces).length ? siteMap.provinces : mtiProvinces;
+  const provinces = mapPreview || siteMap?.provinces || NONE;
+  // what the public map shows: the schools and groups of the three apps
+  const schoolMap = useSchoolMap(true);
+  const schools = useMemo(() => schoolGroups([], schoolMap).schools, [schoolMap]);
+  const schoolProvinces = useMemo(() => provincesOf(schoolMap), [schoolMap]);
   const indonesia = useMemo(() => provinceTotals(provinces), [provinces]);
   const [params, setParams] = useSearchParams();
   // where we are lives in the address, so the menu can move between the levels
@@ -86,8 +94,6 @@ export default function GlobalAdmin() {
   // Indonesia's editor stays mounted once opened, so moving between levels keeps its unsaved edits
   const [mapOpened, setMapOpened] = useState(false);
   const [mapDirty, setMapDirty] = useState(false);
-  // Indonesia's provinces as being edited (unsaved too), so both levels show the same
-  const [mapPreview, setMapPreview] = useState(null);
   const globe = useRef(null);
 
   const countries = site.draft?.countries || {};
@@ -172,7 +178,9 @@ export default function GlobalAdmin() {
       <WorldGlobe
         ref={globe}
         programs={countries}
-        provinces={mapPreview || provinces}
+        provinces={schoolProvinces}
+        livePlaces={provinces}
+        appPins={schools}
         selected={selected}
         onSelect={onSelect}
         onPoint={onPoint}
@@ -266,14 +274,20 @@ export default function GlobalAdmin() {
                       <div className={styles.card}>
                         {countryHead}
 
-                        <NumberInput
-                          label={t("programs")}
-                          description={selected === "ID" ? t("programsIndonesia", { count: indonesia.locations }) : t("programsHint")}
-                          min={0}
-                          max={100000}
-                          value={current.programs || 0}
-                          onChange={(v) => patch(selected, { programs: Number(v) || 0 })}
-                        />
+                        {selected === "ID" ? (
+                          <Text size="sm">
+                            <b>{t("programs")}:</b> {t("programsIndonesia", { count: schools.filter((x) => x.country === "ID").length })}
+                          </Text>
+                        ) : (
+                          <NumberInput
+                            label={t("programs")}
+                            description={t("programsHint")}
+                            min={0}
+                            max={100000}
+                            value={current.programs || 0}
+                            onChange={(v) => patch(selected, { programs: Number(v) || 0 })}
+                          />
+                        )}
 
                         <Text size="sm" fw={600} mt="md" mb={4}>
                           {t("note")}

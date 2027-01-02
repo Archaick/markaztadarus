@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { geoCentroid, geoInterpolate } from "d3-geo";
 import { ALL_PROVINCES } from "../HomePage/Map/mapGeometry";
-import { mtiProvinces } from "../../data/mtiProvinceData";
-import { SITE_DOCS, useSiteContent } from "../HomePage/siteContent";
+import { useSchoolProvinces } from "../Global/schoolMap";
 import earthNight from "../../assets/imgs/loader/earth-night-2k.webp";
 import { CLOUDS, DIR, NOISE } from "./earthNoise";
 import styles from "./EarthLoader.module.css";
@@ -216,10 +215,9 @@ export default function EarthLoader({ title, text, pill, rtl, top, bare = false,
   const skyRef = useRef(null);
   const marksRef = useRef(null);
   const contentRef = useRef(null);
-  const stored = useSiteContent(SITE_DOCS.map);
-  const provinces = stored?.provinces && Object.keys(stored.provinces).length ? stored.provinces : mtiProvinces;
+  const provinces = useSchoolProvinces();
   const lights = useMemo(
-    () => ALL_PROVINCES.filter((f) => provinces[f.properties.PROVINSI]).map((f) => geoCentroid(f)).sort((a, b) => a[0] - b[0]),
+    () => ALL_PROVINCES.filter((f) => provinces.includes(f.properties.PROVINSI)).map((f) => geoCentroid(f)).sort((a, b) => a[0] - b[0]),
     [provinces],
   );
   const lightsRef = useRef(lights);

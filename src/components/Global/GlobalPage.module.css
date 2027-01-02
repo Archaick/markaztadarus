@@ -599,6 +599,20 @@
   flex: none;
   color: #b9b0ff;
 }
+/* a school's picture, still (the cards are many) */
+.schoolPic {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 40px;
+}
+.schoolPic svg {
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28);
+}
+.schoolPic svg * {
+  animation: none !important;
+}
 .liveText {
   display: grid;
   gap: 2px;
@@ -654,7 +668,7 @@
   }
 }
 
-/* Tadarus Guru in the panel: green, like their bubbles on the globe */
+/* Tadarus Guru in the panel: blue, like its app icon */
 .badgeGuru,
 .badgeStudying {
   display: inline-flex;
@@ -663,7 +677,7 @@
   margin: 4px 6px 0 0;
   padding: 4px 12px;
   border-radius: 999px;
-  background: #0f9f6e;
+  background: #2767b8;
   color: #fff;
   font-weight: 800;
   font-size: 0.85rem;
@@ -674,52 +688,54 @@
   margin: 4px 6px 0 0;
   padding: 4px 12px;
   border-radius: 999px;
-  background: #0b76b8;
+  background: #6a55e0;
   color: #fff;
   font-weight: 800;
   font-size: 0.85rem;
 }
 .badgeStudying {
   padding-inline-start: 5px;
-  background: rgba(16, 185, 129, 0.2);
-  box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.6);
+  background: rgba(74, 144, 226, 0.2);
+  box-shadow: inset 0 0 0 1px rgba(110, 172, 240, 0.6);
 }
 .badgeStudyingAnak {
-  background: rgba(56, 189, 248, 0.2);
-  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.6);
+  background: rgba(139, 116, 246, 0.2);
+  box-shadow: inset 0 0 0 1px rgba(139, 116, 246, 0.6);
 }
-/* a program's mark: a round book for teachers, a rounded school bag for children; filled with
-   light while someone studies */
+/* a program's mark: its own app icon */
 .mark {
   display: inline-grid;
   place-items: center;
   flex: none;
   width: 24px;
   height: 24px;
-  color: var(--mark);
-  background: color-mix(in srgb, var(--mark) 16%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mark) 45%, transparent);
+  position: relative;
 }
-.markGuru {
-  --mark: #34d399;
-  --mark-deep: #0c9268;
+.mark img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 27%;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+/* someone is studying there now: a small green light on the icon */
+.markOn::after,
+.schoolPicOn::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  inset-inline-end: -3px;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid #0b1120;
   border-radius: 50%;
-}
-.markAnak {
-  --mark: #56c2ff;
-  --mark-deep: #0f7fc6;
-  border-radius: 8px;
-}
-.markOn {
-  color: #fff;
-  background: var(--mark-deep);
-  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.85), 0 0 14px color-mix(in srgb, var(--mark) 65%, transparent);
+  background: #4ade80;
 }
 .totals .totalGuru b {
-  color: #5fe0b0;
+  color: #9ccbff;
 }
 .totals .totalAnak b {
-  color: #7fd0ff;
+  color: #b9abff;
 }
 .totalGuru span,
 .totalAnak span {
@@ -733,16 +749,16 @@
   height: 20px;
 }
 .anakText {
-  color: #7fd0ff;
+  color: #b9abff;
 }
 .provinceLine .guruText {
-  color: #6ee7b7;
+  color: #9ccbff;
 }
 .provinceLine .anakText {
-  color: #7fd0ff;
+  color: #b9abff;
 }
 .guruText {
-  color: #6ee7b7;
+  color: #9ccbff;
 }
 .provinceList {
   list-style: none;
@@ -836,13 +852,13 @@ button.mapLink {
   }
 }
 
-/* Tadarus Guru's schools: green like the teachers' bubbles on the globe */
+/* Tadarus Guru's schools: blue like its app icon */
 .schoolPanel {
   margin: 4px 0 14px;
   padding: 14px;
   border-radius: 18px;
-  border: 1px solid rgba(16, 185, 129, 0.35);
-  background: linear-gradient(160deg, rgba(16, 185, 129, 0.14), rgba(15, 46, 102, 0.12));
+  border: 1px solid rgba(74, 144, 226, 0.35);
+  background: linear-gradient(160deg, rgba(74, 144, 226, 0.14), rgba(15, 46, 102, 0.12));
 }
 .schoolHead {
   display: flex;
@@ -857,22 +873,22 @@ button.mapLink {
   margin-inline-start: auto;
   padding: 1px 8px;
   border-radius: 999px;
-  background: rgba(16, 185, 129, 0.3);
+  background: rgba(74, 144, 226, 0.3);
   color: #d1fae5;
   font-size: 0.74rem;
   font-weight: 700;
 }
-/* Tadarus Anak's schools: a program of its own, in sky blue */
+/* Tadarus Anak's schools: a program of its own, in the violet of its app icon */
 .schoolPanelAnak {
-  border-color: rgba(56, 189, 248, 0.38);
-  background: linear-gradient(160deg, rgba(56, 189, 248, 0.15), rgba(15, 46, 102, 0.12));
+  border-color: rgba(139, 116, 246, 0.38);
+  background: linear-gradient(160deg, rgba(139, 116, 246, 0.15), rgba(15, 46, 102, 0.12));
 }
 .schoolPanelAnak .schoolHeadCount {
-  background: rgba(56, 189, 248, 0.28);
-  color: #e0f2fe;
+  background: rgba(139, 116, 246, 0.28);
+  color: #ece8ff;
 }
 .schoolPanelAnak .schoolMore {
-  color: #7dd3fc;
+  color: #c4b8ff;
 }
 .schoolItem,
 .schoolItemOn {
@@ -882,12 +898,12 @@ button.mapLink {
   overflow: hidden;
 }
 .schoolItemOn {
-  border-color: rgba(52, 211, 153, 0.5);
-  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(110, 172, 240, 0.5);
+  background: rgba(74, 144, 226, 0.12);
 }
 .schoolPanelAnak .schoolItemOn {
-  border-color: rgba(56, 189, 248, 0.5);
-  background: rgba(56, 189, 248, 0.12);
+  border-color: rgba(139, 116, 246, 0.5);
+  background: rgba(139, 116, 246, 0.12);
 }
 .schoolNames {
   margin: 0;
@@ -907,26 +923,21 @@ button.mapLink {
   padding: 4px 0;
   border: 0;
   background: none;
-  color: #6ee7b7;
+  color: #9ccbff;
   font: inherit;
   font-size: 0.8rem;
   font-weight: 700;
   cursor: pointer;
 }
 
-/* Tadarus Puasa: the golden moon of Ramadan */
-.markPuasa {
-  --mark: #f3cf7a;
-  --mark-deep: #a8761a;
-  border-radius: 50%;
-}
+/* Tadarus Puasa: the green of its app icon */
 .badgeStudyingPuasa {
-  background: rgba(243, 207, 122, 0.2);
-  box-shadow: inset 0 0 0 1px rgba(243, 207, 122, 0.6);
+  background: rgba(174, 190, 62, 0.2);
+  box-shadow: inset 0 0 0 1px rgba(174, 190, 62, 0.6);
 }
 .totals .totalPuasa b,
 .provinceLine .puasaText {
-  color: #f6dc9c;
+  color: #d9e486;
 }
 .totalPuasa span {
   display: inline-flex;
@@ -935,17 +946,17 @@ button.mapLink {
   gap: 6px;
 }
 .schoolPanelPuasa {
-  border-color: rgba(243, 207, 122, 0.4);
-  background: linear-gradient(160deg, rgba(243, 207, 122, 0.15), rgba(60, 44, 12, 0.12));
+  border-color: rgba(174, 190, 62, 0.4);
+  background: linear-gradient(160deg, rgba(174, 190, 62, 0.15), rgba(40, 46, 10, 0.12));
 }
 .schoolPanelPuasa .schoolHeadCount {
-  background: rgba(243, 207, 122, 0.26);
-  color: #fff3d6;
+  background: rgba(174, 190, 62, 0.26);
+  color: #f4f8d2;
 }
 .schoolPanelPuasa .schoolMore {
-  color: #f6dc9c;
+  color: #d9e486;
 }
 .schoolPanelPuasa .schoolItemOn {
-  border-color: rgba(243, 207, 122, 0.5);
-  background: rgba(243, 207, 122, 0.12);
+  border-color: rgba(174, 190, 62, 0.5);
+  background: rgba(174, 190, 62, 0.12);
 }

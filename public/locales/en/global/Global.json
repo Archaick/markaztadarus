@@ -6,7 +6,7 @@
   "language": "Language",
   "where": "Where Tadarus is",
   "countries": "Countries",
-  "programs": "Programs",
+  "programs": "Places",
   "cities": "Cities",
   "provinces": "Provinces",
   "islands": "Islands",
@@ -18,7 +18,7 @@
   "mapLink": "Open the Indonesia map",
   "zoomIn": "Zoom in",
   "zoomOut": "Zoom out",
-  "legendPrograms": "Tadarus programs",
+  "legendPrograms": "Has a Tadarus school or group",
   "legendNight": "Night right now",
   "holy": {
     "makkah": "Makkah",

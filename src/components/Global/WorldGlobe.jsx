@@ -6,6 +6,7 @@ import { COUNTRIES, ORIGIN, anchorOf, countryByCode, subsolarPoint } from "./glo
 import { CENTROIDS, ProvinceMarks, ProvinceShapes, SHOW_PINS, SHOW_PROVINCES, provinceAt, provinceMarks } from "./ProvinceLayer";
 import LiveLayer from "./LiveLayer";
 import GuruLayer from "./GuruLayer";
+import AppPins, { appClusters, clusterAt } from "./AppPins";
 import { useLiveSessions } from "./liveSessions";
 import styles from "./WorldGlobe.module.css";
 
@@ -50,6 +51,10 @@ const wrapDelta = (a, b) => ((((b - a) % 360) + 540) % 360) - 180;
  * `.zoomBy(factor)`, `.flyTo(code)`, `.flyToPoint([lon, lat], zoom)` and
  * `.focusProvince(name)`.
  *
+ * `appPins`: the schools and groups of the system ({ id, at, program, name }), drawn as their
+ * apps' icons in place of the province counts; `onAppPin(schools, at)` when one is tapped.
+ * `livePlaces`: the provinces whose online sessions show (by default `provinces`).
+ *
  * `teachers` / `teacherSchools` / `teacherWords` draw Tadarus Guru's teachers
  * and Tadarus Anak's children studying now (see GuruLayer); `pin` ([lon, lat]) marks a place being pinned.
  */
@@ -74,6 +79,9 @@ const WorldGlobe = forwardRef(function WorldGlobe(
     teachers,
     teacherSchools,
     teacherWords,
+    appPins = null,
+    onAppPin,
+    livePlaces,
     pin = null,
   },
   ref
@@ -98,6 +106,7 @@ const WorldGlobe = forwardRef(function WorldGlobe(
   const touched = useRef(false);
   const [hover, setHover] = useState(null);
   const [hoverProvince, setHoverProvince] = useState(null);
+  const [hoverPin, setHoverPin] = useState(false);
   const [sun, setSun] = useState(() => subsolarPoint());
 
   // keep the drawing the size of its box
@@ -190,6 +199,7 @@ const WorldGlobe = forwardRef(function WorldGlobe(
     () => ({
       home,
       world: () => flyTo({ lambda: view.current.lambda, phi: -8, zoom: 1 }, 1600),
+      closer: (at, f = 2.4) => flyTo({ lambda: -at[0], phi: -at[1], zoom: clamp(Math.max(view.current.zoom * f, 2.8), MIN_ZOOM, MAX_ZOOM) }, 900),
       zoomBy: (f) => flyTo({ ...view.current, zoom: clamp(view.current.zoom * f, MIN_ZOOM, MAX_ZOOM) }, 400),
       flyTo: (code) => {
         const v = viewFor(code);
@@ -263,13 +273,16 @@ const WorldGlobe = forwardRef(function WorldGlobe(
   const visible = (point) => geoDistance(point, centre) < Math.PI / 2 - 0.04;
 
   // Indonesia's provinces: the list, totals, pins and places
-  const hasProvinces = Object.keys(provinces).length > 0;
+  const hasProvinces = !!appPins || !!onProvince || Object.keys(provinces).length > 0;
   const list = useMemo(() => provinceList(provinces), [provinces]);
   const totals = useMemo(() => provinceTotals(provinces), [provinces]);
-  const marks = useMemo(() => provinceMarks(list), [list]);
+  const marks = useMemo(() => (appPins ? { pins: [], places: [] } : provinceMarks(list)), [list, appPins]);
+  // regrouped as the map comes closer, not at every frame
+  const grain = Math.round(Math.log(scale) * 12);
+  const clusters = useMemo(() => (appPins ? appClusters(appPins, Math.exp(grain / 12)) : []), [appPins, grain]);
   const showProvinces = hasProvinces && scale >= SHOW_PROVINCES;
   // Tadarus Live: only the sessions running now (the coming ones are listed on /global, not drawn)
-  const sessions = useLiveSessions(provinces, programs).live;
+  const sessions = useLiveSessions(livePlaces || provinces, programs).live;
 
   // what lies under a point of the drawing: where on Earth, the country, and the province (or its pin or place)
   const hit = (x, y) => {
@@ -294,7 +307,9 @@ const WorldGlobe = forwardRef(function WorldGlobe(
   };
 
   const hoverAt = (p) => {
-    const h = p ? hit(p[0], p[1]) : null;
+    const onPin = !!(p && onAppPin && clusterAt(p, clusters, { projection, scale, visible }));
+    if (onPin !== hoverPin) setHoverPin(onPin);
+    const h = p && !onPin ? hit(p[0], p[1]) : null;
     const province = onProvince ? h?.province || null : null;
     setHover(onSelect && !province ? h?.code || null : null);
     if (province !== hoverProvince) setHoverProvince(province);
@@ -370,6 +385,11 @@ const WorldGlobe = forwardRef(function WorldGlobe(
       // a tap: pick the province or the country (tapping the sea lets go)
       motion.current.vx = 0;
       motion.current.vy = 0;
+      const cluster = onAppPin && clusterAt(p, clusters, { projection, scale, visible });
+      if (cluster) {
+        onAppPin(cluster.schools, cluster.at);
+        return;
+      }
       const { point, code, province, place } = hit(p[0], p[1]);
       if (point) onPoint?.(point, code);
       if (province && onProvince) onProvince(province, place);
@@ -404,14 +424,14 @@ const WorldGlobe = forwardRef(function WorldGlobe(
   const targets = useMemo(
     () => codes.map((code) => anchorOf(code, programs[code])).filter(Boolean),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [JSON.stringify(codes), JSON.stringify(Object.values(programs).map((p) => p?.cities?.[0] || null))]
+    [JSON.stringify(codes), JSON.stringify(Object.values(programs).map((p) => p?.cities?.[0] || p?.at || null))]
   );
   const night = geoCircle().center([sun[0] + 180, -sun[1]]).radius(90)();
   const twilight = geoCircle().center([sun[0] + 180, -sun[1]]).radius(96)();
   const iconSize = clamp(16 + view.current.zoom * 3, 18, 34);
   // in the light theme the Haramain and the line make way for the provinces up close
   const holyOpacity = day ? clamp((SHOW_PINS - scale) / 220, 0, 1) : 1;
-  const pointing = (hover && onSelect) || (hoverProvince && onProvince);
+  const pointing = hoverPin || (hover && onSelect) || (hoverProvince && onProvince);
 
   return (
     <div
@@ -513,6 +533,9 @@ const WorldGlobe = forwardRef(function WorldGlobe(
 
         {/* the program pins, above the line's landing at Jakarta */}
         {showProvinces && <ProvinceMarks projection={projection} scale={scale} marks={marks} selected={selectedProvince} visible={visible} />}
+
+        {/* the schools and groups of the system, as the icons of their apps */}
+        {appPins && <AppPins clusters={clusters} projection={projection} scale={scale} visible={visible} />}
 
         {/* teachers and children studying now, counted per school, province or country */}
         {teacherWords && <GuruLayer teachers={teachers} schools={teacherSchools} projection={projection} scale={scale} visible={visible} words={teacherWords} />}

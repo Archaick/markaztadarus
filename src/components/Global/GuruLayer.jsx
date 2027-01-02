@@ -1,9 +1,9 @@
 import { countryByCode } from "./globalData";
 import { CENTROIDS, SHOW_PINS } from "./ProvinceLayer";
-import { PROGRAM_ICON } from "./programLook";
+import { PROGRAMS } from "./programLook";
 import styles from "./WorldGlobe.module.css";
 
-const KINDS = ["guru", "anak", "puasa"];
+const KINDS = PROGRAMS;
 const LOOK = { guru: styles.studyGuru, anak: styles.studyAnak, puasa: styles.studyPuasa };
 const kindOf = (k) => (KINDS.includes(k) ? k : "guru");
 // the kind a spot is drawn as: the first it has
@@ -11,20 +11,17 @@ const mainKind = (p) => KINDS.find((k) => p[k]) || "guru";
 const sumOf = (p) => KINDS.reduce((n, k) => n + p[k], 0);
 
 /**
- * Who is studying right now, never by name: teachers (Tadarus Guru) as a round
- * emerald book, children (Tadarus Anak) as a school bag on rounded blue, Tadarus Puasa as a
- * golden new moon, standing over
- * their place with how many. Up close, one at each pinned school (with its name)
- * and one per province for the learners of no pinned school; far out, one
- * per country for all of them. A place with both shows both, side by side, and places
- * whose cards would cover each other share one card until the map is closer.
+ * Who is studying right now, never by name: a card with how many, over the app icon of their
+ * school (see AppPins), which glows. Learners of no pinned school are a small light at their
+ * province, abroad at their country. Places whose cards would cover each other share one
+ * card until the map is closer.
  *
  * `teachers` are those of no pinned school (`kind` guru or anak); `schools` the pinned
  * schools with their `program`, `active` (the uids of theirs studying now) and `at` ([lon, lat]).
  * `words` { guru(n), anak(n) } say how many.
  */
 export default function GuruLayer({ teachers = [], schools = [], projection, scale, visible, words }) {
-  // per province and school only once the province pins show; before that, one mark for the whole country
+  // schools say their names once the map is close
   const close = scale >= SHOW_PINS;
   const groups = new Map();
   const put = (key, at, kind, count, extra) => {
@@ -38,17 +35,15 @@ export default function GuruLayer({ teachers = [], schools = [], projection, sca
     .filter((x) => x.active)
     .forEach((x) => {
       const kind = kindOf(x.kind);
-      const byProvince = close && x.country === "ID" && x.province && CENTROIDS[x.province];
-      // a province has its program pin on the same spot: stand above it
-      if (byProvince) put(`ID-${x.province}`, CENTROIDS[x.province], kind, 1, { lift: 14 });
+      const byProvince = x.country === "ID" && x.province && CENTROIDS[x.province];
+      if (byProvince) put(`ID-${x.province}`, CENTROIDS[x.province], kind, 1);
       else put(x.country, countryByCode.get(x.country)?.centre, kind, 1);
     });
   schools
     .filter((s) => s.active.length)
     .forEach((s) => {
       const kind = kindOf(s.program);
-      if (close) put(`school-${s.id}`, s.at, kind, s.active.length, { name: s.name });
-      else put(s.country, countryByCode.get(s.country)?.centre, kind, s.active.length);
+      put(`school-${s.id}`, s.at, kind, s.active.length, { name: close ? s.name : "", pinned: true });
     });
   // the busiest first: the quieter ones near it join its card
   const cards = [];
@@ -57,17 +52,18 @@ export default function GuruLayer({ teachers = [], schools = [], projection, sca
     .sort((a, b) => sumOf(b) - sumOf(a))
     .forEach((p) => {
       const [x, y] = projection(p.at);
-      const spot = { ...p, x, y: y - (p.lift || 0) };
+      const spot = { ...p, x, y };
       const near = cards.find((c) => Math.abs(c.x - spot.x) < 130 && Math.abs(c.y - spot.y) < 90);
       if (near) near.places.push(spot);
       else cards.push({ key: p.key, x: spot.x, y: spot.y, places: [spot] });
     });
   if (!cards.length) return null;
+  const icons = schools.filter((s) => visible(s.at)).map((s) => projection(s.at));
 
   return (
     <g pointerEvents="none">
       {cards.map((c) => (
-        <Card key={c.key} card={c} words={words} wide={projection.translate()[0] * 2} />
+        <Card key={c.key} card={c} words={words} wide={projection.translate()[0] * 2} icons={icons} />
       ))}
     </g>
   );
@@ -87,34 +83,30 @@ function linesOf(places, kinds, words) {
 }
 
 /** A light on each spot, the marks standing over the busiest one, and what they say above. */
-function Card({ card, words, wide }) {
+function Card({ card, words, wide, icons }) {
   const { x, y, places } = card;
   const kinds = KINDS.filter((k) => places.some((p) => p[k]));
   const lines = linesOf(places, kinds, words);
   const w = Math.max(...lines.map((l) => l.text.length * (/[\u0600-\u06ff]/.test(l.text) ? 5.6 : 6.5))) + 26;
   const h = lines.length * 16 + 10;
-  const bottom = -44;
   // the words stay inside the picture when the place is near its edge
   const aside = Math.max(w / 2 + 6 - x, Math.min(0, wide - 6 - w / 2 - x));
+  // above every icon it speaks for, and past any other school's icon in its way
+  let bottom = Math.min(...places.map((p) => p.y)) - y - 22;
+  [...icons]
+    .sort((a, b) => b[1] - a[1])
+    .forEach(([ix, iy]) => {
+      const beside = Math.abs(ix - x - aside) > w / 2 + 34;
+      if (!beside && iy - y > bottom - h - 18 && iy - y < bottom + 18) bottom = iy - y - 22;
+    });
   return (
     <g transform={`translate(${x} ${y})`}>
       {places.map((p) => (
         <g key={p.key} transform={`translate(${p.x - x} ${p.y - y})`} className={LOOK[mainKind(p)]}>
-          <circle r={13} className={styles.studyRing} />
-          <circle r={3.4} className={styles.studySpot} />
+          <circle r={p.pinned ? 22 : 13} className={styles.studyRing} />
+          {!p.pinned && <circle r={4} className={styles.studySpot} />}
         </g>
       ))}
-      {kinds.map((k, i) => {
-        const Icon = PROGRAM_ICON[k];
-        const at = (i - (kinds.length - 1) / 2) * 30;
-        return (
-          <g key={k} className={LOOK[k]}>
-            <line x1={0} y1={0} x2={at} y2={-16} className={styles.studyStem} />
-            <rect x={at - 12} y={-38} width={24} height={24} rx={k === "anak" ? 7.5 : 12} className={styles.studyMark} />
-            <Icon x={at - 7.5} y={-33.5} width={15} height={15} stroke={2.2} color="#fff" />
-          </g>
-        );
-      })}
       <rect x={aside - w / 2} y={bottom - h} width={w} height={h} rx={13} className={`${styles.studyCard} ${LOOK[kinds[0]]}`} />
       {lines.map((l, i) => (
         <text key={l.key} x={aside} y={bottom - h + 13 + i * 16} dy="0.35em" className={`${styles.studyText} ${l.look}`}>
