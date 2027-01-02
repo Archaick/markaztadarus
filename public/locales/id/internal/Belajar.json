@@ -61,6 +61,7 @@
     "circle": "Lingkari kata",
     "listen": "Dengarkan & pilih",
     "which": "Ayat ke-berapa?",
+    "maze": "Labirin ayat",
     "trace": "Menebalkan tulisan"
   },
   "block": {
@@ -86,7 +87,8 @@
     "fewOptions": "Minimal 2 pilihan",
     "noSurah": "Nomor surat belum diisi",
     "noPrompt": "Teks dan suara ayat sama-sama dimatikan",
-    "noText": "Belum ada tulisan"
+    "noText": "Belum ada tulisan",
+    "fewAyat": "Minimal 2 ayat"
   },
   "lessons": {
     "rest": "{{count}} surat dari Buku Guru belum ditambahkan",
@@ -487,6 +489,11 @@
         "desc": "Satu ayat diperdengarkan; guru memilih teks ayat yang sesuai.",
         "ex": "▶ Ayat 2 → pilih teksnya di antara 4 ayat"
       },
+      "maze": {
+        "name": "Labirin ayat",
+        "desc": "Bintang berjalan di labirin taman melewati ayat-ayat pilihan Anda sesuai urutannya.",
+        "ex": "★ → ayat 1 → ayat 2 → ayat 3 → masjid"
+      },
       "which": {
         "name": "Ayat ke-berapa?",
         "desc": "Satu ayat ditampilkan dan/atau diperdengarkan; guru memilih nomor ayatnya.",
@@ -682,6 +689,17 @@
     "byWord": "Kata per kata",
     "meaningSource": "Terjemahan: Kemenag RI / Saheeh International. Arti kata: Quran.com.",
     "fromAyahCards": "Dari ayat, sebagai kartu…"
+  },
+  "maze": {
+    "pick": "Ayat yang harus diurutkan",
+    "pickHint": "Centang {{min}} sampai {{max}} ayat. Urutannya mengikuti surat. Jalan buntu diisi otomatis dengan ayat yang belum waktunya.",
+    "all": "Pilih semua",
+    "first": "{{n}} ayat pertama",
+    "clear": "Kosongkan",
+    "preview": "Labirinnya (garis putus-putus = jalan yang benar)",
+    "again": "Ganti bentuk labirin",
+    "rule": "Salah satu kali masih dimaafkan; salah kedua kali, soal ini muncul lagi nanti dengan labirin baru.",
+    "folded": "Ayat {{list}}"
   },
   "which": {
     "ayah": "Ayat yang ditanyakan",

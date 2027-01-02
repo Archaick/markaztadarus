@@ -91,6 +91,8 @@ const SOUNDS = {
     note(659.25, 0, 0.5, 0.17);
     note(987.77, 0.1, 0.85, 0.19);
   },
+  // one small glass note: an ayah passed in the maze
+  step: () => note(783.99, 0, 0.4, 0.1),
   // one low, rounded note that sinks a little: says "not quite" without scolding
   wrong: () => {
     note(233.08, 0, 0.55, 0.26, { voices: PLAIN, attack: 0.03, glide: 0.86 });

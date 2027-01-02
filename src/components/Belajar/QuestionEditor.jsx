@@ -2,11 +2,12 @@ import { useContext } from "react";
 import { ActionIcon, Badge, Button, Checkbox, Group, Radio, Select, Text, TextInput, Textarea } from "@mantine/core";
 import { IconArrowDown, IconArrowUp, IconCheck, IconChevronDown, IconChevronUp, IconCircleDot, IconPlus, IconTrash } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
-import { AYAH_TYPES, NS, QUESTION_TYPES, STEM_OPTIONAL, audioRef, blankQuestion, enoughOf, questionIssues } from "./belajarSchema";
+import { ANAK_TYPES, AYAH_TYPES, NS, QUESTION_TYPES, STEM_OPTIONAL, audioRef, blankQuestion, enoughOf, questionIssues } from "./belajarSchema";
 import { CircleEditor, FillBlankEditor, OrderEditor } from "./WordEditors";
 import { ListenEditor, WhichEditor } from "./ListenEditor";
 import MatchEditor from "./MatchEditor";
 import TraceEditor from "./TraceEditor";
+import MazeEditor from "./MazeEditor";
 import AyahPicker, { AudioTag, useAyahInsert } from "./AyahPicker";
 import { wrapRtl } from "./ayahTools";
 import { ICON } from "./questionTypeList";
@@ -27,12 +28,12 @@ const nextOnEnter = (e) => {
 
 // the first words of a question, for its folded one-line view
 const firstWords = (q, t) => {
-  const text = q.stem || (AYAH_TYPES.includes(q.type) && q.ayah ? t("listen.folded", { n: q.ayah }) : "") || (q.type === "fillblank" ? q.sentence : q.type === "order" ? (q.words || []).map(itemText).join(" ") : q.type === "circle" ? itemText(q.rows?.[0]?.sentence) : q.type === "trace" ? (q.source === "ayah" ? (q.ayah ? t("trace.folded", { n: q.ayah }) : "") : q.text) : "") || "";
+  const text = q.stem || (AYAH_TYPES.includes(q.type) && q.ayah ? t("listen.folded", { n: q.ayah }) : "") || (q.type === "fillblank" ? q.sentence : q.type === "order" ? (q.words || []).map(itemText).join(" ") : q.type === "circle" ? itemText(q.rows?.[0]?.sentence) : q.type === "maze" ? ((q.ayahs || []).length ? t("maze.folded", { list: q.ayahs.join(" → ") }) : "") : q.type === "trace" ? (q.source === "ayah" ? (q.ayah ? t("trace.folded", { n: q.ayah }) : "") : q.text) : "") || "";
   const words = text.replace(/\*/g, "").trim().split(/\s+/);
   return words.length > 12 ? `${words.slice(0, 12).join(" ")}…` : words.join(" ");
 };
 // the issues that mean the answer key is not set yet
-const NO_KEY = ["noAnswer", "fewWords", "noBlanks", "noRows", "noAyah"];
+const NO_KEY = ["noAnswer", "fewAyat", "fewWords", "noBlanks", "noRows", "noAyah"];
 
 // `surah`: the lesson's surah number, for "Listen & choose", "Which ayah?" and "Ambil ayat"
 export default function QuestionEditor({ n, q, onChange, onMove, onRemove, autoFocus, bare, collapsed, onToggle, surah }) {
@@ -97,7 +98,7 @@ export default function QuestionEditor({ n, q, onChange, onMove, onRemove, autoF
               {n}
             </Badge>
           )}
-          <Select size="xs" w={190} allowDeselect={false} data={QUESTION_TYPES.map((v) => ({ value: v, label: t(`qtype.${v}`) }))} value={q.type} onChange={changeType} />
+          <Select size="xs" w={190} allowDeselect={false} data={QUESTION_TYPES.filter((v) => pictures || v === q.type || !ANAK_TYPES.includes(v)).map((v) => ({ value: v, label: t(`qtype.${v}`) }))} value={q.type} onChange={changeType} />
           {!bare && issues.map((x) => (
             <Badge key={x} color="orange" variant="light">
               {t(`issue.${x}`)}
@@ -152,6 +153,8 @@ export default function QuestionEditor({ n, q, onChange, onMove, onRemove, autoF
         <FillBlankEditor q={q} set={set} surah={surah} autoFocus={autoFocus} />
       ) : q.type === "order" ? (
         <OrderEditor q={q} set={set} surah={surah} autoFocus={autoFocus} />
+      ) : q.type === "maze" ? (
+        <MazeEditor q={q} set={set} surah={surah} autoFocus={autoFocus} />
       ) : q.type === "trace" ? (
         <TraceEditor q={q} set={set} surah={surah} />
       ) : q.type === "circle" ? (

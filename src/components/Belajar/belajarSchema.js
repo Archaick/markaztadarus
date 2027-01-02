@@ -5,6 +5,7 @@
 // /anak later), so everything here is kept program-neutral.
 
 import { itemText } from "../Anak/ayahArt.js";
+import { MAZE_MIN } from "../Anak/mazeLogic";
 
 export const BASE = "/belajar";
 /** One learner's page, within one of their schools. */
@@ -290,8 +291,11 @@ export const FIVE_T = ["tamhid", "tilawah", "tafsir", "tadabbur", "tazkiyah"];
 // listen: an ayah of the surah is played; the teacher picks its text among a few ayat
 //   (or, with `numbers`, its number: the player then asks it as a "which" that is only heard)
 // which: an ayah is shown and/or played; the teacher picks its number
+// maze: the chosen ayat of the surah, passed in order through a garden maze (Tadarus Anak only; owner, 2 Jan 2027)
 // trace: a word, or words of an ayah, traced over with a finger (owner, 9 Dec 2026)
-export const QUESTION_TYPES = ["single", "truefalse", "multi", "match", "fillblank", "order", "circle", "listen", "which", "trace"];
+export const QUESTION_TYPES = ["single", "truefalse", "multi", "match", "fillblank", "order", "circle", "listen", "which", "trace", "maze"];
+/** The types made for the children: Tadarus Guru and Puasa do not offer them. */
+export const ANAK_TYPES = ["maze"];
 
 /** The two types whose options are ayah numbers of the question's own surah. */
 export const AYAH_TYPES = ["listen", "which"];
@@ -348,6 +352,7 @@ export const blankQuestion = (type = "single") => {
   if (type === "listen") return { ...base, surah: null, ayah: null, options: [], answer: null, numbers: false };
   if (type === "which") return { ...base, surah: null, ayah: null, options: [], answer: null, showText: true, audio: true };
   if (type === "trace") return { ...base, source: "text", text: "", surah: null, ayah: null, from: null, to: null };
+  if (type === "maze") return { ...base, surah: null, ayahs: [], shape: 0 };
   if (type === "circle") return { ...base, mode: "circle", rows: [{ sentence: "", options: ["", ""], correct: null }] };
   return { ...base, options: ["", "", "", ""], correct: [] };
 };
@@ -373,7 +378,7 @@ export const readAs = (x) => (itemText(x) || x || "").replace(/[\u2067\u2069]/g,
 export const matchFits = (q, k, j) => j !== undefined && (j === q.answer[k] || readAs(q.right[j]) === readAs(q.right[q.answer[k]]));
 
 /** The three word types say what to do on their own, so their question line may stay empty. */
-export const STEM_OPTIONAL = ["fillblank", "order", "circle", "listen", "which", "trace"];
+export const STEM_OPTIONAL = ["fillblank", "order", "circle", "listen", "which", "trace", "maze"];
 
 export const blankAyah = (no = 1) => ({ no, arabic: "", tema: "", tafsir: [], tadabbur: [], tazkiyah: [] });
 
@@ -402,6 +407,11 @@ export function questionIssues(q, anak = false) {
       if (!(Number(q.ayah) > 0)) issues.push("noAyah");
       if (!(Number(q.surah) > 0)) issues.push("noSurah");
     } else if (!(q.text || "").trim()) issues.push("noText");
+    return issues;
+  }
+  if (q.type === "maze") {
+    if (!(Number(q.surah) > 0)) issues.push("noSurah");
+    if ((q.ayahs || []).length < MAZE_MIN) issues.push("fewAyat");
     return issues;
   }
   if (q.type === "circle") {

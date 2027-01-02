@@ -13,7 +13,7 @@ import rec from "../Guru/Recitation.module.css";
 import styles from "./Belajar.module.css";
 
 const MAX_OTHERS = 3;
-const snippet = (text, words = 6) => {
+export const snippet = (text, words = 6) => {
   const w = (text || "").split(/\s+/);
   return w.length > words ? `${w.slice(0, words).join(" ")} …` : text || "";
 };
@@ -22,7 +22,7 @@ const snippet = (text, words = 6) => {
 const autoPick = (count, ayah) => pickOthers(count, ayah, MAX_OTHERS);
 
 /** The lesson's surah for the two ayah types, kept on the question too (the player needs no lesson). */
-function useQuestionSurah(q, set, surah) {
+export function useQuestionSurah(q, set, surah) {
   const n = Number(surah) || Number(q.surah) || 0;
   const loaded = useSurah(n, useItemReciter());
   useEffect(() => {
@@ -32,7 +32,7 @@ function useQuestionSurah(q, set, surah) {
 }
 
 /** No surah number, a network error, or still loading: what to show instead of the editor. */
-function SurahState({ n, error, retry }) {
+export function SurahState({ n, error, retry }) {
   const { t } = useTranslation(NS);
   const { t: tg } = useTranslation("guru/Guru");
   if (!n)

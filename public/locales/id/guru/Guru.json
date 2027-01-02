@@ -84,6 +84,7 @@
     "circle": "Lingkari kata yang benar",
     "listen": "Dengarkan & pilih",
     "which": "Ayat ke-berapa?",
+    "maze": "Labirin ayat",
     "trace": "Tebalkan tulisan"
   },
   "player": {
@@ -95,6 +96,10 @@
     "continue": "Lanjut",
     "notQuite": "Belum tepat",
     "correctIs": "Jawaban yang benar:",
+    "mazeHint": "Geser Bintang dengan jari.",
+    "mazeSlip": "Belum urut. Coba jalan lain!",
+    "mazeReady": "Semua ayat sudah urut. Ayo ke masjid!",
+    "mazeLabel": "Labirin ayat. Gunakan tombol panah untuk menggerakkan Bintang.",
     "tickRight": "Centang yang benar",
     "tickSome": "Centang minimal {{n}}",
     "anyOf": "Jawaban yang benar (cukup {{n}}):",
@@ -127,6 +132,7 @@
       "circleLine": "Garis bawahi kata yang benar di setiap baris.",
       "listen": "Dengarkan ayat ini, lalu pilih teksnya.",
       "which": "Ayat ini ayat ke-berapa dalam surat ini?",
+      "maze": "Bantu Bintang sampai ke masjid! Lewati ayat-ayatnya sesuai urutan.",
       "trace": "Tebalkan tulisan ini dengan jarimu."
     },
     "bank": "Pilihan kata",

@@ -84,6 +84,7 @@
     "circle": "Circle the right word",
     "listen": "Listen & choose",
     "which": "Which ayah?",
+    "maze": "Ayah maze",
     "trace": "Trace the writing"
   },
   "player": {
@@ -95,6 +96,10 @@
     "continue": "Continue",
     "notQuite": "Not quite",
     "correctIs": "The correct answer:",
+    "mazeHint": "Move Bintang with your finger.",
+    "mazeSlip": "Not that one yet. Try another way!",
+    "mazeReady": "All the ayat are in order. On to the mosque!",
+    "mazeLabel": "Ayah maze. Use the arrow keys to move Bintang.",
     "tickRight": "Tick what is right",
     "tickSome": "Tick at least {{n}}",
     "anyOf": "Right answers (any {{n}} will do):",
@@ -127,6 +132,7 @@
       "circleLine": "Underline the right word in each row.",
       "listen": "Listen to the ayah, then choose its text.",
       "which": "Which ayah of the surah is this?",
+      "maze": "Help Bintang reach the mosque! Pass the ayat in their order.",
       "trace": "Trace over this writing with your finger."
     },
     "bank": "Word bank",

@@ -365,7 +365,14 @@ export function QuestionCard({ n, q, first, last, onView, onEdit, onRemove, onMo
           </span>
         )}
         {q.type === "listen" && q.numbers && <span className={styles.qopt}>{t("listen.asNumber")}</span>}
-        {AYAH_TYPES.includes(q.type) ? (
+        {q.type === "maze" ? (
+          (q.ayahs || []).map((no, k) => (
+            <span key={no} className={`${styles.qopt} ${styles.qoptRight}`}>
+              {k > 0 && "→ "}
+              {t("listen.folded", { n: no })}
+            </span>
+          ))
+        ) : AYAH_TYPES.includes(q.type) ? (
           (q.options || []).map((no) => (
             <span key={no} className={`${styles.qopt} ${no === q.answer ? styles.qoptRight : ""}`}>
               {no === q.answer && "✓ "}

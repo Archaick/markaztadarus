@@ -63,6 +63,7 @@
     "circle": "Circle the word",
     "listen": "Listen & choose",
     "which": "Which ayah?",
+    "maze": "Ayah maze",
     "trace": "Tracing"
   },
   "block": {
@@ -88,7 +89,8 @@
     "fewOptions": "At least 2 choices",
     "noSurah": "No surah number",
     "noPrompt": "Both the ayah's text and its audio are off",
-    "noText": "No text yet"
+    "noText": "No text yet",
+    "fewAyat": "At least 2 ayat"
   },
   "lessons": {
     "rest_one": "{{count}} surah of the Teacher's Book is not added yet",
@@ -506,6 +508,11 @@
         "desc": "An ayah is played; the teacher picks its text.",
         "ex": "▶ Ayah 2 → pick its text among 4 ayat"
       },
+      "maze": {
+        "name": "Ayah maze",
+        "desc": "Bintang walks through a garden maze, passing the ayat you choose in their order.",
+        "ex": "★ → ayah 1 → ayah 2 → ayah 3 → mosque"
+      },
       "which": {
         "name": "Which ayah?",
         "desc": "An ayah is shown and/or played; the teacher picks its number.",
@@ -705,6 +712,17 @@
     "byWord": "Word by word",
     "meaningSource": "Translation: Indonesian Ministry of Religious Affairs / Saheeh International. Word meanings: Quran.com.",
     "fromAyahCards": "From an ayah, as cards…"
+  },
+  "maze": {
+    "pick": "Ayat to put in order",
+    "pickHint": "Tick {{min}} to {{max}} ayat. They follow the order of the surah. The side paths are filled automatically with ayat whose turn has not come.",
+    "all": "Select all",
+    "first": "First {{n}} ayat",
+    "clear": "Clear",
+    "preview": "The maze (dotted line = the right way)",
+    "again": "Change the maze",
+    "rule": "One slip is forgiven; after a second, the question comes back later with a new maze.",
+    "folded": "Ayat {{list}}"
   },
   "which": {
     "ayah": "The ayah asked about",

@@ -13,6 +13,7 @@ import WordTile from "../Anak/WordTile";
 import { drawnAnswer, matchOrder, rowsRight, shuffle, wordsAnswer, wordsRight } from "./wordLogic";
 import { Picture } from "../Anak/pictures";
 import { ayahRef, coloursTell, isPicture, wordLook, itemText, numberRef, parseAyahRef, pictureText } from "../Anak/ayahArt";
+import MazeBoard from "../Anak/MazeBoard";
 import StarGuide, { Bintang } from "../Anak/Bintang";
 import { ANAK_DEFAULT, arabicDigits, knownReciter, useReciter, useSurah } from "./quranApi";
 import { AyahPlayButton, ListenButton } from "./Recitation";
@@ -122,7 +123,7 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
   const reciter = kids ? knownReciter(section?.reciter) || ANAK_DEFAULT : ownReciter;
   const plays = audioRef(q);
   const tracesAyah = traceAyah(q);
-  const heard = useSurah(AYAH_TYPES.includes(q?.type) ? q.surah : tracesAyah ? tracesAyah.surah : plays ? plays.surah : 0, reciter);
+  const heard = useSurah(AYAH_TYPES.includes(q?.type) || q?.type === "maze" ? q.surah : tracesAyah ? tracesAyah.surah : plays ? plays.surah : 0, reciter);
   // tracing: the admin's own word, or words of an ayah as the Qur'an API gives them
   const traceText = q?.type !== "trace" ? "" : tracesAyah ? traceWords(heard.data?.ayahs.find((a) => a.n === tracesAyah.ayah)?.text, q) : (q.text || "").trim();
   const praises = t("player.praise", { returnObjects: true });
@@ -402,13 +403,16 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
         ? `${arabicDigits(q.answer)} (${q.answer})`
       : q.type === "trace"
         ? traceText
+      : q.type === "maze"
+        ? (q.ayahs || []).map((n) => `${ayahText(n)} ﴿${arabicDigits(n)}﴾`).join("\n")
       : q.type === "multi" && q.none ? t("player.none")
       : q.type === "match" ? q.left.map((l, k) => `${itemText(l)} → ${itemText(q.right[q.answer[k]]) || "?"}`).join("\n") : q.options ? (q.correct || []).map((k) => q.options[k] || pictureText(q.optionImages?.[k])).join("\n") : stripMarks(wordsAnswer(q));
 
   return (
     <div className={`${styles.player} ${kids ? styles.skinAnak : styles.skyOn} ${backdrop ? styles.paperCard : ""}`}>
       {sky}
-      {kids && <StarGuide home={topEl} target={anchor || stemEl} at={!verdict ? pen : null} mood={verdict ? (verdict.ok ? "happy" : "oops") : pen ? "trace" : anchor ? "pick" : "idle"} sayKey={pos * 3 + (anchor ? 1 : 0) + Object.keys(first).length} />}
+      {/* in the maze Bintang itself walks the paths */}
+      {kids && q.type !== "maze" && <StarGuide home={topEl} target={anchor || stemEl} at={!verdict ? pen : null} mood={verdict ? (verdict.ok ? "happy" : "oops") : pen ? "trace" : anchor ? "pick" : "idle"} sayKey={pos * 3 + (anchor ? 1 : 0) + Object.keys(first).length} />}
       <div className={styles.playerTop} ref={kids ? setTopEl : undefined}>
         <button type="button" className={styles.close} onClick={onExit} aria-label={t("player.exit")}>
           <IconX size={22} />
@@ -480,7 +484,7 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
           {/* the admin trying it out; teachers never see this, nor the answer key marked below */}
           {preview && <span className={styles.previewChip}>{t("player.preview")}</span>}
         </div>
-        <p className={`${styles.stem} ${isArabic(q.stem) ? styles.arabic : ""}`} dir={textDir(q.stem)} ref={kids ? setStemEl : undefined}>
+        <p className={`${styles.stem} ${isArabic(q.stem) ? styles.arabic : ""}`} dir={q.stem ? textDir(q.stem) : undefined} ref={kids ? setStemEl : undefined}>
           <ArabicText text={q.stem || (STEM_OPTIONAL.includes(q.type) ? t(`player.do.${q.type}${q.type === "circle" && q.mode === "underline" ? "Line" : ""}`) : "")} />
         </p>
         {/* Tadarus Anak: the question's picture */}
@@ -586,6 +590,23 @@ export default function Player({ section, title, guide, onFinish, onExit, previe
               ))}
             </div>
           </>
+        ) : q.type === "maze" ? (
+          heard.error ? (
+            <div className={rec.error} role="alert">
+              <div>
+                <b>{t("recite.errorTitle")}</b>
+                <span>{t("recite.errorBody")}</span>
+              </div>
+              <button type="button" className={rec.retry} onClick={heard.retry}>
+                <IconRefresh size={16} /> {t("recite.retry")}
+              </button>
+            </div>
+          ) : heard.data ? (
+            // another garden when it comes back, so it is the ayat that are remembered, not the way
+            <MazeBoard key={`${qi}-${pos}`} all={heard.data.ayahs} ayahs={q.ayahs} seed={`${q.id}-${q.shape || 0}${again ? `-${pos}` : ""}`} verdict={verdict} preview={preview} onDone={mark} t={t} />
+          ) : (
+            <p className={styles.traceHint}>…</p>
+          )
         ) : q.type === "trace" ? (
           tracesAyah && heard.error ? (
             <div className={rec.error} role="alert">
