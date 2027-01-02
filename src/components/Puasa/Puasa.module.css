@@ -428,7 +428,7 @@
   margin-top: 4px;
 }
 .dots i {
-  width: 22px;
+  flex: 0 1 22px;
   height: 5px;
   border-radius: 3px;
   background: rgba(90, 80, 60, 0.18);
@@ -534,20 +534,6 @@
 .words > :last-child {
   margin-bottom: 0;
 }
-.point {
-  margin-bottom: 14px;
-  padding: 14px 16px 2px;
-  border-radius: 18px;
-  background: #f8eed6;
-}
-.point h3 {
-  margin: 4px 0 6px;
-}
-.words .phrase {
-  margin: 0;
-  font-size: 1.6rem;
-  line-height: 1.95;
-}
 .note {
   margin: 0;
   color: var(--soft);
@@ -558,7 +544,31 @@
 .words .note {
   text-align: start;
 }
-.resolves {
+/* a part of the long ayah 187, above its own steps */
+.partHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 12px;
+  padding: 0 6px;
+  color: #fff;
+}
+.partHead b {
+  flex: none;
+  font-size: 1.1rem;
+}
+.partHead span {
+  overflow: hidden;
+  color: var(--moonlight);
+  font-family: "Scheherazade New", "Amiri Quran", "Amiri", serif;
+  font-size: 1.25rem;
+  line-height: 1.8;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Tadabbur & Tazkiyah: the list, then one pair at a time */
+.pairs {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -566,10 +576,113 @@
   padding: 0;
   list-style: none;
 }
-.resolves li {
-  padding: 12px 16px;
+.pairRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px 14px;
   border-radius: 16px;
   background: #f8eed6;
+  color: var(--ink);
+  line-height: 1.45;
+  text-decoration: none;
+}
+.pairNo {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #fff;
+  color: #6b4d10;
+  font-weight: 800;
+}
+.pairNo.pairSeen {
+  background: #1f7a57;
+  color: #fff;
+}
+.pairText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.pair {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.pair h1 {
+  margin: 0;
+  font-size: 1.3rem;
+  text-align: center;
+}
+.pairPhrase {
+  font-size: 1.7rem;
+}
+.pairMeaning {
+  margin: 4px 0 0;
+  color: var(--soft);
+  line-height: 1.55;
+  text-align: center;
+}
+.pairBox {
+  padding: 16px 16px 0;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #f8eed6;
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+.pairBox h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  color: #7a5a17;
+  font-size: 1.05rem;
+}
+.pairBox h3 {
+  margin: 0 0 8px;
+  font-size: 1.1rem;
+  line-height: 1.45;
+}
+.pairBox p {
+  margin: 0 0 16px;
+}
+.pairBox ul {
+  margin-bottom: 16px;
+}
+.pairDeed {
+  margin: 0 -16px;
+  padding: 16px 16px 2px;
+  background: #dcefe3;
+}
+.pairDeed h2 {
+  color: #14583d;
+}
+.waiting {
+  margin: 0;
+  color: #fff;
+  line-height: 1.5;
+  text-align: center;
+}
+.offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #dcefe3;
+  font-weight: 400;
+  line-height: 1.5;
+}
+.offer .plain {
+  padding: 4px 0;
 }
 .actions {
   display: flex;

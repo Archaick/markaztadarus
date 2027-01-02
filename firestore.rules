@@ -968,7 +968,7 @@ service cloud.firestore {
         && data.uid == uid && data.email == signedInEmail()
         && data.name is string && data.name.size() <= 120
         && data.groupId is string && data.code is string && data.code.size() > 0 && data.code.size() <= 12
-        && data.get("steps", {}) is map && data.get("steps", {}).size() <= 25
+        && data.get("steps", {}) is map && data.get("steps", {}).size() <= 40
         && data.get("cards", {}) is map && data.get("cards", {}).keys().hasOnly(["183", "184", "185", "186", "187"])
         && validPuasaCard(data.get("cards", {}).get("183", null))
         && validPuasaCard(data.get("cards", {}).get("184", null))
@@ -984,15 +984,19 @@ service cloud.firestore {
     }
 
     // --- their certificate, in the centre's own QR certificates (code TAP + 8) ---
+    // Tadabbur and Tazkiyah are one package, saved as "tadabbur"; 187 has three parts. Whoever
+    // finished 187 before its parts has "187-tazkiyah".
     function puasaFinished(member, audience) {
       let school = member.steps.keys().hasAll([
-          "183-tamhid", "183-tilawah", "183-tafsir", "183-tadabbur", "183-tazkiyah",
-          "184-tamhid", "184-tilawah", "184-tafsir", "184-tadabbur", "184-tazkiyah",
-          "185-tamhid", "185-tilawah", "185-tafsir", "185-tadabbur", "185-tazkiyah",
-          "186-tamhid", "186-tilawah", "186-tafsir", "186-tadabbur", "186-tazkiyah"])
+          "183-tamhid", "183-tilawah", "183-tafsir", "183-tadabbur",
+          "184-tamhid", "184-tilawah", "184-tafsir", "184-tadabbur",
+          "185-tamhid", "185-tilawah", "185-tafsir", "185-tadabbur",
+          "186-tamhid", "186-tilawah", "186-tafsir", "186-tadabbur"])
         && member.cards.keys().hasAll(["183", "184", "185", "186"]);
       return school && (audience == "school" || (
-        member.steps.keys().hasAll(["187-tamhid", "187-tilawah", "187-tafsir", "187-tadabbur", "187-tazkiyah"])
+        member.steps.keys().hasAll(["187-tamhid", "187-tilawah", "187-tafsir", "187-tadabbur"])
+        && (member.steps.keys().hasAll(["187-tazkiyah"])
+          || member.steps.keys().hasAll(["187-tilawah-2", "187-tafsir-2", "187-tadabbur-2", "187-tilawah-3", "187-tafsir-3", "187-tadabbur-3"]))
         && member.cards.keys().hasAll(["187"])));
     }
     // mirrors certificateDetails() in src/components/Puasa/puasa.js

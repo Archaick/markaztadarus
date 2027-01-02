@@ -116,6 +116,7 @@ function Inside({ invite }) {
           <Route index element={<PuasaHome />} />
           {open && <Route path="ayat/:n" element={<AyahPage />} />}
           {open && <Route path="ayat/:n/:step" element={<StepPage />} />}
+          {open && <Route path="ayat/:n/:step/:point" element={<StepPage />} />}
           <Route path="sertifikat" element={<CertificatePage />} />
           <Route path="nama" element={<NamePage />} />
           <Route path="gabung" element={<Join inside onDone={done} />} />

@@ -65,14 +65,23 @@
     "tamhidHint": "Pengantar sebelum ayat",
     "tilawahHint": "Dengar dan baca ayatnya",
     "tafsirHint": "Pahami maknanya",
-    "tadabburHint": "Renungkan hikmahnya",
-    "tazkiyahHint": "Amalkan, lalu buat kartumu",
-    "tazkiyahIntro": "Renungkan, lalu pilih yang ingin kamu amalkan:",
+    "tadabburHint": "Renungkan, lalu amalkan",
     "tilawahNote": "Dengarkan, lalu baca sendiri sampai lancar.",
     "score": "{{score}} dari {{max}} benar",
     "questions_other": "Jawab {{count}} soal",
     "again": "Ulangi soal",
-    "next": "Lanjut: {{step}}"
+    "next": "Lanjut: {{step}}",
+    "package": "Tadabbur & Tazkiyah",
+    "kartu": "Kartu Tadarus",
+    "kartuHint": "Terbuka setelah semua langkah selesai",
+    "part": "Bagian {{n}}",
+    "pair": "Tadabbur & Tazkiyah {{n}}",
+    "readAll": "Buka semuanya dulu, lalu jawab soalnya. {{done}} dari {{total}} sudah dibaca.",
+    "nextPair": "Lanjut ke {{n}}",
+    "toList": "Kembali ke daftar",
+    "read": "Sudah saya baca",
+    "wholeAudio": "Rekaman membacakan seluruh ayat.",
+    "kartuReady": "Ayat, tadabbur, dan tazkiyahmu dalam satu kartu"
   },
   "card": {
     "title": "Buat Kartu Tadarusmu",
@@ -82,11 +91,12 @@
     "tadabbur": "Tadabbur",
     "tadabburHint": "Terisi otomatis dari buku, sesuai bagian yang kamu pilih.",
     "tazkiyah": "Tazkiyahku",
-    "tazkiyahHint": "Dari tadabbur ini, apa yang akan kamu amalkan?",
+    "tazkiyahHint": "Dari tadabbur ini, apa yang akan kamu amalkan? Tulis sendiri, atau pakai kalimat dari buku.",
     "make": "Buat kartu",
     "done": "Kartumu sudah jadi",
     "edit": "Ubah tulisan",
-    "tadabburWait": "Pilih bagian ayat di atas, tadabburnya muncul di sini."
+    "tadabburWait": "Pilih bagian ayat di atas, tadabburnya muncul di sini.",
+    "useThis": "Pakai kalimat ini"
   },
   "certificate": {
     "title": "Sertifikat",
@@ -154,7 +164,8 @@
     "questions": "Soal ({{count}} dari {{want}})",
     "try": "Coba",
     "addQuestion": "Tambah soal",
-    "noQuestions": "Belum ada soal di langkah ini."
+    "noQuestions": "Belum ada soal di langkah ini.",
+    "partOf": "Bagian ayat"
   },
   "preview": {
     "all": "Coba sebagai peserta",

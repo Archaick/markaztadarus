@@ -3,7 +3,7 @@ import { Link, Navigate, Route, Routes, useLocation, useNavigate } from "react-r
 import { IconArrowLeft, IconChecks, IconRefresh } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import g from "../Guru/Guru.module.css";
-import { ADMIN, NS, QUESTIONS_PER_STEP, STEPS, ayahDocId, ayatOf, cardTadabbur, journey, stepKey } from "./puasa";
+import { ADMIN, NS, CARD, ayahDocId, ayatOf, cardTadabbur, journey, stepContent, stepKey, stepsOf } from "./puasa";
 import { PuasaContext } from "./puasaData";
 import { RamadanContext, moonOf } from "./ramadan";
 import { LanguagePills } from "./PuasaApp";
@@ -11,6 +11,7 @@ import Night from "./Night";
 import PuasaHome from "./PuasaHome";
 import AyahPage from "./AyahPage";
 import StepPage from "./StepPage";
+import { forgetTried } from "./Pairs";
 import CertificatePage from "./CertificatePage";
 import styles from "./Puasa.module.css";
 
@@ -47,9 +48,12 @@ export default function PuasaPreview({ audience, items }) {
     const words = t("preview.sample");
     const next = { steps: {}, cards: {} };
     ayatOf(audience).forEach((n) => {
-      STEPS.forEach((s) => {
-        next.steps[stepKey(n, s)] = { score: QUESTIONS_PER_STEP, max: QUESTIONS_PER_STEP };
-      });
+      stepsOf(n)
+        .filter((s) => s.key !== CARD)
+        .forEach((s) => {
+          const max = stepContent(ayat[n], s).questions.length;
+          next.steps[stepKey(n, s.id)] = { score: max, max };
+        });
       const point = ayat[n]?.steps?.tadabbur?.points?.[0];
       next.cards[n] = progress.cards[n] || { from: point?.from || 0, to: point?.to || 0, meaning: point?.meaning || "", tadabbur: cardTadabbur(point) || words, tazkiyah: words };
     });
@@ -85,6 +89,7 @@ export default function PuasaPreview({ audience, items }) {
                 className={styles.tryButton}
                 onClick={() => {
                   setProgress(EMPTY);
+                  forgetTried();
                   navigate(ayat[n] ? `${base}/ayat/${n}` : base);
                 }}
               >
@@ -102,6 +107,7 @@ export default function PuasaPreview({ audience, items }) {
                 <Route index element={<PuasaHome />} />
                 <Route path="ayat/:n" element={<AyahPage />} />
                 <Route path="ayat/:n/:step" element={<StepPage />} />
+                <Route path="ayat/:n/:step/:point" element={<StepPage />} />
                 <Route path="sertifikat" element={<CertificatePage />} />
                 <Route path="*" element={<Navigate to={base} replace />} />
               </Route>

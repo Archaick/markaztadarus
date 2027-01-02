@@ -1678,6 +1678,58 @@
       ],
       "decoys": [],
       "dir": "rtl"
+     },
+     {
+      "id": "puasa187til4",
+      "type": "match",
+      "stem": "Pasangkan potongan ayat dengan artinya.",
+      "explanation": "",
+      "left": [
+       "أُحِلَّ لَكُمْ",
+       "هُنَّ لِبَاسٌۭ لَّكُمْ",
+       "وَعَفَا عَنكُمْ"
+      ],
+      "right": [
+       "Dihalalkan bagi kamu",
+       "Mereka adalah pakaian bagimu",
+       "Dan memberi maaf kepadamu"
+      ],
+      "answer": [
+       0,
+       1,
+       2
+      ],
+      "part": 1
+     },
+     {
+      "id": "puasa187til5",
+      "type": "order",
+      "stem": "Susun potongan ayat ini: “dan kamu adalah pakaian bagi mereka”",
+      "explanation": "",
+      "words": [
+       "وَأَنتُمْ",
+       "لِبَاسٌۭ",
+       "لَّهُنَّ"
+      ],
+      "decoys": [],
+      "dir": "rtl",
+      "part": 1
+     },
+     {
+      "id": "puasa187til6",
+      "type": "order",
+      "stem": "Susun potongan ayat ini: “Itulah larangan Allah, maka janganlah kamu mendekatinya”",
+      "explanation": "",
+      "words": [
+       "تِلْكَ",
+       "حُدُودُ",
+       "ٱللَّهِ",
+       "فَلَا",
+       "تَقْرَبُوهَا"
+      ],
+      "decoys": [],
+      "dir": "rtl",
+      "part": 3
      }
     ]
    },
@@ -1850,6 +1902,52 @@
       "correct": [
        0
       ]
+     },
+     {
+      "id": "puasa187taf4",
+      "type": "single",
+      "stem": "Apa yang terasa berat bagi sebagian kaum muslimin di awal kewajiban puasa?",
+      "explanation": "Lalu Allah memberikan keringanan: semua itu boleh sepanjang malam, baik sudah tidur maupun belum.",
+      "options": [
+       "Larangan berbicara di siang hari",
+       "Larangan makan, minum, dan berhubungan suami istri setelah tidur di malam hari",
+       "Kewajiban berpuasa sepanjang tahun",
+       "Kewajiban bermalam di masjid"
+      ],
+      "correct": [
+       1
+      ],
+      "part": 1
+     },
+     {
+      "id": "puasa187taf5",
+      "type": "truefalse",
+      "stem": "“Dan Dia memaafkan kalian” maksudnya Allah memaafkan pelanggaran yang telah dilakukan sebelumnya.",
+      "explanation": "Allah menerima tobat mereka, memaafkan yang telah lalu, dan memberikan kelapangan.",
+      "options": [
+       "Benar",
+       "Salah"
+      ],
+      "correct": [
+       0
+      ],
+      "part": 1
+     },
+     {
+      "id": "puasa187taf6",
+      "type": "single",
+      "stem": "Allah menerangkan ayat-ayat-Nya dengan sangat jelas. Apa buahnya bagi manusia?",
+      "explanation": "Ketika kebenaran telah jelas, mereka mengikutinya. Ketika kebatilan telah nyata, mereka menjauhinya. Itulah jalan menuju takwa.",
+      "options": [
+       "Tidak perlu belajar lagi",
+       "Boleh memilih hukum yang disukai",
+       "Mengikuti yang benar dan menjauhi yang batil, lalu bertakwa",
+       "Terbebas dari semua larangan"
+      ],
+      "correct": [
+       2
+      ],
+      "part": 3
      }
     ]
    },
@@ -2062,6 +2160,22 @@
       "correct": [
        3
       ]
+     },
+     {
+      "id": "puasa187tad4",
+      "type": "single",
+      "stem": "Mengapa ayat ini ditutup dengan “supaya mereka bertakwa”?",
+      "explanation": "Larangan dan batasan puasa bertujuan menyempurnakan ibadah, hingga seseorang menjadi hamba yang bertakwa.",
+      "options": [
+       "Karena takwa adalah tujuan akhir Ramadhan",
+       "Karena takwa hanya ada di bulan Ramadhan",
+       "Karena takwa menggantikan puasa",
+       "Karena batasan itu hanya untuk orang bertakwa"
+      ],
+      "correct": [
+       0
+      ],
+      "part": 3
      }
     ]
    },
@@ -2202,6 +2316,21 @@
       "correct": [
        1
       ]
+     },
+     {
+      "id": "puasa187taz4",
+      "type": "single",
+      "stem": "Kamu sendirian di rumah saat berpuasa. Tidak ada orang yang melihat. Apa sikapmu?",
+      "explanation": "“Saya akan selalu merasakan pengawasan Allah terhadap hati dan perbuatan saya, sebab Allah mengetahui apa yang ada dalam diri saya.”",
+      "options": [
+       "Minum sedikit, karena tidak ada yang tahu",
+       "Menjaga puasa, karena Allah mengetahui",
+       "Menunggu ada orang, baru menjaga puasa"
+      ],
+      "correct": [
+       1
+      ],
+      "part": 1
      }
     ]
    }

@@ -4,7 +4,7 @@ import { IconCheck, IconPencil } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { KartuButtons, KartuFrame } from "../Forms/KartuCard";
 import { kartuFileName, useAyat } from "../Forms/kartu";
-import { NS, SURAH, cardTadabbur, phraseOf } from "./puasa";
+import { NS, SURAH, cardTadabbur, pairsOf, phraseOf } from "./puasa";
 import { usePuasa } from "./puasaData";
 import BookText from "./BookText";
 import styles from "./Puasa.module.css";
@@ -38,7 +38,7 @@ export default function CardStep({ n, content, ayahText, unit }) {
   const { t } = useTranslation(NS);
   const { member, saveCard, trip, ayat, base } = usePuasa();
   const saved = member.cards?.[n];
-  const points = content.steps?.tadabbur?.points || [];
+  const points = pairsOf(content);
   const [editing, setEditing] = useState(!saved);
   const [f, setF] = useState(() => {
     const at = saved ? points.findIndex((p) => (p.from || 0) === saved.from && (p.to || 0) === saved.to) : -1;
@@ -123,17 +123,25 @@ export default function CardStep({ n, content, ayahText, unit }) {
           <b>2.</b> {t("card.tadabbur")}
         </span>
         <small>{t(chosen ? "card.tadabburHint" : "card.tadabburWait")}</small>
-        {chosen && (
-          <BookText className={styles.fromBook} dir="ltr" lang="id" text={tadabbur} />
-        )}
+        {chosen && <BookText className={styles.fromBook} dir="ltr" lang="id" text={tadabbur} />}
       </div>
-      <label className={styles.field}>
-        <span>
+      <div className={styles.field}>
+        <span id="my-tazkiyah">
           <b>3.</b> {t("card.tazkiyah")}
         </span>
         <small>{t("card.tazkiyahHint")}</small>
-        <textarea rows={4} dir="auto" maxLength={MAX} value={f.tazkiyah} onChange={(e) => setF({ ...f, tazkiyah: e.currentTarget.value })} />
-      </label>
+        {chosen?.tazkiyah.map((text, i) => (
+          <span key={i} className={styles.offer}>
+            <span dir="ltr" lang="id">
+              {text}
+            </span>
+            <button type="button" className={styles.plain} onClick={() => setF({ ...f, tazkiyah: text })}>
+              {t("card.useThis")}
+            </button>
+          </span>
+        ))}
+        <textarea aria-labelledby="my-tazkiyah" rows={4} dir="auto" maxLength={MAX} value={f.tazkiyah} onChange={(e) => setF({ ...f, tazkiyah: e.currentTarget.value })} />
+      </div>
       {failed && <p className={styles.error}>{t("saveFailed")}</p>}
       <button type="submit" className={styles.gold} disabled={!ready || busy}>
         {busy ? "…" : t("card.make")}

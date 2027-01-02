@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { IconCertificate, IconCheck, IconChevronRight, IconLock } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { arabicDigits } from "../Guru/quranApi";
-import { HIJRI_YEAR, NS, rangeText } from "./puasa";
+import { HIJRI_YEAR, NS, rangeText, stepName } from "./puasa";
 import { usePuasa } from "./puasaData";
 import Moon from "./Moon";
 import { Countdown, useRamadan } from "./ramadan";
@@ -37,8 +37,8 @@ export default function PuasaHome() {
           </Link>
         ) : (
           ready && (
-            <Link to={`${base}/ayat/${current.n}/${current.next}`} className={`${styles.gold} ${styles.heroButton}`}>
-              {t(trip.done ? "home.continue" : "home.start")} · {t(`step.${current.next}`)}
+            <Link to={`${base}/ayat/${current.n}/${current.next.id}`} className={`${styles.gold} ${styles.heroButton}`}>
+              {t(trip.done ? "home.continue" : "home.start")} · {stepName(t, current.next.key)}
             </Link>
           )
         )}
@@ -59,7 +59,7 @@ export default function PuasaHome() {
                 <small>{!open ? t("teaser.ayah") : loading ? "…" : soon ? t("home.soon") : !a.open ? t("home.locked") : a.finished ? t("home.done") : t("home.steps", { done: a.done, total: a.total })}</small>
                 <span className={styles.dots} aria-hidden="true">
                   {a.steps.map((s) => (
-                    <i key={s.key} className={s.done ? styles.dotOn : ""} />
+                    <i key={s.id} className={s.done ? styles.dotOn : ""} />
                   ))}
                 </span>
               </span>

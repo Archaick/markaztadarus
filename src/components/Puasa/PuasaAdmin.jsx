@@ -12,7 +12,7 @@ import QuestionEditor from "../Belajar/QuestionEditor";
 import { TypeCards } from "../Belajar/QuestionTypes";
 import { useAyahRange } from "../Guru/quranApi";
 import Player from "../Guru/Player";
-import { ADMIN, AUDIENCES, AYAT, GROUPS, MEMBERS, NS, QUESTIONS_PER_STEP, STEPS, SURAH, asSection, averageOf, ayahDocId, inviteLink, journey, rangeText } from "./puasa";
+import { ADMIN, AUDIENCES, AYAT, GROUPS, MEMBERS, NS, PACKAGE, QUESTIONS_PER_STEP, STEPS, SURAH, asSection, averageOf, ayahDocId, inviteLink, journey, pairsOf, partCount, partOfQuestion, rangeText } from "./puasa";
 import { createGroup, deleteGroup, deleteMember, loadBooklet, notReady, saveAyah, saveRamadan, updateGroup } from "./puasaActions";
 import { FinishedCard } from "./CardStep";
 import { Certificate } from "./Certificate";
@@ -40,7 +40,7 @@ function useLive(source, deps) {
       (err) => {
         console.error("Could not load:", err);
         setList("error");
-      }
+      },
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
@@ -183,7 +183,10 @@ function GroupsPage({ groups, ayat }) {
   const list = useMemo(() => [...groups].sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)), [groups]);
   // how many joined each: counted by the server, not read one by one
   const [counts, setCounts] = useState({});
-  const key = groups.map((x) => x.id).sort().join(",");
+  const key = groups
+    .map((x) => x.id)
+    .sort()
+    .join(",");
   useEffect(() => {
     let live = true;
     key
@@ -192,7 +195,7 @@ function GroupsPage({ groups, ayat }) {
       .forEach((id) =>
         getCountFromServer(query(collection(db, MEMBERS), where("groupId", "==", id)))
           .then((snap) => live && setCounts((c) => ({ ...c, [id]: snap.data().count })))
-          .catch(() => {})
+          .catch(() => {}),
       );
     return () => {
       live = false;
@@ -290,13 +293,7 @@ function GroupForm({ group, onClose }) {
             <Text size="sm" fw={600} mb={4}>
               {t("admin.type")}
             </Text>
-            <SegmentedControl
-              fullWidth
-              color={NAVY}
-              value={f.audience}
-              onChange={(audience) => setF({ ...f, audience })}
-              data={Object.keys(AUDIENCES).map((a) => ({ value: a, label: `${t(`admin.${a}`)} (${rangeText(a)})` }))}
-            />
+            <SegmentedControl fullWidth color={NAVY} value={f.audience} onChange={(audience) => setF({ ...f, audience })} data={Object.keys(AUDIENCES).map((a) => ({ value: a, label: `${t(`admin.${a}`)} (${rangeText(a)})` }))} />
             <Text size="xs" c="dimmed" mt={6}>
               {t(`admin.${f.audience}Hint`)}
             </Text>
@@ -340,9 +337,7 @@ function GroupPage({ groups }) {
   const [open, setOpen] = useState(null);
   const group = groups.find((x) => x.id === id);
   if (!group) return <Navigate to={ADMIN} replace />;
-  const rows = (Array.isArray(members) ? members : [])
-    .map((m) => ({ ...m, trip: journey(m, group.audience), average: averageOf(m) }))
-    .sort((a, b) => b.trip.done - a.trip.done || (a.name || "").localeCompare(b.name || ""));
+  const rows = (Array.isArray(members) ? members : []).map((m) => ({ ...m, trip: journey(m, group.audience), average: averageOf(m) })).sort((a, b) => b.trip.done - a.trip.done || (a.name || "").localeCompare(b.name || ""));
   const shown = rows.filter((m) => `${m.name} ${m.email}`.toLowerCase().includes(search.trim().toLowerCase()));
   const finished = rows.filter((m) => m.trip.finished).length;
   const run = async (work, after) => {
@@ -431,7 +426,13 @@ function GroupPage({ groups }) {
                   <small>{t("home.steps", { done: m.trip.done, total: m.trip.total })}</small>
                 </span>
                 <span className={styles.score}>{m.average === null ? "–" : `${m.average}%`}</span>
-                {m.trip.finished ? <Badge color="teal.8" tt="none">{t("certificate.title")}</Badge> : <span />}
+                {m.trip.finished ? (
+                  <Badge color="teal.8" tt="none">
+                    {t("certificate.title")}
+                  </Badge>
+                ) : (
+                  <span />
+                )}
               </button>
             </li>
           ))}
@@ -445,7 +446,16 @@ function GroupPage({ groups }) {
           <Button variant="default" onClick={() => setDeleting(false)}>
             {t("admin.cancel")}
           </Button>
-          <Button color="red" loading={busy} onClick={() => run(() => deleteGroup(user, group), () => navigate(ADMIN))}>
+          <Button
+            color="red"
+            loading={busy}
+            onClick={() =>
+              run(
+                () => deleteGroup(user, group),
+                () => navigate(ADMIN),
+              )
+            }
+          >
             {t("admin.delete")}
           </Button>
         </Group>
@@ -455,7 +465,18 @@ function GroupPage({ groups }) {
           <PersonView member={current} group={group} lang={i18n.language} />
           {isSuperAdmin && (
             <Group justify="flex-end" mt="lg">
-              <Button variant="subtle" color="red" leftSection={<IconTrash size={16} />} loading={busy} onClick={() => run(() => deleteMember(user, current), () => setOpen(null))}>
+              <Button
+                variant="subtle"
+                color="red"
+                leftSection={<IconTrash size={16} />}
+                loading={busy}
+                onClick={() =>
+                  run(
+                    () => deleteMember(user, current),
+                    () => setOpen(null),
+                  )
+                }
+              >
                 {t("admin.deletePerson")}
               </Button>
             </Group>
@@ -466,7 +487,7 @@ function GroupPage({ groups }) {
   );
 }
 
-/** One participant: each ayah's five steps with their scores, the cards, and the certificate. */
+/** One participant: each ayah's steps (187 part by part) with their scores, the cards, and the certificate. */
 function PersonView({ member, group }) {
   const { t } = useTranslation(NS);
   const [card, setCard] = useState(null);
@@ -477,30 +498,34 @@ function PersonView({ member, group }) {
           <thead>
             <tr>
               <th>{t("admin.ayahCol")}</th>
-              {STEPS.map((s) => (
-                <th key={s}>{t(`step.${s}`)}</th>
+              {["tamhid", "tilawah", "tafsir", PACKAGE].map((s) => (
+                <th key={s}>{t(s === PACKAGE ? "step.package" : `step.${s}`)}</th>
               ))}
               <th>{t("admin.card")}</th>
             </tr>
           </thead>
           <tbody>
-            {member.trip.ayat.map((a) => (
-              <tr key={a.n}>
-                <th>{a.n}</th>
-                {a.steps.map((s) => (
-                  <td key={s.key}>{s.saved ? `${s.saved.score}/${s.saved.max}` : "–"}</td>
-                ))}
-                <td>
-                  {member.cards?.[a.n] ? (
-                    <Button size="compact-sm" variant="light" color={NAVY} leftSection={<IconEye size={14} />} onClick={() => setCard(card === a.n ? null : a.n)}>
-                      {t("admin.see")}
-                    </Button>
-                  ) : (
-                    "–"
-                  )}
-                </td>
-              </tr>
-            ))}
+            {member.trip.ayat
+              .flatMap((a) => (partCount(a.n) ? Array.from({ length: partCount(a.n) }, (_, i) => ({ ...a, part: i + 1 })) : [{ ...a, part: 0 }]))
+              .map((a) => (
+                <tr key={`${a.n}-${a.part}`}>
+                  <th>{a.part ? `${a.n} [${a.part}]` : a.n}</th>
+                  {["tamhid", "tilawah", "tafsir", PACKAGE].map((key) => {
+                    const s = a.steps.find((x) => x.key === key && x.part === (key === "tamhid" ? 0 : a.part));
+                    const shown = a.part > 1 && key === "tamhid" ? null : s;
+                    return <td key={key}>{shown?.saved?.max ? `${shown.saved.score}/${shown.saved.max}` : shown?.done ? <IconCheck size={16} /> : shown ? "–" : ""}</td>;
+                  })}
+                  <td>
+                    {a.part > 1 ? null : member.cards?.[a.n] ? (
+                      <Button size="compact-sm" variant="light" color={NAVY} leftSection={<IconEye size={14} />} onClick={() => setCard(card === a.n ? null : a.n)}>
+                        {t("admin.see")}
+                      </Button>
+                    ) : (
+                      "–"
+                    )}
+                  </td>
+                </tr>
+              ))}
           </tbody>
         </table>
       </div>
@@ -589,7 +614,7 @@ function ContentPage({ ayat }) {
                         const count = item.steps?.[s]?.questions?.length || 0;
                         return (
                           <Badge key={s} variant="light" tt="none" size="lg" className={styles.badge} color={missing.includes(s) ? "gray.7" : "teal.8"} c={missing.includes(s) ? "#4a5060" : "#0b5f46"}>
-                            {t(`step.${s}`)} {count}/{QUESTIONS_PER_STEP}
+                            {t(`step.${s}`)} {partCount(n) ? count : `${count}/${QUESTIONS_PER_STEP}`}
                           </Badge>
                         );
                       })
@@ -597,15 +622,7 @@ function ContentPage({ ayat }) {
                       <small>{t("admin.notLoaded")}</small>
                     )}
                   </span>
-                  {item && (
-                    <Switch
-                      color="teal"
-                      checked={item.published}
-                      disabled={busy === item.id || (!item.published && missing.length > 0)}
-                      label={t(item.published ? "admin.published" : missing.length ? "admin.needsQuestions" : "admin.hidden")}
-                      onChange={(e) => publish(item, e.currentTarget.checked)}
-                    />
-                  )}
+                  {item && <Switch color="teal" checked={item.published} disabled={busy === item.id || (!item.published && missing.length > 0)} label={t(item.published ? "admin.published" : missing.length ? "admin.needsQuestions" : "admin.hidden")} onChange={(e) => publish(item, e.currentTarget.checked)} />}
                 </li>
               );
             })}
@@ -672,6 +689,9 @@ function AyahEditor({ item }) {
     }
   };
   const good = questions.filter((q) => !questionIssues(q).length);
+  const parts = step === "tamhid" ? 0 : partCount(item.ayah);
+  // above each tazkiyah, the tadabbur it is shown under
+  const under = step === "tazkiyah" ? pairsOf({ ...item, steps }).flatMap((p) => p.tazkiyah.map(() => p)) : [];
   return (
     <>
       <Link to={`${ADMIN}/materi`} className={styles.back}>
@@ -737,6 +757,7 @@ function AyahEditor({ item }) {
         {(part.reading || []).map((b, i) => (
           <Textarea
             key={i}
+            label={under[i] && `${t("step.tadabbur")} ${under[i].part ? `[${under[i].part}] ` : ""}${under[i].no}: ${under[i].q}`}
             autosize
             minRows={1}
             mb="xs"
@@ -750,7 +771,7 @@ function AyahEditor({ item }) {
 
       <section className={styles.panel}>
         <div className={styles.listHead}>
-          <h2>{t("admin.questions", { count: questions.length, want: QUESTIONS_PER_STEP })}</h2>
+          <h2>{t("admin.questions", { count: questions.length, want: Math.max(QUESTIONS_PER_STEP, questions.length) })}</h2>
           <Group gap="xs">
             {good.length > 0 && (
               <Button variant="light" color={NAVY} leftSection={<IconPlayerPlayFilled size={15} />} onClick={() => setTrying(true)}>
@@ -764,17 +785,17 @@ function AyahEditor({ item }) {
         </div>
         {!questions.length && <p className={styles.empty}>{t("admin.noQuestions")}</p>}
         {questions.map((q, i) => (
-          <QuestionEditor
-            key={q.id}
-            n={i + 1}
-            q={q}
-            surah={SURAH}
-            collapsed={open !== q.id}
-            onToggle={() => setOpen(open === q.id ? "" : q.id)}
-            onChange={(next) => set({ questions: questions.map((x, k) => (k === i ? next : x)) })}
-            onMove={(d) => set({ questions: move(questions, i, d) })}
-            onRemove={() => set({ questions: questions.filter((_, k) => k !== i) })}
-          />
+          <div key={q.id}>
+            {parts > 0 && (
+              <Group gap="xs" mt="md" mb={4}>
+                <Text size="sm" fw={700}>
+                  {t("admin.partOf")}
+                </Text>
+                <SegmentedControl size="xs" value={String(partOfQuestion(q))} data={Array.from({ length: parts }, (_, k) => String(k + 1))} onChange={(v) => set({ questions: questions.map((x, k) => (k === i ? { ...x, part: Number(v) } : x)) })} aria-label={t("admin.partOf")} />
+              </Group>
+            )}
+            <QuestionEditor n={i + 1} q={q} surah={SURAH} collapsed={open !== q.id} onToggle={() => setOpen(open === q.id ? "" : q.id)} onChange={(next) => set({ questions: questions.map((x, k) => (k === i ? next : x)) })} onMove={(d) => set({ questions: move(questions, i, d) })} onRemove={() => set({ questions: questions.filter((_, k) => k !== i) })} />
+          </div>
         ))}
       </section>
 

@@ -74,7 +74,8 @@ export async function deleteMember(user, member) {
 
 /**
  * The booklet into the platform: an ayah that is not there yet is made from it, and a step
- * with no questions takes the booklet's. What an admin has changed is never touched.
+ * with no questions takes the booklet's. Ayah 187 also takes, once, the questions written for
+ * its three parts. What an admin has changed is never touched.
  */
 export async function loadBooklet(user, docs) {
   const { default: booklet } = await import("./booklet.json");
@@ -85,9 +86,15 @@ export async function loadBooklet(user, docs) {
     if (!have) writes.push([id, { ...source, published: false }]);
     else {
       const empty = STEPS.filter((s) => !have.steps?.[s]?.questions?.length && source.steps[s].questions.length);
-      if (!empty.length) return;
       const steps = { ...have.steps };
       empty.forEach((s) => (steps[s] = { ...steps[s], questions: source.steps[s].questions }));
+      const inParts = STEPS.some((s) => have.steps?.[s]?.questions?.some((q) => q.part));
+      const added = inParts ? [] : STEPS.filter((s) => !empty.includes(s) && source.steps[s].questions.some((q) => q.part));
+      added.forEach((s) => {
+        const ids = new Set(steps[s].questions.map((q) => q.id));
+        steps[s] = { ...steps[s], questions: [...steps[s].questions, ...source.steps[s].questions.filter((q) => q.part && !ids.has(q.id))] };
+      });
+      if (!empty.length && !added.length) return;
       writes.push([id, { audience: have.audience, ayah: have.ayah, steps, published: have.published }]);
     }
   });

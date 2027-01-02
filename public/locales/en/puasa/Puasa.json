@@ -65,15 +65,24 @@
     "tamhidHint": "An introduction before the ayah",
     "tilawahHint": "Listen to the ayah and read it",
     "tafsirHint": "Understand what it means",
-    "tadabburHint": "Reflect on its wisdom",
-    "tazkiyahHint": "Live it, then make your card",
-    "tazkiyahIntro": "Reflect, then choose what you want to live by:",
+    "tadabburHint": "Reflect on it, then live it",
     "tilawahNote": "Listen, then read it yourself until it flows.",
     "score": "{{score}} of {{max}} right",
     "questions_one": "Answer {{count}} question",
     "questions_other": "Answer {{count}} questions",
     "again": "Do the questions again",
-    "next": "Next: {{step}}"
+    "next": "Next: {{step}}",
+    "package": "Tadabbur & Tazkiyah",
+    "kartu": "Kartu Tadarus",
+    "kartuHint": "Opens once every step is done",
+    "part": "Part {{n}}",
+    "pair": "Tadabbur & Tazkiyah {{n}}",
+    "readAll": "Open them all first, then answer the questions. {{done}} of {{total}} read.",
+    "nextPair": "Go on to {{n}}",
+    "toList": "Back to the list",
+    "read": "I have read it",
+    "wholeAudio": "The recording recites the whole ayah.",
+    "kartuReady": "The ayah, your tadabbur and your tazkiyah on one card"
   },
   "card": {
     "title": "Make your Kartu Tadarus",
@@ -83,11 +92,12 @@
     "tadabbur": "Tadabbur",
     "tadabburHint": "Filled in from the book for the part you chose.",
     "tazkiyah": "My tazkiyah",
-    "tazkiyahHint": "From this tadabbur, what will you put into practice?",
+    "tazkiyahHint": "From this tadabbur, what will you put into practice? Write your own, or use the book’s words.",
     "make": "Make the card",
     "done": "Your card is ready",
     "edit": "Change the words",
-    "tadabburWait": "Choose a part of the ayah above and its tadabbur appears here."
+    "tadabburWait": "Choose a part of the ayah above and its tadabbur appears here.",
+    "useThis": "Use these words"
   },
   "certificate": {
     "title": "Certificate",
@@ -155,7 +165,8 @@
     "questions": "Questions ({{count}} of {{want}})",
     "try": "Try them",
     "addQuestion": "Add a question",
-    "noQuestions": "No questions in this step yet."
+    "noQuestions": "No questions in this step yet.",
+    "partOf": "Part of the ayah"
   },
   "preview": {
     "all": "Preview as a participant",
